@@ -859,6 +859,17 @@
     "colossus": 5100,
     "drowned_tree": 3360
    }
+  },
+  "relics": {
+   "id": "relics",
+   "kind": "image",
+   "url": "assets/slips.webp",
+   "files": [
+    "assets/slips.webp",
+    "assets/scroll.webp"
+   ],
+   "bytes": 65254,
+   "hash": "0d303fc23e8f6133"
   }
  }
 }

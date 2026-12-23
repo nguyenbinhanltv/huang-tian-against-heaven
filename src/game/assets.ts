@@ -3,13 +3,14 @@ import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Disposer } from './util';
 
-export interface AssetEntry { id: string; url: string; bytes: number; hash: string; tris: number; colliders?: number[][]; clips?: Record<string, { duration: number; hit: number | null }>; sockets?: string[] }
+export interface AssetEntry { id: string; kind?: string; files?: string[]; url: string; bytes: number; hash: string; tris: number; colliders?: number[][]; clips?: Record<string, { duration: number; hit: number | null }>; sockets?: string[] }
 export interface Kit { gltf: Record<string, GLTF>; clips: Map<string, THREE.AnimationClip>; clipInfo: Record<string, { duration: number; hit: number | null }>; colliders: number[][]; peakColliders: number[][] }
 
 export async function loadKit(res: Disposer, onProgress: (p: number) => void): Promise<Kit> {
   const base = import.meta.env.BASE_URL, r = await fetch(base + 'assets/manifest.json');
   if (!r.ok) throw new Error(`Asset manifest missing (HTTP ${r.status}). Run "pnpm assets:build".`);
-  const man = (await r.json()) as { assets: Record<string, AssetEntry> }, list = Object.values(man.assets), loader = new GLTFLoader();
+  const man = (await r.json()) as { assets: Record<string, AssetEntry> }, all = Object.values(man.assets), list = all.filter((a) => a.kind !== 'image'), loader = new GLTFLoader();
+  for (const f of all.flatMap((a) => a.files ?? [])) new Image().src = base + f; // the stylesheet uses these; fetching early keeps the first inheritance screen from popping in
   const total = list.reduce((s, a) => s + a.bytes, 0); let done = 0; const gltf: Record<string, GLTF> = {};
   await Promise.all(list.map(async (a) => { const g = await loader.loadAsync(`${base}${a.url}?v=${a.hash}`); gltf[a.id] = g; res.addTree(g.scene); done += a.bytes; onProgress(done / total); }));
   const clips = new Map(gltf.hero!.animations.map((c) => [c.name, c]));

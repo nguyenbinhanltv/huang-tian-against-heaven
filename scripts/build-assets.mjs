@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 // pnpm assets:build [--force] [--only a,b]
 // Runs the Blender scripts (one process per asset, in parallel), optimises the GLBs and writes public/assets/manifest.json.
+// `images` jobs render pictures for the interface instead of exporting a model.
 // Assets whose scripts have not changed are reused from .assets-cache.
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, writeFileSync, statSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync, statSync } from 'node:fs';
 import { cpus } from 'node:os';
 import { join, resolve } from 'node:path';
 import { NodeIO } from '@gltf-transform/core';
@@ -23,9 +24,11 @@ const JOBS = [
   { id: 'peak', script: 'peak.py', args: [], deps: ['htlib.py'] },
   { id: 'flora', script: 'flora.py', args: [], deps: ['htlib.py'] },
   { id: 'backdrop', script: 'backdrop.py', args: [], deps: ['htlib.py'] },
+  { id: 'relics', script: 'relics.py', args: [], deps: ['htlib.py'], images: ['slips.webp', 'scroll.webp'] },
 ];
 const BLENDER = [process.env.BLENDER_BIN, '/opt/homebrew/bin/blender', '/usr/bin/blender', '/usr/local/bin/blender', '/Applications/Blender.app/Contents/MacOS/Blender'].find((p) => p && existsSync(p)) ?? 'blender';
 const sha = (s) => createHash('sha256').update(s).digest('hex').slice(0, 16);
+const made = (j) => (j.images ?? [j.id + '.glb']).every((f) => existsSync(join(CACHE, f)));
 const keyOf = (j) => sha([j.script, ...j.deps].map((f) => readFileSync(join(S, f), 'utf8')).join('\0') + j.args.join());
 
 function blender(j) {
@@ -33,13 +36,14 @@ function blender(j) {
     const p = spawn(BLENDER, ['-b', '--factory-startup', '--python-exit-code', '3', '-P', join(S, j.script), '--', CACHE, ...j.args]);
     let log = ''; p.stdout.on('data', (d) => (log += d)); p.stderr.on('data', (d) => (log += d));
     p.on('error', (e) => bad(new Error(`Could not start Blender (${BLENDER}): ${e.message}. Run pnpm run setup.`)));
-    p.on('close', (c) => (c === 0 && existsSync(join(CACHE, j.id + '.glb')) ? ok() : bad(new Error(`${j.id} failed (exit ${c})\n${log.slice(-2500)}`))));
+    p.on('close', (c) => (c === 0 && made(j) ? ok() : bad(new Error(`${j.id} failed (exit ${c})\n${log.slice(-2500)}`))));
   });
 }
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
 const PROCEDURAL = /^(cape|skirt|hair|sleeve|socket)_/; // driven at runtime, so their baked tracks are dropped
 
 async function finish(j) {
+  if (j.images) { for (const f of j.images) copyFileSync(join(CACHE, f), join(OUT, f)); const all = j.images.map((f) => readFileSync(join(OUT, f))); return { id: j.id, kind: 'image', url: `assets/${j.images[0]}`, files: j.images.map((f) => `assets/${f}`), bytes: all.reduce((n, b) => n + b.length, 0), hash: sha(Buffer.concat(all)) }; }
   const doc = await io.read(join(CACHE, j.id + '.glb'));
   const r = doc.getRoot();
   for (const an of r.listAnimations()) for (const ch of an.listChannels()) {
@@ -57,11 +61,11 @@ const prev = existsSync(join(OUT, 'manifest.json')) ? JSON.parse(readFileSync(jo
 const queue = [...jobs]; let failed = 0;
 await Promise.all(Array.from({ length: Math.min(4, Math.max(1, cpus().length - 2)) }, async () => {
   for (let j; (j = queue.shift()); ) {
-    const stamp = join(CACHE, j.id + '.key'), key = keyOf(j), hit = !force && existsSync(stamp) && existsSync(join(CACHE, j.id + '.glb')) && readFileSync(stamp, 'utf8') === key;
+    const stamp = join(CACHE, j.id + '.key'), key = keyOf(j), hit = !force && existsSync(stamp) && made(j) && readFileSync(stamp, 'utf8') === key;
     try {
       if (!hit) { await blender(j); writeFileSync(stamp, key); }
       const e = (entries[j.id] = await finish(j));
-      console.log(`${hit ? 'cached' : 'built '}  ${j.id.padEnd(9)} ${String(e.tris).padStart(6)} tris  ${(e.bytes / 1024).toFixed(0).padStart(5)} KB  ${e.animations.length ? e.animations.length + ' clips' : ''}`);
+      console.log(`${hit ? 'cached' : 'built '}  ${j.id.padEnd(9)} ${String(e.tris ?? '-').padStart(6)} tris  ${(e.bytes / 1024).toFixed(0).padStart(5)} KB  ${e.animations?.length ? e.animations.length + ' clips' : ''}`);
     } catch (e) { failed++; console.error('FAILED  ' + e.message); }
   }
 }));
