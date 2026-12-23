@@ -788,6 +788,41 @@
    ],
    "radius": 13
   },
+  "flora": {
+   "id": "flora",
+   "url": "assets/flora.glb",
+   "bytes": 1412124,
+   "hash": "97c45cb710a1e217",
+   "nodes": [
+    "coral",
+    "cypress_1",
+    "cypress_2",
+    "cypress_3",
+    "cypress_4",
+    "ember",
+    "fern",
+    "spike",
+    "sprig"
+   ],
+   "materials": [
+    "wood",
+    "leaf"
+   ],
+   "animations": [],
+   "kind": "foliage",
+   "tris": 33441,
+   "parts": {
+    "cypress_1": 12662,
+    "cypress_2": 7856,
+    "cypress_3": 3458,
+    "cypress_4": 5412,
+    "fern": 420,
+    "spike": 51,
+    "sprig": 138,
+    "ember": 468,
+    "coral": 2976
+   }
+  },
   "backdrop": {
    "id": "backdrop",
    "url": "assets/backdrop.glb",

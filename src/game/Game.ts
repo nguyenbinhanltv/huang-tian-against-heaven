@@ -21,6 +21,7 @@ import { REALMS, stageRadius, type EnemyKind, type Stage } from './tuning';
 import { applyCard, baseMods, type Card, type Mods } from './upgrades';
 import { Disposer, Rng, damp, rng } from './util';
 import { Backdrop } from './world/backdrop';
+import { Flora, plantTrees } from './world/flora';
 import { Grass } from './world/grass';
 import { Peak } from './world/peak';
 import { Field } from './world/field';
@@ -43,10 +44,10 @@ export class Game {
     const low = this.opt.quality === 'low', r = (this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: false, powerPreference: 'high-performance', stencil: false }));
     this.cap = Math.min(window.devicePixelRatio || 1, low ? 1 : 1.5); this.dpr = this.cap; r.setPixelRatio(this.dpr); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.NoToneMapping; r.info.autoReset = false; this.measure(); r.setSize(this.w, this.h, false);
     this.kit = await loadKit(this.res, (p) => { if (!this.dead) ui.set({ progress: p * 0.8 }); }); if (this.dead) return;
-    const noise = this.res.add(makeNoiseTexture()); this.shared = makeShared(noise); const mask = this.res.add(makeMaskTexture(this.kit.colliders));
+    const noise = this.res.add(makeNoiseTexture()); this.shared = makeShared(noise); const trees = plantTrees(this.kit.colliders), mask = this.res.add(makeMaskTexture(this.kit.colliders));
     this.scene.fog = new THREE.FogExp2('#777', 0.014); this.rig = new CameraRig(this.w / this.h, this.canvas); this.scene.add(this.hemi, this.sun, this.sun.target);
     const s = this.sun.shadow; this.sun.castShadow = true; s.mapSize.setScalar(low ? 1024 : 2048); s.camera.near = 1; s.camera.far = 90; s.bias = -0.0006; s.normalBias = 0.035; s.radius = 2.5;
-    this.sky = new Sky(this.shared, this.res); const grass = new Grass(this.shared, this.res, new Rng(5)), q = low ? 0.4 : 1; this.field = new Field(this.shared, mask, this.kit.colliders, this.res, q, grass); this.peak = new Peak(this.kit, this.shared, grass, q); this.flood = new Flood(this.shared, this.res); this.backdrop = new Backdrop(this.kit, this.shared, this.res); this.buildDiorama(); this.scene.add(this.sky.group, this.field.sea, this.field.group, this.peak.group, this.backdrop.peak, this.flood.group, this.diorama, this.backdrop.field, this.backdrop.flood);
+    this.sky = new Sky(this.shared, this.res); const grass = new Grass(this.shared, this.res, new Rng(5)), q = low ? 0.4 : 1; this.field = new Field(this.shared, mask, this.kit.colliders, this.res, q, grass); this.field.group.add(new Flora(this.kit, this.shared, this.res, trees, this.kit.colliders, q).group); this.peak = new Peak(this.kit, this.shared, grass, q); this.flood = new Flood(this.shared, this.res); this.backdrop = new Backdrop(this.kit, this.shared, this.res); this.buildDiorama(); this.scene.add(this.sky.group, this.field.sea, this.field.group, this.peak.group, this.backdrop.peak, this.flood.group, this.diorama, this.backdrop.field, this.backdrop.flood);
     this.fx = new Fx(this.res, this.shared); this.fx.onRipple = (x, z, k) => { if (this.stage === 'boss') this.flood.ripple(x, z, this.time, k); }; this.fx.onLight = (k) => { this.lightning = Math.max(this.lightning, k); }; this.scene.add(this.fx.group);
     this.shots = new Projectiles(this); this.scene.add(this.shots.group); this.spells = new Spells(this); this.tribulation = new Tribulation(this); this.player = new Player(this); this.boss = new Boss(this); this.director = new Director(this); if (this.opt.bot) this.bot = new Bot(this);
     this.post = new Post(r, this.scene, this.rig.cam, low ? 0 : 4); this.ring = this.fx.decals.add('ring', 0, 0, 0.95, new THREE.Color('#7a6cff').multiplyScalar(1.25), 1, { hold: true, alpha: 0.85 });
@@ -114,7 +115,7 @@ export class Game {
     this.hemi.color.copy(m.sky); this.hemi.groundColor.copy(m.gnd); this.hemi.intensity = m.hemiI + fl * 0.55; const fog = this.scene.fog as THREE.FogExp2; fog.color.copy(m.fog); fog.density = m.fogD * (this.rig.shot === 'tidal' || this.rig.shot === 'reveal' ? 0.72 : 1); s.uGobo.value = m.gobo; s.uMist.value.copy(m.mist); s.uFogLow.value.z = m.low; s.uWind.value = m.wind; this.flood.glint.value.copy(m.sun).multiplyScalar(m.sunI * 0.28);
     this.sky.set(m.top, m.hor, m.ember, m.sunDir, m.storm, fl); this.sky.weather(this.rig.focus, m.rain, m.motes, m.mote, this.h * this.dpr); this.field.setCloud(m.cloudA, m.cloudB, m.hor); this.backdrop.update(this.time, m.hor, m.sky);
     const b = this.boss, storm = b.tideOn && b.alive; this.flood.update(this.player.pos, storm, dt); V.copy(b.pos).setY(b.pos.y + 2.1).project(this.rig.cam); const fr = this.post.flare, seen = storm && V.z < 1 && Math.abs(V.x) < 1 && Math.abs(V.y) < 1; if (seen) { fr.x = V.x * 0.5 + 0.5; fr.y = V.y * 0.5 + 0.5; } fr.z = damp(fr.z, seen ? 0.72 + 0.28 * Math.sin(this.time * 9) : 0, 4, rdt);
-    this.shockT += dt; s.uShock.value.z = this.shockT * 15; s.uShock.value.w = Math.max(0, 1 - this.shockT / 0.75) * this.shockK; const ps = s.uPush.value; ps[0]!.set(this.player.pos.x, 0, this.player.pos.z, 0.85 + this.player.vel.length() * 0.03); for (let i = 1; i < 8; i++) { const t = this.foes[i - 1]; if (t && t.st !== 'gone') ps[i]!.set(t.pos.x, 0, t.pos.z, 0.8); else ps[i]!.w = 0; }
+    this.shockT += dt; s.uShock.value.z = this.shockT * 15; s.uShock.value.w = Math.max(0, 1 - this.shockT / 0.75) * this.shockK; s.uHero.value.copy(this.player.pos).setY(1); const ps = s.uPush.value; ps[0]!.set(this.player.pos.x, 0, this.player.pos.z, 0.85 + this.player.vel.length() * 0.03); for (let i = 1; i < 8; i++) { const t = this.foes[i - 1]; if (t && t.st !== 'gone') ps[i]!.set(t.pos.x, 0, t.pos.z, 0.8); else ps[i]!.w = 0; }
     this.post.fade = damp(this.post.fade, this.fadeTo, 7, rdt); this.post.letter = damp(this.post.letter, this.letterTo, 4, rdt); this.post.apply(m, this.time, rdt);
   }
   private syncHud(rdt: number, phase: string) {

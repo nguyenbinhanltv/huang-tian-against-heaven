@@ -4,11 +4,11 @@ import * as THREE from 'three';
 export interface Shared {
   [k: string]: THREE.IUniform;
   uTime: { value: number }; tNoise: { value: THREE.Texture }; uGobo: { value: number }; uFogLow: { value: THREE.Vector3 };
-  uWind: { value: number }; uPush: { value: THREE.Vector4[] }; uShock: { value: THREE.Vector4 }; uMist: { value: THREE.Color };
+  uWind: { value: number }; uPush: { value: THREE.Vector4[] }; uShock: { value: THREE.Vector4 }; /** Chest of the hero, so foliage in front of it can thin out. */ uHero: { value: THREE.Vector3 }; uMist: { value: THREE.Color };
 }
 export const makeShared = (noise: THREE.Texture): Shared => ({
   uTime: { value: 0 }, tNoise: { value: noise }, uGobo: { value: 1 }, uFogLow: { value: new THREE.Vector3(-16, 3, 0) }, uWind: { value: 1 },
-  uPush: { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, -99, 0, 0)) }, uShock: { value: new THREE.Vector4(0, 0, 0, 0) }, uMist: { value: new THREE.Color('#888') },
+  uPush: { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, -99, 0, 0)) }, uShock: { value: new THREE.Vector4(0, 0, 0, 0) }, uHero: { value: new THREE.Vector3() }, uMist: { value: new THREE.Color('#888') },
 });
 
 export const COMMON = /* glsl */ `
