@@ -5,8 +5,8 @@
   "hero": {
    "id": "hero",
    "url": "assets/hero.glb",
-   "bytes": 527636,
-   "hash": "7710067225d84a5c",
+   "bytes": 925596,
+   "hash": "06f9db9b51cfd9f2",
    "nodes": [
     "hero"
    ],
@@ -40,7 +40,7 @@
     "b_rise"
    ],
    "kind": "character",
-   "tris": 13082,
+   "tris": 29122,
    "sockets": [
     "socket_weapon_R",
     "socket_weapon_L",
@@ -153,20 +153,20 @@
   "soldier": {
    "id": "soldier",
    "url": "assets/soldier.glb",
-   "bytes": 432180,
-   "hash": "1e8ec925e592d48f",
+   "bytes": 371588,
+   "hash": "1d66b46eb639dbd5",
    "nodes": [
     "soldier"
    ],
    "materials": [
     "cloth",
     "skin",
-    "metal",
-    "glow"
+    "glow",
+    "metal"
    ],
    "animations": [],
    "kind": "character",
-   "tris": 14050,
+   "tris": 13478,
    "sockets": [
     "socket_weapon_R",
     "socket_weapon_L",
@@ -194,20 +194,20 @@
   "captain": {
    "id": "captain",
    "url": "assets/captain.glb",
-   "bytes": 543508,
-   "hash": "ac4befbb404c52c3",
+   "bytes": 443064,
+   "hash": "4834e3b68affc6c2",
    "nodes": [
     "captain"
    ],
    "materials": [
     "cloth",
     "skin",
-    "metal",
-    "glow"
+    "glow",
+    "metal"
    ],
    "animations": [],
    "kind": "character",
-   "tris": 18468,
+   "tris": 15606,
    "sockets": [
     "socket_weapon_R",
     "socket_weapon_L",
@@ -235,20 +235,19 @@
   "boss": {
    "id": "boss",
    "url": "assets/boss.glb",
-   "bytes": 355364,
-   "hash": "6e8b0a13fc115d7b",
+   "bytes": 547500,
+   "hash": "73d353eb651c6c47",
    "nodes": [
     "boss"
    ],
    "materials": [
     "cloth",
     "skin",
-    "metal",
     "glow"
    ],
    "animations": [],
    "kind": "character",
-   "tris": 12650,
+   "tris": 19816,
    "sockets": [
     "socket_weapon_R",
     "socket_weapon_L",

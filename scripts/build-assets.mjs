@@ -17,7 +17,7 @@ const args = process.argv.slice(2), force = args.includes('--force');
 const only = args.includes('--only') ? args[args.indexOf('--only') + 1].split(',') : null;
 mkdirSync(CACHE, { recursive: true }); mkdirSync(OUT, { recursive: true });
 const JOBS = [
-  ...['hero', 'soldier', 'captain', 'boss'].map((k) => ({ id: k, script: 'character.py', args: [k], deps: ['htlib.py', 'rig.py'] })),
+  ...['hero', 'soldier', 'captain', 'boss'].map((k) => ({ id: k, script: 'character.py', args: [k], deps: ['htlib.py', 'rig.py', 'costume.py'] })),
   { id: 'weapons', script: 'weapons.py', args: [], deps: ['htlib.py'] },
   { id: 'arena', script: 'arena.py', args: [], deps: ['htlib.py'] },
   { id: 'peak', script: 'peak.py', args: [], deps: ['htlib.py'] },
