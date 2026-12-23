@@ -6,6 +6,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from htlib import *
 import rig as R
+import hero_moves as moves
 from bind import D, ATLAS, J, REST
 
 reset(3)
@@ -258,7 +259,7 @@ for i, w in enumerate(W):
     for x, k in w.items(): (groups.get(x) or groups.setdefault(x, ob.vertex_groups.new(name=x))).add([i], k, 'REPLACE')
 ob.parent = arm; ob.modifiers.new('Armature', 'ARMATURE').object = arm
 tris = {m: sum(len(f) - 2 for f, x in zip(F, FM) if x == m) for m in names}; print('TRIS', sum(tris.values()), tris, 'vertices', len(P), 'low', round(min(p.z for p in P), 3))
-clips = R.bake_actions(arm, R.HERO)
+clips, _ = moves.bake(arm)
 # ---------------------------------------------------------------- export
 flip = Matrix(((1, 0, 0, 0), (0, 0, 1, 0), (0, -1, 0, 0), (0, 0, 0, 1)))        # Blender axes to those of the game
 export('hero', dict(kind='character', tris=sum(tris.values()), sockets=[x[0] for x in R.bone_table() if x[0].startswith('socket_')], clothChains=['cape_a', 'cape_b', 'cape_c', 'skirt_f', 'skirt_k', 'skirt_l', 'skirt_r', 'hair', 'sleeve'], clips=clips,

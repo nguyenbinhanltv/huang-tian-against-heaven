@@ -7,6 +7,8 @@ import { Trail } from './vfx/trail';
 
 interface Seg { bone: THREE.Bone; rest: THREE.Quaternion; w: THREE.Quaternion; wi: THREE.Quaternion; p: number; vp: number; r: number; vr: number }
 type Chain = { id: string; segs: Seg[]; lean: 'chest' | 'hips' | 'head' };
+/** How a hem that a knee lifts hangs again below it. */
+const DRAPE = [0.95, -0.42, -0.28];
 const SHARE = [0.36, 0.28, 0.21, 0.15], STIFF = [95, 62, 42, 30];
 const q1 = new THREE.Quaternion(), e1 = new THREE.Euler(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), qi = new THREE.Quaternion(), M1 = new THREE.Matrix4();
 export interface PlayOpts { speed?: number; fade?: number; loop?: boolean; at?: number }
@@ -18,9 +20,9 @@ export class Humanoid {
   private actions = new Map<string, THREE.AnimationAction>(); private cur: THREE.AnimationAction | null = null; private chains: Chain[] = []; private lastYaw = 0; private yawRate = 0; private flashDecay = 9; private own: { dispose(): void }[] = []; private t = Math.random() * 9;
   private tipN: THREE.Object3D | null = null; private baseN: THREE.Object3D | null = null;
 
-  private moves: Moves;
+  private moves: Moves; private lead = false; private hipsRest = new THREE.Quaternion();
   constructor(kit: Kit, model: string, weapon: string | null, shared: Shared, res: Disposer, o: { scale: number; rim: string; rimK: number; trail: string; trailK?: number; tint?: string; /** Blows light it up from inside, brightest at its outline, instead of whitening it. */ outline?: boolean }) {
-    this.moves = model === 'hero' ? kit.moves.hero : kit.moves.foes; this.model = cloneSkinned(kit.gltf[model]!.scene); this.model.scale.setScalar(o.scale); this.root.add(this.model); this.uniforms = makeCharUniforms(o.rim, o.rimK, o.tint);
+    this.lead = model === 'hero'; this.moves = this.lead ? kit.moves.hero : kit.moves.foes; this.model = cloneSkinned(kit.gltf[model]!.scene); this.model.scale.setScalar(o.scale); this.root.add(this.model); this.uniforms = makeCharUniforms(o.rim, o.rimK, o.tint);
     let skel: THREE.Skeleton | null = null; const mats = new Map<THREE.Material, THREE.Material>();
     this.model.traverse((n) => {
       this.bones.set(n.name, n); const m = n as THREE.SkinnedMesh; if (!m.isSkinnedMesh) return;
@@ -30,7 +32,7 @@ export class Humanoid {
     });
     if (skel) this.own.push(skel); this.mixer = new THREE.AnimationMixer(this.model); this.root.updateMatrixWorld(true);
     if (weapon) { this.equip(kit.gltf.weapons!.scene.getObjectByName(weapon)!, weapon, shared); this.wield(weapon); }
-    this.trail = new Trail(res, shared.tNoise.value, new THREE.Color(o.trail).multiplyScalar(o.trailK ?? 1.6));
+    this.bones.get('hips')?.getWorldQuaternion(this.hipsRest).invert(); this.trail = new Trail(res, shared.tNoise.value, new THREE.Color(o.trail).multiplyScalar(o.trailK ?? 1.6));
     for (const [id, n, lean] of [['cape_a', 4, 'chest'], ['cape_b', 4, 'chest'], ['cape_c', 4, 'chest'], ['skirt_f', 3, 'hips'], ['skirt_k', 3, 'hips'], ['skirt_l', 3, 'hips'], ['skirt_r', 3, 'hips'], ['hair', 3, 'head']] as const) {
       const segs: Seg[] = []; for (let i = 1; i <= n; i++) { const b = this.bones.get(`${id}_${i}`) as THREE.Bone | undefined; if (!b) break; const w = b.getWorldQuaternion(new THREE.Quaternion()); segs.push({ bone: b, rest: b.quaternion.clone(), w, wi: w.clone().invert(), p: 0, vp: 0, r: 0, vr: 0 }); }
       if (segs.length) this.chains.push({ id, segs, lean });
@@ -47,7 +49,7 @@ export class Humanoid {
   }
   /** Put a weapon together from its parts, each hung at its height along the shaft. Called again whenever one is traded at the forge: meshes and metals are shared, so there is nothing new to dispose. */
   assemble(name: string, parts: readonly { src: THREE.Object3D; y: number; k: number }[], shared: Shared) {
-    let w = this.held.get(name); if (!w) { w = new THREE.Group(); w.visible = false; this.held.set(name, w); this.bones.get('socket_weapon_R')!.add(w); } w.clear();
+    let w = this.held.get(name); if (!w) { w = new THREE.Group(); w.visible = false; w.rotation.y = -Math.PI / 2; /* the edge on the side of the knuckles */ this.held.set(name, w); this.bones.get('socket_weapon_R')!.add(w); } w.clear();
     for (const { src, y, k } of parts) { const at = new THREE.Group(), p = src.clone(true); at.position.y = y; at.scale.setScalar(k); p.traverse((n) => { const m = n as THREE.Mesh; if (m.isMesh) { m.material = this.metal(m.material as THREE.MeshStandardMaterial, shared); m.castShadow = true; } }); at.add(p); w.add(at); }
     if (this.weapon === w) this.wield(name);
   }
@@ -79,20 +81,28 @@ export class Humanoid {
   }
   private leanOf(n: string) { const b = this.bones.get(n)!; v1.set(0, 1, 0).applyQuaternion(b.getWorldQuaternion(q1)).applyQuaternion(qi); return Math.atan2(v1.z, v1.y); }
   private thigh(s: string) { this.bones.get('thigh_' + s)!.getWorldPosition(v1); this.bones.get('shin_' + s)!.getWorldPosition(v2); v2.sub(v1).applyQuaternion(qi); return Math.atan2(-v2.z, -v2.y); }
+  /** Both thighs as the skirt feels them, seen from the hips: how far forward (negative) and how far out to his left, left leg first. */
+  private legs(): [number, number, number, number] {
+    this.bones.get('hips')!.getWorldQuaternion(q1).multiply(this.hipsRest).invert(); const out: number[] = [];
+    for (const s of ['L', 'R']) { this.bones.get('thigh_' + s)!.getWorldPosition(v1); this.bones.get('shin_' + s)!.getWorldPosition(v2); v2.sub(v1).normalize().applyQuaternion(q1); out.push(Math.atan2(-v2.z, Math.max(0.05, -v2.y)), Math.asin(clamp(v2.x, -1, 1))); }
+    return out as [number, number, number, number];
+  }
   private cloth(dt: number) {
     if (dt <= 0 || !this.chains.length) return; this.root.getWorldQuaternion(qi).invert(); const c = Math.cos(-this.root.rotation.y), s = Math.sin(-this.root.rotation.y), vf = this.vel.z * c - this.vel.x * s, vs = this.vel.x * c + this.vel.z * s;
-    const lean = { chest: this.leanOf('chest'), hips: this.leanOf('hips'), head: this.leanOf('head') }, tl = this.thigh('L'), tr = this.thigh('R'), gust = Math.sin(this.t * 2.1) * 0.5 + Math.sin(this.t * 3.7 + 1) * 0.3;
+    const lean = { chest: this.leanOf('chest'), hips: this.leanOf('hips'), head: this.leanOf('head') }, tl = this.thigh('L'), tr = this.thigh('R'), legs = this.lead ? this.legs() : null, gust = Math.sin(this.t * 2.1) * 0.5 + Math.sin(this.t * 3.7 + 1) * 0.3;
     for (const ch of this.chains) {
-      let p = clamp(vf * 0.085, -0.35, 1.35) + (0.05 + 0.04 * gust) * this.wind, r = clamp(-vs * 0.06 - this.yawRate * 0.05, -0.7, 0.7) + 0.025 * gust * this.wind, lo = -9, hi = 9; const L = lean[ch.lean];
+      let p = clamp(vf * 0.085, -0.35, 1.35) + (0.05 + 0.04 * gust) * this.wind, r = clamp(-vs * 0.06 - this.yawRate * 0.05, -0.7, 0.7) + 0.025 * gust * this.wind, lo = -9, hi = 9, knee = 9; const L = lean[ch.lean];
       switch (ch.id) {
         case 'cape_a': r += 0.05; lo = L - 0.02; break; case 'cape_b': lo = L - 0.02; break; case 'cape_c': r -= 0.05; lo = L - 0.02; break;
         case 'skirt_f': p = Math.min(p * 0.3, Math.min(tl, tr) * 0.95 - 0.04); break; case 'skirt_k': p = Math.max(p * 0.8, Math.max(tl, tr) * 0.9); break;
         case 'skirt_l': p = p * 0.5 + tl * 0.45; r = Math.max(r, 0) + 0.04; break; case 'skirt_r': p = p * 0.5 + tr * 0.45; r = Math.min(r, 0) - 0.04; break; case 'hair': p = p * 0.9; lo = L - 0.05; break;
       }
-      const tp = clamp(clamp(p, lo, hi) - L, -1.7, 1.5);
+      let side = 0; if (legs) { const [l, outL, rr, outR] = legs; if (ch.id === 'skirt_f') { knee = Math.min(l, rr); side = (l < rr ? outL : outR) * 0.5; } else if (ch.id === 'skirt_l') { knee = l * 0.9; side = Math.max(0, outL - 0.08); r = Math.max(r, side); } else if (ch.id === 'skirt_r') { knee = rr * 0.9; side = Math.min(0, outR + 0.08); r = Math.min(r, side); } }
+      const drape = knee < -0.1; if (drape) { p = Math.min(p, knee + L); if (ch.id === 'skirt_f') r = r * 0.4 + side; }
+      const tp = clamp(clamp(p, lo, hi) - L, -1.7, 1.5), stop = drape ? Math.max(knee, -1.5) * DRAPE[0]! : 9;
       for (let i = 0; i < ch.segs.length; i++) {
-        const g = ch.segs[i]!, sh = ch.segs.length === 4 ? SHARE[i]! : [0.52, 0.28, 0.2][i]!, k = STIFF[i]!, d = Math.sqrt(k) * 1.15, w = Math.sin(this.t * 4.2 - i * 1.1 + (ch.id.charCodeAt(ch.id.length - 1) % 7)) * 0.045 * this.wind * (i + 1) * (0.4 + Math.min(1.4, Math.abs(vf) * 0.15));
-        g.vp += ((tp * sh + w - g.p) * k - g.vp * d) * dt; g.p += g.vp * dt; g.vr += ((r * sh - g.r) * k - g.vr * d) * dt; g.r += g.vr * dt;
+        const g = ch.segs[i]!, sh = ch.segs.length === 4 ? SHARE[i]! : drape ? DRAPE[i]! : [0.52, 0.28, 0.2][i]!, k = STIFF[i]!, d = Math.sqrt(k) * 1.15, w = Math.sin(this.t * 4.2 - i * 1.1 + (ch.id.charCodeAt(ch.id.length - 1) % 7)) * 0.045 * this.wind * (i + 1) * (0.4 + Math.min(1.4, Math.abs(vf) * 0.15));
+        g.vp += ((tp * sh + w - g.p) * k - g.vp * d) * dt; g.p += g.vp * dt; if (i === 0 && g.p > stop) { g.p = stop; g.vp = Math.min(0, g.vp); } g.vr += ((r * sh - g.r) * k - g.vr * d) * dt; g.r += g.vr * dt; if (i === 0 && drape && side && g.r * Math.sign(side) < Math.abs(side) * DRAPE[0]!) { g.r = side * DRAPE[0]!; g.vr = 0; }
         q1.setFromEuler(e1.set(g.p, 0, g.r)); g.bone.quaternion.copy(g.rest).multiply(g.wi).multiply(q1).multiply(g.w);
       }
     }
