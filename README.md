@@ -26,9 +26,11 @@ A run is four waves of heavenly soldiers with an upgrade draft between them, the
 
 In the valley nothing stirs until you step onto the burning seal. Breaking it restores a quarter of your life and every chain slot, and calls the next wave.
 
-The last soldier of a wave leaves a storage ring, a blue point under a sliver of light. Inside are loose spirit stones, a remedy used on the spot and one or two treasures that last the rest of the run. Arrows and F take one thing, R takes everything, X leaves the rest behind. Stones pay for other bamboo slips when an inheritance is on offer (R, 300 the first time and 300 more after each).
+The last soldier of a wave leaves a storage ring, a blue point under a sliver of light. Inside are loose spirit stones, a remedy used on the spot and one or two treasures that last the rest of the run. Arrows and F take one thing, R takes everything, X leaves the rest behind. A ring may also hold a weapon part. Stones pay for other bamboo slips when an inheritance is on offer (R, 300 the first time and 300 more after each).
 
-URL options: `?ref=1` compares trailer frames with the matching staged scene (dev server only), `?scene=<name>` stages one moment (`stance combo dash parry chain bladerain tribulation breakthrough reveal boss tidal sunder sever spires elite needles bloodstep inheritance greatblade spear armoury ring loot dell unseal`), `?bot=1` plays by itself, and `?debug=1`, `?q=low`, `?seed=<n>`, `?speed=<n>` do what they say.
+Each of the three weapons is put together from a blade, a guard, a grip and a pommel, with room for a core and an intent. T opens the forge at any time and stops the fight: A and D choose the place, W and S fit another part, 1 to 3 or Q change the weapon, R lists every part you own, F finishes and asks for a name. Guards, grips, pommels, cores and intents fit any weapon, blades only their own. Parts last for the run.
+
+URL options: `?ref=1` compares trailer frames with the matching staged scene (dev server only), `?scene=<name>` stages one moment (`stance combo dash parry chain bladerain tribulation breakthrough reveal boss tidal sunder sever spires elite needles bloodstep inheritance greatblade spear armoury forging ring loot dell unseal`), `?bot=1` plays by itself, and `?debug=1`, `?q=low`, `?seed=<n>`, `?speed=<n>` do what they say.
 
 ## Commands
 
@@ -76,7 +78,7 @@ To roll back, revert the commit on `main`, or revert the last commit on `deploy`
 
 ## Layout
 
-- `scripts/blender/` rig, poses, costumes (`costume.py`: hero, soldier, captain, boss), weapons (`armoury.py`: what the hero carries; `arms.py`: their pictures and the weapon table), what storage rings hold (`trove.py`), arena, meadow plants, tribulation summit, breakthrough mound (`altar.py`) and backdrop generators
+- `scripts/blender/` rig, poses, costumes (`costume.py`: hero, soldier, captain, boss), weapons (`armoury.py`: the parts the hero forges with; `arms.py`: their pictures, cold and red hot; `forge.py`: the slab they lie on), what storage rings hold (`trove.py`), arena, meadow plants, tribulation summit, breakthrough mound (`altar.py`) and backdrop generators
 - `src/game/` engine: `Game.ts` (loop), `tuning.ts` (all trailer-derived numbers, marked `[ref]`), `director.ts` (encounters), `vfx/`, `world/`
 - `src/ui/` React shell. The HUD mounts once; `hud.ts` writes to it directly, so combat causes no React renders
 - `refs/` local reference frames. Git-ignored and left out of builds and images

@@ -1,5 +1,5 @@
 {
-  "when": "2026-12-23T14:41:53.335Z",
+  "when": "2026-12-23T15:17:49.419Z",
   "measurements": [
     {
       "what": "Field: player height, share of frame",
@@ -270,28 +270,28 @@
     {
       "what": "Weapon table: left edge of the slab",
       "target": 0.069,
-      "got": 0.069,
+      "got": 0.077,
       "within": true,
       "tolerance": 0.015
     },
     {
       "what": "Weapon table: right edge of the slab",
       "target": 0.961,
-      "got": 0.961,
+      "got": 0.97,
       "within": true,
       "tolerance": 0.015
     },
     {
       "what": "Weapon table: top of the slab",
       "target": 0.227,
-      "got": 0.217,
+      "got": 0.215,
       "within": true,
       "tolerance": 0.02
     },
     {
       "what": "Weapon table: bottom of the slab",
       "target": 0.694,
-      "got": 0.705,
+      "got": 0.67,
       "within": true,
       "tolerance": 0.025
     },
@@ -305,16 +305,44 @@
     {
       "what": "Weapon table: row of lights, from top",
       "target": 0.12,
-      "got": 0.121,
+      "got": 0.111,
       "within": true,
       "tolerance": 0.02
     },
     {
       "what": "Weapon table: weapon, from top",
       "target": 0.465,
-      "got": 0.465,
+      "got": 0.477,
       "within": true,
       "tolerance": 0.02
+    },
+    {
+      "what": "Weapon table: first light, from the left",
+      "target": 0.377,
+      "got": 0.376,
+      "within": true,
+      "tolerance": 0.01
+    },
+    {
+      "what": "Weapon table: spacing of the lights",
+      "target": 0.0563,
+      "got": 0.056,
+      "within": true,
+      "tolerance": 0.004
+    },
+    {
+      "what": "Weapon table: Finish, from top",
+      "target": 0.685,
+      "got": 0.691,
+      "within": true,
+      "tolerance": 0.015
+    },
+    {
+      "what": "Weapon table: top of the card",
+      "target": 0.727,
+      "got": 0.724,
+      "within": true,
+      "tolerance": 0.015
     },
     {
       "what": "Breakthrough: player height at first",
@@ -418,7 +446,7 @@
       },
       "game": {
         "luma": 0.24,
-        "sat": 0.271,
+        "sat": 0.272,
         "rgb": [
           62,
           60,
@@ -443,7 +471,7 @@
         "sat": 0.054,
         "rgb": [
           166,
-          162,
+          161,
           157
         ]
       }
@@ -549,12 +577,12 @@
         ]
       },
       "game": {
-        "luma": 0.226,
-        "sat": 0.188,
+        "luma": 0.187,
+        "sat": 0.218,
         "rgb": [
-          62,
-          56,
-          62
+          51,
+          47,
+          52
         ]
       }
     },
@@ -572,7 +600,7 @@
       },
       "game": {
         "luma": 0.179,
-        "sat": 0.276,
+        "sat": 0.275,
         "rgb": [
           49,
           44,
@@ -637,12 +665,12 @@
         ]
       },
       "game": {
-        "luma": 0.483,
+        "luma": 0.484,
         "sat": 0.221,
         "rgb": [
           129,
           123,
-          107
+          108
         ]
       }
     }

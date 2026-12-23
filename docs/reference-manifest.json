@@ -96,7 +96,11 @@
           "slabBottom": 0.694,
           "numbersX": 0.156,
           "nodesY": 0.12,
-          "weaponY": 0.465
+          "weaponY": 0.465,
+          "firstX": 0.377,
+          "nodePitch": 0.0563,
+          "finishY": 0.685,
+          "cardTop": 0.727
         },
         "storageRing": {
           "columnLeft": 0.417,
