@@ -4,7 +4,7 @@ import type { Game } from './Game';
 import { hang } from './forge';
 import { PAL } from './fx';
 import { Humanoid } from './humanoid';
-import { BLOOD, ENEMY, HIT, TELL, type EnemyKind } from './tuning';
+import { BLOOD, ENEMY, HIT, TELL, type SoldierKind } from './tuning';
 import { clamp, damp, dampAngle, rng, wrapAngle } from './util';
 
 const V = new THREE.Vector3(), W = new THREE.Vector3();
@@ -12,9 +12,11 @@ type St = 'enter' | 'stalk' | 'gather' | 'flow' | 'wind' | 'recover' | 'stun' | 
 export class Foe implements Target {
   h: Humanoid; pos = new THREE.Vector3(); radius: number; height: number; alive = true; hp = 1; max = 1; elite: boolean; markT = 0; burnT = 0; flareT = 0; stunT = 0; st: St = 'enter'; vel = new THREE.Vector3(); yaw = 0; token = false; move = 'e_thrust'; strikeAt = 0; t = 0;
   private struck = false; private cd = 1; private spd = 1; private orbit = 1; private dmg = 1; private burnTick = 0; private lockYaw = 0; private poise = 0; private strafeT = 0; private bloodCd = 0; private form = false; private side = 1;
-  constructor(private g: Game, public kind: EnemyKind) { const e = ENEMY[kind]; this.elite = kind === 'captain'; this.radius = 0.45 * e.scale; this.height = 1.95 * e.scale; this.h = new Humanoid(g.kit, e.model, kind === 'caster' ? null : e.weapon, g.shared, g.res, { scale: e.scale, rim: kind === 'captain' ? '#ffb56a' : '#a8c4ff', rimK: 0.55, trail: kind === 'captain' ? '#ff4a2a' : '#c8d2ff', trailK: 1.2, tint: kind === 'caster' ? '#c9a5a0' : '#ffffff' }); if (kind === 'caster') { this.h.assemble('jian', hang(g.kit, 'jian'), g.shared); this.h.wield('jian'); } g.scene.add(this.h.root, this.h.trail.mesh); }
+  constructor(private g: Game, public kind: SoldierKind) { const e = ENEMY[kind]; this.elite = kind === 'captain'; this.radius = 0.45 * e.scale; this.height = 1.95 * e.scale; this.h = new Humanoid(g.kit, e.model, kind === 'caster' ? null : e.weapon, g.shared, g.res, { scale: e.scale, rim: kind === 'captain' ? '#ffb56a' : '#a8c4ff', rimK: 0.55, trail: kind === 'captain' ? '#ff4a2a' : '#c8d2ff', trailK: 1.2, tint: kind === 'caster' ? '#c9a5a0' : '#ffffff' }); if (kind === 'caster') { this.h.assemble('jian', hang(g.kit, 'jian'), g.shared); this.h.wield('jian'); } g.scene.add(this.h.root, this.h.trail.mesh); }
   spawn(x: number, z: number, scale: number) { const e = ENEMY[this.kind]; this.pos.set(x, 0, z); this.alive = true; this.max = this.hp = e.hp * scale; this.dmg = e.dmg * (0.85 + 0.15 * scale); this.markT = this.burnT = this.flareT = this.stunT = 0; this.st = 'enter'; this.t = 0; this.cd = rng.range(0.6, 2); this.orbit = rng.sign(); this.token = false; this.vel.set(0, 0, 0); this.poise = 0; this.form = false; this.bloodCd = rng.range(2, 5); this.yaw = Math.atan2(this.g.player.pos.x - x, this.g.player.pos.z - z); this.h.root.rotation.y = this.yaw; this.h.reset(); this.h.uniforms.uDissolve.value = 1; this.h.root.visible = true; this.h.play('e_idle', { loop: true, fade: 0, at: rng.next() }); this.g.fx.streaks.column(W.set(x, 0, z), 11, 0.8, PAL.goldSoft, 0.9); this.g.fx.decals.add('rune', x, z, 1.5, PAL.goldSoft, 1); }
   get committed() { return this.st === 'wind' && !this.struck; }
+  /** Seconds until its blow lands on somebody at `p`, or 99. */
+  threat(p: THREE.Vector3) { return this.committed && this.move !== 'e_cast' && this.pos.distanceTo(p) < 4.6 ? this.strikeAt - this.t : 99; }
   private drop() { if (this.token) { this.token = false; this.g.tokens--; } }
   takeHit(h: Hit) {
     if (!this.alive || this.st === 'enter') return; const g = this.g, marked = this.markT > 0 && h.kind === 'spell' && h.el !== 'talisman'; const dmg = h.dmg * (marked ? 1.4 : 1) * (this.stunT > 0 ? 1.15 : 1); this.hp -= dmg; this.flareT = HIT.flare; this.h.flash(h.el === 'flame' ? PAL.ember : PAL.white, h.quiet ? 0.35 : h.kind === 'counter' ? 0.16 : 0.75, 8); W.copy(this.pos).setY(1.15 * this.height * 0.55);

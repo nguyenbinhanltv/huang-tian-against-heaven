@@ -89,7 +89,7 @@ export const makeCharUniforms = (rim: THREE.ColorRepresentation, k: number, tint
   const c = new THREE.Color(rim); return { uFlash: { value: new THREE.Vector4(1, 1, 1, 0) }, uDissolve: { value: 0 }, uForm: { value: 0 }, uRim: { value: new THREE.Vector4(c.r, c.g, c.b, k) }, uTint: { value: new THREE.Color(tint) } };
 };
 /** Characters: rim light, hit flash and ash dissolve, with cloth weave detail in object space. */
-export function patchCharacter(mat: THREE.MeshStandardMaterial, shared: Shared, u: CharUniforms) {
+export function patchCharacter(mat: THREE.MeshStandardMaterial, shared: Shared, u: CharUniforms, outline = false) {
   const glow = mat.name === 'glow';
   mat.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, shared, u); injectVaryings(s);
@@ -106,8 +106,8 @@ export function patchCharacter(mat: THREE.MeshStandardMaterial, shared: Shared, 
         float fr=pow(1.-saturate(dot(normalize(normal),normalize(vViewPosition))),2.6); outgoingLight+=uRim.rgb*uRim.a*fr*(.45+.55*saturate(vHtN.y+.45));
         float ed=smoothstep(.10,.0,dn-uDissolve*1.15+.05)*step(.001,uDissolve); outgoingLight+=vec3(2.6,.55,.18)*ed*2.;
         outgoingLight=mix(outgoingLight,mix(vec3(.045,.004,.006),vec3(.47,.046,.036),smoothstep(.42,.60,fs))+vec3(.75,.24,.19)*fr*smoothstep(.45,.7,fs),uForm*.94);
-        outgoingLight=mix(outgoingLight,uFlash.rgb*2.2,uFlash.a);
+        ${outline ? '{ float g=pow(1.-saturate(dot(normalize(normal),normalize(vViewPosition))),1.5); outgoingLight=mix(outgoingLight,uFlash.rgb*(.16+.5*dn)+outgoingLight*vec3(1.1,.3,.3)+uFlash.rgb*2.8*smoothstep(.35,.95,g),uFlash.a); }' : 'outgoingLight=mix(outgoingLight,uFlash.rgb*2.2,uFlash.a);'}
         #include <opaque_fragment>`);
   };
-  mat.customProgramCacheKey = () => 'char-' + (glow ? 'g' : mat.name === 'cloth' ? 'c' : 'b');
+  mat.customProgramCacheKey = () => (outline ? 'beast-' : 'char-') + (glow ? 'g' : mat.name === 'cloth' ? 'c' : 'b');
 }

@@ -18,13 +18,13 @@ export class Humanoid {
   private actions = new Map<string, THREE.AnimationAction>(); private cur: THREE.AnimationAction | null = null; private chains: Chain[] = []; private lastYaw = 0; private yawRate = 0; private flashDecay = 9; private own: { dispose(): void }[] = []; private t = Math.random() * 9;
   private tipN: THREE.Object3D | null = null; private baseN: THREE.Object3D | null = null;
 
-  constructor(private kit: Kit, model: string, weapon: string | null, shared: Shared, res: Disposer, o: { scale: number; rim: string; rimK: number; trail: string; trailK?: number; tint?: string }) {
+  constructor(private kit: Kit, model: string, weapon: string | null, shared: Shared, res: Disposer, o: { scale: number; rim: string; rimK: number; trail: string; trailK?: number; tint?: string; /** Blows light it up from inside, brightest at its outline, instead of whitening it. */ outline?: boolean }) {
     this.model = cloneSkinned(kit.gltf[model]!.scene); this.model.scale.setScalar(o.scale); this.root.add(this.model); this.uniforms = makeCharUniforms(o.rim, o.rimK, o.tint);
     let skel: THREE.Skeleton | null = null; const mats = new Map<THREE.Material, THREE.Material>();
     this.model.traverse((n) => {
       this.bones.set(n.name, n); const m = n as THREE.SkinnedMesh; if (!m.isSkinnedMesh) return;
       if (!skel) skel = m.skeleton; else if (m.skeleton !== skel) { const s = m.skeleton; m.bind(skel, m.bindMatrix); if (s !== skel) s.dispose(); }
-      const src = m.material as THREE.MeshStandardMaterial; let mt = mats.get(src) as THREE.MeshStandardMaterial | undefined; if (!mt) { mt = src.clone(); patchCharacter(mt, shared, this.uniforms); mats.set(src, mt); this.own.push(mt); }
+      const src = m.material as THREE.MeshStandardMaterial; let mt = mats.get(src) as THREE.MeshStandardMaterial | undefined; if (!mt) { mt = src.clone(); patchCharacter(mt, shared, this.uniforms, o.outline); mats.set(src, mt); this.own.push(mt); }
       m.material = mt; m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; this.meshes.push(m);
     });
     if (skel) this.own.push(skel); this.mixer = new THREE.AnimationMixer(this.model); this.root.updateMatrixWorld(true);
@@ -77,7 +77,7 @@ export class Humanoid {
   private leanOf(n: string) { const b = this.bones.get(n)!; v1.set(0, 1, 0).applyQuaternion(b.getWorldQuaternion(q1)).applyQuaternion(qi); return Math.atan2(v1.z, v1.y); }
   private thigh(s: string) { this.bones.get('thigh_' + s)!.getWorldPosition(v1); this.bones.get('shin_' + s)!.getWorldPosition(v2); v2.sub(v1).applyQuaternion(qi); return Math.atan2(-v2.z, -v2.y); }
   private cloth(dt: number) {
-    if (dt <= 0) return; this.root.getWorldQuaternion(qi).invert(); const c = Math.cos(-this.root.rotation.y), s = Math.sin(-this.root.rotation.y), vf = this.vel.z * c - this.vel.x * s, vs = this.vel.x * c + this.vel.z * s;
+    if (dt <= 0 || !this.chains.length) return; this.root.getWorldQuaternion(qi).invert(); const c = Math.cos(-this.root.rotation.y), s = Math.sin(-this.root.rotation.y), vf = this.vel.z * c - this.vel.x * s, vs = this.vel.x * c + this.vel.z * s;
     const lean = { chest: this.leanOf('chest'), hips: this.leanOf('hips'), head: this.leanOf('head') }, tl = this.thigh('L'), tr = this.thigh('R'), gust = Math.sin(this.t * 2.1) * 0.5 + Math.sin(this.t * 3.7 + 1) * 0.3;
     for (const ch of this.chains) {
       let p = clamp(vf * 0.085, -0.35, 1.35) + (0.05 + 0.04 * gust) * this.wind, r = clamp(-vs * 0.06 - this.yawRate * 0.05, -0.7, 0.7) + 0.025 * gust * this.wind, lo = -9, hi = 9; const L = lean[ch.lean];

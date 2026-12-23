@@ -4,6 +4,7 @@ export const CAMERA = {
   field: { dist: 13.4, pitch: 48, lift: 0.9, lead: 0.35 }, // [ref] player about 17% of frame height, resting near 60% down
   elite: { dist: 12.0, pitch: 41, lift: 0.9, lead: 0.6 },
   dell: { dist: 13.6, pitch: 38, lift: 0.7, lead: 0.4 }, // [ref 179 to 184 s] the seal reads as an ellipse 0.65 as tall as it is wide
+  ledge: { dist: 13.8, pitch: 44, lift: 0.9, lead: 0.5 }, // [ref 130.9 s] the ring at the hero's feet is 0.72 as tall as it is wide
   tribulation: { dist: 20.5, pitch: 28.5, lift: 0.7, lead: 4.8 }, // [ref] far crags, the rim and the cloud sea all in frame
   rite: { dist: 16.3, pitch: 34, lift: 0.5, lead: 0 }, // [ref 186 s] breakthrough between the petrified stumps
   riteWide: { dist: 21.5, pitch: 34, lift: 1.7, lead: 0 }, // [ref 188.3 s] the slow pull back
@@ -103,7 +104,14 @@ export const ENEMY = {
   caster: { model: 'soldier', weapon: 'jian', scale: 0.98, hp: 80, speed: 2.6, dmg: 34, qi: 12, reach: 11, posture: 1 },
   captain: { model: 'captain', weapon: 'glaive', scale: 1.16, hp: 680, speed: 3.4, dmg: 62, qi: 46, reach: 3.5, posture: 2 },
 } as const;
-export type EnemyKind = keyof typeof ENEMY;
+export type SoldierKind = keyof typeof ENEMY;
+export type EnemyKind = SoldierKind | 'beast';
+
+/** [ref 134.4 to 136.5 s] The scaled beast: `length` nose to rump, `sweep` the tails' crescent with the wind-up before it, `burst` the fan of thorns it dies in. Its bar is cut in `segments`. */
+export const BEAST = {
+  scale: 0.74, hp: 4600, dmg: 62, qi: 90, speed: 2.7, radius: 0.95, height: 1.45, length: 3.1, segments: 12, posture: 3.4, stagger: 3.2, open: 1.45, flinch: 190, burst: 4.1,
+  sweep: { wind: 0.6, reach: 5.45, inner: 2.45, arc: 4.71, hold: 0.3, tear: 0.3 }, slam: { reach: 2.9, arc: 1.9 }, roll: { wind: 0.62, speed: 14.5, time: 0.95, width: 1.05, steer: 0.55 },
+};
 
 export const BOSS = { hp: 5600, dmg: 58, scale: 1.24, speed: 4.4, posture: 4, stagger: 3.6, phase2: 0.55 };
 /** [ref 105.05 to 105.4 s] `lead` from the fan of light to contact; the step in between crosses any distance. `stand` is where he stops short of the hero. */
@@ -115,6 +123,6 @@ export const SPIRES = { wind: 1.0, radius: 6.5, count: 14, height: 6.4, dmg: 1.0
  *  `lane` is the half width that hurts; the line is fixed when the light breaks. `far`, `high`, `side` place him against the hero. */
 export const TIDE = { rise: 2.45, gather: 0.95, hold: 0.8, flash: 0.24, after: 1.3, cuts: 2, again: 0.3, lane: 1.9, dmg: 1.35, far: 15, high: 9.6, side: 12.5 };
 
-export type Stage = 'field' | 'dell' | 'peak' | 'altar' | 'boss';
-export const ARENA = { radius: 23.5, peakRadius: 13, dellRadius: 14.5, altarRadius: 2.6, bossRadius: 30 };
-export const stageRadius = (s: Stage) => (s === 'boss' ? ARENA.bossRadius : s === 'peak' ? ARENA.peakRadius : s === 'dell' ? ARENA.dellRadius : s === 'altar' ? ARENA.altarRadius : ARENA.radius);
+export type Stage = 'field' | 'dell' | 'ledge' | 'peak' | 'altar' | 'boss';
+export const ARENA = { radius: 23.5, peakRadius: 13, dellRadius: 14.5, ledgeRadius: 12.5, altarRadius: 2.6, bossRadius: 30 };
+export const stageRadius = (s: Stage) => (s === 'boss' ? ARENA.bossRadius : s === 'peak' ? ARENA.peakRadius : s === 'dell' ? ARENA.dellRadius : s === 'ledge' ? ARENA.ledgeRadius : s === 'altar' ? ARENA.altarRadius : ARENA.radius);

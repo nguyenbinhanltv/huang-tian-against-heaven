@@ -24,7 +24,7 @@ export class Director {
   private steps: Step[] = []; private i = 0; private picked = false; inTrial = false; private scale = 1; private t = 0; private trialDone = false; private then: (() => void) | null = null; private early = false;
   constructor(private g: Game) {}
   begin(cycle: number) {
-    this.scale = 1 + (cycle - 1) * 0.6; this.g.maxTokens = Math.min(4, 1 + cycle); this.inTrial = false; this.then = null; this.early = false; const w = WAVES.map((x) => this.wave(x)), start = this.g.player.realm; this.steps = cycle === 1 ? [w[0]!, this.draft(), this.descend(), w[1]!, this.trial(1), this.draft(true), w[2]!, this.trial(2), this.draft(true), w[3]!, this.draft(), this.duel()] : [this.descend(true), w[1]!, this.draft(), w[2]!, this.trial(start + 1), this.draft(true), w[3]!, this.draft(), this.duel()]; this.i = 0; this.t = 0; this.steps[0]!.enter();
+    this.scale = 1 + (cycle - 1) * 0.6; this.g.maxTokens = Math.min(4, 1 + cycle); this.inTrial = false; this.then = null; this.early = false; const w = WAVES.map((x) => this.wave(x)), start = this.g.player.realm; this.steps = cycle === 1 ? [w[0]!, this.draft(), this.descend(), w[1]!, this.trial(1), this.draft(true), w[2]!, this.trial(2), this.draft(true), w[3]!, this.draft(), this.hunt(), this.duel()] : [this.descend(true), w[1]!, this.draft(), w[2]!, this.trial(start + 1), this.draft(true), w[3]!, this.draft(), this.hunt(), this.duel()]; this.i = 0; this.t = 0; this.steps[0]!.enter();
   }
   /** Jump straight to a step kind for scripted scenes. */
   hold() { this.steps = [{ enter() {}, update: () => false }]; this.i = 0; this.inTrial = false; }
@@ -33,8 +33,10 @@ export class Director {
   offer(then: () => void) { const g = this.g, cards = draft(rng, g.cardsTaken); if (!cards.length) { then(); return; } this.then = then; g.input.clear(); g.hud.hush(); ui.set({ phase: 'draft', cards }); }
   /** Turn down the slips on offer for three others. */
   redraw() { ui.set({ cards: draft(rng, this.g.cardsTaken, ui.get().cards) }); }
+  /** A breakthrough can be forced in the middle of a wave, but not where the way back is cut off. */
+  get mayBreak() { const g = this.g; return g.player.ascendant && !this.inTrial && g.inFight && (g.stage === 'field' || g.stage === 'dell'); }
   update(dt: number) {
-    const s = this.steps[this.i]; if (!s) return; this.t += dt; const g = this.g; if (g.cache.near && g.input.take('break')) g.cache.collect(); else if (g.player.state !== 'take' && g.input.take('break') && g.player.ascendant && !this.inTrial && g.inFight && (g.stage === 'field' || g.stage === 'dell')) this.trialBegin(); if (this.inTrial && !this.trialDone) return; if (this.inTrial && this.trialDone) { this.inTrial = false; }
+    const s = this.steps[this.i]; if (!s) return; this.t += dt; const g = this.g; if (g.cache.near && g.input.take('break')) g.cache.collect(); else if (g.player.state !== 'take' && g.input.take('break') && this.mayBreak) this.trialBegin(); if (this.inTrial && !this.trialDone) return; if (this.inTrial && this.trialDone) { this.inTrial = false; }
     if (s.update(dt)) { this.i++; this.t = 0; this.steps[this.i]?.enter(); }
   }
   /** `more` keeps later fights as tight as they were before the hero carried treasures into them. */
@@ -52,6 +54,14 @@ export class Director {
       else if (st === 1) { if (!told && t > 0.35) { told = true; g.hud.place('洄寰洞天', '谷底　天机禁闭之地', 'The Returning Grotto, where heaven’s secrets are sealed'); } if (t > hint) { hint = t + 9; g.hud.line('踏入法阵', 'Step onto the burning seal.', 4); } if (Math.hypot(g.player.pos.x, g.player.pos.z) < 0.95) { this.unseal(); st = 2; t = 0; } }
       return st === 2 && t > 1.9; } };
   }
+  /** [ref 130.5 to 136.5 s] The broken ledge, and the beast that dens there. */
+  private hunt(): Step {
+    const g = this.g; let st = 0, t = 0; return { at: 'ledge', enter: () => { st = 0; t = 0; g.fadeTo = 1; g.inFight = false; ui.set({ wave: 'Broken ledge' }); }, update: (dt) => {
+      t += dt; if (st === 0 && t > 0.75) { this.lair(); st = 1; t = 0; } else if (st === 1 && t > 1.5) { this.rouse(); st = 2; } else if (st === 2 && !g.foes.some((f) => f.alive)) { st = 3; g.cache.drop(g.foes[0]?.pos ?? g.player.pos, fill(2, g.relics, g.forge.owned)); }
+      const over = st === 3 && !g.foes.length && !g.fx.souls.length; if (over) g.inFight = false; return over && !g.cache.waiting; } };
+  }
+  lair() { const g = this.g; this.travel('ledge', 2.6, 5.2); g.setMood('ledge', 0); g.rig.setShot('ledge', 2, true); g.hud.place('断崖', '崖边　棘尾鲮之穴', 'The Broken Ledge, where the Thorntail dens'); }
+  rouse() { const g = this.g; g.inFight = true; if (g.mods.prime) g.player.addCharge(99); g.hud.line('它嗅到了你身上的雷', 'It smells the thunder on you.', 3); return g.spawn('beast', 6.4, -3.4, this.scale); }
   /** The seal gives back what it held: some life, and every slot of the chain. */
   unseal() {
     const g = this.g, p = g.player; g.dell.release(); g.fx.release(A.set(0, 0, 0)); g.shock(A, 1.5); g.rig.shake(0.5); g.rig.kick(0.07); g.focusSmear(A.setY(0.8)); g.post.kick(0.5, 0.55); g.post.flash = 0.12; g.slow(0.5, 0.3); g.sound.play('break'); p.iframes = Math.max(p.iframes, 1.2);

@@ -1,5 +1,5 @@
 /** Small synthesised sound set (no audio files). Created on the first user gesture. */
-type Sfx = 'swing' | 'heave' | 'draw' | 'hit' | 'heavy' | 'parry' | 'dash' | 'bolt' | 'cast' | 'blade' | 'fire' | 'hurt' | 'soul' | 'break' | 'wave' | 'ui' | 'forge' | 'quench';
+type Sfx = 'swing' | 'heave' | 'draw' | 'hit' | 'heavy' | 'parry' | 'dash' | 'bolt' | 'cast' | 'blade' | 'fire' | 'hurt' | 'soul' | 'break' | 'wave' | 'ui' | 'forge' | 'quench' | 'growl' | 'roar';
 export class Sound {
   private ctx: AudioContext | null = null; private out!: GainNode; private noise!: AudioBuffer; private lastAt = new Map<Sfx, number>();
   muted = false;
@@ -39,6 +39,8 @@ export class Sound {
       case 'wave': this.hiss(t, 1.8, 160, 700, 0.4, 1, 'lowpass'); break;
       case 'forge': for (const f of [640, 1510, 2330]) this.tone(t, 0.9, f, f * 0.99, 0.2, 'triangle'); this.hiss(t, 0.12, 5200, 900, 0.8, 0.8); this.hiss(t + 0.05, 0.9, 6800, 1600, 0.7, 0.32); this.tone(t, 0.25, 120, 46, 0.7); break;
       case 'quench': this.hiss(t, 1.5, 7200, 700, 0.5, 0.6); for (const f of [523, 784, 1046]) this.tone(t + 0.1, 1.6, f, f, 0.09, 'triangle'); break;
+      case 'growl': this.tone(t, 0.55, 74, 46, 0.5, 'sawtooth'); this.tone(t, 0.5, 79, 52, 0.35, 'sawtooth'); this.hiss(t, 0.5, 300, 160, 1.2, 0.5); break;
+      case 'roar': for (const f of [58, 87, 123]) this.tone(t, 1.3, f * 1.5, f * 0.7, 0.42, 'sawtooth'); this.hiss(t, 1.4, 900, 180, 0.8, 0.9); this.hiss(t + 0.1, 1.1, 2400, 500, 1.6, 0.3); break;
       case 'ui': this.tone(t, 0.12, 660, 880, 0.12, 'triangle'); break;
     }
   }

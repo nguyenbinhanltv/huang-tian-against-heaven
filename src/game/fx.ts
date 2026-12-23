@@ -6,6 +6,7 @@ import { Blood } from './vfx/blood';
 import { Decals } from './vfx/decals';
 import { Ink } from './vfx/ink';
 import { Slashes } from './vfx/slashes';
+import { Thorns } from './vfx/thorns';
 import { Streaks } from './vfx/streaks';
 import { Lightning } from './vfx/lightning';
 import type { Shared } from './world/surface';
@@ -19,10 +20,10 @@ interface Soul { p: THREE.Vector3; v: THREE.Vector3; t: number; val: number }
 
 /** Composite effects built from the pooled primitives. */
 export class Fx {
-  group = new THREE.Group(); parts: Particles; decals: Decals; streaks: Streaks; slashes: Slashes; blood: Blood; ink: Ink; bolts: Lightning; souls: Soul[] = []; wet = false; onRipple: (x: number, z: number, k: number) => void = () => {}; onLight: (k: number) => void = () => {};
+  group = new THREE.Group(); parts: Particles; decals: Decals; streaks: Streaks; slashes: Slashes; blood: Blood; ink: Ink; bolts: Lightning; thorns: Thorns; souls: Soul[] = []; wet = false; onRipple: (x: number, z: number, k: number) => void = () => {}; onLight: (k: number) => void = () => {};
   private lights: { l: THREE.PointLight; k: number; t: number; life: number }[] = [];
   constructor(res: Disposer, shared: Shared) {
-    this.parts = new Particles(res, shared.tNoise.value); this.decals = new Decals(res, shared); this.streaks = new Streaks(res); this.bolts = new Lightning(res); this.slashes = new Slashes(res, shared.tNoise.value); this.blood = new Blood(res, shared.tNoise.value); this.ink = new Ink(res, shared); this.group.add(this.ink.mesh, this.slashes.mesh, this.blood.group, this.parts.mesh, this.decals.mesh, this.streaks.mesh, this.bolts.mesh);
+    this.parts = new Particles(res, shared.tNoise.value); this.decals = new Decals(res, shared); this.streaks = new Streaks(res); this.bolts = new Lightning(res); this.slashes = new Slashes(res, shared.tNoise.value); this.blood = new Blood(res, shared.tNoise.value); this.ink = new Ink(res, shared); this.thorns = new Thorns(res); this.group.add(this.thorns.mesh, this.ink.mesh, this.slashes.mesh, this.blood.group, this.parts.mesh, this.decals.mesh, this.streaks.mesh, this.bolts.mesh);
     for (let i = 0; i < 3; i++) { const l = new THREE.PointLight('#fff', 0, 16, 1.7); this.group.add(l); this.lights.push({ l, k: 0, t: 1, life: 1 }); }
   }
   light(p: THREE.Vector3, c: THREE.Color, k: number, life: number) { const q = this.lights.reduce((a, b) => (a.t / a.life > b.t / b.life ? a : b)); q.l.position.copy(p); q.l.position.y += 1.3; q.l.color.copy(c); q.k = k * 0.2; q.t = 0; q.life = life; }
@@ -92,6 +93,13 @@ export class Fx {
     this.parts.emit({ n: 34, at, speed: [6, 17], size: [0.04, 0.1], life: [0.35, 0.9], color: PAL.ember, color2: PAL.gold, shape: 'spark', stretch: 2.6, drag: 2.4, grav: 5 }); this.parts.emit({ n: 12, at, spread: 0.5, speed: [1, 3], up: 1.4, size: [0.9, 1.7], life: [0.6, 1.2], color: PAL.smoke, shape: 'smoke', add: 0.1, grow: 1.3, drag: 2 });
     this.decals.add('shock', p.x, p.z, r * 1.25, PAL.ember, 0.5); if (!this.wet) this.decals.add('scorch', p.x, p.z, r * 0.8, PAL.ember, 6); this.light(at, PAL.ember, 170, 0.5); this.onRipple(p.x, p.z, 2);
   }
+  /** [ref 136.1 to 136.5 s] Red lightning falls on one spot, throws thin arcs outward, and a fan of burning thorns opens round it. */
+  doom(p: THREE.Vector3, r: number) {
+    const at = A.copy(p).setY(0.6).clone(); this.thorns.burst(at, r); for (const [x, z, w] of [[1.7, -5, 0.30], [-0.6, -4, 0.22], [0.5, -6, 0.13]] as const) this.bolts.strike(new THREE.Vector3(p.x + x, 13, p.z + z), at, PAL.sear, { width: w, life: 0.5, amp: 0.34 });
+    for (let i = 0; i < 7; i++) { const a = Math.PI * (1.02 + 0.16 * i) + rng.range(-0.12, 0.12), l = r * rng.range(0.9, 1.4); this.bolts.strike(at, new THREE.Vector3(p.x + Math.cos(a) * l, rng.range(2, 6.5), p.z + Math.sin(a) * l), PAL.sear, { width: rng.range(0.06, 0.11), life: rng.range(0.3, 0.45), amp: 0.5, branch: 1 }); }
+    this.streaks.glow(at, r * 0.75, PAL.sear, 0.4); this.streaks.star(at, r * 0.36, PAL.gold, 0.09); this.light(at, PAL.sear, 150, 0.7); this.onLight(0.5); if (!this.wet) this.decals.add('scorch', p.x, p.z, r * 0.6, PAL.ember, 6); this.onRipple(p.x, p.z, 2.6);
+    this.parts.emit({ n: 44, at, spread: 0.3, dir: U, cone: 1.4, speed: [6, 20], size: [0.05, 0.12], life: [0.4, 1.1], color: PAL.ember, color2: PAL.gold, shape: 'spark', stretch: 2.6, drag: 2.2, grav: 6 }); this.parts.emit({ n: 12, at, spread: 0.6, speed: [1, 3], up: 1.4, size: [0.9, 1.8], life: [0.6, 1.3], color: PAL.smoke, shape: 'smoke', add: 0.1, grow: 1.3, drag: 2 });
+  }
   /** [ref 181.1 to 182 s] The seal breaks: a white ball ringed with torn petals, pale spirits flung to the rim and a skirt of dust. The column itself belongs to the seal. */
   release(p: THREE.Vector3) {
     const at = p.clone().setY(0.8); this.streaks.glow(at, 1.9, PAL.paleGold, 0.4); this.streaks.star(at, 1.5, PAL.goldSoft, 0.3); this.streaks.petals(at, 1.75, PAL.paleGold, 0.5); this.light(at, PAL.white, 210, 0.6);
@@ -107,6 +115,6 @@ export class Fx {
       s.p.addScaledVector(s.v, dt); this.parts.emit({ n: 1, at: s.p, speed: [0, 0.2], size: [0.09, 0.15], life: [0.18, 0.34], color: PAL.wisp, color2: PAL.violet, shape: 'dot' });
     }
   }
-  update(dt: number) { this.parts.update(dt); this.decals.update(dt); this.streaks.update(dt); this.slashes.update(dt); this.blood.update(dt); this.ink.update(dt); this.bolts.update(dt); for (const q of this.lights) { q.t += dt; q.l.intensity = q.t < q.life ? q.k * Math.pow(1 - q.t / q.life, 1.6) : 0; } }
-  clear() { this.parts.clear(); this.decals.clear(); this.streaks.clear(); this.slashes.clear(); this.blood.clear(); this.ink.clear(); this.bolts.clear(); this.souls = []; for (const l of this.lights) l.t = l.life; }
+  update(dt: number) { this.parts.update(dt); this.decals.update(dt); this.streaks.update(dt); this.slashes.update(dt); this.blood.update(dt); this.ink.update(dt); this.bolts.update(dt); this.thorns.update(dt); for (const q of this.lights) { q.t += dt; q.l.intensity = q.t < q.life ? q.k * Math.pow(1 - q.t / q.life, 1.6) : 0; } }
+  clear() { this.parts.clear(); this.decals.clear(); this.streaks.clear(); this.slashes.clear(); this.blood.clear(); this.ink.clear(); this.bolts.clear(); this.thorns.clear(); this.souls = []; for (const l of this.lights) l.t = l.life; }
 }
