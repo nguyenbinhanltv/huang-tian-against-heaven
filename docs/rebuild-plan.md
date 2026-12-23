@@ -1,6 +1,6 @@
 # Kế hoạch dựng lại nhân vật
 
-Viết ngày 24/12/2026, đo trên commit `2c9c98a`. Đang ở chặng 0: mới khảo sát, chưa vẽ, chưa dựng, chưa tốn credit.
+Viết ngày 24/12/2026, đo trên commit `2c9c98a`. Chặng 0 xong, kế hoạch được duyệt ngày 24/12/2026. Chưa vẽ, chưa dựng, chưa tốn credit.
 
 Nhân vật chính được dựng lại bằng [AAA Studio](https://github.com/nguyenbinhanltv/aaa-studio), theo cách đang làm với lãng khách của Hồn Kiếm. Luật chơi giữ nguyên, chỉ thay phần nhìn thấy.
 
