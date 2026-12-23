@@ -70,6 +70,8 @@ def smooth(e0, e1, x):
 class Builder:
     """Collects geometry with per-vertex colour and bone weights, then emits one mesh object."""
 
+    uv = None  # optional: one (u, v) in 0..1 per vertex
+
     def __init__(self):
         self.v, self.c, self.w, self.f, self.fm, self.mats = [], [], [], [], [], []
 
@@ -257,6 +259,9 @@ class Builder:
         attr = me.color_attributes.new('Color', 'FLOAT_COLOR', 'POINT')
         attr.data.foreach_set('color', [x for c in self.c for x in (max(0, min(1, c[0])), max(0, min(1, c[1])), max(0, min(1, c[2])), 1.0)])
         me.color_attributes.active_color = attr
+        if self.uv:  # two numbers per vertex for the game's shaders; glTF flips v, so flip it here to cancel out
+            ix = [0] * len(me.loops); me.loops.foreach_get('vertex_index', ix)
+            me.uv_layers.new(name='data').data.foreach_set('uv', [x for i in ix for x in (self.uv[i][0], 1 - self.uv[i][1])])
         bm = bmesh.new(); bm.from_mesh(me)
         lim = math.radians(sharp)
         for e in bm.edges:
@@ -297,12 +302,12 @@ def empty(name, loc=(0, 0, 0), rot=(0, 0, 0), parent=None):
     return e
 
 
-def export(name, meta=None, anims=False):
+def export(name, meta=None, anims=False, uv=False):
     d = out_dir(); os.makedirs(d, exist_ok=True)
     path = os.path.join(d, name + '.glb')
     bpy.ops.export_scene.gltf(
         filepath=path, export_format='GLB', export_yup=True, export_apply=not anims,
-        export_vertex_color='ACTIVE', export_all_vertex_colors=False, export_texcoords=False, export_animations=anims,
+        export_vertex_color='ACTIVE', export_all_vertex_colors=False, export_texcoords=uv, export_animations=anims,
         export_animation_mode='NLA_TRACKS', export_force_sampling=True, export_skins=anims, export_morph=False,
         export_def_bones=False, export_leaf_bone=False, export_cameras=False, export_lights=False, export_image_format='NONE')
     with open(os.path.join(d, name + '.meta.json'), 'w') as fh:

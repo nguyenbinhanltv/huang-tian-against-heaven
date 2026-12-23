@@ -40,9 +40,9 @@ export function injectVaryings(s: Shader) {
 }
 
 /** Weathered stone, rock, bark and bronze for the diorama. */
-export function patchDiorama(mat: THREE.MeshStandardMaterial, shared: Shared, kind: 'summit' | 'altar' | 'crag' | 'stone' | 'rock' | 'wood' | 'leaf' | 'metal' | 'glow') {
+export function patchDiorama(mat: THREE.MeshStandardMaterial, shared: Shared, kind: 'summit' | 'altar' | 'vale' | 'bark' | 'crag' | 'stone' | 'rock' | 'wood' | 'leaf' | 'metal' | 'glow') {
   mat.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, shared); injectVaryings(s);
+    Object.assign(s.uniforms, shared); injectVaryings(s); if (kind === 'altar') { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vHtU;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvHtU=uv;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vHtU;'); }
     if (kind === 'glow') { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', `totalEmissiveRadiance *= .35+.9*smoothstep(.3,.75,texture2D(tNoise,vHtW.xz*.05+uTime*.02).r);`); return; }
     const body = {
       // Cobbled crown on the flat, bedded rock on the cliff below it.
@@ -52,9 +52,11 @@ export function patchDiorama(mat: THREE.MeshStandardMaterial, shared: Shared, ki
         vec3 soil=mix(vec3(.020,.018,.022),vec3(.082,.060,.048),c.a*.7+b.a*.3), top=mix(soil,st,smoothstep(.16,.6,hs)); float moss=smoothstep(.50,.72,a.a*.5+b.r*.5); top=mix(top,mix(vec3(.060,.062,.040),vec3(.105,.068,.045),c.r)*(.5+c.a),moss*.6);
         vec4 ta=htTri(vHtW*vec3(1.,1.8,1.),N,.10), tb=htTri(vHtW*vec3(1.,1.5,1.),N,.42); vec3 cl=diffuseColor.rgb*mix(.45,1.7,ta.r*.5+tb.a*.5)*mix(1.,.4,smoothstep(.62,.85,ta.g));
         diffuseColor.rgb=mix(cl,top*(.55+1.5*diffuseColor.g),flt); htH=mix(ta.r*1.6+tb.a*.7+ta.g*.9,hs*.9+c.a*.28+b.r*.3,flt);`,
-      // Eroded beds: lines wander with height on the steep parts and die out on the flats.
-      altar: `vec4 a=htTri(vHtW,N,.11), b=htTri(vHtW,N,.47), c=htTri(vHtW,N,1.6); float y=vHtW.y+(a.r-.5)*.55+(b.r-.5)*.07, vein=smoothstep(.30,.02,abs(fract(y*5.+a.b)-.5))*smoothstep(.12,.5,b.a*.4+a.a*.6), bed=texture2D(tNoise,vec2(y*.42,a.a*.03+.3)).r, fine=.5+.5*sin(y*31.+a.b*6.), flt=smoothstep(.88,.985,N.y), cr=smoothstep(.64,.86,b.g);
-        diffuseColor.rgb*=mix(.68,1.34,b.a*.5+c.a*.5)*mix(mix(.62,1.4,bed)*mix(.86,1.08,fine),1.,flt*.85)*mix(1.,.45,cr*.8)*mix(1.,.30,vein*(1.-flt)); htH=bed*.8*(1.-flt*.75)+fine*.22*(1.-flt)-vein*.7*(1.-flt)+b.r*.8+b.a*.4-cr*.6;`,
+      // Eroded beds. vHtU.x counts them from the top down: each opens with an undercut and ends in a worn lip. vHtU.y is 0 on soil and on the flat plates.
+      altar: `vec4 a=htTri(vHtW,N,.11), b=htTri(vHtW,N,.47), c=htTri(vHtW,N,1.7); float B=vHtU.x*128.+(b.r-.5)*.30+(c.r-.5)*.10, w=fwidth(B), id=floor(B), f=B-id, h1=fract(sin(id*12.99)*4375.85), h2=fract(sin(id*78.23)*2473.5), st=vHtU.y*(1.-smoothstep(.45,1.1,w));
+        float ed=smoothstep(0.,w*2.4,f)*smoothstep(0.,w*2.4,1.-f), cut=mix(mix(.22,.70,h1),1.16,smoothstep(.05,mix(.34,.85,h2),f))+.28*smoothstep(.70,.96,f), sub=abs(fract(B*3.+h1*5.+a.b*1.5)-.5); cut*=1.-.38*smoothstep(.15+w*3.,0.,sub)*smoothstep(.35,.62,b.a)*(1.-smoothstep(.10,.24,w)); float bed=mix(.62,cut,ed);
+        float pit=smoothstep(.34,.27,c.r*.6+b.a*.4)*(1.-vHtU.y)*smoothstep(-.6,.8,vHtW.z), cr=smoothstep(.70,.90,b.g)*(1.-.6*st);
+        diffuseColor.rgb*=mix(.66,1.36,b.a*.45+c.a*.55)*mix(1.,bed,st)*mix(vec3(1.),mix(vec3(1.10,.96,.90),vec3(.86,.94,1.02),h2),st*.8)*(1.-.5*cr)*(1.-.28*pit); htH=st*smoothstep(0.,.45,f)*smoothstep(1.,.80,f)*.85+b.r*.55+c.r*.22-cr*.5-pit*.35;`,
       stone: `vec4 a=htTri(vHtW,N,.23), b=htTri(vHtW,N,.9); float cr=smoothstep(.70,.90,a.g*.75+b.g*.25);
         diffuseColor.rgb*=mix(.55,1.25,a.r)*(.72+.5*b.a); diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.30,.29,.34),cr);
         float moss=smoothstep(.52,.72,a.r*.6+b.r*.4)*smoothstep(.2,.9,N.y); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.085,.08,.125),moss*.7); htH=b.a*.5+a.r*.5-cr*.9;`,
@@ -63,12 +65,16 @@ export function patchDiorama(mat: THREE.MeshStandardMaterial, shared: Shared, ki
       // Big weathered faces: broad streaks and seams, no small-scale scaling that would read as bark from afar.
       crag: `vec4 a=htTri(vHtW*vec3(1.,.55,1.),N,.055), b=htTri(vHtW*vec3(1.,1.6,1.),N,.19), c=htTri(vHtW,N,.7); float cr=max(smoothstep(.70,.92,a.g*.6+b.g*.4),smoothstep(.62,.9,htTri(vHtW*vec3(1.,.22,1.),N,.34).g)*.75);
         diffuseColor.rgb*=1.75*mix(.55,1.45,a.r*.6+b.r*.4)*(.78+.4*c.a)*mix(1.,.42,cr); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.155,.15,.165)*(.6+.8*b.a),smoothstep(.5,.95,N.y)*.7); htP=(a.rga-.5)*1.0+(b.arg-.5)*.95+(c.gra-.5)*.5;`,
+      // Far valley: weathered rock grown over with pale lichen, and white scars that run through it.
+      vale: `vec4 a=htTri(vHtW*vec3(1.,.5,1.),N,.050), b=htTri(vHtW*vec3(1.,1.3,1.),N,.17), c=htTri(vHtW,N,.55); float cr=smoothstep(.55,.85,a.g*.5+b.g*.5), li=smoothstep(.52,.70,b.a*.55+a.a*.45)*smoothstep(.40,.72,c.g), sc=smoothstep(.86,.97,htTri(vHtW,N,.031).g)*smoothstep(.35,.6,b.r);
+        diffuseColor.rgb*=1.5*mix(.45,1.6,a.r*.5+b.r*.5)*(.7+.6*c.a)*mix(1.,.38,cr); diffuseColor.rgb+=vec3(.40,.38,.62)*(li*.75+sc*.9); htP=(a.rga-.5)*1.1+(b.arg-.5)*1.1+(c.gra-.5)*.6;`,
       wood: `vec4 b=htTri(vHtW*vec3(3.,.6,3.),N,.7); diffuseColor.rgb*=.45+1.1*b.g; htP=(b.gra-.5)*vec3(1.,.3,1.);`,
+      bark: `vec4 a=htTri(vHtW*vec3(4.2,.42,4.2),N,.42), b=htTri(vHtW*vec3(7.,.8,7.),N,.6); float rib=smoothstep(.30,.72,a.g*.55+b.r*.45); diffuseColor.rgb*=mix(1.55,.28,rib)*(.7+.6*b.a); htP=(b.gra-.5)*vec3(1.3,.15,1.3)+(a.gra-.5)*vec3(1.2,.1,1.2);`,
       leaf: `diffuseColor.rgb*=.8+.5*texture2D(tNoise,vHtW.xz*.6).a;`,
       metal: `vec4 b=htTri(vHtW,N,.8); diffuseColor.rgb*=.5+.9*b.r; htH=b.a*.3;`,
     }[kind];
     s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>\nfloat htH=0.; vec3 htP=vec3(0.); { vec3 N=normalize(vHtN); ${body} float up=smoothstep(-.1,.7,N.y); diffuseColor.rgb*=mix(1.,htGobo(vHtW.xz+vHtW.y*.4),.35+.65*up); }`)
-      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n ${kind === 'crag' || kind === 'wood' ? 'normal=normalize(normal+(viewMatrix*vec4(htP,0.)).xyz)' : `normal=htBump(normal,htH,${{ rock: '.22', summit: '.16', altar: '.075' }[kind as string] ?? '.05'})`};`);
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n ${kind === 'crag' || kind === 'vale' || kind === 'wood' || kind === 'bark' ? 'normal=normalize(normal+(viewMatrix*vec4(htP,0.)).xyz)' : `normal=htBump(normal,htH,${{ rock: '.22', summit: '.16', altar: '.075' }[kind as string] ?? '.05'})`};`);
   };
   mat.customProgramCacheKey = () => 'dio-' + kind;
   if (kind === 'leaf') mat.side = THREE.DoubleSide;

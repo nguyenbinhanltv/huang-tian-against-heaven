@@ -51,7 +51,7 @@ async function finish(j) {
     const n = ch.getTargetNode()?.getName() ?? '', path = ch.getTargetPath();
     if (PROCEDURAL.test(n) || path === 'scale' || (path === 'translation' && n !== 'hips')) { const s = ch.getSampler(); ch.dispose(); s?.dispose(); }
   }
-  await doc.transform(dedup(), resample(), prune({ keepLeaves: true, keepAttributes: true }), quantize({ quantizePosition: 14, quantizeNormal: 10, quantizeColor: 8, quantizeWeight: 8 }));
+  await doc.transform(dedup(), resample(), prune({ keepLeaves: true, keepAttributes: true }), quantize({ quantizePosition: 14, quantizeNormal: 10, quantizeColor: 8, quantizeTexcoord: 16, quantizeWeight: 8 }));
   const file = join(OUT, j.id + '.glb');
   await io.write(file, doc);
   const meta = JSON.parse(readFileSync(join(CACHE, j.id + '.meta.json'), 'utf8'));
@@ -72,5 +72,5 @@ await Promise.all(Array.from({ length: Math.min(4, Math.max(1, cpus().length - 2
 }));
 if (failed) process.exit(1);
 const assets = Object.fromEntries(JOBS.map((j) => [j.id, entries[j.id] ?? prev[j.id]]).filter(([, v]) => v));
-writeFileSync(join(OUT, 'manifest.json'), JSON.stringify({ version: 1, generator: 'scripts/build-assets.mjs', assets }, null, 1));
+writeFileSync(join(OUT, 'manifest.json'), JSON.stringify({ version: 1, generator: 'scripts/build-assets.mjs', assets }, null, 1).replace(/\[[-\d.,\s]+\]/g, (m) => m.replace(/\s+/g, '')) + '\n'); // rows of numbers stay on one line
 console.log(`manifest.json written, ${Object.keys(assets).length} assets, ${((Date.now() - t0) / 1000).toFixed(1)} s`);
