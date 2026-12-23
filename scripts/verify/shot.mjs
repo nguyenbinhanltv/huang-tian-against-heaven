@@ -10,6 +10,7 @@ const run = async (s) => {
   try {
     await ready(page); await page.waitForTimeout(s === 'menu' ? 1500 : 250);
     if (+extra) await page.evaluate((n) => window.__HT__.game.step(n), +extra);
+    if (['parley', 'dare'].includes(s)) await page.waitForTimeout(1900); // the words are still being written
     await page.screenshot({ path: `${out}/${s}.png` });
     const i = await page.evaluate(() => window.__HT__.game.snapshot());
     console.log(s.padEnd(13), `${Date.now() - t} ms`, `calls ${i.calls} tris ${i.triangles} prog ${i.programs} state ${i.state} boss ${i.bossState}`);

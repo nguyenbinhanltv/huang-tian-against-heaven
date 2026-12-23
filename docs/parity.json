@@ -1,5 +1,5 @@
 {
-  "when": "2026-12-23T16:50:58.587Z",
+  "when": "2026-12-23T17:25:27.698Z",
   "measurements": [
     {
       "what": "Field: player height, share of frame",
@@ -338,6 +338,90 @@
       "tolerance": 0.003
     },
     {
+      "what": "Parley: ring at the feet, height over width",
+      "target": 0.63,
+      "got": 0.637,
+      "within": true,
+      "tolerance": 0.03
+    },
+    {
+      "what": "Parley: ring at the feet, share of frame width",
+      "target": 0.0807,
+      "got": 0.079,
+      "within": true,
+      "tolerance": 0.005
+    },
+    {
+      "what": "Parley: hero, from top",
+      "target": 0.574,
+      "got": 0.564,
+      "within": true,
+      "tolerance": 0.015
+    },
+    {
+      "what": "Parley: the old man, to the right of the hero",
+      "target": 0.0333,
+      "got": 0.037,
+      "within": true,
+      "tolerance": 0.006
+    },
+    {
+      "what": "Parley: the old man, up from the hero",
+      "target": 0.0852,
+      "got": 0.087,
+      "within": true,
+      "tolerance": 0.01
+    },
+    {
+      "what": "Parley: ink box, left edge",
+      "target": 0.421,
+      "got": 0.421,
+      "within": true,
+      "tolerance": 0.012
+    },
+    {
+      "what": "Parley: ink box, right edge",
+      "target": 0.657,
+      "got": 0.657,
+      "within": true,
+      "tolerance": 0.012
+    },
+    {
+      "what": "Parley: ink box, bottom",
+      "target": 0.3,
+      "got": 0.3,
+      "within": true,
+      "tolerance": 0.01
+    },
+    {
+      "what": "Parley: answers, left edge",
+      "target": 0.2885,
+      "got": 0.289,
+      "within": true,
+      "tolerance": 0.012
+    },
+    {
+      "what": "Parley: answers, right edge",
+      "target": 0.698,
+      "got": 0.698,
+      "within": true,
+      "tolerance": 0.012
+    },
+    {
+      "what": "Parley: first answer, from top",
+      "target": 0.527,
+      "got": 0.527,
+      "within": true,
+      "tolerance": 0.025
+    },
+    {
+      "what": "Parley: spacing of the answers",
+      "target": 0.05599999999999994,
+      "got": 0.056,
+      "within": true,
+      "tolerance": 0.005
+    },
+    {
       "what": "Weapon table: left edge of the slab",
       "target": 0.069,
       "got": 0.077,
@@ -583,7 +667,7 @@
         ]
       },
       "game": {
-        "luma": 0.299,
+        "luma": 0.298,
         "sat": 0.235,
         "rgb": [
           83,
@@ -610,7 +694,7 @@
         "rgb": [
           90,
           87,
-          86
+          85
         ]
       }
     },
@@ -628,7 +712,7 @@
       },
       "game": {
         "luma": 0.24,
-        "sat": 0.271,
+        "sat": 0.27,
         "rgb": [
           62,
           60,
@@ -653,7 +737,7 @@
         "sat": 0.054,
         "rgb": [
           166,
-          161,
+          162,
           157
         ]
       }
@@ -671,11 +755,11 @@
         ]
       },
       "game": {
-        "luma": 0.444,
-        "sat": 0.172,
+        "luma": 0.443,
+        "sat": 0.173,
         "rgb": [
-          123,
-          110,
+          122,
+          109,
           121
         ]
       }
@@ -693,8 +777,8 @@
         ]
       },
       "game": {
-        "luma": 0.521,
-        "sat": 0.21,
+        "luma": 0.522,
+        "sat": 0.209,
         "rgb": [
           146,
           131,
@@ -719,7 +803,7 @@
         "sat": 0.223,
         "rgb": [
           96,
-          85,
+          86,
           102
         ]
       }
@@ -804,7 +888,7 @@
       },
       "game": {
         "luma": 0.376,
-        "sat": 0.21,
+        "sat": 0.208,
         "rgb": [
           107,
           92,
@@ -847,12 +931,12 @@
         ]
       },
       "game": {
-        "luma": 0.483,
+        "luma": 0.484,
         "sat": 0.221,
         "rgb": [
           129,
           123,
-          107
+          108
         ]
       }
     },
@@ -874,7 +958,7 @@
         "rgb": [
           49,
           45,
-          48
+          47
         ]
       }
     },
@@ -914,11 +998,55 @@
       },
       "game": {
         "luma": 0.261,
-        "sat": 0.328,
+        "sat": 0.329,
         "rgb": [
           93,
           60,
           57
+        ]
+      }
+    },
+    {
+      "trailer": "court-greeting",
+      "scene": "parley",
+      "ref": {
+        "luma": 0.318,
+        "sat": 0.175,
+        "rgb": [
+          79,
+          81,
+          92
+        ]
+      },
+      "game": {
+        "luma": 0.306,
+        "sat": 0.173,
+        "rgb": [
+          78,
+          77,
+          89
+        ]
+      }
+    },
+    {
+      "trailer": "court-choice",
+      "scene": "dare",
+      "ref": {
+        "luma": 0.149,
+        "sat": 0.188,
+        "rgb": [
+          37,
+          38,
+          43
+        ]
+      },
+      "game": {
+        "luma": 0.109,
+        "sat": 0.221,
+        "rgb": [
+          27,
+          27,
+          34
         ]
       }
     },

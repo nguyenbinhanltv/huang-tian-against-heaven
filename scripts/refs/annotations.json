@@ -452,6 +452,30 @@
           "count of crystals dropping"
         ],
         "use": "opening a point"
+      },
+      {
+        "id": "court-greeting",
+        "t": 205.6,
+        "beat": "parley",
+        "camera": "high 3/4, still, about 38 deg",
+        "lighting": "cold and nearly grey, mist lit from the far bank",
+        "vfx": [
+          "black brush box over the old man, words written one by one",
+          "blue ring at the hero's feet",
+          "specks drifting over the water"
+        ],
+        "use": "cloud court, box and framing"
+      },
+      {
+        "id": "court-choice",
+        "t": 207.7,
+        "beat": "parley",
+        "camera": "same",
+        "lighting": "the same, darkened to a third",
+        "vfx": [
+          "one long brush bar, red ink marbled through its right half"
+        ],
+        "use": "hostile answer"
       }
     ],
     "measurements": {
@@ -592,6 +616,28 @@
         "barSegments": 12,
         "barPitch": 0.00865,
         "emblemGap": 0.0323
+      },
+      "parley": {
+        "ringRatio": 0.63,
+        "ringWidth": 0.0807,
+        "heroFeetY": 0.574,
+        "hostRight": 0.0333,
+        "hostUp": 0.0852,
+        "boxLeft": 0.421,
+        "boxRight": 0.657,
+        "boxBottom": 0.3,
+        "barLeft": 0.2885,
+        "barRight": 0.698,
+        "barY": [
+          0.527,
+          0.583
+        ],
+        "charsPerSecond": 45,
+        "inkRgb": [
+          35,
+          34,
+          44
+        ]
       }
     }
   },

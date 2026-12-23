@@ -156,6 +156,28 @@
           "barSegments": 12,
           "barPitch": 0.00865,
           "emblemGap": 0.0323
+        },
+        "parley": {
+          "ringRatio": 0.63,
+          "ringWidth": 0.0807,
+          "heroFeetY": 0.574,
+          "hostRight": 0.0333,
+          "hostUp": 0.0852,
+          "boxLeft": 0.421,
+          "boxRight": 0.657,
+          "boxBottom": 0.3,
+          "barLeft": 0.2885,
+          "barRight": 0.698,
+          "barY": [
+            0.527,
+            0.583
+          ],
+          "charsPerSecond": 45,
+          "inkRgb": [
+            35,
+            34,
+            44
+          ]
         }
       },
       "sceneCuts": [
@@ -1744,6 +1766,92 @@
               {
                 "hex": "#474a63",
                 "share": 0.04
+              }
+            ]
+          }
+        },
+        {
+          "id": "court-greeting",
+          "t": 205.6,
+          "beat": "parley",
+          "camera": "high 3/4, still, about 38 deg",
+          "lighting": "cold and nearly grey, mist lit from the far bank",
+          "vfx": [
+            "black brush box over the old man, words written one by one",
+            "blue ring at the hero's feet",
+            "specks drifting over the water"
+          ],
+          "use": "cloud court, box and framing",
+          "timecode": "03:25.60",
+          "frame": "refs/huang-tian/X-ExsgwHKQ8/frames/court-greeting.jpg",
+          "palette": {
+            "meanLuma": 0.328,
+            "colors": [
+              {
+                "hex": "#5c5d6a",
+                "share": 0.23
+              },
+              {
+                "hex": "#454552",
+                "share": 0.19
+              },
+              {
+                "hex": "#2e303d",
+                "share": 0.18
+              },
+              {
+                "hex": "#727482",
+                "share": 0.16
+              },
+              {
+                "hex": "#1d1d27",
+                "share": 0.14
+              },
+              {
+                "hex": "#a5aab7",
+                "share": 0.1
+              }
+            ]
+          }
+        },
+        {
+          "id": "court-choice",
+          "t": 207.7,
+          "beat": "parley",
+          "camera": "same",
+          "lighting": "the same, darkened to a third",
+          "vfx": [
+            "one long brush bar, red ink marbled through its right half"
+          ],
+          "use": "hostile answer",
+          "timecode": "03:27.70",
+          "frame": "refs/huang-tian/X-ExsgwHKQ8/frames/court-choice.jpg",
+          "palette": {
+            "meanLuma": 0.145,
+            "colors": [
+              {
+                "hex": "#0c0d11",
+                "share": 0.19
+              },
+              {
+                "hex": "#1f1e23",
+                "share": 0.18
+              },
+              {
+                "hex": "#16161b",
+                "share": 0.17
+              },
+              {
+                "hex": "#383840",
+                "share": 0.17
+              },
+              {
+                "hex": "#2b2b31",
+                "share": 0.16
+              },
+              {
+                "hex": "#44444d",
+                "share": 0.12
               }
             ]
           }
