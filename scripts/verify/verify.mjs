@@ -57,7 +57,7 @@ const parts = {
     const lit = () => p.evaluate(() => [...document.querySelectorAll('.book button')].findIndex((e) => e.classList.contains('lit'))); await p.waitForTimeout(700); await p.keyboard.press('ArrowRight'); await p.waitForTimeout(80); check('input', 'arrow moves along the slips', (await lit()) === 1); const slip = p.locator('.book button').nth(2); await slip.hover(); await p.waitForTimeout(80); check('input', 'pointing at a slip reads it', (await lit()) === 2);
     await slip.click(); check('input', 'click takes the slip', await until(() => window.__took && window.__HT__.ui.get().phase === 'run' && window.__HT__.ui.get().taken.length === 1)); check('input', 'the gain is noted, then clears', (await until(() => document.querySelectorAll('.notes li').length === 1)) && (await until(() => !document.querySelector('.notes li') && !document.querySelector('.draft'), 9000))); clean('input', s); await s.ctx.close();
   },
-  // Phones and tablets: one life by thumbs alone on each, a slow machine, a lost graphics card. `screens` measures every screen at five sizes; --share splits them.
+  // Phones and tablets: one life by thumbs alone on each, a slow machine, a lost graphics card. `screens` measures every screen at seven sizes; --share splits them.
   async touch() { const o = { browser, at, check, shots }; await Promise.all([thumbs(o), thumbs({ ...o, w: 1180, h: 820 }), hardship(o)]); },
   async screens() { const [share, of] = (arg('share') ?? '1/1').split('/').map(Number); await layouts({ browser, at, check, shots, sizes: SIZES.filter((_, i) => i % of === share - 1), part: 'screens' }); },
   async journey() { await journey({ browser, at, check, shots }); },

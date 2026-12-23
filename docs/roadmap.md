@@ -7,8 +7,12 @@ Cần gạt, nút bấm, bố cục cho màn hình nhỏ, tự chọn đồ ho�
 Còn lại cho phần này:
 
 - **Đo trên máy thật.** Chưa có số khung hình và thời gian vào game trên điện thoại, tablet thật; mới thử trên Chromium và WebKit của Playwright. Lần mở đầu có thể lâu hơn vì trình duyệt phải biên dịch shader.
-- **Tải lần đầu nhẹ hơn.** Tài nguyên khoảng 27 MB, một phần đã tải sau menu. Hướng làm: tải khu đầu tiên trước, các khu sau tải ngầm.
+- **Tải lần đầu nhẹ hơn.** Lần mở đầu tải về khoảng 15 MB (đo trên domain, đã nén). Hướng làm: tải khu đầu tiên trước, các khu sau tải ngầm.
 - **Quái dưới ngón tay phải.** Quái ở góc dưới phải có thể bị nút che; cân nhắc lệch khung hình sang trái khi có quái ở đó.
+
+## Vòng kế tiếp: đa ngôn ngữ
+
+Tiếng Việt, tiếng Trung và tiếng Anh tách hẳn nhau: mỗi lúc màn hình chỉ có một thứ tiếng, không còn chữ Trung kèm chữ Anh như hiện nay. Hiện có khoảng 400 chỗ viết chữ Trung trực tiếp trong mã, nằm rải ở 23 tệp.
 
 ## Sau đó: các phần còn thiếu so với trailer
 

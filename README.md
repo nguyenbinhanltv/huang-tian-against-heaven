@@ -28,7 +28,7 @@ Hold it sideways. The left thumb moves: the stick appears wherever it lands, and
 
 The buttons show up at the first touch and go away at the first key or mouse click. Turning the screen upright or leaving for another app pauses the fight.
 
-Graphics can be set in the menu and the pause screen. On Auto a touch device starts at medium, and any machine that cannot keep up first draws fewer pixels, then drops a level. Grass keeps its thickness until the next load.
+Graphics can be set in the menu and the pause screen. On Auto a touch device starts at medium, and any machine that cannot keep up first draws fewer pixels, then drops a level. A phone that saves power gives the page 30 frames a second whatever it draws; the game notices and keeps its sharp picture. Grass keeps its thickness until the next load.
 
 To play without the browser's bars, add the page to the home screen (iPhone: Share, then Add to Home Screen), or press Full screen in the pause menu where the browser allows it.
 
@@ -56,7 +56,7 @@ URL options: `?touch=1` or `?touch=0` shows or hides the touch buttons, `?q=high
 | `pnpm refs:ingest <video.mp4>` | Extracts keyframes and contact sheets to `refs/` and writes `docs/reference-manifest.json`. With no file it only refreshes the notes from `scripts/refs/annotations.json` |
 | `pnpm assets:build` | Runs the Blender scripts and writes `public/assets/*.glb`, six rendered interface pictures, three relief maps and three pictures of the meridian well (`*.webp`) and `manifest.json`. `--force` rebuilds, `--only hero,boss` limits |
 | `pnpm typecheck`, `pnpm build` | Type check; type check and bundle to `dist/` |
-| `pnpm verify` | Tests `dist/` in headless Chromium: staged scenes, real input, multi-touch, every screen at five phone and tablet sizes, a whole climb by touch, full bot runs, leaks, React idleness, frame rate. Writes `artifacts/`. `--only screens --engine webkit` repeats the screens in Safari's engine (`npx playwright install webkit` first) |
+| `pnpm verify` | Tests `dist/` in headless Chromium: staged scenes, real input, multi-touch, every screen at seven phone and tablet sizes, a whole climb by touch, full bot runs, leaks, React idleness, frame rate. Writes `artifacts/`. `--only screens --engine webkit` repeats the screens in Safari's engine (`npx playwright install webkit` first) |
 | `node scripts/icons.mjs` | Draws the home-screen icons again |
 | `node scripts/verify/parity.mjs` | Measures framing, cadence and palette against the trailer; writes `docs/parity.json` (needs `pnpm dev`) |
 | `pnpm deploy` | See below. Use `pnpm run deploy`, because pnpm has its own `deploy` command |

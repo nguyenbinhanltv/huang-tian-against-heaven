@@ -1,15 +1,16 @@
-// The game in the hand: real multi-touch, every screen at five sizes, and what a phone does to a page.
+// The game in the hand: real multi-touch, every screen at seven sizes, and what a phone does to a page.
 import { join } from 'node:path';
 import { ready } from './browser.mjs';
 
-export const SIZES = [[667, 375], [844, 390], [915, 412], [1024, 768], [1180, 820]];
+/** The first two are an iPhone SE and a 13 mini with Safari's bar still on the glass. */
+export const SIZES = [[667, 331], [812, 325], [667, 375], [844, 390], [915, 412], [1024, 768], [1180, 820]];
 const SCREENS = ['', 'stance', 'boss', 'inheritance', 'loot', 'armoury', 'parley', 'meridians', '+paused', '+victory'], phone = (w, h) => Math.min(w, h) < 600;
 
 /** A page on a machine with fingers and no mouse. Long phones get the notch of an iPhone. */
 async function hold(browser, url, w, h, dpr = 2) {
   const kind = browser.browserType().name(), ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dpr, hasTouch: true, ...(kind === 'firefox' ? {} : { isMobile: true }) }), page = await ctx.newPage(), problems = [];
   page.on('console', (m) => { if (m.type() === 'error') problems.push('console: ' + m.text()); }); page.on('pageerror', (e) => problems.push('page: ' + e.message));
-  const cdp = kind === 'chromium' ? await ctx.newCDPSession(page) : null, shape = async (w, h) => { await page.setViewportSize({ width: w, height: h }); if (cdp) await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: w / h > 2 ? { top: 0, bottom: 21, left: 47, right: 47 } : { top: 24, bottom: 20, left: 0, right: 0 } }); }; await shape(w, h);
+  const cdp = kind === 'chromium' ? await ctx.newCDPSession(page) : null, shape = async (w, h) => { await page.setViewportSize({ width: w, height: h }); if (cdp) await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: w > 700 && w / h > 2 ? { top: 0, bottom: 21, left: 59, right: 59 } : { top: 24, bottom: 20, left: 0, right: 0 } }); }; await shape(w, h);
   await page.goto(url, { waitUntil: 'load' }); await ready(page);
   // Fingers by name, each with its own place on the glass.
   const down = new Map(); let n = 0; const send = (type, f) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: [{ x: f.x, y: f.y, id: f.id }] }); // only the finger that did something
@@ -79,7 +80,14 @@ export async function thumbs({ browser, at, check: tell, shots, w = 844, h = 390
 /** What only happens on phones: a slow machine, and a graphics card taken away. */
 export async function hardship({ browser, at, check }) {
   const s = await hold(browser, at('scene=stance'), 844, 390), { get, until, page } = s, luma = () => get(() => { const g = window.__HT__.game, c = document.querySelector('canvas'), o = new OffscreenCanvas(64, 36), x = o.getContext('2d'); g.step(2); x.drawImage(c, 0, 0, 64, 36); const d = x.getImageData(0, 0, 64, 36).data, r = []; for (let i = 0; i < d.length; i += 4) r.push((d[i] + d[i + 1] + d[i + 2]) / 3); return r; });
-  const fall = await get(() => { const g = window.__HT__.game, out = [[window.__HT__.ui.get().level, g.renderer.getPixelRatio()]]; g.time = 10; for (let i = 0; i < 900; i++) { g.avg = 40; g.adapt(1 / 25); } out.push([window.__HT__.ui.get().level, g.renderer.getPixelRatio()]); return out; }); check('touch', 'a machine that cannot keep up is asked for less, step by step', fall[0][0] === 'medium' && fall[1][0] === 'low' && fall[1][1] < fall[0][1] && fall[1][1] > 1, fall.map((f) => `${f[0]} ${f[1].toFixed(2)}`).join(' to '));
+  // A minute of frames handed out by hand. `need` is how long one takes to draw, in ms, with so many million pixels; the screen only shows it on its next beat.
+  const paced = (kind) => get((kind) => {
+    const { game: g, ui } = window.__HT__, raf = window.requestAnimationFrame, need = { saving: () => 1, dense: (m) => 4 + m * 20, weak: (m) => 26 + m * 10 }[kind], beat = 16.7; cancelAnimationFrame(g.raf); window.requestAnimationFrame = () => 0; let drawn = 0, t = (g.last = g.last + 1e5); g.render = () => { drawn++; }; g.manual = false; g.time = 10; g.avg = beat; g.held = false; g.asked = -60; g.grade('medium', true); const from = g.dpr;
+    for (let end = t + 60000; t < end; ) { const was = drawn, ms = need((g.dpr ** 2 * g.w * g.h) / 1e6); t += kind === 'saving' ? beat * 2 : beat; g.frame(t); if (kind !== 'saving' && drawn > was) t += Math.max(0, Math.ceil(ms / beat) - 1) * beat; }
+    const out = { level: ui.get().level, from, to: g.dpr, fps: g.fps }; if (kind === 'saving') { for (let i = 0; i < 240; i++) g.frame((t += beat)); out.free = !g.held; } delete g.render; g.manual = true; g.grade('medium', true); window.requestAnimationFrame = raf; g.raf = raf(g.frame); return out;
+  }, kind), told = (r) => `${r.level}, ${r.from.toFixed(2)} to ${r.to.toFixed(2)}, ${r.fps.toFixed(0)} fps`;
+  const saving = await paced('saving'), dense = await paced('dense'), weak = await paced('weak');
+  check('touch', 'a phone held to 30 frames to save power keeps its sharp picture', saving.level === 'medium' && saving.to === saving.from && saving.free, told(saving)); check('touch', 'one with too many pixels draws fewer until it runs smoothly', dense.level === 'medium' && dense.to < dense.from && dense.fps > 55, told(dense)); check('touch', 'and one that cannot keep up at all drops a level', weak.level === 'low', told(weak));
   const mean = (a, b) => a.reduce((t, v, i) => t + Math.abs(v - b[i]), 0) / a.length, before = await luma(), a = await luma(); await get(() => { const e = window.__HT__.game.renderer.getContext().getExtension('WEBGL_lose_context'); window.__lose = e; e.loseContext(); }); check('touch', 'losing the graphics card is noticed', await until(() => window.__HT__.ui.get().lost)); await page.waitForTimeout(300); await get(() => window.__lose.restoreContext()); check('touch', 'and it comes back', await until(() => !window.__HT__.ui.get().lost, 15000)); const b = await luma(), off = mean(a, b), sway = mean(before, a); check('touch', 'with the same picture', off < sway * 1.7 + 1, `mean difference ${off.toFixed(1)} of 255, and ${sway.toFixed(1)} between two frames before it`);
   const man = await get(async () => { const r = await fetch(document.querySelector('link[rel=manifest]').href), m = await r.json(), icons = await Promise.all(m.icons.map(async (i) => { const q = await fetch(new URL(i.src, r.url)); return q.ok && q.headers.get('content-type') === 'image/png'; })); return { type: r.headers.get('content-type'), ...m, icons, apple: (await fetch(document.querySelector('link[rel=apple-touch-icon]').href)).ok }; }); check('touch', 'it can be put on the home screen', man.display === 'fullscreen' && man.orientation === 'landscape' && man.icons.every(Boolean) && man.apple && /manifest\+json/.test(man.type), man.type); await s.ctx.close();
 }
