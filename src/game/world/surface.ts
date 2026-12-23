@@ -90,7 +90,7 @@ export const makeCharUniforms = (rim: THREE.ColorRepresentation, k: number, tint
 };
 /** Characters: rim light, hit flash and ash dissolve, with cloth weave detail in object space. */
 export function patchCharacter(mat: THREE.MeshStandardMaterial, shared: Shared, u: CharUniforms, outline = false) {
-  const glow = mat.name === 'glow';
+  const glow = mat.name === 'glow', worn = !!mat.map; // a painted picture carries its own folds and grime, so the noise goes easy on it
   mat.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, shared, u); injectVaryings(s);
     s.vertexShader = s.vertexShader.replace('varying vec3 vHtN;', 'varying vec3 vHtN; varying vec3 vObj;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvObj=position;');
@@ -98,10 +98,10 @@ export function patchCharacter(mat: THREE.MeshStandardMaterial, shared: Shared, 
       .replace('#include <color_fragment>', `#include <color_fragment>
         float dn=texture2D(tNoise,vObj.xy*.9+vObj.z*.7).r*.7+texture2D(tNoise,vObj.zy*2.3).a*.3; if(dn<uDissolve*1.15-.05) discard;
         float fs=uForm>.0 ? texture2D(tNoise,vec2((vHtW.x+vHtW.z*.8)*1.9,vHtW.y*.22-uTime*.9)).r : 0.; if(uForm>.5&&fs<.37) discard; // brushed streaks when a body turns to blood
-        ${glow ? '' : `vec4 cw=texture2D(tNoise,vObj.xy*1.7+vObj.z); diffuseColor.rgb*=uTint*(.62+.45*cw.r+.35*cw.a);
-        float wv=texture2D(tNoise,vObj.xy*9.+vObj.z*5.).a, inky=1.-smoothstep(.004,.022,dot(vColor.rgb,vec3(.3,.6,.1))); ${mat.name === 'cloth' ? 'diffuseColor.rgb*=1.+(wv-.5)*.36*(1.-inky);' : ''}`}`)
+        ${glow ? '' : `vec4 cw=texture2D(tNoise,vObj.xy*1.7+vObj.z); ${worn ? `diffuseColor.rgb*=uTint*(.80+.24*cw.r+.18*cw.a); if(!gl_FrontFacing&&vMapUv.x<.4063&&vMapUv.y>.375) diffuseColor.rgb=uTint*vec3(.030,.024,.088)*(.45+4.*dot(diffuseColor.rgb,vec3(.3,.6,.1))); // the coat and its sleeves are lined in indigo` : 'diffuseColor.rgb*=uTint*(.62+.45*cw.r+.35*cw.a);'}
+        float wv=texture2D(tNoise,vObj.xy*9.+vObj.z*5.).a, inky=1.-${worn ? 'smoothstep(.010,.034,dot(sampledDiffuseColor.rgb' : 'smoothstep(.004,.022,dot(vColor.rgb'},vec3(.3,.6,.1))); ${mat.name === 'cloth' ? 'diffuseColor.rgb*=1.+(wv-.5)*.36*(1.-inky);' : ''}`}`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-        ${glow ? '' : 'roughnessFactor=mix(roughnessFactor,.38,inky*.9);'} // near-black hair is wet and catches the light`)
+        ${glow ? '' : `roughnessFactor=mix(roughnessFactor,${worn ? '.5' : '.38'},inky*.9);`} // near-black hair is wet and catches the light`)
       .replace('#include <opaque_fragment>', `
         float fr=pow(1.-saturate(dot(normalize(normal),normalize(vViewPosition))),2.6); outgoingLight+=uRim.rgb*uRim.a*fr*(.45+.55*saturate(vHtN.y+.45));
         float ed=smoothstep(.10,.0,dn-uDissolve*1.15+.05)*step(.001,uDissolve); outgoingLight+=vec3(2.6,.55,.18)*ed*2.;
@@ -109,5 +109,5 @@ export function patchCharacter(mat: THREE.MeshStandardMaterial, shared: Shared, 
         ${outline ? '{ float g=pow(1.-saturate(dot(normalize(normal),normalize(vViewPosition))),1.5); outgoingLight=mix(outgoingLight,uFlash.rgb*(.16+.5*dn)+outgoingLight*vec3(1.1,.3,.3)+uFlash.rgb*2.8*smoothstep(.35,.95,g),uFlash.a); }' : 'outgoingLight=mix(outgoingLight,uFlash.rgb*2.2,uFlash.a);'}
         #include <opaque_fragment>`);
   };
-  mat.customProgramCacheKey = () => (outline ? 'beast-' : 'char-') + (glow ? 'g' : mat.name === 'cloth' ? 'c' : 'b');
+  mat.customProgramCacheKey = () => (outline ? 'beast-' : 'char-') + (glow ? 'g' : mat.name === 'cloth' ? 'c' : 'b') + (worn ? 'w' : '');
 }

@@ -151,5 +151,4 @@ for s, k in (('L', 1), ('R', -1)):
 getattr(costume, KIND)()
 b.ao(samples=18, dist=.22, strength=.85)
 ob = b.build(KIND, 42, arm=arm)
-clips = R.bake_actions(arm) if KIND == 'hero' else {}
-export(KIND, dict(kind='character', tris=b.tris, sockets=[x[0] for x in R.bone_table() if x[0].startswith('socket_')], clothChains=['cape_a', 'cape_b', 'cape_c', 'skirt_f', 'skirt_k', 'skirt_l', 'skirt_r', 'hair', 'sleeve'], clips=clips, clipSource='hero'), anims=True)
+export(KIND, dict(kind='character', tris=b.tris, sockets=[x[0] for x in R.bone_table() if x[0].startswith('socket_')], clothChains=['cape_a', 'cape_b', 'cape_c', 'skirt_f', 'skirt_k', 'skirt_l', 'skirt_r', 'hair', 'sleeve']), anims=True)

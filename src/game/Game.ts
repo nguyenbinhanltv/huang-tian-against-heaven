@@ -63,7 +63,7 @@ export class Game {
   async init() {
     const r = (this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: false, powerPreference: 'high-performance', stencil: false }));
     this.measure(); this.cap = this.dpr = sharpness(this.opt.quality, this.w, this.h); ui.set({ level: this.opt.quality }); r.setPixelRatio(this.dpr); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.NoToneMapping; r.info.autoReset = false; r.setSize(this.w, this.h, false);
-    this.kit = await loadKit(this.res, (p) => { if (!this.dead) ui.set({ progress: p * 0.8 }); }); if (this.dead) return;
+    this.kit = await loadKit(this.res, this.opt.quality, (p) => { if (!this.dead) ui.set({ progress: p * 0.8 }); }); if (this.dead) return;
     const noise = this.res.add(makeNoiseTexture()); this.shared = makeShared(noise); const trees = plantTrees(this.kit.colliders), mask = this.res.add(makeMaskTexture(this.kit.colliders));
     this.scene.fog = new THREE.FogExp2('#777', 0.014); this.rig = new CameraRig(this.w / this.h, this.canvas); this.scene.add(this.hemi, this.sun, this.sun.target);
     const s = this.sun.shadow; this.sun.castShadow = true; s.mapSize.setScalar(SHADOW[this.opt.quality]); s.camera.near = 1; s.camera.far = 90; s.bias = -0.0006; s.normalBias = 0.035; s.radius = 2.5;

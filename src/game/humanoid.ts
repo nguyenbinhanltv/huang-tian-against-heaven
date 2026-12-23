@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import type { Kit } from './assets';
+import type { Kit, Moves } from './assets';
 import { clamp, damp, wrapAngle, type Disposer } from './util';
 import { makeCharUniforms, patchCharacter, type CharUniforms, type Shared } from './world/surface';
 import { Trail } from './vfx/trail';
@@ -18,8 +18,9 @@ export class Humanoid {
   private actions = new Map<string, THREE.AnimationAction>(); private cur: THREE.AnimationAction | null = null; private chains: Chain[] = []; private lastYaw = 0; private yawRate = 0; private flashDecay = 9; private own: { dispose(): void }[] = []; private t = Math.random() * 9;
   private tipN: THREE.Object3D | null = null; private baseN: THREE.Object3D | null = null;
 
-  constructor(private kit: Kit, model: string, weapon: string | null, shared: Shared, res: Disposer, o: { scale: number; rim: string; rimK: number; trail: string; trailK?: number; tint?: string; /** Blows light it up from inside, brightest at its outline, instead of whitening it. */ outline?: boolean }) {
-    this.model = cloneSkinned(kit.gltf[model]!.scene); this.model.scale.setScalar(o.scale); this.root.add(this.model); this.uniforms = makeCharUniforms(o.rim, o.rimK, o.tint);
+  private moves: Moves;
+  constructor(kit: Kit, model: string, weapon: string | null, shared: Shared, res: Disposer, o: { scale: number; rim: string; rimK: number; trail: string; trailK?: number; tint?: string; /** Blows light it up from inside, brightest at its outline, instead of whitening it. */ outline?: boolean }) {
+    this.moves = model === 'hero' ? kit.moves.hero : kit.moves.foes; this.model = cloneSkinned(kit.gltf[model]!.scene); this.model.scale.setScalar(o.scale); this.root.add(this.model); this.uniforms = makeCharUniforms(o.rim, o.rimK, o.tint);
     let skel: THREE.Skeleton | null = null; const mats = new Map<THREE.Material, THREE.Material>();
     this.model.traverse((n) => {
       this.bones.set(n.name, n); const m = n as THREE.SkinnedMesh; if (!m.isSkinnedMesh) return;
@@ -53,7 +54,7 @@ export class Humanoid {
   private metals = new Map<THREE.Material, THREE.Material>();
   private metal(src: THREE.MeshStandardMaterial, shared: Shared) { let mt = this.metals.get(src); if (!mt) { const c = src.clone(); c.name = /^(rune|ember|coal)$/.test(src.name) ? 'glow' : src.name; patchCharacter(c, shared, this.uniforms); this.metals.set(src, (mt = c)); this.own.push(c); } return mt; }
   play(name: string, o: PlayOpts = {}) {
-    const clip = this.kit.clips.get(name); if (!clip) return; const loop = o.loop ?? false; if (loop && this.clip === name && this.cur) { this.cur.timeScale = o.speed ?? 1; return; }
+    const clip = this.moves.clips.get(name); if (!clip) return; const loop = o.loop ?? false; if (loop && this.clip === name && this.cur) { this.cur.timeScale = o.speed ?? 1; return; }
     let a = this.actions.get(name); if (!a) { a = this.mixer.clipAction(clip); this.actions.set(name, a); }
     const prev = this.cur; a.reset(); a.setLoop(loop ? THREE.LoopRepeat : THREE.LoopOnce, Infinity); a.clampWhenFinished = true; a.timeScale = o.speed ?? 1; a.time = o.at ?? 0; a.setEffectiveWeight(1); a.play();
     if (prev && prev !== a) { const f = o.fade ?? 0.08; if (f > 0) prev.crossFadeTo(a, f, false); else prev.stop(); } this.cur = a; this.clip = name;
@@ -65,8 +66,8 @@ export class Humanoid {
   /** Change the speed of the clip that is playing, to hold a wind-up and then let it go. */
   pace(speed: number) { if (this.cur) this.cur.timeScale = speed; }
   /** Seconds from the start of a clip to its strike frame at the given playback speed. */
-  hitTime(name: string, speed = 1) { const c = this.kit.clipInfo[name]; return c ? (c.hit ?? c.duration * 0.5) / speed : 0.2; }
-  duration(name: string, speed = 1) { return (this.kit.clipInfo[name]?.duration ?? 0.5) / speed; }
+  hitTime(name: string, speed = 1) { const c = this.moves.info[name]; return c ? (c.hit ?? c.duration * 0.5) / speed : 0.2; }
+  duration(name: string, speed = 1) { return (this.moves.info[name]?.duration ?? 0.5) / speed; }
   flash(c: THREE.Color, k = 1, decay = 9) { this.uniforms.uFlash.value.set(c.r, c.g, c.b, k); this.flashDecay = decay; }
   socket(name: string, out: THREE.Vector3) { return this.bones.get('socket_' + name)!.getWorldPosition(out); }
 
