@@ -1,5 +1,5 @@
 {
-  "when": "2026-12-23T11:50:59.281Z",
+  "when": "2026-12-23T12:05:35.350Z",
   "measurements": [
     {
       "what": "Field: player height, share of frame",
@@ -86,6 +86,48 @@
       "tolerance": 0.04
     },
     {
+      "what": "Slips: left edge of the book",
+      "target": 0.125,
+      "got": 0.126,
+      "within": true,
+      "tolerance": 0.01
+    },
+    {
+      "what": "Slips: right edge of the book",
+      "target": 0.405,
+      "got": 0.405,
+      "within": true,
+      "tolerance": 0.01
+    },
+    {
+      "what": "Slips: height of the book",
+      "target": 0.436,
+      "got": 0.437,
+      "within": true,
+      "tolerance": 0.015
+    },
+    {
+      "what": "Slips: centre of the panel",
+      "target": 0.506,
+      "got": 0.506,
+      "within": true,
+      "tolerance": 0.012
+    },
+    {
+      "what": "Slips: width of the panel",
+      "target": 0.176,
+      "got": 0.168,
+      "within": true,
+      "tolerance": 0.015
+    },
+    {
+      "what": "Slips in the book",
+      "target": 12,
+      "got": 12,
+      "within": true,
+      "tolerance": 0
+    },
+    {
       "what": "Blade glint to contact, seconds",
       "target": 0.3,
       "got": 0.304,
@@ -115,7 +157,7 @@
       },
       "game": {
         "luma": 0.298,
-        "sat": 0.235,
+        "sat": 0.236,
         "rgb": [
           83,
           73,

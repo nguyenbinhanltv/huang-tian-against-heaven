@@ -22,7 +22,7 @@ pnpm dev            # http://127.0.0.1:5173
 
 A run is four waves of heavenly soldiers with an upgrade draft between them, two lightning tribulations that raise your realm, then the duel with Cheng Ying on the flooded plain. Winning starts a harder cycle.
 
-URL options: `?ref=1` compares trailer frames with the matching staged scene (dev server only), `?scene=<name>` stages one moment (`stance combo dash parry chain bladerain tribulation breakthrough reveal boss tidal elite`), `?bot=1` plays by itself, and `?debug=1`, `?q=low`, `?seed=<n>`, `?speed=<n>` do what they say.
+URL options: `?ref=1` compares trailer frames with the matching staged scene (dev server only), `?scene=<name>` stages one moment (`stance combo dash parry chain bladerain tribulation breakthrough reveal boss tidal sunder sever spires elite needles bloodstep inheritance`), `?bot=1` plays by itself, and `?debug=1`, `?q=low`, `?seed=<n>`, `?speed=<n>` do what they say.
 
 ## Commands
 
@@ -30,7 +30,7 @@ URL options: `?ref=1` compares trailer frames with the matching staged scene (de
 | --- | --- |
 | `pnpm setup` | Checks and installs tools; safe to repeat. `bash scripts/setup.sh --check` only reports. Logs to `docs/setup-log.txt` |
 | `pnpm refs:ingest <video.mp4>` | Extracts keyframes and contact sheets to `refs/` and writes `docs/reference-manifest.json`. With no file it only refreshes the notes from `scripts/refs/annotations.json` |
-| `pnpm assets:build` | Runs the Blender scripts and writes `public/assets/*.glb` and `manifest.json`. `--force` rebuilds, `--only hero,boss` limits |
+| `pnpm assets:build` | Runs the Blender scripts and writes `public/assets/*.glb`, two rendered interface pictures (`*.webp`) and `manifest.json`. `--force` rebuilds, `--only hero,boss` limits |
 | `pnpm typecheck`, `pnpm build` | Type check; type check and bundle to `dist/` |
 | `pnpm verify` | Tests `dist/` in headless Chromium: staged scenes, real input, full bot runs, leaks, React idleness, frame rate. Writes `artifacts/` |
 | `node scripts/verify/parity.mjs` | Measures framing, cadence and palette against the trailer; writes `docs/parity.json` (needs `pnpm dev`) |

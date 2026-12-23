@@ -17,7 +17,7 @@ import { Sound } from './audio';
 import { Spells } from './spells';
 import { ui } from './store';
 import { Tribulation } from './tribulation';
-import { REALMS, stageRadius, type EnemyKind, type Stage } from './tuning';
+import { ELEMENTS, REALMS, stageRadius, type EnemyKind, type Stage } from './tuning';
 import { applyCard, baseMods, type Card, type Mods } from './upgrades';
 import { Disposer, Rng, damp, rng } from './util';
 import { Backdrop } from './world/backdrop';
@@ -67,11 +67,11 @@ export class Game {
     if (k === 'freelook') { const on = !s.freelook; this.rig.freelook(on); ui.set({ freelook: on }); } if (k === 'debug') ui.set({ debug: !s.debug }); if (k === 'mute') { this.sound.setMuted(!s.muted); ui.set({ muted: !s.muted }); }
   }
   resume() { this.input.clear(); ui.set({ phase: 'run' }); }
-  toMenu(show = true) { this.clearRun(); this.setStage('field'); this.setMood('field', 0); this.player.reset(); this.player.place(0, 3.5, Math.PI + 0.35); this.rig.setShot('menu', 2, true); this.rig.snapTo(V.set(-1.5, 0, 3.5)); if (show) ui.set({ phase: 'menu', wave: '' }); }
-  startRun(seed?: number) { this.sound.unlock(); this.clearRun(); rng.seed(seed ?? (performance.now() * 1000) >>> 0); this.mods = baseMods(); this.cardsTaken = []; this.stats = { kills: 0, parries: 0, chains: 0, time: 0 }; this.setStage('field'); this.setMood('field', 0.5); this.player.reset(); this.player.place(0, 5); this.rig.setShot('field', 1.9); ui.set({ phase: 'run', realm: 0, taken: [], cycle: 1 }); this.director.begin(1); }
+  toMenu(show = true) { this.clearRun(); this.setStage('field'); this.setMood('field', 0); this.player.reset(); this.player.place(0, 3.5, Math.PI + 0.35); this.rig.setShot('menu', 2, true); this.rig.snapTo(V.set(-1.5, 0, 3.5)); ui.set(show ? { phase: 'menu', wave: '', notes: [] } : { notes: [] }); }
+  startRun(seed?: number) { this.sound.unlock(); this.clearRun(); rng.seed(seed ?? (performance.now() * 1000) >>> 0); this.mods = baseMods(); this.cardsTaken = []; this.stats = { kills: 0, parries: 0, chains: 0, time: 0 }; this.setStage('field'); this.setMood('field', 0.5); this.player.reset(); this.player.place(0, 5); this.rig.setShot('field', 1.9); ui.set({ phase: 'run', realm: 0, taken: [], notes: [], cycle: 1 }); this.director.begin(1); }
   /** Next cycle keeps the build and scales the host. */
   continueRun() { const c = ui.get().cycle + 1; this.clearRun(); this.setStage('field'); this.setMood('field', 0.5); this.player.hp = this.player.maxHp; this.player.place(0, 5); this.rig.setShot('field', 1.9); ui.set({ phase: 'run', cycle: c }); this.director.begin(c); }
-  pickCard(c: Card) { applyCard(c.id, this.mods); this.cardsTaken.push(c); if (c.id === 'body') this.player.hp = this.player.maxHp; this.sound.play('ui'); this.input.clear(); ui.set({ phase: 'run', taken: [...this.cardsTaken], cards: [] }); this.director.cardPicked(); }
+  pickCard(c: Card) { applyCard(c.id, this.mods); this.cardsTaken.push(c); if (c.id === 'body') this.player.hp = this.player.maxHp; this.sound.play('ui'); this.input.clear(); ui.set({ phase: 'run', taken: [...this.cardsTaken], cards: [] }); ui.note(c.zh, c.en, c.el ? ELEMENTS[c.el].color : undefined); this.director.cardPicked(); }
   clearRun() { for (const f of this.foes) { f.park(); this.pool.push(f); } this.foes = []; this.tokens = 0; this.boss?.park(); this.shots?.clear(); this.spells?.clear(); this.tribulation?.clear(); this.fx?.clear(); if (this.ring) { this.ring.alive = true; this.ring.hold = true; } this.freeze = 0; this.slowT = 0; this.inFight = false; this.focusBoss = false; this.fadeTo = 0; this.letterTo = 0; if (this.post) { this.post.fade = 0; this.post.letter = 0; } this.hud.boss(false); this.input.clear(); this.input.virtual = null; }
   onPlayerDeath() { this.inFight = false; this.spells.after(1.5, () => ui.set({ phase: 'dead', stats: { ...this.stats } })); }
 
@@ -100,8 +100,8 @@ export class Game {
   scene_(name: SceneName) { return stageScene(this, name); }
 
   tick(rdt: number) {
-    const phase = ui.get().phase, running = phase === 'run' || phase === 'dead' || phase === 'menu'; let dt = running ? rdt : 0; if (this.freeze > 0 && running) { this.freeze -= rdt; dt = rdt * 0.015; } else if (this.slowT > 0 && running) { this.slowT -= rdt; dt = rdt * this.slowK; }
-    this.time += dt; this.shared.uTime.value = this.time; if (phase === 'run') { this.stats.time += dt; this.input.tick(rdt); this.updateAim(); this.bot?.update(dt); this.director.update(dt); }
+    const phase = ui.get().phase, running = phase !== 'paused' && phase !== 'loading' && phase !== 'error' && phase !== 'victory'; let dt = running ? rdt : 0; if (this.freeze > 0 && running) { this.freeze -= rdt; dt = rdt * 0.015; } else if (this.slowT > 0 && running) { this.slowT -= rdt; dt = rdt * this.slowK; }
+    this.time += dt; this.shared.uTime.value = this.time; if (phase === 'run') { this.stats.time += dt; this.input.tick(rdt); this.updateAim(); this.bot?.update(dt); this.director.update(dt); } else if (phase === 'draft') this.player.iframes = Math.max(this.player.iframes, 0.3); // the world lives on behind the slips, but nothing may hurt
     this.player.update(dt); for (let i = this.foes.length - 1; i >= 0; i--) { const f = this.foes[i]!; f.update(dt); if (f.st === 'gone') { f.park(); this.foes.splice(i, 1); this.pool.push(f); } } this.boss.update(dt); this.spells.update(dt); this.shots.update(dt); if (dt > 0) this.tribulation.update(dt); this.fx.updateSouls(this.player.pos, dt, (v) => this.player.gain(v)); this.player.ghosts.update(dt);
     const p = this.player.pos; this.ring.x = p.x; this.ring.z = p.z; this.ring.y = this.stage === 'boss' ? 0.16 : 0.13; this.ring.alpha = this.player.state === 'dead' || phase === 'menu' ? 0 : 0.85; this.fx.update(dt);
     let en: THREE.Vector3 | null = null; let k = 0; const ts = this.targets(); if (this.focusBoss) { en = this.boss.pos; k = 1; } else if (ts.length && phase !== 'menu') { W.set(0, 0, 0); let sum = 0; for (const t of ts) { const q = 1 / (2 + t.pos.distanceTo(p)); W.addScaledVector(t.pos, q); sum += q; } en = W.multiplyScalar(1 / sum); k = this.stage === 'boss' ? 0.34 : 0.17; if (en.distanceTo(p) > 14) k *= 14 / en.distanceTo(p); }

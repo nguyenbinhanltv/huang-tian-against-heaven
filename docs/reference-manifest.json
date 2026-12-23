@@ -59,6 +59,14 @@
           "boltsPerSecond": 2.6
         },
         "bossFanSeconds": 0.35,
+        "inheritance": {
+          "bookLeft": 0.125,
+          "bookRight": 0.405,
+          "bookHeight": 0.436,
+          "panelCentre": 0.506,
+          "panelWidth": 0.176,
+          "slips": 12
+        },
         "bossSunderSeconds": 1.99,
         "bloodArtSeconds": 1.31,
         "hitStreakSeconds": 0.2,
@@ -358,6 +366,92 @@
           }
         },
         {
+          "id": "elite-needles",
+          "t": 77.75,
+          "beat": "elite blood art, gathering",
+          "camera": "static high 3/4",
+          "lighting": "warm path against lavender grass",
+          "vfx": [
+            "hundreds of dark needles rush in and redden",
+            "they drape over the captain like a cloak"
+          ],
+          "use": "elite signature move, first 0.6 s",
+          "timecode": "01:17.75",
+          "frame": "refs/huang-tian/X-ExsgwHKQ8/frames/elite-needles.jpg",
+          "palette": {
+            "meanLuma": 0.308,
+            "colors": [
+              {
+                "hex": "#3f292e",
+                "share": 0.21
+              },
+              {
+                "hex": "#3b3852",
+                "share": 0.2
+              },
+              {
+                "hex": "#918592",
+                "share": 0.2
+              },
+              {
+                "hex": "#5d4b56",
+                "share": 0.15
+              },
+              {
+                "hex": "#7d6977",
+                "share": 0.15
+              },
+              {
+                "hex": "#171115",
+                "share": 0.09
+              }
+            ]
+          }
+        },
+        {
+          "id": "elite-bloodstep",
+          "t": 78.25,
+          "beat": "elite blood art, rush",
+          "camera": "static high 3/4",
+          "lighting": "warm path against lavender grass",
+          "vfx": [
+            "body becomes brushed crimson",
+            "ink and blood strokes whip round it"
+          ],
+          "use": "elite signature move, rush and thrust",
+          "timecode": "01:18.25",
+          "frame": "refs/huang-tian/X-ExsgwHKQ8/frames/elite-bloodstep.jpg",
+          "palette": {
+            "meanLuma": 0.334,
+            "colors": [
+              {
+                "hex": "#474057",
+                "share": 0.24
+              },
+              {
+                "hex": "#342d39",
+                "share": 0.21
+              },
+              {
+                "hex": "#857485",
+                "share": 0.17
+              },
+              {
+                "hex": "#9d8e9a",
+                "share": 0.17
+              },
+              {
+                "hex": "#6b555d",
+                "share": 0.13
+              },
+              {
+                "hex": "#161116",
+                "share": 0.07
+              }
+            ]
+          }
+        },
+        {
           "id": "boss-reveal",
           "t": 94,
           "beat": "boss intro",
@@ -444,14 +538,100 @@
           }
         },
         {
+          "id": "boss-sever",
+          "t": 105.3,
+          "beat": "boss glass step",
+          "camera": "static high 3/4",
+          "lighting": "grey sea, hard white glints",
+          "vfx": [
+            "fan of white rays off the blade",
+            "pale glass crescent, then a curtain of ink-grey water"
+          ],
+          "use": "boss signature cut, 0.35 s from the rays to contact",
+          "timecode": "01:45.30",
+          "frame": "refs/huang-tian/X-ExsgwHKQ8/frames/boss-sever.jpg",
+          "palette": {
+            "meanLuma": 0.323,
+            "colors": [
+              {
+                "hex": "#5a5554",
+                "share": 0.29
+              },
+              {
+                "hex": "#777170",
+                "share": 0.23
+              },
+              {
+                "hex": "#3e3a3b",
+                "share": 0.21
+              },
+              {
+                "hex": "#2b282a",
+                "share": 0.19
+              },
+              {
+                "hex": "#a9a2a5",
+                "share": 0.06
+              },
+              {
+                "hex": "#83564f",
+                "share": 0.01
+              }
+            ]
+          }
+        },
+        {
+          "id": "boss-spires",
+          "t": 107.85,
+          "beat": "boss ink spires",
+          "camera": "static high 3/4",
+          "lighting": "grey sea, hard white glints",
+          "vfx": [
+            "pink sparks gather on him, slivers of glass fly in",
+            "the sea stands up in dark ragged towers and hangs for over a second"
+          ],
+          "use": "boss area attack",
+          "timecode": "01:47.85",
+          "frame": "refs/huang-tian/X-ExsgwHKQ8/frames/boss-spires.jpg",
+          "palette": {
+            "meanLuma": 0.449,
+            "colors": [
+              {
+                "hex": "#736c69",
+                "share": 0.3
+              },
+              {
+                "hex": "#807a78",
+                "share": 0.3
+              },
+              {
+                "hex": "#8f8b8a",
+                "share": 0.17
+              },
+              {
+                "hex": "#5e5959",
+                "share": 0.13
+              },
+              {
+                "hex": "#444142",
+                "share": 0.08
+              },
+              {
+                "hex": "#b1aeae",
+                "share": 0.03
+              }
+            ]
+          }
+        },
+        {
           "id": "boss-wave",
           "t": 113,
           "beat": "boss ultimate",
-          "camera": "pulls back and drops until the horizon shows",
+          "camera": "pulls back to about 55 m and drops until the horizon sits under the top edge",
           "lighting": "backlit amber on grey swell",
           "vfx": [
-            "tidal swell",
-            "red charge flares"
+            "mounds of brown water on both sides of the hero, who stands in a bright saddle",
+            "red charge flares round the boss, who floats about 10 m up"
           ],
           "use": "tidal attack camera",
           "timecode": "01:53.00",
@@ -482,6 +662,50 @@
               {
                 "hex": "#d6baa8",
                 "share": 0.07
+              }
+            ]
+          }
+        },
+        {
+          "id": "boss-sunder",
+          "t": 116.3,
+          "beat": "boss ultimate lands",
+          "camera": "same as boss-wave, hard sideways smear for 0.15 s",
+          "lighting": "0.24 s of white, then grey",
+          "vfx": [
+            "red lightning runs into the blade for 0.95 s while the frame drops to 45 percent",
+            "0.8 s held, white flash, then a dark groove across the sea with a comb of leaning spray",
+            "a bank of mist boils up behind the comb"
+          ],
+          "use": "boss ultimate: 1.99 s from the first red bolt to contact",
+          "timecode": "01:56.30",
+          "frame": "refs/huang-tian/X-ExsgwHKQ8/frames/boss-sunder.jpg",
+          "palette": {
+            "meanLuma": 0.49,
+            "colors": [
+              {
+                "hex": "#938c87",
+                "share": 0.33
+              },
+              {
+                "hex": "#87827e",
+                "share": 0.25
+              },
+              {
+                "hex": "#7b7470",
+                "share": 0.21
+              },
+              {
+                "hex": "#685751",
+                "share": 0.09
+              },
+              {
+                "hex": "#3f342f",
+                "share": 0.06
+              },
+              {
+                "hex": "#aca29a",
+                "share": 0.05
               }
             ]
           }
@@ -699,6 +923,50 @@
               {
                 "hex": "#787ca6",
                 "share": 0.09
+              }
+            ]
+          }
+        },
+        {
+          "id": "inheritance",
+          "t": 190.2,
+          "beat": "inheritance",
+          "camera": "same as the breakthrough, dimmed to about 40%",
+          "lighting": "violet storm, dimmed",
+          "vfx": [
+            "bamboo slips unrolling leftward, ink fading in from the right",
+            "black ink panel poured downward behind a blue flame edge",
+            "gains stacking up the right edge in puffs of blue ink"
+          ],
+          "use": "inheritance screen layout and pace",
+          "timecode": "03:10.20",
+          "frame": "refs/huang-tian/X-ExsgwHKQ8/frames/inheritance.jpg",
+          "palette": {
+            "meanLuma": 0.149,
+            "colors": [
+              {
+                "hex": "#3a3d4e",
+                "share": 0.27
+              },
+              {
+                "hex": "#121016",
+                "share": 0.2
+              },
+              {
+                "hex": "#09070b",
+                "share": 0.18
+              },
+              {
+                "hex": "#1d1c25",
+                "share": 0.15
+              },
+              {
+                "hex": "#2c2c35",
+                "share": 0.14
+              },
+              {
+                "hex": "#76756f",
+                "share": 0.05
               }
             ]
           }
