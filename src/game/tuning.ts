@@ -18,13 +18,48 @@ export const PLAYER = {
   speed: 6.6, accel: 16, radius: 0.42,
   dash: { speed: 24, time: 0.2, iframes: 0.27, cooldown: 0.42, ghosts: 6 },
   parry: { window: 0.22, recover: 0.46, hitstop: 0.13, slowmo: 0.24, smear: 0.35 }, // [ref] smear about 0.35 s; poses hold 0.13 s
-  attacks: [
-    { clip: 'atk1', speed: 1.3, dmg: 26, reach: 2.7, arc: 2.2, lunge: 5.5, roll: 0.35, heavy: false },
-    { clip: 'atk2', speed: 1.3, dmg: 28, reach: 2.7, arc: 2.2, lunge: 5.0, roll: -0.5, heavy: false },
-    { clip: 'atk3', speed: 1.35, dmg: 38, reach: 2.9, arc: 1.7, lunge: 6.5, roll: 1.25, heavy: false },
-    { clip: 'atk4', speed: 1.25, dmg: 58, reach: 3.7, arc: 1.2, lunge: 11, roll: 0.15, heavy: true },
-  ],
 } as const;
+
+export type WeaponId = 'jian' | 'cleaver' | 'thorn';
+/** `k` scales the weapon's own damage. `blast` also hurts everything near the point of impact. */
+export interface Attack { clip: string; speed: number; k: number; reach: number; arc: number; lunge: number; roll: number; heavy?: boolean; big?: boolean; blast?: number }
+export interface Weapon {
+  zh: string; en: string; text: string; moves: string; idle: string; run: string; pace: number; trail: string; tint: string; armor: boolean;
+  /** Shown on the weapon table and used as they stand: length in cm, `guard` turns away a share of each blow, `flow` scales the chain charge won per hit. */
+  stat: { dmg: number; length: number; weight: number; guard: number; flow: number; crit: number; critDmg: number };
+  attacks: readonly Attack[];
+}
+/** Damage of a plain hit is `BLOW * stat.dmg * k`. */
+export const BLOW = 16.25, GUARD_SHARE = 400;
+/** [ref 122 to 130 s] The hero trades weapons in the middle of a fight. The first cut after a trade lands harder. */
+export const SWAP = { draw: 0.14, window: 0.8, bonus: 1.35, cooldown: 0.28 };
+export const ARMS: readonly WeaponId[] = ['jian', 'cleaver', 'thorn'];
+export const WEAPONS: Record<WeaponId, Weapon> = { // [ref 163 to 166 s] the same seven numbers, in the same order, as the trailer's weapon table
+  jian: {
+    zh: '玄铁剑', en: 'Black Iron Sword', text: 'Quick and even. It fills spell chains faster than anything else you carry.', moves: 'Two cuts, an overhead, a piercing thrust', idle: 'idle', run: 'run', pace: 1, trail: '#8d84ff', tint: '#7f6bff', armor: false,
+    stat: { dmg: 1.6, length: 131, weight: 96, guard: 20, flow: 1, crit: 0.1, critDmg: 1.5 },
+    attacks: [
+      { clip: 'atk1', speed: 1.3, k: 1, reach: 2.7, arc: 2.2, lunge: 5.5, roll: 0.35 }, { clip: 'atk2', speed: 1.3, k: 1.08, reach: 2.7, arc: 2.2, lunge: 5.0, roll: -0.5 },
+      { clip: 'atk3', speed: 1.35, k: 1.46, reach: 2.9, arc: 1.7, lunge: 6.5, roll: 1.25, big: true }, { clip: 'atk4', speed: 1.25, k: 2.23, reach: 3.7, arc: 1.2, lunge: 11, roll: 0.15, heavy: true, big: true },
+    ],
+  },
+  cleaver: {
+    zh: '焚骨巨刃', en: 'Bonefire Great Blade', text: 'Longer than you are tall. Nothing can interrupt a swing once it starts, and the slam shakes even a boss.', moves: 'A sweep, a full turn, a slam that splits the ground', idle: 'h_idle', run: 'h_run', pace: 0.88, trail: '#ffa23c', tint: '#ffb04e', armor: true,
+    stat: { dmg: 2.8, length: 241, weight: 304, guard: 77, flow: 0.8, crit: 0, critDmg: 1.35 },
+    attacks: [
+      { clip: 'h_atk1', speed: 1.25, k: 1.05, reach: 3.5, arc: 3.0, lunge: 4.5, roll: 0.2, big: true }, { clip: 'h_atk2', speed: 1.2, k: 1.15, reach: 3.5, arc: 6.3, lunge: 3.5, roll: -0.15, big: true },
+      { clip: 'h_atk3', speed: 1.3, k: 2.5, reach: 3.9, arc: 1.0, lunge: 6, roll: 1.4, heavy: true, big: true, blast: 2.3 },
+    ],
+  },
+  thorn: {
+    zh: '血藤枪', en: 'Bloodvine Spear', text: 'Keeps foes at arm’s length and finds the gaps in their armour. It offers no shelter.', moves: 'Two thrusts, a wide sweep, a leap behind the point', idle: 'p_idle', run: 'p_run', pace: 1.04, trail: '#ff4438', tint: '#ff5a48', armor: false,
+    stat: { dmg: 1.25, length: 258, weight: 175, guard: -22, flow: 0.78, crit: 0.34, critDmg: 2.2 },
+    attacks: [
+      { clip: 'p_atk1', speed: 1.3, k: 1, reach: 3.8, arc: 0.75, lunge: 4.5, roll: 0.1 }, { clip: 'p_atk2', speed: 1.35, k: 1.05, reach: 3.8, arc: 0.75, lunge: 4.5, roll: -0.12 },
+      { clip: 'p_atk3', speed: 1.3, k: 1.2, reach: 3.5, arc: 2.8, lunge: 3.5, roll: 0.3, big: true }, { clip: 'p_atk4', speed: 1.25, k: 2.3, reach: 4.6, arc: 0.8, lunge: 13, roll: 0.05, heavy: true, big: true },
+    ],
+  },
+};
 
 export type Element = 'talisman' | 'blade' | 'thunder' | 'flame';
 export const ELEMENTS: Record<Element, { glyph: string; name: string; color: string; key: string }> = {

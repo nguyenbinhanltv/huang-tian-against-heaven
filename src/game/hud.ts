@@ -16,6 +16,8 @@ export class HudBridge {
     this.css('hp', '--fill', (frac * 100).toFixed(1) + '%'); this.css('hp', '--lag', (lag * 100).toFixed(1) + '%');
     this.css('hp', '--segs', String(segments)); this.cls('hp', 'low', frac < 0.3);
   }
+  /** Which hilt the seal at the bottom right shows. */
+  arm(id: string) { this.attr('arms', 'data-arm', id); }
   gauge(f: number, full: boolean) { this.css('gauge', '--fill', (f * 100).toFixed(1) + '%'); this.css('gauge', '--k', f.toFixed(3)); this.cls('gauge', 'full', full); }
   /** [ref] The player's bars burn orange once the boss calls the tide. */
   ember(on: boolean) { this.cls('hp', 'ember', on); this.cls('gauge', 'ember', on); }

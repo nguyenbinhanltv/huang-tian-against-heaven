@@ -12,17 +12,19 @@ pnpm dev            # http://127.0.0.1:5173
 | Input | Action |
 | --- | --- |
 | WASD or arrows, mouse | Move, aim |
-| Left click or J | Blade chain (four hits, the last is a finisher) |
+| Left click or J | Weapon combo (three or four hits, the last is a finisher) |
 | Right click or K | Parry. A timed parry stops time, smears the screen and bursts outward |
 | Space or Shift | Dash with afterimages |
+| Q or the mouse wheel | Trade weapons: iron sword, great blade, thorned spear. It works between blows, keeps the combo going, and the next cut lands 35% harder |
 | 1 2 3 4 | Weave a talisman, blade, thunder or flame node. Each costs one charge |
 | E or L | Release the woven chain. Neighbouring nodes fuse |
 | F | Break through once the lightning gauge is full |
+| T | Weapon table: compare and choose what you carry, with time stopped |
 | Esc, C, `, M | Pause, free camera, debug overlay, mute |
 
 A run is four waves of heavenly soldiers with an upgrade draft between them, two lightning tribulations that raise your realm, then the duel with Cheng Ying on the flooded plain. Winning starts a harder cycle.
 
-URL options: `?ref=1` compares trailer frames with the matching staged scene (dev server only), `?scene=<name>` stages one moment (`stance combo dash parry chain bladerain tribulation breakthrough reveal boss tidal sunder sever spires elite needles bloodstep inheritance`), `?bot=1` plays by itself, and `?debug=1`, `?q=low`, `?seed=<n>`, `?speed=<n>` do what they say.
+URL options: `?ref=1` compares trailer frames with the matching staged scene (dev server only), `?scene=<name>` stages one moment (`stance combo dash parry chain bladerain tribulation breakthrough reveal boss tidal sunder sever spires elite needles bloodstep inheritance greatblade spear armoury`), `?bot=1` plays by itself, and `?debug=1`, `?q=low`, `?seed=<n>`, `?speed=<n>` do what they say.
 
 ## Commands
 
@@ -30,7 +32,7 @@ URL options: `?ref=1` compares trailer frames with the matching staged scene (de
 | --- | --- |
 | `pnpm setup` | Checks and installs tools; safe to repeat. `bash scripts/setup.sh --check` only reports. Logs to `docs/setup-log.txt` |
 | `pnpm refs:ingest <video.mp4>` | Extracts keyframes and contact sheets to `refs/` and writes `docs/reference-manifest.json`. With no file it only refreshes the notes from `scripts/refs/annotations.json` |
-| `pnpm assets:build` | Runs the Blender scripts and writes `public/assets/*.glb`, two rendered interface pictures (`*.webp`) and `manifest.json`. `--force` rebuilds, `--only hero,boss` limits |
+| `pnpm assets:build` | Runs the Blender scripts and writes `public/assets/*.glb`, five rendered interface pictures (`*.webp`) and `manifest.json`. `--force` rebuilds, `--only hero,boss` limits |
 | `pnpm typecheck`, `pnpm build` | Type check; type check and bundle to `dist/` |
 | `pnpm verify` | Tests `dist/` in headless Chromium: staged scenes, real input, full bot runs, leaks, React idleness, frame rate. Writes `artifacts/` |
 | `node scripts/verify/parity.mjs` | Measures framing, cadence and palette against the trailer; writes `docs/parity.json` (needs `pnpm dev`) |
@@ -68,7 +70,7 @@ To roll back, revert the commit on `main`, or revert the last commit on `deploy`
 
 ## Layout
 
-- `scripts/blender/` rig, poses, costumes (`costume.py`: hero, soldier, captain, boss), weapons, arena, meadow plants, tribulation summit, breakthrough mound (`altar.py`) and backdrop generators
+- `scripts/blender/` rig, poses, costumes (`costume.py`: hero, soldier, captain, boss), weapons (`armoury.py`: what the hero carries; `arms.py`: their pictures and the weapon table), arena, meadow plants, tribulation summit, breakthrough mound (`altar.py`) and backdrop generators
 - `src/game/` engine: `Game.ts` (loop), `tuning.ts` (all trailer-derived numbers, marked `[ref]`), `director.ts` (encounters), `vfx/`, `world/`
 - `src/ui/` React shell. The HUD mounts once; `hud.ts` writes to it directly, so combat causes no React renders
 - `refs/` local reference frames. Git-ignored and left out of builds and images

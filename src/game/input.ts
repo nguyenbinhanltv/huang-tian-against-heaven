@@ -1,5 +1,5 @@
-export type Action = 'attack' | 'parry' | 'dash' | 'release' | 'break' | 'n1' | 'n2' | 'n3' | 'n4';
-const KEYS: Record<string, Action> = { KeyJ: 'attack', KeyK: 'parry', Space: 'dash', ShiftLeft: 'dash', KeyE: 'release', KeyL: 'release', KeyF: 'break', Digit1: 'n1', Digit2: 'n2', Digit3: 'n3', Digit4: 'n4' };
+export type Action = 'attack' | 'parry' | 'dash' | 'release' | 'break' | 'swap' | 'n1' | 'n2' | 'n3' | 'n4';
+const KEYS: Record<string, Action> = { KeyJ: 'attack', KeyK: 'parry', Space: 'dash', ShiftLeft: 'dash', KeyE: 'release', KeyL: 'release', KeyF: 'break', KeyQ: 'swap', Digit1: 'n1', Digit2: 'n2', Digit3: 'n3', Digit4: 'n4' };
 
 /** Buffered input. Presses stay valid for a short window so combos and parries feel responsive. */
 export class Input {
@@ -8,15 +8,16 @@ export class Input {
   /** Set by the self-play bot and scripted scenes; overrides keyboard movement. */
   virtual: { x: number; y: number } | null = null;
   private buf = new Map<Action, number>();
-  private off: (() => void)[] = [];
-  onMeta: (k: 'pause' | 'freelook' | 'debug' | 'mute') => void = () => {};
+  private off: (() => void)[] = []; private wheelAt = 0;
+  onMeta: (k: 'pause' | 'arms' | 'freelook' | 'debug' | 'mute') => void = () => {};
   enabled = () => true;
 
   attach(el: HTMLElement) {
-    const on = <E extends Event>(t: EventTarget, n: string, f: (e: E) => void) => { t.addEventListener(n, f as EventListener); this.off.push(() => t.removeEventListener(n, f as EventListener)); };
+    const on = <E extends Event>(t: EventTarget, n: string, f: (e: E) => void, o?: AddEventListenerOptions) => { t.addEventListener(n, f as EventListener, o); this.off.push(() => t.removeEventListener(n, f as EventListener)); };
     on<KeyboardEvent>(window, 'keydown', (e) => {
       if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.code === 'Escape' || e.code === 'KeyP') return this.onMeta('pause');
+      if (e.code === 'KeyT') return this.onMeta('arms');
       if (e.code === 'KeyC') return this.onMeta('freelook');
       if (e.code === 'Backquote' || e.code === 'F3') { e.preventDefault(); return this.onMeta('debug'); }
       if (e.code === 'KeyM') return this.onMeta('mute');
@@ -30,6 +31,7 @@ export class Input {
     on<PointerEvent>(el, 'pointermove', (e) => { const r = el.getBoundingClientRect(); this.mx = ((e.clientX - r.left) / r.width) * 2 - 1; this.my = 1 - ((e.clientY - r.top) / r.height) * 2; this.aimWithMouse = true; });
     on<PointerEvent>(el, 'pointerdown', (e) => { if (!this.enabled()) return; if (e.button === 0) { this.press('attack'); this.attackHeld = true; } if (e.button === 2) this.press('parry'); });
     on<PointerEvent>(window, 'pointerup', (e) => { if (e.button === 0) this.attackHeld = false; });
+    on<WheelEvent>(el, 'wheel', (e) => { if (Math.abs(e.deltaY) > 8 && e.timeStamp - this.wheelAt > 260 && this.enabled()) { this.wheelAt = e.timeStamp; this.press('swap'); } }, { passive: true }); // a trackpad sends dozens of these per flick
     on(el, 'contextmenu', (e) => e.preventDefault());
   }
   detach() { this.off.forEach((f) => f()); this.off = []; this.clear(); }

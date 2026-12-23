@@ -12,7 +12,7 @@ import type { Shared } from './world/surface';
 
 export const PAL = {
   violet: col('#7f6bff', 1.9), violetSoft: col('#8d86ff', 0.9), white: col('#e8e6ff', 1.8), blood: col('#6a0a0e', 0.55), bloodHot: col('#d3121c', 1.5), red: col('#ff1f1a', 2.2), redSoft: col('#c4141a', 0.9), gold: col('#ffc45c', 1.7), goldSoft: col('#e8a648', 0.8),
-  ember: col('#ff6a1e', 2.4), emberDeep: col('#d92f08', 1.6), blue: col('#5f8bff', 1.9), smoke: col('#57535f', 0.35), dust: col('#8d7f70', 0.3), spray: col('#c9c6c1', 0.55), jade: col('#7ef0c6', 1.4), blueSoft: col('#6f8cff', 0.8), bolt: col('#7d97ff', 1.7), crimson: col('#c4232c', 1.05), paleGold: col('#efc67a', 1.15), glint: col('#ffdca0', 1.15), wisp: col('#b9b2ff', 0.8), glass: col('#cfcbe4', 0.95), mote: col('#ff5a58', 1.7), sear: col('#ff3a1c', 2.6),
+  ember: col('#ff6a1e', 2.4), emberDeep: col('#d92f08', 1.6), blue: col('#5f8bff', 1.9), smoke: col('#57535f', 0.35), dust: col('#8d7f70', 0.3), grit: col('#cfc8bd', 0.62), spray: col('#c9c6c1', 0.55), jade: col('#7ef0c6', 1.4), blueSoft: col('#6f8cff', 0.8), bolt: col('#7d97ff', 1.7), crimson: col('#c4232c', 1.05), paleGold: col('#efc67a', 1.15), glint: col('#ffdca0', 1.15), wisp: col('#b9b2ff', 0.8), glass: col('#cfcbe4', 0.95), mote: col('#ff5a58', 1.7), sear: col('#ff3a1c', 2.6),
 };
 const U = new THREE.Vector3(0, 1, 0), A = new THREE.Vector3(), B = new THREE.Vector3();
 interface Soul { p: THREE.Vector3; v: THREE.Vector3; t: number; val: number }
@@ -51,6 +51,20 @@ export class Fx {
   foam(a: THREE.Vector3, b: THREE.Vector3, n: number) { for (let i = 0; i < n; i++) { A.lerpVectors(a, b, (i + rng.next()) / n).setY(0.15); this.parts.emit({ n: 5, at: A, spread: 0.35, dir: U, cone: 0.55, speed: [3, 9.5], size: [0.05, 0.15], life: [0.3, 0.8], color: PAL.spray, shape: 'spark', add: 0.35, stretch: 1.6, grav: 13, drag: 1.2 }); this.onRipple(A.x, A.z, 0.8); } }
   /** [ref 107.25 s] Slivers of glass fly in on `p` from all sides. */
   shards(p: THREE.Vector3, r: number, n: number) { for (let i = 0; i < n; i++) { const a = rng.range(0, 6.283), y = rng.range(-0.05, 0.45); B.set(-Math.cos(a), -y, -Math.sin(a)); this.parts.emit({ n: 1, at: A.set(p.x + Math.cos(a) * r, 1 + y * r, p.z + Math.sin(a) * r), spread: 0.4, dir: B, cone: 0.04, speed: [r * 3.4, r * 4.6], size: [0.10, 0.22], life: [0.22, 0.3], color: PAL.glass, color2: rng.next() < 0.3 ? PAL.blueSoft : PAL.spray, shape: 'spark', add: 0.55, stretch: 3.2, drag: 0.4 }); } }
+  /** [ref 122 s] A weapon drawn out of the air: motes gather along the blade and its point glints. */
+  draw(base: THREE.Vector3, tip: THREE.Vector3, c: THREE.Color) {
+    for (let i = 0; i < 9; i++) this.parts.emit({ n: 3, at: A.lerpVectors(base, tip, i / 8), spread: 0.1, speed: [0.4, 2.6], size: [0.03, 0.075], life: [0.18, 0.5], color: PAL.white, color2: c, shape: 'spark', stretch: 2, drag: 4 }); this.streaks.glint(tip, 1.3, c, 0.2); this.light(tip, c, 34, 0.25);
+  }
+  /** [ref 126.0 s] The point of a dragged great blade throws sparks off the stone. */
+  scrape(p: THREE.Vector3, back: THREE.Vector3) { this.parts.emit({ n: 2, at: p, spread: 0.06, dir: B.copy(back).setY(0.7), cone: 0.4, speed: [2, 7], size: [0.025, 0.055], life: [0.12, 0.4], color: PAL.gold, color2: PAL.ember, shape: 'spark', stretch: 3, drag: 2, grav: 11 }); }
+  /** [ref 124.7 and 126.0 s] The slam: a gold line of light along the cut, a tall bank of grit torn out behind it, and embers that light the grass orange. */
+  slam(from: THREE.Vector3, at: THREE.Vector3, ang: number) {
+    const d = B.copy(at).sub(from).setY(0).normalize().clone(), p = at.clone().setY(0.25); this.streaks.line(p.clone().setY(0.5), 6.4, 0.5, PAL.goldSoft, 0.42, ang); this.streaks.star(p, 0.8, PAL.goldSoft, 0.2);
+    const lean = new THREE.Vector3(-d.x * 0.42, 1, -d.z * 0.42).normalize(), grit = this.wet ? PAL.spray : PAL.grit;
+    this.parts.emit({ n: 8, at: p, spread: 0.7, speed: [0.6, 2.4], size: [0.6, 1.3], life: [0.4, 0.9], color: grit, shape: 'smoke', add: 0.2, grow: 1.5, drag: 3 }); // first, so the bright grit draws over it
+    for (let i = 0; i < 10; i++) { const k = i / 9; A.copy(at).addScaledVector(d, -0.9 + k * 1.5).setY(0.15); if (this.wet) this.onRipple(A.x, A.z, 1.6); this.parts.emit({ n: 20, at: A, spread: 0.12, dir: lean, cone: 0.06, speed: [3, 28], size: [0.035, 0.085], life: [0.5, 1.2], color: grit, shape: 'spark', add: 0.3, stretch: 1.6, drag: 2.2, grav: 5 }); this.parts.emit({ n: 2, at: A, spread: 0.08, dir: lean, cone: 0.03, speed: [2, 20], size: [0.26, 0.55], life: [0.45, 1.1], color: grit, shape: 'smoke', add: 0.15, grow: 0.8, drag: 1.9 }); }
+    this.parts.emit({ n: 34, at: p, spread: 0.2, dir: A.copy(d).add(U), cone: 0.9, speed: [5, 17], size: [0.035, 0.09], life: [0.25, 0.8], color: PAL.gold, color2: PAL.ember, shape: 'spark', stretch: 3.2, drag: 2, grav: 12 }); this.decals.add('shock', at.x, at.z, 3.6, PAL.goldSoft, 0.45); if (this.wet) this.onRipple(at.x, at.z, 3); else this.decals.add('scorch', at.x, at.z, 1.7, PAL.ember, 5); this.light(p, PAL.ember, 90, 0.95);
+  }
   /** [ref] A single thin lens streak through the target, crimson spray, red flare. ang is in screen space. */
   hit(at: THREE.Vector3, dir: THREE.Vector3, ang: number, heavy: boolean, tint = PAL.violet, counter = false) {
     if (counter) this.streaks.rail(at, ang + 1.9, 3.3, tint, 0.3); else this.streaks.cut(at, ang, heavy ? 3.9 : 2.7, tint, HIT.streak * (heavy ? 1.35 : 1)); if (heavy && !counter) this.streaks.cut(A.copy(at).setY(at.y + 1.25), -0.62, 1.5, PAL.red, 0.24); if (!counter) this.streaks.glow(at, heavy ? 2.4 : 1.4, tint, 0.16);

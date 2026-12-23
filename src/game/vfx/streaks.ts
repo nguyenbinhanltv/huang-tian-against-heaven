@@ -44,7 +44,7 @@ export class Streaks {
   column(p: THREE.Vector3, h: number, w: number, c: THREE.Color, life = 0.6) { this.put(2, p, 0, h, w, c, life); }
   glow(p: THREE.Vector3, size: number, c: THREE.Color, life = 0.3) { this.put(3, p, 0, size, size, c, life); }
   fan(p: THREE.Vector3, size: number, c: THREE.Color, life = 0.2) { this.put(6, p, Math.random() * 6, size, size, c, life); }
-  line(p: THREE.Vector3, len: number, wid: number, c: THREE.Color, life = 0.5) { this.put(0, p, 0, len, wid, c, life); }
+  line(p: THREE.Vector3, len: number, wid: number, c: THREE.Color, life = 0.5, ang = 0) { this.put(0, p, ang, len, wid, c, life); }
   petals(p: THREE.Vector3, size: number, c: THREE.Color, life = 0.5) { this.put(7, p, Math.random() * 6, size, size, c, life); }
   arc(p: THREE.Vector3, ang: number, size: number, c: THREE.Color, life = 0.3) { this.put(4, p, ang, size, size, c, life); }
   update(dt: number) {

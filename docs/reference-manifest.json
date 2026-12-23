@@ -88,6 +88,15 @@
           "Foundation 筑基": 2,
           "Golden Core 金丹": 3,
           "Nascent Soul 元婴": 4
+        },
+        "weaponTable": {
+          "slabLeft": 0.069,
+          "slabRight": 0.961,
+          "slabTop": 0.227,
+          "slabBottom": 0.694,
+          "numbersX": 0.156,
+          "nodesY": 0.12,
+          "weaponY": 0.465
         }
       },
       "sceneCuts": [
@@ -762,6 +771,93 @@
           }
         },
         {
+          "id": "red-spear",
+          "t": 124.7,
+          "beat": "weapon combo",
+          "camera": "static high 3/4",
+          "lighting": "grey dusk",
+          "vfx": [
+            "tall leaning column of pale grit",
+            "gold line along the cut",
+            "ember arc left on the ground"
+          ],
+          "use": "slam after-effects",
+          "timecode": "02:04.70",
+          "frame": "refs/huang-tian/X-ExsgwHKQ8/frames/red-spear.jpg",
+          "palette": {
+            "meanLuma": 0.346,
+            "colors": [
+              {
+                "hex": "#423e3f",
+                "share": 0.28
+              },
+              {
+                "hex": "#68666a",
+                "share": 0.19
+              },
+              {
+                "hex": "#515052",
+                "share": 0.18
+              },
+              {
+                "hex": "#312c2d",
+                "share": 0.16
+              },
+              {
+                "hex": "#868285",
+                "share": 0.12
+              },
+              {
+                "hex": "#cac3c2",
+                "share": 0.07
+              }
+            ]
+          }
+        },
+        {
+          "id": "great-blade",
+          "t": 125.95,
+          "beat": "weapon combo",
+          "camera": "static high 3/4",
+          "lighting": "grey dusk",
+          "vfx": [
+            "sparks from the dragged point",
+            "grass lit orange"
+          ],
+          "use": "great blade in the hand",
+          "timecode": "02:05.95",
+          "frame": "refs/huang-tian/X-ExsgwHKQ8/frames/great-blade.jpg",
+          "palette": {
+            "meanLuma": 0.327,
+            "colors": [
+              {
+                "hex": "#524f50",
+                "share": 0.23
+              },
+              {
+                "hex": "#464343",
+                "share": 0.21
+              },
+              {
+                "hex": "#635d5b",
+                "share": 0.19
+              },
+              {
+                "hex": "#363435",
+                "share": 0.17
+              },
+              {
+                "hex": "#74706f",
+                "share": 0.16
+              },
+              {
+                "hex": "#999c9f",
+                "share": 0.04
+              }
+            ]
+          }
+        },
+        {
           "id": "ring-chain",
           "t": 129.5,
           "beat": "spell chain",
@@ -888,6 +984,49 @@
               {
                 "hex": "#d1cbd9",
                 "share": 0.06
+              }
+            ]
+          }
+        },
+        {
+          "id": "weapon-table",
+          "t": 165.3,
+          "beat": "weapon table",
+          "camera": "flat lay",
+          "lighting": "cool top light on pale stone",
+          "vfx": [
+            "new part glowing red hot",
+            "embers"
+          ],
+          "use": "weapon table layout",
+          "timecode": "02:45.30",
+          "frame": "refs/huang-tian/X-ExsgwHKQ8/frames/weapon-table.jpg",
+          "palette": {
+            "meanLuma": 0.264,
+            "colors": [
+              {
+                "hex": "#111013",
+                "share": 0.27
+              },
+              {
+                "hex": "#231f21",
+                "share": 0.21
+              },
+              {
+                "hex": "#3c363a",
+                "share": 0.16
+              },
+              {
+                "hex": "#5f5559",
+                "share": 0.13
+              },
+              {
+                "hex": "#bab4b4",
+                "share": 0.12
+              },
+              {
+                "hex": "#8b7f81",
+                "share": 0.11
               }
             ]
           }

@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import type { HudBridge } from '../game/hud';
-import { ELEMENTS, REALMS, type Element } from '../game/tuning';
+import { ARMS, ELEMENTS, REALMS, type Element } from '../game/tuning';
 import { useUi } from '../game/store';
 
 type Pt = readonly [number, number];
@@ -47,13 +47,12 @@ export const Hud = memo(function Hud({ hud }: { hud: HudBridge }) {
         <svg className="gauge" ref={b('gauge')} viewBox="0 0 434 58" aria-hidden><defs><linearGradient id="antler" x1="0" x2="1"><stop offset="0" stopColor="#fff4ef" /><stop offset=".55" stopColor="#f0cfcb" /><stop offset="1" stopColor="#fff" /></linearGradient></defs><path className="off" d={ANTLER} /><path className="on" d={ANTLER} /><path className="tips" d={TIPS} /><g className="star"><path className="smear" d="M0 -9 L14 -2 L22 0 L14 2 L0 9 Z" /><path d="M0 -25 L1.7 -2.4 L9 0 L1.7 2.4 L0 25 L-1.7 2.4 L-9 0 L-1.7 -2.4 Z" /></g></svg>
       </div>
       <Realm />
-      <div className="arms">
+      <div className="arms" ref={b('arms')} data-arm="jian">
         <div className="nodes">{(Object.entries(ELEMENTS) as [Element, (typeof ELEMENTS)[Element]][]).map(([k, e]) => <span key={k} style={{ ['--c' as string]: e.color }}><b lang="zh">{e.glyph}</b><kbd>{e.key}</kbd></span>)}</div>
-        <svg viewBox="0 0 150 74" aria-hidden><defs><linearGradient id="steel" x2="0" y2="1"><stop offset="0" stopColor="#e4e5e2" /><stop offset=".46" stopColor="#9c9f9c" /><stop offset=".54" stopColor="#5d605f" /><stop offset="1" stopColor="#b5b7b3" /></linearGradient></defs>
+        <div className="seal"><svg viewBox="0 0 150 74" aria-hidden>
           <path className="arc" d="M39 3 C29 14 27 24 28 33 C31 22 34 13 40 5 Z M28 37 C29 48 33 56 41 64 C35 54 32 46 31 38 Z M111 3 C121 14 123 24 122 33 C119 22 116 13 110 5 Z M122 37 C121 48 117 56 109 64 C115 54 118 46 119 38 Z" />
-          <path className="steel" d="M3 29 L7 28 L20 28.6 L34 28 L52 28.6 L71 28 L71 39 L52 38.5 L36 39 L18 38.4 L5 39 L8 36 L4 34 Z" /><path className="nick" d="M12 33 L24 32 M30 35 L46 34 M50 32 L64 33 M18 36 L26 36" />
-          <path className="guard" d="M70 24 C70 21 74 19 77 21 C81 20 83 23 82 26 C86 28 86 39 82 41 C83 44 81 47 77 46 C74 48 70 46 70 43 L73 40 C71 36 71 31 73 27 Z" /><path className="grip" d="M84 30.5 L121 31 L121 36.4 L84 37 Z" /><path className="wrap" d="M88 30.5 L92 37 M95 30.7 L99 36.9 M102 30.7 L106 36.8 M109 30.8 L113 36.7 M116 30.9 L120 36.5" />
-          <path className="guard" d="M120 29 C124 26 130 27 132 31 L135 33.6 L132 36.5 C130 40 124 41 120 38 L122 33.6 Z" /><path className="cloud" d="M58 66 C62 60 68 62 68 66 C68 70 62 70 62 67 M92 66 C88 60 82 62 82 66 C82 70 88 70 88 67 M68 66 C72 60 78 60 82 66 M54 67 C50 63 47 65 47 68 M96 67 C100 63 103 65 103 68" /></svg>
+          <path className="cloud" d="M58 66 C62 60 68 62 68 66 C68 70 62 70 62 67 M92 66 C88 60 82 62 82 66 C82 70 88 70 88 67 M68 66 C72 60 78 60 82 66 M54 67 C50 63 47 65 47 68 M96 67 C100 63 103 65 103 68" /></svg>{ARMS.map((w) => <i key={w} className={`hilt ${w}`} />)}</div>
+        <span className="trade"><kbd>Q</kbd></span>
       </div>
       <pre className="dbg" ref={b('dbg')} />
       <DebugFlag />

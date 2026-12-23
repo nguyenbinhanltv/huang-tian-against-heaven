@@ -1,12 +1,13 @@
+import { Arms } from './Arms';
 import { Flame, Inherit, Notes } from './Inherit';
 import type { Game } from '../game/Game';
 import { REALMS } from '../game/tuning';
 import { useUi } from '../game/store';
 
-const KEYS: [string, string][] = [['W A S D', 'Move'], ['Left click or J', 'Blade chain'], ['Right click or K', 'Parry'], ['Space', 'Dash'], ['1 2 3 4', 'Weave a spell node'], ['E', 'Release the chain'], ['F', 'Break through when the gauge is full']];
+const KEYS: [string, string][] = [['W A S D', 'Move'], ['Left click or J', 'Blade chain'], ['Right click or K', 'Parry'], ['Space', 'Dash'], ['Q or wheel', 'Trade weapons'], ['1 2 3 4', 'Weave a spell node'], ['E', 'Release the chain'], ['F', 'Break through when the gauge is full']];
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
-export function Overlays({ game }: { game: Game | null }) { return <><Flame />{game && <Inherit game={game} />}<Notes /><Screen game={game} /></>; }
+export function Overlays({ game }: { game: Game | null }) { return <><Flame />{game && <Inherit game={game} />}{game && <Arms game={game} />}<Notes /><Screen game={game} /></>; }
 function Screen({ game }: { game: Game | null }) {
   const s = useUi();
   if (s.phase === 'error') return <div className="veil"><div className="panel"><h2>The game could not start</h2><p>{s.error}</p><p>Check that WebGL 2 is enabled in this browser, then reload.</p></div></div>;
@@ -14,8 +15,8 @@ function Screen({ game }: { game: Game | null }) {
   if (!game) return null;
   if (s.phase === 'menu') return (
     <div className="menu"><header><h1><span lang="zh">逆天</span>Against Heaven</h1><p>You came back from the dead. Heaven has sent its army to correct that.</p><button autoFocus onClick={() => game.startRun()}>Begin the climb</button></header>
-      <dl>{KEYS.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}<div><dt>P · C · M · `</dt><dd>Pause, free camera, mute, debug</dd></div></dl></div>);
-  if (s.phase === 'paused') return <div className="veil"><div className="panel"><h2>Paused</h2><dl className="keys">{KEYS.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl><Build game={game} /><div className="row"><button autoFocus onClick={() => game.resume()}>Resume</button><button className="quiet" onClick={() => game.toMenu()}>Leave run</button></div></div></div>;
+      <dl>{KEYS.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}<div><dt>T · P · C · M · `</dt><dd>Weapon table, pause, free camera, mute, debug</dd></div></dl></div>);
+  if (s.phase === 'paused') return <div className="veil"><div className="panel"><h2>Paused</h2><dl className="keys">{KEYS.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl><Build game={game} /><div className="row"><button autoFocus onClick={() => game.resume()}>Resume</button><button className="quiet" onClick={() => game.openArms()}>Weapon table</button><button className="quiet" onClick={() => game.toMenu()}>Leave run</button></div></div></div>;
   if (s.phase === 'dead' || s.phase === 'victory') { const won = s.phase === 'victory'; return (
     <div className="veil"><div className="panel end"><h2><span lang="zh">{won ? '承影已逝' : '身陨'}</span>{won ? 'Cheng Ying has fallen' : 'You have fallen'}</h2><p>{won ? 'The tide goes out. Above the clouds, a larger army is already forming.' : `You reached ${REALMS[s.realm]!.en}. Your will does not disperse.`}</p>
       <dl className="stats"><div><dt>Foes slain</dt><dd>{s.stats.kills}</dd></div><div><dt>Parries</dt><dd>{s.stats.parries}</dd></div><div><dt>Chains released</dt><dd>{s.stats.chains}</dd></div><div><dt>Time</dt><dd>{clock(s.stats.time)}</dd></div></dl><Build game={game} />

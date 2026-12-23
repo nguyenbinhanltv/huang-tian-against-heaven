@@ -18,7 +18,7 @@ export class Humanoid {
   private actions = new Map<string, THREE.AnimationAction>(); private cur: THREE.AnimationAction | null = null; private chains: Chain[] = []; private lastYaw = 0; private yawRate = 0; private flashDecay = 9; private own: { dispose(): void }[] = []; private t = Math.random() * 9;
   private tipN: THREE.Object3D | null = null; private baseN: THREE.Object3D | null = null;
 
-  constructor(private kit: Kit, model: string, weapon: string | null, shared: Shared, res: Disposer, o: { scale: number; rim: string; rimK: number; trail: string; trailK?: number; tint?: string }) {
+  constructor(private kit: Kit, model: string, weapon: string | readonly string[] | null, shared: Shared, res: Disposer, o: { scale: number; rim: string; rimK: number; trail: string; trailK?: number; tint?: string }) {
     this.model = cloneSkinned(kit.gltf[model]!.scene); this.model.scale.setScalar(o.scale); this.root.add(this.model); this.uniforms = makeCharUniforms(o.rim, o.rimK, o.tint);
     let skel: THREE.Skeleton | null = null; const mats = new Map<THREE.Material, THREE.Material>();
     this.model.traverse((n) => {
@@ -28,7 +28,7 @@ export class Humanoid {
       m.material = mt; m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; this.meshes.push(m);
     });
     if (skel) this.own.push(skel); this.mixer = new THREE.AnimationMixer(this.model); this.root.updateMatrixWorld(true);
-    if (weapon) this.equip(kit.gltf.weapons!.scene.getObjectByName(weapon)!, weapon, shared);
+    if (weapon) { const all = typeof weapon === 'string' ? [weapon] : weapon; for (const w of all) this.equip(kit.gltf.weapons!.scene.getObjectByName(w)!, w, shared); this.wield(all[0]!); }
     this.trail = new Trail(res, shared.tNoise.value, new THREE.Color(o.trail).multiplyScalar(o.trailK ?? 1.6));
     for (const [id, n, lean] of [['cape_a', 4, 'chest'], ['cape_b', 4, 'chest'], ['cape_c', 4, 'chest'], ['skirt_f', 3, 'hips'], ['skirt_k', 3, 'hips'], ['skirt_l', 3, 'hips'], ['skirt_r', 3, 'hips'], ['hair', 3, 'head']] as const) {
       const segs: Seg[] = []; for (let i = 1; i <= n; i++) { const b = this.bones.get(`${id}_${i}`) as THREE.Bone | undefined; if (!b) break; const w = b.getWorldQuaternion(new THREE.Quaternion()); segs.push({ bone: b, rest: b.quaternion.clone(), w, wi: w.clone().invert(), p: 0, vp: 0, r: 0, vr: 0 }); }
@@ -36,8 +36,13 @@ export class Humanoid {
     }
   }
   private equip(src: THREE.Object3D, name: string, shared: Shared) {
-    const w = src.clone(true); w.position.set(0, 0, 0); this.weapon = w; w.traverse((n) => { const m = n as THREE.Mesh; if (m.isMesh) { const mt = (m.material as THREE.MeshStandardMaterial).clone(); mt.name = mt.name === 'rune' || mt.name === 'ember' ? 'glow' : mt.name; patchCharacter(mt, shared, this.uniforms); m.material = mt; this.own.push(mt); m.castShadow = true; } });
-    this.bones.get('socket_weapon_R')!.add(w); this.tipN = w.getObjectByName(name + '_socket_tip') ?? null; this.baseN = w.getObjectByName(name + '_socket_base') ?? null;
+    const w = src.clone(true); w.position.set(0, 0, 0); w.visible = false; this.held.set(name, w); w.traverse((n) => { const m = n as THREE.Mesh; if (m.isMesh) { const mt = (m.material as THREE.MeshStandardMaterial).clone(); mt.name = mt.name === 'rune' || mt.name === 'ember' ? 'glow' : mt.name; patchCharacter(mt, shared, this.uniforms); m.material = mt; this.own.push(mt); m.castShadow = true; } });
+    this.bones.get('socket_weapon_R')!.add(w);
+  }
+  private held = new Map<string, THREE.Object3D>();
+  /** Put one of the carried weapons in the hand. The ribbon of the old one would streak across, so it goes. */
+  wield(name: string) {
+    const w = this.held.get(name); if (!w) return; for (const o of this.held.values()) o.visible = o === w; w.scale.setScalar(1); this.weapon = w; this.tipN = w.getObjectByName(name + '_socket_tip') ?? null; this.baseN = w.getObjectByName(name + '_socket_base') ?? null; this.trail?.clear();
   }
   play(name: string, o: PlayOpts = {}) {
     const clip = this.kit.clips.get(name); if (!clip) return; const loop = o.loop ?? false; if (loop && this.clip === name && this.cur) { this.cur.timeScale = o.speed ?? 1; return; }

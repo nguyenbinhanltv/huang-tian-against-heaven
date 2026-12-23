@@ -186,6 +186,31 @@
         "use": "fire node"
       },
       {
+        "id": "red-spear",
+        "t": 124.7,
+        "beat": "weapon combo",
+        "camera": "static high 3/4",
+        "lighting": "grey dusk",
+        "vfx": [
+          "tall leaning column of pale grit",
+          "gold line along the cut",
+          "ember arc left on the ground"
+        ],
+        "use": "slam after-effects"
+      },
+      {
+        "id": "great-blade",
+        "t": 125.95,
+        "beat": "weapon combo",
+        "camera": "static high 3/4",
+        "lighting": "grey dusk",
+        "vfx": [
+          "sparks from the dragged point",
+          "grass lit orange"
+        ],
+        "use": "great blade in the hand"
+      },
+      {
         "id": "ring-chain",
         "t": 129.5,
         "beat": "spell chain",
@@ -224,6 +249,18 @@
         "use": "thunder node"
       },
       {
+        "id": "weapon-table",
+        "t": 165.3,
+        "beat": "weapon table",
+        "camera": "flat lay",
+        "lighting": "cool top light on pale stone",
+        "vfx": [
+          "new part glowing red hot",
+          "embers"
+        ],
+        "use": "weapon table layout"
+      },
+      {
         "id": "meditation",
         "t": 186,
         "beat": "breakthrough",
@@ -236,7 +273,33 @@
           "player rises cross-legged about 0.9 m over the ring"
         ],
         "use": "breakthrough place, camera and crest"
-      }, { "id": "breakthrough-burst", "t": 187.78, "beat": "breakthrough", "camera": "same as meditation", "lighting": "white from the crest, front rock bleached", "vfx": ["fan of white thorns out of the crest for about 0.3 s", "pale green breath filling the hollow", "needles of light flying outward"], "use": "breakthrough burst" }, { "id": "inheritance", "t": 190.2, "beat": "inheritance", "camera": "same as the breakthrough, dimmed to about 40%", "lighting": "violet storm, dimmed", "vfx": ["bamboo slips unrolling leftward, ink fading in from the right", "black ink panel poured downward behind a blue flame edge", "gains stacking up the right edge in puffs of blue ink"], "use": "inheritance screen layout and pace" },
+      },
+      {
+        "id": "breakthrough-burst",
+        "t": 187.78,
+        "beat": "breakthrough",
+        "camera": "same as meditation",
+        "lighting": "white from the crest, front rock bleached",
+        "vfx": [
+          "fan of white thorns out of the crest for about 0.3 s",
+          "pale green breath filling the hollow",
+          "needles of light flying outward"
+        ],
+        "use": "breakthrough burst"
+      },
+      {
+        "id": "inheritance",
+        "t": 190.2,
+        "beat": "inheritance",
+        "camera": "same as the breakthrough, dimmed to about 40%",
+        "lighting": "violet storm, dimmed",
+        "vfx": [
+          "bamboo slips unrolling leftward, ink fading in from the right",
+          "black ink panel poured downward behind a blue flame edge",
+          "gains stacking up the right edge in puffs of blue ink"
+        ],
+        "use": "inheritance screen layout and pace"
+      },
       {
         "id": "tribulation-start",
         "t": 190.6,
@@ -304,9 +367,23 @@
         "boltsPerSecond": 2.6
       },
       "bossFanSeconds": 0.35,
-      "rite": { "playerHeight": 0.173, "playerHeightWide": 0.135, "ringY": 0.54, "ringYWide": 0.606, "ringRatio": 0.575, "burstSeconds": 2.07 },
-      "inheritance": { "bookLeft": 0.125, "bookRight": 0.405, "bookHeight": 0.436, "panelCentre": 0.506, "panelWidth": 0.176, "slips": 12 },
-        "bossSunderSeconds": 1.99,
+      "rite": {
+        "playerHeight": 0.173,
+        "playerHeightWide": 0.135,
+        "ringY": 0.54,
+        "ringYWide": 0.606,
+        "ringRatio": 0.575,
+        "burstSeconds": 2.07
+      },
+      "inheritance": {
+        "bookLeft": 0.125,
+        "bookRight": 0.405,
+        "bookHeight": 0.436,
+        "panelCentre": 0.506,
+        "panelWidth": 0.176,
+        "slips": 12
+      },
+      "bossSunderSeconds": 1.99,
       "bloodArtSeconds": 1.31,
       "hitStreakSeconds": 0.2,
       "burstSmearSeconds": 0.35,
@@ -319,6 +396,15 @@
         "Foundation 筑基": 2,
         "Golden Core 金丹": 3,
         "Nascent Soul 元婴": 4
+      },
+      "weaponTable": {
+        "slabLeft": 0.069,
+        "slabRight": 0.961,
+        "slabTop": 0.227,
+        "slabBottom": 0.694,
+        "numbersX": 0.156,
+        "nodesY": 0.12,
+        "weaponY": 0.465
       }
     }
   },
