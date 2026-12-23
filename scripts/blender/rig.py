@@ -149,6 +149,9 @@ def clips():
     hu = M(STANCE, loc=(0, 0, .34), spine=(-14, 0, 0), chest=(-18, 0, -4), head=(12, 0, 0), upperarm_R=(-168, 14, 0), forearm_R=(-40, 0, 0), hand_R=(-6, 0, 0), upperarm_L=(-164, -14, 0), forearm_L=(-40, 0, 0), thigh_L=(-60, 0, 0), shin_L=(86, 0, 0), thigh_R=(-6, 0, 0), shin_R=(70, 0, 0), foot_R=(20, 0, 0))
     hd = M(STANCE, LUNGE, loc=(0, -.20, -.32), hips=(8, 0, -6), spine=(22, 0, 2), chest=(20, 0, 6), head=(-26, 0, 0), upperarm_R=(-58, 8, 0), forearm_R=(-6, 0, 0), hand_R=(32, 0, 0), upperarm_L=(-58, -4, 0), forearm_L=(-14, 0, 0))
     C['h_atk3'] = ([(0, hi(0)), (5, M(STANCE, loc=(0, 0, -.30), chest=(18, 0, -10), thigh_L=(-58, 0, 0), shin_L=(82, 0, 0), thigh_R=(-24, 0, 0), shin_R=(84, 0, 0), upperarm_R=(-40, 20, 0), forearm_R=(-100, 0, 0))), (11, hu), (14, hu), (17, hd), (25, M(hd, loc=(0, -.20, -.35))), (40, hi(0))], 17)
+    # [ref 169 s] Down on one knee beside a storage ring, left hand over it, then up again.
+    kn = M(STANCE, loc=(0, -.10, -.46), hips=(8, 0, 10), spine=(26, 0, 4), chest=(24, 0, 10), head=(6, 0, -4), thigh_L=(-92, -8, 0), shin_L=(96, 0, 0), foot_L=(-6, 0, 0), thigh_R=(10, 8, 0), shin_R=(92, 0, 0), foot_R=(30, 0, 0), upperarm_L=(-58, -6, 0), forearm_L=(-18, 0, 0), hand_L=(20, 0, 0), upperarm_R=(22, 26, 0), forearm_R=(-34, 0, 0), hand_R=(48, 0, 0))
+    C['take'] = ([(0, STANCE), (8, kn), (13, M(kn, chest=(28, 0, 14), upperarm_L=(-66, -2, 0))), (18, kn), (28, STANCE)], 12)
     # Spear: two thrusts, a wide sweep, then a leap behind the point.
     C['p_idle'] = ([(0, M(GUARD, hand_R=(52, 0, 0))), (28, M(GUARD, loc=(0, 0, -.072), chest=(8, 0, 6), hand_R=(50, 0, 0))), (56, M(GUARD, hand_R=(52, 0, 0)))], None)
     trail = lambda i: M(runpose(math.tau * i / 9), upperarm_R=(44, 18, 0), forearm_R=(-14, 0, 0), hand_R=(98, 0, 0))

@@ -5,8 +5,8 @@
   "hero": {
    "id": "hero",
    "url": "assets/hero.glb",
-   "bytes": 1018624,
-   "hash": "cb864ef056768517",
+   "bytes": 1027808,
+   "hash": "dff087d3583377ff",
    "nodes": [
     "hero"
    ],
@@ -30,6 +30,7 @@
     "h_atk1",
     "h_atk2",
     "h_atk3",
+    "take",
     "p_idle",
     "p_run",
     "p_atk1",
@@ -126,6 +127,10 @@
     "h_atk3": {
      "duration": 1.3333333333333333,
      "hit": 0.5666666666666667
+    },
+    "take": {
+     "duration": 0.9333333333333333,
+     "hit": 0.4
     },
     "p_idle": {
      "duration": 1.8666666666666667,
@@ -896,6 +901,16 @@
    ],
    "bytes": 160940,
    "hash": "24dbf1c6d0511d7c"
+  },
+  "trove": {
+   "id": "trove",
+   "kind": "image",
+   "url": "assets/trove.webp",
+   "files": [
+    "assets/trove.webp"
+   ],
+   "bytes": 52704,
+   "hash": "eadad71157d0127a"
   }
  }
 }

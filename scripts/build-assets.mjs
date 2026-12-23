@@ -27,6 +27,7 @@ const JOBS = [
   { id: 'altar', script: 'altar.py', args: [], deps: ['htlib.py'] },
   { id: 'relics', script: 'relics.py', args: [], deps: ['htlib.py'], images: ['slips.webp', 'scroll.webp'] },
   { id: 'arms', script: 'arms.py', args: [], deps: ['htlib.py', 'armoury.py'], images: ['arms.webp', 'hilts.webp', 'table.webp'] },
+  { id: 'trove', script: 'trove.py', args: [], deps: ['htlib.py'], images: ['trove.webp'] },
 ];
 const BLENDER = [process.env.BLENDER_BIN, '/opt/homebrew/bin/blender', '/usr/bin/blender', '/usr/local/bin/blender', '/Applications/Blender.app/Contents/MacOS/Blender'].find((p) => p && existsSync(p)) ?? 'blender';
 const sha = (s) => createHash('sha256').update(s).digest('hex').slice(0, 16);
