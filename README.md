@@ -22,9 +22,11 @@ pnpm dev            # http://127.0.0.1:5173
 | T | Weapon table: compare and choose what you carry, with time stopped |
 | Esc, C, `, M | Pause, free camera, debug overlay, mute |
 
-A run is four waves of heavenly soldiers with an upgrade draft between them, the middle two on the floor of a sealed valley, two lightning tribulations that raise your realm, then the duel with Cheng Ying on the flooded plain. Winning starts a harder cycle.
+A run is four waves of heavenly soldiers with an upgrade draft between them, the middle two on the floor of a sealed valley, two lightning tribulations that raise your realm, a scaled beast on a broken ledge, then the duel with Cheng Ying on the flooded plain. Winning starts a harder cycle.
 
 In the valley nothing stirs until you step onto the burning seal. Breaking it restores a quarter of your life and every chain slot, and calls the next wave.
+
+The beast of the ledge fights with its tails: it coils, then whips right round, and everything between its body and the tips is caught. It also slams the ground in front of it, and rolls down a marked lane at anyone who keeps away. All three can be parried or dodged. The orange ring beside its bar fills with every parry and heavy blow; when it is full the beast falls on its side and takes 45% more. Parrying the roll throws it at once.
 
 The last soldier of a wave leaves a storage ring, a blue point under a sliver of light. Inside are loose spirit stones, a remedy used on the spot and one or two treasures that last the rest of the run. Arrows and F take one thing, R takes everything, X leaves the rest behind. A ring may also hold a weapon part. Stones pay for other bamboo slips when an inheritance is on offer (R, 300 the first time and 300 more after each).
 
@@ -32,7 +34,7 @@ Each of the three weapons is put together from a blade, a guard, a grip and a po
 
 The meridian tree is what stays between runs. Four vessels grow round the mouth of a well with 157 points on them, and 15 bamboo slips lead to techniques with circuits of their own: a dash that cuts, a full chain at every wave, a second life. Three insight shards are there to start with, two more come with every breakthrough and four with the duel. Point beside an open spot and hold the mouse button, or walk there with the arrows and hold Enter; dragging and the wheel move the view. Q keeps up to three sets, W gives every shard back, E lists what is in effect. The tree is saved in the browser. With nothing open a run plays as it did before.
 
-URL options: `?ref=1` compares trailer frames with the matching staged scene (dev server only), `?scene=<name>` stages one moment (`stance combo dash parry chain bladerain tribulation breakthrough reveal boss tidal sunder sever spires elite needles bloodstep inheritance greatblade spear armoury forging ring loot dell unseal well meridians knot`), `?bot=1` plays by itself, and `?debug=1`, `?q=low`, `?seed=<n>`, `?speed=<n>` do what they say.
+URL options: `?ref=1` compares trailer frames with the matching staged scene (dev server only), `?scene=<name>` stages one moment (`stance combo dash parry chain bladerain tribulation breakthrough reveal boss tidal sunder sever spires elite needles bloodstep inheritance greatblade spear armoury forging ring loot dell unseal ledge tailsweep thornburst well meridians knot`), `?bot=1` plays by itself, and `?debug=1`, `?q=low`, `?seed=<n>`, `?speed=<n>` do what they say.
 
 ## Commands
 
@@ -40,7 +42,7 @@ URL options: `?ref=1` compares trailer frames with the matching staged scene (de
 | --- | --- |
 | `pnpm setup` | Checks and installs tools; safe to repeat. `bash scripts/setup.sh --check` only reports. Logs to `docs/setup-log.txt` |
 | `pnpm refs:ingest <video.mp4>` | Extracts keyframes and contact sheets to `refs/` and writes `docs/reference-manifest.json`. With no file it only refreshes the notes from `scripts/refs/annotations.json` |
-| `pnpm assets:build` | Runs the Blender scripts and writes `public/assets/*.glb`, six rendered interface pictures, two carved relief maps and three pictures of the meridian well (`*.webp`) and `manifest.json`. `--force` rebuilds, `--only hero,boss` limits |
+| `pnpm assets:build` | Runs the Blender scripts and writes `public/assets/*.glb`, six rendered interface pictures, three relief maps and three pictures of the meridian well (`*.webp`) and `manifest.json`. `--force` rebuilds, `--only hero,boss` limits |
 | `pnpm typecheck`, `pnpm build` | Type check; type check and bundle to `dist/` |
 | `pnpm verify` | Tests `dist/` in headless Chromium: staged scenes, real input, full bot runs, leaks, React idleness, frame rate. Writes `artifacts/` |
 | `node scripts/verify/parity.mjs` | Measures framing, cadence and palette against the trailer; writes `docs/parity.json` (needs `pnpm dev`) |

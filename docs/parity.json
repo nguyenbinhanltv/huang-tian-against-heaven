@@ -1,5 +1,5 @@
 {
-  "when": "2026-12-23T16:19:03.141Z",
+  "when": "2026-12-23T16:50:58.587Z",
   "measurements": [
     {
       "what": "Field: player height, share of frame",
@@ -268,6 +268,76 @@
       "tolerance": 0.02
     },
     {
+      "what": "Ledge: ring at the feet, height over width",
+      "target": 0.72,
+      "got": 0.727,
+      "within": true,
+      "tolerance": 0.03
+    },
+    {
+      "what": "Ledge: ring at the feet, share of frame width",
+      "target": 0.084,
+      "got": 0.085,
+      "within": true,
+      "tolerance": 0.005
+    },
+    {
+      "what": "Ledge: the beast, in ring widths",
+      "target": 2.52,
+      "got": 2.49,
+      "within": true,
+      "tolerance": 0.25
+    },
+    {
+      "what": "Ledge: coil to contact, seconds",
+      "target": 0.6,
+      "got": 0.604,
+      "within": true,
+      "tolerance": 0.05
+    },
+    {
+      "what": "Ledge: red glaze, reach in ring widths",
+      "target": 4.36,
+      "got": 4.36,
+      "within": true,
+      "tolerance": 0.2
+    },
+    {
+      "what": "Ledge: red glaze, seconds after contact",
+      "target": 0.6,
+      "got": 0.608,
+      "within": true,
+      "tolerance": 0.08
+    },
+    {
+      "what": "Ledge: thorns, reach in frame heights",
+      "target": 0.53,
+      "got": 0.529,
+      "within": true,
+      "tolerance": 0.06
+    },
+    {
+      "what": "Ledge: diamonds on the bar",
+      "target": 12,
+      "got": 12,
+      "within": true,
+      "tolerance": 0
+    },
+    {
+      "what": "Ledge: spacing of the diamonds",
+      "target": 0.00865,
+      "got": 0.009,
+      "within": true,
+      "tolerance": 0.0004
+    },
+    {
+      "what": "Ledge: emblem to the first diamond",
+      "target": 0.0323,
+      "got": 0.033,
+      "within": true,
+      "tolerance": 0.003
+    },
+    {
       "what": "Weapon table: left edge of the slab",
       "target": 0.069,
       "got": 0.077,
@@ -513,7 +583,7 @@
         ]
       },
       "game": {
-        "luma": 0.298,
+        "luma": 0.299,
         "sat": 0.235,
         "rgb": [
           83,
@@ -540,7 +610,7 @@
         "rgb": [
           90,
           87,
-          85
+          86
         ]
       }
     },
@@ -562,7 +632,7 @@
         "rgb": [
           62,
           60,
-          73
+          74
         ]
       }
     },
@@ -580,7 +650,7 @@
       },
       "game": {
         "luma": 0.636,
-        "sat": 0.055,
+        "sat": 0.054,
         "rgb": [
           166,
           161,
@@ -623,7 +693,7 @@
         ]
       },
       "game": {
-        "luma": 0.522,
+        "luma": 0.521,
         "sat": 0.21,
         "rgb": [
           146,
@@ -667,8 +737,8 @@
         ]
       },
       "game": {
-        "luma": 0.202,
-        "sat": 0.442,
+        "luma": 0.201,
+        "sat": 0.443,
         "rgb": [
           57,
           48,
@@ -733,8 +803,8 @@
         ]
       },
       "game": {
-        "luma": 0.377,
-        "sat": 0.208,
+        "luma": 0.376,
+        "sat": 0.21,
         "rgb": [
           107,
           92,
@@ -756,7 +826,7 @@
       },
       "game": {
         "luma": 0.282,
-        "sat": 0.474,
+        "sat": 0.473,
         "rgb": [
           80,
           72,
@@ -777,12 +847,78 @@
         ]
       },
       "game": {
-        "luma": 0.484,
+        "luma": 0.483,
         "sat": 0.221,
         "rgb": [
           129,
           123,
           107
+        ]
+      }
+    },
+    {
+      "trailer": "ledge-beast",
+      "scene": "ledge",
+      "ref": {
+        "luma": 0.186,
+        "sat": 0.115,
+        "rgb": [
+          51,
+          46,
+          46
+        ]
+      },
+      "game": {
+        "luma": 0.182,
+        "sat": 0.1,
+        "rgb": [
+          49,
+          45,
+          48
+        ]
+      }
+    },
+    {
+      "trailer": "ledge-sweep",
+      "scene": "tailsweep",
+      "ref": {
+        "luma": 0.17,
+        "sat": 0.176,
+        "rgb": [
+          50,
+          41,
+          45
+        ]
+      },
+      "game": {
+        "luma": 0.271,
+        "sat": 0.23,
+        "rgb": [
+          81,
+          65,
+          77
+        ]
+      }
+    },
+    {
+      "trailer": "ledge-thorns",
+      "scene": "thornburst",
+      "ref": {
+        "luma": 0.214,
+        "sat": 0.299,
+        "rgb": [
+          76,
+          49,
+          49
+        ]
+      },
+      "game": {
+        "luma": 0.261,
+        "sat": 0.328,
+        "rgb": [
+          93,
+          60,
+          57
         ]
       }
     },

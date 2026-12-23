@@ -143,6 +143,19 @@
           "effectsY": 0.8241,
           "leaveY": 0.9167,
           "holdSeconds": 0.5
+        },
+        "beast": {
+          "ringRatio": 0.72,
+          "lengthInRings": 2.52,
+          "ringWidth": 0.084,
+          "windSeconds": 0.6,
+          "glazeSeconds": 0.6,
+          "glazeRadiusInRings": 4.36,
+          "thornRadius": 0.53,
+          "whiteToOrangeSeconds": 0.15,
+          "barSegments": 12,
+          "barPitch": 0.00865,
+          "emblemGap": 0.0323
         }
       },
       "sceneCuts": [
@@ -1029,6 +1042,136 @@
               },
               {
                 "hex": "#d1cbd9",
+                "share": 0.06
+              }
+            ]
+          }
+        },
+        {
+          "id": "ledge-beast",
+          "t": 134,
+          "beat": "beast",
+          "camera": "high 3/4, nearly still, about 44 deg",
+          "lighting": "dusk, thin warm haze over sand and scrub, grey-green fog past the brink",
+          "vfx": [
+            "emblem with an orange ring beside a bar of twelve diamonds",
+            "leaf and rock chips drifting"
+          ],
+          "use": "ledge stage, beast scale and bar",
+          "timecode": "02:14.00",
+          "frame": "refs/huang-tian/X-ExsgwHKQ8/frames/ledge-beast.jpg",
+          "palette": {
+            "meanLuma": 0.185,
+            "colors": [
+              {
+                "hex": "#2f2c2d",
+                "share": 0.28
+              },
+              {
+                "hex": "#3b3333",
+                "share": 0.22
+              },
+              {
+                "hex": "#262527",
+                "share": 0.17
+              },
+              {
+                "hex": "#1f1d1f",
+                "share": 0.15
+              },
+              {
+                "hex": "#4c3f3a",
+                "share": 0.14
+              },
+              {
+                "hex": "#725241",
+                "share": 0.04
+              }
+            ]
+          }
+        },
+        {
+          "id": "ledge-sweep",
+          "t": 135.2,
+          "beat": "beast attack",
+          "camera": "high 3/4, still",
+          "lighting": "dusk",
+          "vfx": [
+            "thin red glaze most of the way round",
+            "loose pink threads along its rim",
+            "tails smeared by the turn"
+          ],
+          "use": "tail sweep",
+          "timecode": "02:15.20",
+          "frame": "refs/huang-tian/X-ExsgwHKQ8/frames/ledge-sweep.jpg",
+          "palette": {
+            "meanLuma": 0.172,
+            "colors": [
+              {
+                "hex": "#30292c",
+                "share": 0.27
+              },
+              {
+                "hex": "#272326",
+                "share": 0.23
+              },
+              {
+                "hex": "#1d1a1d",
+                "share": 0.13
+              },
+              {
+                "hex": "#422a2e",
+                "share": 0.13
+              },
+              {
+                "hex": "#3a3437",
+                "share": 0.12
+              },
+              {
+                "hex": "#513c42",
+                "share": 0.12
+              }
+            ]
+          }
+        },
+        {
+          "id": "ledge-thorns",
+          "t": 136.35,
+          "beat": "finisher",
+          "camera": "high 3/4, still",
+          "lighting": "red glow over the whole ledge",
+          "vfx": [
+            "two thick bolts and several thin ones",
+            "burning slivers flying from a dark red heart"
+          ],
+          "use": "death of the beast, thunder and flame chain",
+          "timecode": "02:16.35",
+          "frame": "refs/huang-tian/X-ExsgwHKQ8/frames/ledge-thorns.jpg",
+          "palette": {
+            "meanLuma": 0.226,
+            "colors": [
+              {
+                "hex": "#322c2e",
+                "share": 0.25
+              },
+              {
+                "hex": "#473233",
+                "share": 0.22
+              },
+              {
+                "hex": "#643934",
+                "share": 0.19
+              },
+              {
+                "hex": "#883d30",
+                "share": 0.15
+              },
+              {
+                "hex": "#222023",
+                "share": 0.13
+              },
+              {
+                "hex": "#af5844",
                 "share": 0.06
               }
             ]

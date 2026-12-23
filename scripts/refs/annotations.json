@@ -249,6 +249,43 @@
         "use": "thunder node"
       },
       {
+        "id": "ledge-beast",
+        "t": 134.0,
+        "beat": "beast",
+        "camera": "high 3/4, nearly still, about 44 deg",
+        "lighting": "dusk, thin warm haze over sand and scrub, grey-green fog past the brink",
+        "vfx": [
+          "emblem with an orange ring beside a bar of twelve diamonds",
+          "leaf and rock chips drifting"
+        ],
+        "use": "ledge stage, beast scale and bar"
+      },
+      {
+        "id": "ledge-sweep",
+        "t": 135.2,
+        "beat": "beast attack",
+        "camera": "high 3/4, still",
+        "lighting": "dusk",
+        "vfx": [
+          "thin red glaze most of the way round",
+          "loose pink threads along its rim",
+          "tails smeared by the turn"
+        ],
+        "use": "tail sweep"
+      },
+      {
+        "id": "ledge-thorns",
+        "t": 136.35,
+        "beat": "finisher",
+        "camera": "high 3/4, still",
+        "lighting": "red glow over the whole ledge",
+        "vfx": [
+          "two thick bolts and several thin ones",
+          "burning slivers flying from a dark red heart"
+        ],
+        "use": "death of the beast, thunder and flame chain"
+      },
+      {
         "id": "weapon-table",
         "t": 165.3,
         "beat": "weapon table",
@@ -542,6 +579,19 @@
         "effectsY": 0.8241,
         "leaveY": 0.9167,
         "holdSeconds": 0.5
+      },
+      "beast": {
+        "ringRatio": 0.72,
+        "lengthInRings": 2.52,
+        "ringWidth": 0.084,
+        "windSeconds": 0.6,
+        "glazeSeconds": 0.6,
+        "glazeRadiusInRings": 4.36,
+        "thornRadius": 0.53,
+        "whiteToOrangeSeconds": 0.15,
+        "barSegments": 12,
+        "barPitch": 0.00865,
+        "emblemGap": 0.0323
       }
     }
   },
