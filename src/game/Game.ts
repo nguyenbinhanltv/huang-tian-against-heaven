@@ -54,7 +54,19 @@ export class Game {
     this.post = new Post(r, this.scene, this.rig.cam, low ? 0 : 4); this.ring = this.fx.decals.add('ring', 0, 0, 0.95, new THREE.Color('#7a6cff').multiplyScalar(1.25), 1, { hold: true, alpha: 0.85 });
     this.input.attach(this.canvas); this.input.enabled = () => ui.get().phase === 'run'; this.input.onMeta = (k) => this.meta(k); this.ro = new ResizeObserver(() => this.resize()); this.ro.observe(this.canvas.parentElement ?? this.canvas); ui.set({ progress: 0.9, debug: this.opt.debug }); this.setStage('field'); this.toMenu(false); this.resize();
     // Compile every program before the first visible frame so combat never hitches on a new effect. three.js skips hidden objects, and idle effects are hidden, so show everything meanwhile. The off-screen target matters too: programs for it differ from those for the canvas.
-    for (const k of ['spear', 'caster', 'captain'] as EnemyKind[]) { const f = new Foe(this, k); f.h.root.visible = true; this.pool.push(f); } this.boss.h.root.visible = true; const hidden: THREE.Object3D[] = []; this.scene.traverse((o) => { if (!o.visible && !(o instanceof THREE.Light)) hidden.push(o); }); for (const o of hidden) o.visible = true; r.setRenderTarget(this.post.composer.readBuffer); const ready = r.compileAsync(this.scene, this.rig.cam); r.setRenderTarget(null); await ready; if (this.dead) return; for (const o of hidden) o.visible = false; for (const f of this.pool) f.park(); this.boss.park(); this.setStage('field'); this.tick(1 / 60); this.render(); ui.set({ progress: 1, phase: 'menu' }); this.last = performance.now(); this.raf = requestAnimationFrame(this.frame);
+    for (const k of ['spear', 'caster', 'captain'] as EnemyKind[]) { const f = new Foe(this, k); f.h.root.visible = true; this.pool.push(f); } this.boss.h.root.visible = true; const hidden: THREE.Object3D[] = []; this.scene.traverse((o) => { if (!o.visible && !(o instanceof THREE.Light)) hidden.push(o); }); for (const o of hidden) o.visible = true; r.setRenderTarget(this.post.composer.readBuffer); const ready = r.compileAsync(this.scene, this.rig.cam); r.setRenderTarget(null); await ready; if (this.dead) return; await this.warm(r); if (this.dead) return; for (const o of hidden) o.visible = false; for (const f of this.pool) f.park(); this.boss.park(); this.setStage('field'); this.tick(1 / 60); this.render(); ui.set({ progress: 1, phase: 'menu' }); this.last = performance.now(); this.raf = requestAnimationFrame(this.frame);
+  }
+  /** A compiled program still costs up to a second at its first draw, when the driver builds the pipeline for it. So draw everything once, culling off and empty batches given one item, into a tiny target of the same format. */
+  private async warm(r: THREE.WebGLRenderer) {
+    const undo: (() => void)[] = [], t = this.post.composer.readBuffer.clone(); t.setSize(16, 16);
+    this.scene.traverse((o) => {
+      if (o.frustumCulled) { o.frustumCulled = false; undo.push(() => { o.frustumCulled = true; }); }
+      if (o instanceof THREE.InstancedMesh && !o.count) { o.count = 1; undo.push(() => { o.count = 0; }); }
+      const g = (o as THREE.Mesh).geometry as THREE.BufferGeometry | undefined; if (!g) return;
+      if (g instanceof THREE.InstancedBufferGeometry && !g.instanceCount) { g.instanceCount = 1; undo.push(() => { g.instanceCount = 0; }); }
+      if (!g.drawRange.count) { g.drawRange.count = 3; undo.push(() => { g.drawRange.count = 0; }); }
+    });
+    try { r.setRenderTarget(t); r.render(this.scene, this.rig.cam); r.setRenderTarget(null); await r.readRenderTargetPixelsAsync(t, 0, 0, 1, 1, new Uint16Array(4)); } finally { for (const f of undo) f(); t.dispose(); }
   }
   private ring!: ReturnType<Fx['decals']['add']>;
   private buildDiorama() {
