@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { PICTURES } from '../ui/pictures';
 import { grab } from './fetch';
 import type { Disposer } from './util';
 
@@ -9,12 +10,12 @@ export interface Kit { gltf: Record<string, GLTF>; clips: Map<string, THREE.Anim
 
 export async function loadKit(res: Disposer, onProgress: (p: number) => void): Promise<Kit> {
   const base = import.meta.env.BASE_URL, raw = await grab(base + 'assets/manifest.json').catch((e: Error) => { throw new Error(`Asset manifest missing (${e.message}). Run "pnpm assets:build".`); });
-  const man = JSON.parse(new TextDecoder().decode(raw)) as { assets: Record<string, AssetEntry> }, all = Object.values(man.assets), list = all.filter((a) => !a.files), carved = man.assets.carving!, loader = new GLTFLoader();
+  const man = JSON.parse(new TextDecoder().decode(raw)) as { assets: Record<string, AssetEntry> }, list = Object.values(man.assets).filter((a) => !a.files), carved = man.assets.carving!, loader = new GLTFLoader();
   const total = list.reduce((s, a) => s + a.bytes, carved.bytes), got = new Map<string, number>(); let shown = 0; const file = (url: string) => grab(base + url, (n) => { got.set(url, n); let s = 0; for (const v of got.values()) s += v; const p = Math.min(100, Math.floor((s / total) * 100)); if (p > shown) onProgress((shown = p) / 100); });
   const relief = async (f: string) => { const t = res.add(new THREE.Texture(await createImageBitmap(new Blob([await file(f)], { type: 'image/webp' }), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }))); t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; t.needsUpdate = true; return t; };
   const gltf: Record<string, GLTF> = {}, models = list.map(async (a) => { const g = await loader.parseAsync(await file(a.url), ''); gltf[a.id] = g; res.addTree(g.scene); });
   const [[paving, seal]] = await Promise.all([Promise.all(carved.files!.map(relief)), ...models]);
-  for (const f of all.flatMap((a) => (a.kind === 'image' ? a.files! : []))) new Image().src = base + f; // the stylesheet uses these; fetching early keeps the first inheritance screen from popping in
+  for (const f of Object.values(PICTURES)) new Image().src = f; // the stylesheet uses these; fetching early keeps the first inheritance screen from popping in
   const clips = new Map(gltf.hero!.animations.map((c) => [c.name, c]));
   return { gltf, clips, clipInfo: man.assets.hero!.clips ?? {}, colliders: man.assets.arena!.colliders ?? [], peakColliders: man.assets.peak!.colliders ?? [], dellColliders: man.assets.dell!.colliders ?? [], altar: man.assets.altar!, relief: { paving: paving!, seal: seal! } };
 }

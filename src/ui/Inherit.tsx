@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { PICTURES } from './pictures';
 import type { Game } from '../game/Game';
 import { ui, useUi } from '../game/store';
 import { ELEMENTS } from '../game/tuning';
@@ -33,7 +34,7 @@ export function Inherit({ game }: { game: Game }) {
       </div>
       <button className="redraw" disabled={stones < cost} onClick={again}><kbd>R</kbd>Draw other slips<Trove cell={0} />{cost}<small>You carry {stones}</small></button>
       <article className="ink" style={css({ '--c': el?.color ?? PLAIN })} aria-live="polite">
-        <div className="relic"><img src={`${import.meta.env.BASE_URL}assets/scroll.webp`} alt="" /><span lang="zh">{el?.glyph ?? c.zh[0]}</span></div>
+        <div className="relic"><img src={PICTURES.scroll} alt="" /><span lang="zh">{el?.glyph ?? c.zh[0]}</span></div>
         <h3><span lang="zh">{c.zh}</span>{c.en}</h3><p className="src"><i lang="zh">承</i>{held ? `Held ${held} of ${c.max}` : c.max > 1 ? `Stacks ${c.max} times` : 'Taken once'}</p>
         <p>{c.text}</p><ul>{rows.map(([k, a, b]) => <li key={k}><span>{k}</span><em>{a} → <strong>{b}</strong></em></li>)}</ul>
         <small className="how">Click a slip, or press 1 to {n}</small><small className="tap">Tap again to take it</small>

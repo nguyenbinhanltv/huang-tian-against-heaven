@@ -1,4 +1,4 @@
-import { readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
@@ -13,6 +13,8 @@ const stampAssets = (): Plugin => ({
     const dir = 'dist', path = join(dir, 'assets/manifest.json'), man = JSON.parse(readFileSync(path, 'utf8')) as { assets: Record<string, { kind?: string; url?: string; files?: string[]; hash: string }> };
     const stamp = (f: string, hash: string) => { const to = f.replace(/\.(\w+)$/, (_, ext: string) => `-${hash.slice(0, 8)}.${ext === 'glb' ? 'bin' : ext}`); renameSync(join(dir, f), join(dir, to)); return to; };
     for (const a of Object.values(man.assets)) if (a.kind === 'relief') a.url = (a.files = a.files!.map((f) => stamp(f, a.hash)))[0]; else if (a.url && !a.files) a.url = stamp(a.url, a.hash);
+    // Pictures reach the page through the bundler, already stamped; the plain copies from public/ would never be asked for.
+    for (const [id, a] of Object.entries(man.assets)) if (a.kind === 'image') { for (const f of a.files!) rmSync(join(dir, f)); delete man.assets[id]; }
     writeFileSync(path, JSON.stringify(man));
   },
 });
