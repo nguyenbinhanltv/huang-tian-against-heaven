@@ -793,6 +793,394 @@
       "status": "missing",
       "blocker": "No local media file. The YouTube page is reachable, but it offers no direct download and no downloader is part of this toolchain. Save the video yourself, then run: pnpm refs:ingest <path-to-mp4> --id _aq-Wb1Dlec",
       "shots": []
+    },
+    "UeINBNgiOGY": {
+      "url": "https://www.youtube.com/watch?v=UeINBNgiOGY",
+      "status": "ingested",
+      "title": "Downfall of Yellowsky 黄天逆途 - Action Rogue-Like Gameplay",
+      "file": "YTSave.to_YouTube_Media_UeINBNgiOGY_Downfall-Of-Yellowsky-黄天逆途-Action-Rogue-Like-game-Gameplay_001_2160p.mp4",
+      "video": {
+        "width": 3840,
+        "height": 2160,
+        "fps": "60/1",
+        "duration": 114.8
+      },
+      "summary": {
+        "camera": "Same high three-quarter angle as the trailer, pulled further back: the player is about 9% of the frame and the camera barely moves with single hits.",
+        "hud": "Earlier build: minimap dial bottom left, thin red HP bar with a white gauge bottom centre, weapon seal bottom right, damage numbers on. Where it differs from the trailer, the trailer wins.",
+        "tell": "Enemy blade glints with a tall gold star 0.30 s before contact; the star itself is gone after 0.13 s.",
+        "slash": "Enemy cuts are flat crescents about 2.5 body heights across. They sweep open in about 0.1 s, hold, then tear into holes from the tail over about 0.45 s. Deep crimson body with a brighter outer edge; pale gold on the glinting cuts.",
+        "parry": "Poses hold for 0.12-0.13 s (measured at 60 fps on three parries) with a horizontal gold-white flash between the blades, then fire petals, a crimson cut and the damage number."
+      },
+      "measurements": {
+        "playerHeightFrac": 0.09,
+        "tellLeadSeconds": 0.3,
+        "parryHoldSeconds": 0.13,
+        "slashSweepSeconds": 0.1,
+        "slashFadeSeconds": 0.45,
+        "shockRing": {
+          "openSeconds": 0.2,
+          "rim": "violet spikes, gold flares inside"
+        },
+        "tellGlintSeconds": 0.13
+      },
+      "sceneCuts": [
+        13.53,
+        100.58
+      ],
+      "contactSheets": {
+        "dir": "refs/huang-tian/UeINBNgiOGY/sheets",
+        "secondsPerTile": 3,
+        "layout": "4x6, left to right"
+      },
+      "shots": [
+        {
+          "id": "wire-hold",
+          "t": 3.6,
+          "beat": "elite pressure",
+          "camera": "static high 3/4",
+          "lighting": "brown dusk, blue spirit pool",
+          "vfx": [
+            "molten arc left hanging in the air",
+            "fading crimson crescent"
+          ],
+          "use": "lingering hazard, elite tell",
+          "timecode": "00:03.60",
+          "frame": "refs/huang-tian/UeINBNgiOGY/frames/wire-hold.jpg",
+          "palette": {
+            "meanLuma": 0.238,
+            "colors": [
+              {
+                "hex": "#4a3e36",
+                "share": 0.26
+              },
+              {
+                "hex": "#3e3531",
+                "share": 0.25
+              },
+              {
+                "hex": "#5a483d",
+                "share": 0.2
+              },
+              {
+                "hex": "#322b29",
+                "share": 0.18
+              },
+              {
+                "hex": "#705948",
+                "share": 0.07
+              },
+              {
+                "hex": "#1f1c1d",
+                "share": 0.05
+              }
+            ]
+          }
+        },
+        {
+          "id": "tell-glint",
+          "t": 8.07,
+          "beat": "telegraph",
+          "camera": "static high 3/4",
+          "lighting": "brown dusk",
+          "vfx": [
+            "tall gold star on the blade"
+          ],
+          "use": "parry timing cue",
+          "timecode": "00:08.07",
+          "frame": "refs/huang-tian/UeINBNgiOGY/frames/tell-glint.jpg",
+          "palette": {
+            "meanLuma": 0.221,
+            "colors": [
+              {
+                "hex": "#433933",
+                "share": 0.32
+              },
+              {
+                "hex": "#322d2d",
+                "share": 0.29
+              },
+              {
+                "hex": "#564438",
+                "share": 0.2
+              },
+              {
+                "hex": "#201d1e",
+                "share": 0.1
+              },
+              {
+                "hex": "#3e4149",
+                "share": 0.05
+              },
+              {
+                "hex": "#725a4a",
+                "share": 0.04
+              }
+            ]
+          }
+        },
+        {
+          "id": "parry-gold",
+          "t": 8.45,
+          "beat": "parry",
+          "camera": "static high 3/4",
+          "lighting": "warm flash from the contact point",
+          "vfx": [
+            "gold crescent",
+            "horizontal contact flash",
+            "ember sparks"
+          ],
+          "use": "parry contact, hit-stop length",
+          "timecode": "00:08.45",
+          "frame": "refs/huang-tian/UeINBNgiOGY/frames/parry-gold.jpg",
+          "palette": {
+            "meanLuma": 0.228,
+            "colors": [
+              {
+                "hex": "#463a32",
+                "share": 0.37
+              },
+              {
+                "hex": "#332d2c",
+                "share": 0.27
+              },
+              {
+                "hex": "#5e493b",
+                "share": 0.19
+              },
+              {
+                "hex": "#1f1c1e",
+                "share": 0.1
+              },
+              {
+                "hex": "#43464d",
+                "share": 0.04
+              },
+              {
+                "hex": "#a38160",
+                "share": 0.02
+              }
+            ]
+          }
+        },
+        {
+          "id": "slash-crimson",
+          "t": 15.6,
+          "beat": "enemy cut",
+          "camera": "static high 3/4",
+          "lighting": "brown dusk",
+          "vfx": [
+            "crimson crescent with bright edge"
+          ],
+          "use": "enemy slash shape",
+          "timecode": "00:15.60",
+          "frame": "refs/huang-tian/UeINBNgiOGY/frames/slash-crimson.jpg",
+          "palette": {
+            "meanLuma": 0.214,
+            "colors": [
+              {
+                "hex": "#2f2a29",
+                "share": 0.24
+              },
+              {
+                "hex": "#503f36",
+                "share": 0.23
+              },
+              {
+                "hex": "#3f322d",
+                "share": 0.22
+              },
+              {
+                "hex": "#201d1e",
+                "share": 0.11
+              },
+              {
+                "hex": "#685043",
+                "share": 0.11
+              },
+              {
+                "hex": "#3e393a",
+                "share": 0.09
+              }
+            ]
+          }
+        },
+        {
+          "id": "exchange",
+          "t": 32.4,
+          "beat": "spell-chain",
+          "camera": "static high 3/4",
+          "lighting": "brown dusk",
+          "vfx": [
+            "gold and violet crescents",
+            "thin light column",
+            "needle sparks"
+          ],
+          "use": "trade of blows",
+          "timecode": "00:32.40",
+          "frame": "refs/huang-tian/UeINBNgiOGY/frames/exchange.jpg",
+          "palette": {
+            "meanLuma": 0.202,
+            "colors": [
+              {
+                "hex": "#392f2a",
+                "share": 0.26
+              },
+              {
+                "hex": "#48362a",
+                "share": 0.22
+              },
+              {
+                "hex": "#2d2724",
+                "share": 0.18
+              },
+              {
+                "hex": "#1f1c1c",
+                "share": 0.15
+              },
+              {
+                "hex": "#4f423d",
+                "share": 0.13
+              },
+              {
+                "hex": "#6f5a4d",
+                "share": 0.07
+              }
+            ]
+          }
+        },
+        {
+          "id": "counter-hit",
+          "t": 58.8,
+          "beat": "parry counter",
+          "camera": "static high 3/4",
+          "lighting": "brown dusk",
+          "vfx": [
+            "fire petals",
+            "crimson cut",
+            "large damage number"
+          ],
+          "use": "counter impact",
+          "timecode": "00:58.80",
+          "frame": "refs/huang-tian/UeINBNgiOGY/frames/counter-hit.jpg",
+          "palette": {
+            "meanLuma": 0.281,
+            "colors": [
+              {
+                "hex": "#51423a",
+                "share": 0.26
+              },
+              {
+                "hex": "#443935",
+                "share": 0.23
+              },
+              {
+                "hex": "#634d40",
+                "share": 0.23
+              },
+              {
+                "hex": "#332b28",
+                "share": 0.14
+              },
+              {
+                "hex": "#7b5f4e",
+                "share": 0.12
+              },
+              {
+                "hex": "#b19788",
+                "share": 0.02
+              }
+            ]
+          }
+        },
+        {
+          "id": "shock-ring",
+          "t": 70.8,
+          "beat": "spell-chain",
+          "camera": "static high 3/4",
+          "lighting": "violet",
+          "vfx": [
+            "spiked violet ring",
+            "gold flares inside",
+            "ground lightning"
+          ],
+          "use": "chain finisher ring",
+          "timecode": "01:10.80",
+          "frame": "refs/huang-tian/UeINBNgiOGY/frames/shock-ring.jpg",
+          "palette": {
+            "meanLuma": 0.185,
+            "colors": [
+              {
+                "hex": "#2a2426",
+                "share": 0.31
+              },
+              {
+                "hex": "#40322c",
+                "share": 0.29
+              },
+              {
+                "hex": "#191718",
+                "share": 0.18
+              },
+              {
+                "hex": "#372d44",
+                "share": 0.13
+              },
+              {
+                "hex": "#5a495d",
+                "share": 0.06
+              },
+              {
+                "hex": "#8c81a5",
+                "share": 0.04
+              }
+            ]
+          }
+        },
+        {
+          "id": "slash-tear",
+          "t": 87.6,
+          "beat": "enemy cut",
+          "camera": "static high 3/4, arena edge in view",
+          "lighting": "pale valley light past the ledge",
+          "vfx": [
+            "crescent tearing apart",
+            "molten arc"
+          ],
+          "use": "slash decay",
+          "timecode": "01:27.60",
+          "frame": "refs/huang-tian/UeINBNgiOGY/frames/slash-tear.jpg",
+          "palette": {
+            "meanLuma": 0.317,
+            "colors": [
+              {
+                "hex": "#59473b",
+                "share": 0.27
+              },
+              {
+                "hex": "#483b32",
+                "share": 0.24
+              },
+              {
+                "hex": "#6f5748",
+                "share": 0.19
+              },
+              {
+                "hex": "#372e2a",
+                "share": 0.13
+              },
+              {
+                "hex": "#896f59",
+                "share": 0.1
+              },
+              {
+                "hex": "#ae9e7e",
+                "share": 0.07
+              }
+            ]
+          }
+        }
+      ]
     }
   }
 }

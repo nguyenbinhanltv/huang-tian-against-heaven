@@ -3,7 +3,7 @@ dist
 *.log
 .DS_Store
 # Reference footage belongs to its owner: never commit or ship it.
-refs/
+/refs/
 artifacts/
 .claude/
 .assets-cache

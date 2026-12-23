@@ -1,0 +1,378 @@
+{
+  "X-ExsgwHKQ8": {
+    "title": "Huang Tian: Against Heaven - Gameplay Trailer",
+    "summary": {
+      "camera": "High three-quarter follow camera, roughly 45-50 deg pitch, long lens. Player height is 11-17% of the frame, resting slightly below centre. The camera lags the player and leans toward the fight.",
+      "hud": "Bottom centre: segmented red HP bar with a branching lightning gauge under it, chain pips and a rune above it. Bottom left: realm dial with vertical plaque. Bottom right: weapon emblem. Boss bar: long tapering red bar, top centre.",
+      "hit": "A single thin white-violet lens streak through the target, about 0.2 s, with a crimson spray and a red flare on the enemy's HP bar.",
+      "burst": "Dash and parry smear the frame radially with RGB split for about 0.35 s."
+    },
+    "shots": [
+      {
+        "id": "field-idle",
+        "t": 40,
+        "beat": "exploration",
+        "camera": "high 3/4 follow",
+        "lighting": "overcast, dappled canopy light on a pale dirt path",
+        "vfx": [],
+        "use": "framing, ground palette"
+      },
+      {
+        "id": "field-stance",
+        "t": 65,
+        "beat": "stance",
+        "camera": "high 3/4 follow, player at 41% x / 61% y",
+        "lighting": "cold violet shade, warm light pools",
+        "vfx": [
+          "violet lightning ring under the player"
+        ],
+        "use": "player scale, ring, HUD layout"
+      },
+      {
+        "id": "hit-streak",
+        "t": 47,
+        "beat": "finisher",
+        "camera": "small punch-in",
+        "lighting": "violet flash over desaturated ground",
+        "vfx": [
+          "white-violet lens streak",
+          "crimson radial spray",
+          "red flare on enemy bar"
+        ],
+        "use": "slash VFX"
+      },
+      {
+        "id": "counter-smear",
+        "t": 63.0,
+        "beat": "parry / dash burst",
+        "camera": "radial smear centred on the player",
+        "lighting": "blown-out violet white",
+        "vfx": [
+          "radial blur",
+          "RGB split",
+          "white core flash"
+        ],
+        "use": "parry post effect"
+      },
+      {
+        "id": "blade-rain",
+        "t": 73,
+        "beat": "spell",
+        "camera": "high 3/4",
+        "lighting": "deep blue",
+        "vfx": [
+          "ring of falling spirit blades"
+        ],
+        "use": "blade node"
+      },
+      {
+        "id": "elite-duel",
+        "t": 78,
+        "beat": "elite melee",
+        "camera": "lower and closer, horizon visible top right",
+        "lighting": "warm path against lavender grass",
+        "vfx": [
+          "red cloth-like sweep"
+        ],
+        "use": "grass colour, elite HP pips"
+      },
+      {
+        "id": "boss-reveal",
+        "t": 94,
+        "beat": "boss intro",
+        "camera": "ground-level wide, boss centred with his back turned",
+        "lighting": "silver mist, ember clouds",
+        "vfx": [
+          "rain",
+          "wind-blown robe"
+        ],
+        "use": "boss arena, pagoda"
+      },
+      {
+        "id": "boss-duel",
+        "t": 101,
+        "beat": "boss fight",
+        "camera": "very high 3/4, player 11% of frame height",
+        "lighting": "monochrome water with hard specular glints",
+        "vfx": [
+          "ember aura on player",
+          "long reflections"
+        ],
+        "use": "water shader, boss bar"
+      },
+      {
+        "id": "boss-wave",
+        "t": 113,
+        "beat": "boss ultimate",
+        "camera": "pulls back and drops until the horizon shows",
+        "lighting": "backlit amber on grey swell",
+        "vfx": [
+          "tidal swell",
+          "red charge flares"
+        ],
+        "use": "tidal attack camera"
+      },
+      {
+        "id": "fire-burst",
+        "t": 121.5,
+        "beat": "elemental burst",
+        "camera": "close",
+        "lighting": "orange petals around a blue-white core",
+        "vfx": [
+          "petal ring",
+          "blue core"
+        ],
+        "use": "fire node"
+      },
+      {
+        "id": "ring-chain",
+        "t": 129.5,
+        "beat": "spell chain",
+        "camera": "high 3/4",
+        "lighting": "gold on dark olive",
+        "vfx": [
+          "rotating chain ring",
+          "gold lightning",
+          "rune circles on the ground"
+        ],
+        "use": "talisman node"
+      },
+      {
+        "id": "violet-cut",
+        "t": 140,
+        "beat": "melee cut",
+        "camera": "high 3/4",
+        "lighting": "violet haze",
+        "vfx": [
+          "lens streak",
+          "sparks",
+          "crimson afterimage on enemy"
+        ],
+        "use": "hit VFX"
+      },
+      {
+        "id": "bolt-column",
+        "t": 138.5,
+        "beat": "thunder spell",
+        "camera": "high 3/4",
+        "lighting": "violet-white column",
+        "vfx": [
+          "twin bolts",
+          "ground flash"
+        ],
+        "use": "thunder node"
+      },
+      {
+        "id": "meditation",
+        "t": 186,
+        "beat": "breakthrough",
+        "camera": "wide, player on a rock stage between broken pillars",
+        "lighting": "violet storm",
+        "vfx": [
+          "swirling qi crest above head",
+          "white star flash"
+        ],
+        "use": "breakthrough"
+      },
+      {
+        "id": "tribulation-start",
+        "t": 190.6,
+        "beat": "tribulation",
+        "camera": "high 3/4, arena edge and cloud sea visible",
+        "lighting": "slate blue storm",
+        "vfx": [
+          "violet-white bolts",
+          "strike counter",
+          "ground bursts"
+        ],
+        "use": "tribulation"
+      },
+      {
+        "id": "tribulation-red",
+        "t": 194,
+        "beat": "tribulation",
+        "camera": "high 3/4",
+        "lighting": "crimson telegraphs inside slate blue",
+        "vfx": [
+          "red heavy bolts",
+          "red ground pool"
+        ],
+        "use": "heavy bolt"
+      }
+    ],
+    "measurements": {
+      "playerHeightFrac": {
+        "field": 0.17,
+        "boss": 0.11
+      },
+      "playerScreenY": 0.6,
+      "tribulation": {
+        "counterSamples": [
+          [
+            190.5,
+            25
+          ],
+          [
+            191,
+            24
+          ],
+          [
+            191.5,
+            22
+          ],
+          [
+            192,
+            21
+          ],
+          [
+            192.5,
+            19
+          ],
+          [
+            193,
+            18
+          ],
+          [
+            193.5,
+            17
+          ]
+        ],
+        "boltsPerSecond": 2.6
+      },
+      "hitStreakSeconds": 0.2,
+      "burstSmearSeconds": 0.35,
+      "realmHpSegments": {
+        "Foundation 筑基": 3,
+        "Golden Core 金丹": 4,
+        "Nascent Soul 元婴": 5
+      },
+      "realmChainPips": {
+        "Foundation 筑基": 2,
+        "Golden Core 金丹": 3,
+        "Nascent Soul 元婴": 4
+      }
+    }
+  },
+  "UeINBNgiOGY": {
+    "title": "Downfall of Yellowsky 黄天逆途 - Action Rogue-Like Gameplay",
+    "summary": {
+      "camera": "Same high three-quarter angle as the trailer, pulled further back: the player is about 9% of the frame and the camera barely moves with single hits.",
+      "hud": "Earlier build: minimap dial bottom left, thin red HP bar with a white gauge bottom centre, weapon seal bottom right, damage numbers on. Where it differs from the trailer, the trailer wins.",
+      "tell": "Enemy blade glints with a tall gold star 0.30 s before contact; the star itself is gone after 0.13 s.",
+      "slash": "Enemy cuts are flat crescents about 2.5 body heights across. They sweep open in about 0.1 s, hold, then tear into holes from the tail over about 0.45 s. Deep crimson body with a brighter outer edge; pale gold on the glinting cuts.",
+      "parry": "Poses hold for 0.12-0.13 s (measured at 60 fps on three parries) with a horizontal gold-white flash between the blades, then fire petals, a crimson cut and the damage number."
+    },
+    "measurements": {
+      "playerHeightFrac": 0.09,
+      "tellLeadSeconds": 0.3,
+      "parryHoldSeconds": 0.13,
+      "slashSweepSeconds": 0.1,
+      "slashFadeSeconds": 0.45,
+      "shockRing": {
+        "openSeconds": 0.2,
+        "rim": "violet spikes, gold flares inside"
+      },
+      "tellGlintSeconds": 0.13
+    },
+    "shots": [
+      {
+        "id": "wire-hold",
+        "t": 3.6,
+        "beat": "elite pressure",
+        "camera": "static high 3/4",
+        "lighting": "brown dusk, blue spirit pool",
+        "vfx": [
+          "molten arc left hanging in the air",
+          "fading crimson crescent"
+        ],
+        "use": "lingering hazard, elite tell"
+      },
+      {
+        "id": "tell-glint",
+        "t": 8.07,
+        "beat": "telegraph",
+        "camera": "static high 3/4",
+        "lighting": "brown dusk",
+        "vfx": [
+          "tall gold star on the blade"
+        ],
+        "use": "parry timing cue"
+      },
+      {
+        "id": "parry-gold",
+        "t": 8.45,
+        "beat": "parry",
+        "camera": "static high 3/4",
+        "lighting": "warm flash from the contact point",
+        "vfx": [
+          "gold crescent",
+          "horizontal contact flash",
+          "ember sparks"
+        ],
+        "use": "parry contact, hit-stop length"
+      },
+      {
+        "id": "slash-crimson",
+        "t": 15.6,
+        "beat": "enemy cut",
+        "camera": "static high 3/4",
+        "lighting": "brown dusk",
+        "vfx": [
+          "crimson crescent with bright edge"
+        ],
+        "use": "enemy slash shape"
+      },
+      {
+        "id": "exchange",
+        "t": 32.4,
+        "beat": "spell-chain",
+        "camera": "static high 3/4",
+        "lighting": "brown dusk",
+        "vfx": [
+          "gold and violet crescents",
+          "thin light column",
+          "needle sparks"
+        ],
+        "use": "trade of blows"
+      },
+      {
+        "id": "counter-hit",
+        "t": 58.8,
+        "beat": "parry counter",
+        "camera": "static high 3/4",
+        "lighting": "brown dusk",
+        "vfx": [
+          "fire petals",
+          "crimson cut",
+          "large damage number"
+        ],
+        "use": "counter impact"
+      },
+      {
+        "id": "shock-ring",
+        "t": 70.8,
+        "beat": "spell-chain",
+        "camera": "static high 3/4",
+        "lighting": "violet",
+        "vfx": [
+          "spiked violet ring",
+          "gold flares inside",
+          "ground lightning"
+        ],
+        "use": "chain finisher ring"
+      },
+      {
+        "id": "slash-tear",
+        "t": 87.6,
+        "beat": "enemy cut",
+        "camera": "static high 3/4, arena edge in view",
+        "lighting": "pale valley light past the ledge",
+        "vfx": [
+          "crescent tearing apart",
+          "molten arc"
+        ],
+        "use": "slash decay"
+      }
+    ]
+  }
+}
