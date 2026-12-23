@@ -9,7 +9,7 @@ export class Input {
   virtual: { x: number; y: number } | null = null;
   private buf = new Map<Action, number>();
   private off: (() => void)[] = []; private wheelAt = 0;
-  onMeta: (k: 'pause' | 'arms' | 'freelook' | 'debug' | 'mute') => void = () => {};
+  onMeta: (k: 'pause' | 'arms' | 'tree' | 'freelook' | 'debug' | 'mute') => void = () => {};
   enabled = () => true;
 
   attach(el: HTMLElement) {
@@ -22,6 +22,7 @@ export class Input {
       if (e.code === 'KeyC') return this.onMeta('freelook');
       if (e.code === 'Backquote' || e.code === 'F3') { e.preventDefault(); return this.onMeta('debug'); }
       if (e.code === 'KeyM') return this.onMeta('mute');
+      if (e.code === 'KeyE' && !this.enabled()) return this.onMeta('tree'); // in a fight E releases the chain
       if (!this.enabled()) return;
       this.held.add(e.code); const a = KEYS[e.code];
       if (a) { e.preventDefault(); this.press(a); if (a === 'attack') this.attackHeld = true; }

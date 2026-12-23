@@ -1,17 +1,27 @@
 import type { Game } from './Game';
+import { TREE, knot } from './arts';
 import { ui } from './store';
 import { PARTS } from './forge';
 import { fill } from './loot';
 import type { Element } from './tuning';
 import { rng } from './util';
 
-export type SceneName = 'stance' | 'combo' | 'dash' | 'parry' | 'chain' | 'bladerain' | 'tribulation' | 'breakthrough' | 'reveal' | 'boss' | 'tidal' | 'elite' | 'needles' | 'bloodstep' | 'sever' | 'spires' | 'sunder' | 'inheritance' | 'greatblade' | 'spear' | 'armoury' | 'forging' | 'ring' | 'loot' | 'dell' | 'unseal';
-export const SCENES: SceneName[] = ['stance', 'combo', 'dash', 'parry', 'chain', 'bladerain', 'tribulation', 'breakthrough', 'reveal', 'boss', 'tidal', 'elite', 'needles', 'bloodstep', 'sever', 'spires', 'sunder', 'inheritance', 'greatblade', 'spear', 'armoury', 'forging', 'ring', 'loot', 'dell', 'unseal'];
+export type SceneName = 'stance' | 'combo' | 'dash' | 'parry' | 'chain' | 'bladerain' | 'tribulation' | 'breakthrough' | 'reveal' | 'boss' | 'tidal' | 'elite' | 'needles' | 'bloodstep' | 'sever' | 'spires' | 'sunder' | 'inheritance' | 'greatblade' | 'spear' | 'armoury' | 'forging' | 'ring' | 'loot' | 'dell' | 'unseal' | 'well' | 'meridians' | 'knot';
+export const SCENES: SceneName[] = ['stance', 'combo', 'dash', 'parry', 'chain', 'bladerain', 'tribulation', 'breakthrough', 'reveal', 'boss', 'tidal', 'elite', 'needles', 'bloodstep', 'sever', 'spires', 'sunder', 'inheritance', 'greatblade', 'spear', 'armoury', 'forging', 'ring', 'loot', 'dell', 'unseal', 'well', 'meridians', 'knot'];
 /** Which staged scene to show beside each annotated trailer frame. */
-export const SHOT_SCENE: Record<string, SceneName> = { 'field-idle': 'stance', 'field-stance': 'stance', 'hit-streak': 'combo', 'counter-smear': 'parry', 'blade-rain': 'bladerain', 'elite-duel': 'elite', 'elite-needles': 'needles', 'elite-bloodstep': 'bloodstep', 'boss-reveal': 'reveal', 'boss-duel': 'boss', 'boss-wave': 'tidal', 'boss-sunder': 'sunder', 'boss-sever': 'sever', 'boss-spires': 'spires', 'fire-burst': 'chain', 'ring-chain': 'chain', 'violet-cut': 'combo', 'bolt-column': 'chain', meditation: 'breakthrough', inheritance: 'inheritance', 'tribulation-start': 'tribulation', 'tribulation-red': 'tribulation', 'wire-hold': 'elite', 'tell-glint': 'elite', 'parry-gold': 'parry', 'slash-crimson': 'elite', exchange: 'combo', 'counter-hit': 'parry', 'shock-ring': 'chain', 'slash-tear': 'elite', 'great-blade': 'greatblade', 'red-spear': 'spear', 'weapon-table': 'armoury', 'ring-drop': 'ring', 'ring-screen': 'loot', 'valley-seal': 'dell', 'seal-break': 'unseal' };
+export const SHOT_SCENE: Record<string, SceneName> = { 'field-idle': 'stance', 'field-stance': 'stance', 'hit-streak': 'combo', 'counter-smear': 'parry', 'blade-rain': 'bladerain', 'elite-duel': 'elite', 'elite-needles': 'needles', 'elite-bloodstep': 'bloodstep', 'boss-reveal': 'reveal', 'boss-duel': 'boss', 'boss-wave': 'tidal', 'boss-sunder': 'sunder', 'boss-sever': 'sever', 'boss-spires': 'spires', 'fire-burst': 'chain', 'ring-chain': 'chain', 'violet-cut': 'combo', 'bolt-column': 'chain', 'well-whole': 'well', 'meridian-tree': 'meridians', 'knot-open': 'knot', meditation: 'breakthrough', inheritance: 'inheritance', 'tribulation-start': 'tribulation', 'tribulation-red': 'tribulation', 'wire-hold': 'elite', 'tell-glint': 'elite', 'parry-gold': 'parry', 'slash-crimson': 'elite', exchange: 'combo', 'counter-hit': 'parry', 'shock-ring': 'chain', 'slash-tear': 'elite', 'great-blade': 'greatblade', 'red-spear': 'spear', 'weapon-table': 'armoury', 'ring-drop': 'ring', 'ring-screen': 'loot', 'valley-seal': 'dell', 'seal-break': 'unseal' };
+
+/** [ref 211.2, 212.5 and 214.6 s] The well whole, one stretch of the tree, and a knot in hand. The first vessel is mostly open, as it is in the trailer. */
+function stageWell(g: Game, name: 'well' | 'meridians' | 'knot') {
+  const open: string[] = [], add = (id: string) => { if (!open.includes(id)) open.push(id); }; for (const k of TREE.trunks[0]!.slice(0, 12)) add(k.id); for (const k of TREE.trunks[1]!.slice(0, 2)) add(k.id); for (const k of TREE.trunks[2]!.slice(0, 3)) add(k.id);
+  for (const k of TREE.knots) if (k.art < 0 && !open.includes(k.id) && k.links.some((l) => open.includes(l)) && open.length % 5 !== 0) add(k.id); for (const a of [1, 3, 6, 9]) { add(`${a}g`); for (let i = 0; i < 3; i++) if (knot(`${a}c${i}`)) add(`${a}c${i}`); }
+  g.toMenu(); g.arts.stage(open, 3); g.openTree(); g.well.update(0.001); if (name === 'well') { for (let i = 0; i < 84; i++) g.tick(1 / 60); return 1; }
+  for (let i = 0; i < 95; i++) g.tick(1 / 60); g.well.settle(); if (name === 'knot') { const k = knot('0g')!; g.well.look('0g'); g.well.settle(); g.tick(1 / 60); const p = g.well.spot(k); g.well.point(p.x, p.y); g.well.hold(true); return 18; } return 30;
+}
 
 /** Seeded setups for captures and the reference inspector. Returns how many 60 Hz frames to step to the key moment. */
 export function stageScene(g: Game, name: SceneName): number {
+  if (name === 'well' || name === 'meridians' || name === 'knot') return stageWell(g, name);
   g.startRun(1234); g.director.hold(); rng.seed(4242); const p = g.player; g.inFight = true; g.rig.setShot('field', 2, true); g.rig.snapTo(p.pos); p.charge = p.slots; g.mods.charge = 0.5; ui.set({ wave: 'Scene: ' + name });
   const settle = (n = 70) => { for (let i = 0; i < n; i++) g.tick(1 / 60); g.hud.hush(); }, realm = (r: number) => { p.realm = r; p.hp = p.lag = p.maxHp; p.charge = p.slots; ui.set({ realm: r }); }, at = (x: number, z: number, yaw = Math.PI) => { p.place(x, z, yaw); g.rig.snapTo(p.pos); }, aim = (x: number, z: number) => { g.input.aimWithMouse = false; p.aim.set(x, 0, z); };
   switch (name) {

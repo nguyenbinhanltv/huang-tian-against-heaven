@@ -1,7 +1,7 @@
 import type { Rng } from './util';
 import { PLAYER, type Element } from './tuning';
 
-export const baseMods = () => ({ melee: 1, spell: 1, haste: 1, dash: 1, dashBolt: 0, parryWindow: 0, parryHeal: 0, counter: 1, leech: 0, charge: 0.5, blades: 6, thunder: 2, flame: 1, talismans: 3, qi: 1, hp: 0, move: 1, resist: 0, echo: 0, burn: 1, mend: 1, hunt: 0, load: 1, well: 0, guard: 0 });
+export const baseMods = () => ({ melee: 1, spell: 1, haste: 1, dash: 1, dashBolt: 0, parryWindow: 0, parryHeal: 0, counter: 1, leech: 0, charge: 0.5, blades: 6, thunder: 2, flame: 1, talismans: 3, qi: 1, hp: 0, move: 1, resist: 0, echo: 0, burn: 1, mend: 1, hunt: 0, load: 1, well: 0, guard: 0, evade: 0, linger: 0, sweep: 0, wrath: 0, prime: 0, revive: 0, keep: 0 });
 export type Mods = ReturnType<typeof baseMods>;
 export interface Card { id: string; zh: string; en: string; verse: string; text: string; tier: 1 | 2 | 3; el?: Element; max: number }
 const C = (id: string, zh: string, en: string, verse: string, text: string, tier: 1 | 2 | 3, apply: (m: Mods) => void, el?: Element, max = 2) => ({ id, zh, en, verse, text, tier, el, max, apply });
@@ -23,12 +23,17 @@ const POOL = [
   C('gather', '聚灵', 'Spirit Gathering', '百川归一海 万灵聚我身', 'Absorb 40% more qi from fallen foes.', 1, (m) => { m.qi += 0.4; }),
   C('defy', '逆天', 'Defy Heaven', '天要我身死 我偏逆天行', 'Take 35% less damage from tribulation bolts. Parried bolts strike your foes.', 3, (m) => { m.resist += 0.35; m.echo += 1; }, 'thunder', 1),
 ];
+export const cardOf = (id: string): Card | undefined => { const c = POOL.find((x) => x.id === id); if (!c) return undefined; const { apply: _a, ...card } = c; return card; };
+/** What a dash that cuts deals, before other bonuses. */
+export const SWEEP = 22;
 export const applyCard = (id: string, m: Mods) => POOL.find((c) => c.id === id)?.apply(m);
 const pct = (v: number) => `${Math.round(v * 100)}%`, num = (v: number) => String(+v.toFixed(1));
+const yes = (v: number) => (v ? 'Yes' : 'No');
 const STAT: Record<keyof Mods, [string, (v: number) => string]> = {
   melee: ['Blade damage', pct], spell: ['Spell damage', pct], haste: ['Swing speed', pct], dash: ['Dash charges', num], dashBolt: ['Bolts per dash', num], parryWindow: ['Parry window', (v) => `${Math.round((PLAYER.parry.window + v) * 1000)} ms`], parryHeal: ['Life per parry', num], counter: ['Counter damage', pct],
   leech: ['Life per hit', num], charge: ['Charge per hit', pct], blades: ['Spirit swords', num], thunder: ['Foes struck', num], flame: ['Burst reach', pct], talismans: ['Seals thrown', num], qi: ['Qi absorbed', pct], hp: ['Bonus life', (v) => `+${v}`], move: ['Move speed', pct], resist: ['Bolt damage taken', (v) => pct(1 - v)], echo: ['Bolts turned back', num], burn: ['Burn time', pct],
   mend: ['Healing', pct], hunt: ['Swords per kill', num], load: ['Weapon weight', pct], well: ['Slots filled each second', (v) => v.toFixed(2)], guard: ['Damage taken', (v) => pct(1 - v)],
+  evade: ['Slot filled by a slipped blow', (v) => pct(0.34 + v)], linger: ['Slipped blows slow the world', yes], sweep: ['Damage dashed through', (v) => String(Math.round(v * SWEEP))], wrath: ['Blade damage near death', (v) => `+${pct(v)}`], prime: ['Fights begin fully charged', yes], revive: ['Second lives', num], keep: ['Slips kept between lives', num],
 };
 export type Row = [label: string, before: string, after: string];
 /** What a card or a treasure would change right now. */

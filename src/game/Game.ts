@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { Arts } from './arts';
 import { loadKit, type Kit } from './assets';
 import { Boss } from './boss';
 import { Bot } from './bot';
@@ -22,6 +23,7 @@ import { Tribulation } from './tribulation';
 import { ARMS, ELEMENTS, REALMS, stageRadius, type EnemyKind, type Stage } from './tuning';
 import { applyCard, baseMods, type Card, type Mods } from './upgrades';
 import { Disposer, Rng, damp, rng } from './util';
+import { Well } from './well';
 import { Backdrop } from './world/backdrop';
 import { Flora, plantTrees } from './world/flora';
 import { Grass } from './world/grass';
@@ -36,11 +38,14 @@ import { Sky } from './world/sky';
 import { makeShared, patchDiorama, type Shared } from './world/surface';
 
 const V = new THREE.Vector3(), W = new THREE.Vector3(), SUN = new THREE.Vector3();
-export interface GameOptions { quality: 'high' | 'low'; bot: boolean; debug: boolean }
+export interface GameOptions { quality: 'high' | 'low'; bot: boolean; debug: boolean; /** Read and write the player's meridian tree. */ keep: boolean }
 export class Game {
-  res = new Disposer(); hud: HudBridge; input = new Input(); sound = new Sound(); renderer!: THREE.WebGLRenderer; scene = new THREE.Scene(); rig!: CameraRig; post!: Post; shared!: Shared; kit!: Kit; fx!: Fx; shots!: Projectiles; spells!: Spells; tribulation!: Tribulation; player!: Player; forge!: Forge; boss!: Boss; director!: Director; cache!: Cache; flood!: Flood; peak!: Peak; dell!: Dell; altar!: Altar; field!: Field; sky!: Sky; backdrop!: Backdrop; bot: Bot | null = null;
+  res = new Disposer(); hud: HudBridge; input = new Input(); sound = new Sound(); renderer!: THREE.WebGLRenderer; scene = new THREE.Scene(); rig!: CameraRig; post!: Post; shared!: Shared; kit!: Kit; fx!: Fx; shots!: Projectiles; spells!: Spells; tribulation!: Tribulation; player!: Player; forge!: Forge; arts!: Arts; well!: Well; private home: 'menu' | 'dead' | 'victory' = 'menu'; boss!: Boss; director!: Director; cache!: Cache; flood!: Flood; peak!: Peak; dell!: Dell; altar!: Altar; field!: Field; sky!: Sky; backdrop!: Backdrop; bot: Bot | null = null;
   foes: Foe[] = []; private pool: Foe[] = []; mods: Mods = baseMods(); stats = { kills: 0, parries: 0, chains: 0, time: 0 }; tokens = 0; maxTokens = 2; inFight = false; stage: Stage = 'field'; time = 0; manual = false; focusBoss = false; cardsTaken: Card[] = []; stones = 0; relics: Item[] = []; private redraws = 0; speed = 1;
   private raf = 0; private last = 0; private dead = false; private freeze = 0; private slowK = 1; private slowT = 0; private mood: Mood = cloneMood(MOODS.field); private moodTo: Mood = MOODS.field; private moodRate = 2; private sun = new THREE.DirectionalLight(); private hemi = new THREE.HemisphereLight(); private diorama = new THREE.Group(); private shockT = 9; private shockK = 0; private lightning = 0; private dpr = 1; private cap = 1; private avg = 16; private dbgT = 0; private targetsBuf: Target[] = []; private w = 1; private h = 1; private ro: ResizeObserver | null = null; private slowFor = 0; private cleanFor = 0; private backoff = 4; private raised = false; fadeTo = 0; letterTo = 0; private fps = 60;
+
+  /** Settles once the pictures nobody waits for have come, or failed to. */
+  late: Promise<void> = Promise.resolve();
 
   constructor(private canvas: HTMLCanvasElement, hud: HudBridge, private opt: GameOptions) { this.hud = hud; }
 
@@ -53,38 +58,41 @@ export class Game {
     const s = this.sun.shadow; this.sun.castShadow = true; s.mapSize.setScalar(low ? 1024 : 2048); s.camera.near = 1; s.camera.far = 90; s.bias = -0.0006; s.normalBias = 0.035; s.radius = 2.5;
     this.sky = new Sky(this.shared, this.res); const grass = new Grass(this.shared, this.res, new Rng(5)), q = low ? 0.4 : 1; this.field = new Field(this.shared, mask, this.kit.colliders, this.res, q, grass); this.field.group.add(new Flora(this.kit, this.shared, this.res, trees, this.kit.colliders, q).group); this.peak = new Peak(this.kit, this.shared, grass, q); this.dell = new Dell(this.kit, this.shared, grass, this.res, q); this.altar = new Altar(this.kit, this.shared, this.res); this.flood = new Flood(this.shared, this.res); this.backdrop = new Backdrop(this.kit, this.shared, this.res); this.buildDiorama(); this.scene.add(this.sky.group, this.field.sea, this.field.group, this.peak.group, this.dell.group, this.altar.group, this.backdrop.peak, this.flood.group, this.diorama, this.backdrop.field, this.backdrop.flood);
     this.fx = new Fx(this.res, this.shared); this.fx.onRipple = (x, z, k) => { if (this.stage === 'boss') this.flood.ripple(x, z, this.time, k); }; this.fx.onLight = (k) => { this.lightning = Math.max(this.lightning, k); }; this.scene.add(this.fx.group);
-    this.shots = new Projectiles(this); this.scene.add(this.shots.group); this.spells = new Spells(this); this.tribulation = new Tribulation(this); this.forge = new Forge(this); this.player = new Player(this); this.boss = new Boss(this); this.director = new Director(this); this.cache = new Cache(this); if (this.opt.bot) this.bot = new Bot(this);
-    this.post = new Post(r, this.scene, this.rig.cam, low ? 0 : 4); this.ring = this.fx.decals.add('ring', 0, 0, 0.76, new THREE.Color('#7a6cff').multiplyScalar(1.25), 1, { hold: true, alpha: 0.85 });
+    this.shots = new Projectiles(this); this.scene.add(this.shots.group); this.spells = new Spells(this); this.tribulation = new Tribulation(this); this.forge = new Forge(this); this.arts = new Arts(this.opt.keep); this.player = new Player(this); this.boss = new Boss(this); this.director = new Director(this); this.cache = new Cache(this); if (this.opt.bot) this.bot = new Bot(this);
+    this.post = new Post(r, this.scene, this.rig.cam, low ? 0 : 4); this.well = new Well(this.arts, this.shared, this.res, this.post, (s) => this.sound.play(s), (id) => ui.set({ mark: id })); this.ring = this.fx.decals.add('ring', 0, 0, 0.76, new THREE.Color('#7a6cff').multiplyScalar(1.25), 1, { hold: true, alpha: 0.85 });
     this.input.attach(this.canvas); this.input.enabled = () => ui.get().phase === 'run'; this.input.onMeta = (k) => this.meta(k); this.ro = new ResizeObserver(() => this.resize()); this.ro.observe(this.canvas.parentElement ?? this.canvas); ui.set({ progress: 0.9, debug: this.opt.debug }); this.setStage('field'); this.toMenu(false); this.resize();
     // Compile every program before the first visible frame so combat never hitches on a new effect. three.js skips hidden objects, and idle effects are hidden, so show everything meanwhile. The off-screen target matters too: programs for it differ from those for the canvas.
-    for (const k of ['spear', 'caster', 'captain'] as EnemyKind[]) { const f = new Foe(this, k); f.h.root.visible = true; this.pool.push(f); } this.boss.h.root.visible = true; const hidden: THREE.Object3D[] = []; this.scene.traverse((o) => { if (!o.visible && !(o instanceof THREE.Light)) hidden.push(o); }); for (const o of hidden) o.visible = true; r.setRenderTarget(this.post.composer.readBuffer); const ready = r.compileAsync(this.scene, this.rig.cam); r.setRenderTarget(null); await ready; if (this.dead) return; await this.warm(r); if (this.dead) return; for (const o of hidden) o.visible = false; for (const f of this.pool) f.park(); this.boss.park(); this.setStage('field'); this.tick(1 / 60); this.render(); ui.set({ progress: 1, phase: 'menu' }); this.last = performance.now(); this.raf = requestAnimationFrame(this.frame);
+    for (const k of ['spear', 'caster', 'captain'] as EnemyKind[]) { const f = new Foe(this, k); f.h.root.visible = true; this.pool.push(f); } this.boss.h.root.visible = true; const hidden: THREE.Object3D[] = []; this.scene.traverse((o) => { if (!o.visible && !(o instanceof THREE.Light)) hidden.push(o); }); for (const o of hidden) o.visible = true; r.setRenderTarget(this.post.composer.readBuffer); const ready = r.compileAsync(this.scene, this.rig.cam); r.setRenderTarget(null); await ready; if (this.dead) return; await this.warm(r, this.scene, this.rig.cam); if (this.dead) return; await r.compileAsync(this.well.scene, this.well.cam); if (this.dead) return; await this.warm(r, this.well.scene, this.well.cam); if (this.dead) return; for (const o of hidden) o.visible = false; for (const f of this.pool) f.park(); this.boss.park(); this.setStage('field'); this.tick(1 / 60); this.render(); ui.set({ progress: 1, phase: 'menu' }); this.last = performance.now(); this.raf = requestAnimationFrame(this.frame); this.late = this.well.load(this.kit, r, () => this.dead).catch((e: unknown) => console.warn('The well stays dark:', e));
   }
   /** A compiled program still costs up to a second at its first draw, when the driver builds the pipeline for it. So draw everything once, culling off and empty batches given one item, into a tiny target of the same format. */
-  private async warm(r: THREE.WebGLRenderer) {
+  private async warm(r: THREE.WebGLRenderer, scene: THREE.Scene, cam: THREE.Camera) {
     const undo: (() => void)[] = [], t = this.post.composer.readBuffer.clone(); t.setSize(16, 16);
-    this.scene.traverse((o) => {
+    scene.traverse((o) => {
       if (o.frustumCulled) { o.frustumCulled = false; undo.push(() => { o.frustumCulled = true; }); }
       if (o instanceof THREE.InstancedMesh && !o.count) { o.count = 1; undo.push(() => { o.count = 0; }); }
       const g = (o as THREE.Mesh).geometry as THREE.BufferGeometry | undefined; if (!g) return;
       if (g instanceof THREE.InstancedBufferGeometry && !g.instanceCount) { g.instanceCount = 1; undo.push(() => { g.instanceCount = 0; }); }
       if (!g.drawRange.count) { g.drawRange.count = 3; undo.push(() => { g.drawRange.count = 0; }); }
     });
-    try { r.setRenderTarget(t); r.render(this.scene, this.rig.cam); r.setRenderTarget(null); await r.readRenderTargetPixelsAsync(t, 0, 0, 1, 1, new Uint16Array(4)); } finally { for (const f of undo) f(); t.dispose(); }
+    try { r.setRenderTarget(t); r.render(scene, cam); r.setRenderTarget(null); await r.readRenderTargetPixelsAsync(t, 0, 0, 1, 1, new Uint16Array(4)); } finally { for (const f of undo) f(); t.dispose(); }
   }
   private ring!: ReturnType<Fx['decals']['add']>;
   private buildDiorama() {
     const root = this.kit.gltf.arena!.scene.clone(true); root.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; const n = (m.material as THREE.Material).name, mt = m.material as THREE.MeshStandardMaterial; patchDiorama(mt, this.shared, n === 'rune' || n === 'coal' ? 'glow' : n === 'bronze' ? 'metal' : (n as 'stone' | 'rock' | 'wood' | 'leaf')); m.castShadow = n !== 'rune'; m.receiveShadow = true; }); this.diorama.add(root);
   }
   private measure() { const e = this.canvas.parentElement ?? this.canvas; this.w = Math.max(2, e.clientWidth); this.h = Math.max(2, e.clientHeight); }
-  resize() { if (!this.post) return; this.measure(); this.renderer.setPixelRatio(this.dpr); this.renderer.setSize(this.w, this.h, false); this.post.resize(this.w, this.h, this.dpr); this.rig.cam.aspect = this.w / this.h; this.rig.cam.updateProjectionMatrix(); }
+  resize() { if (!this.post) return; this.measure(); this.renderer.setPixelRatio(this.dpr); this.renderer.setSize(this.w, this.h, false); this.post.resize(this.w, this.h, this.dpr); this.rig.cam.aspect = this.w / this.h; this.rig.cam.updateProjectionMatrix(); this.well.resize(this.w, this.h); }
 
-  private meta(k: 'pause' | 'arms' | 'freelook' | 'debug' | 'mute') {
-    const s = ui.get(); if (k === 'pause') { if (s.phase === 'run') ui.set({ phase: 'paused' }); else if (s.phase === 'paused' || s.phase === 'arms') this.resume(); else if (s.phase === 'loot') this.closeLoot(); }
+  private meta(k: 'pause' | 'arms' | 'tree' | 'freelook' | 'debug' | 'mute') {
+    const s = ui.get(); if (k === 'pause') { if (s.phase === 'run') ui.set({ phase: 'paused' }); else if (s.phase === 'paused' || s.phase === 'arms') this.resume(); else if (s.phase === 'loot') this.closeLoot(); else if (s.phase === 'tree') this.closeTree(); } if (k === 'tree') this.openTree();
     if (k === 'arms') { if (s.phase === 'arms') this.resume(); else if ((s.phase === 'run' && !s.freelook) || s.phase === 'paused') this.openArms(); }
-    if (k === 'freelook') { const on = !s.freelook; this.rig.freelook(on); ui.set({ freelook: on }); } if (k === 'debug') ui.set({ debug: !s.debug }); if (k === 'mute') { this.sound.setMuted(!s.muted); ui.set({ muted: !s.muted }); }
+    if (k === 'freelook' && s.phase !== 'tree') { const on = !s.freelook; this.rig.freelook(on); ui.set({ freelook: on }); } if (k === 'debug') ui.set({ debug: !s.debug }); if (k === 'mute') { this.sound.setMuted(!s.muted); ui.set({ muted: !s.muted }); }
   }
   /** The weapon table stops the world, like the pause screen. */
   openArms() { this.input.clear(); ui.set({ phase: 'arms', weapon: this.player.arm }); this.sound.play('ui'); }
+  /** [ref 209 s] Between lives the hero sits down to cultivate: the view leaves the world for the well the meridian tree grows in. */
+  openTree() { const p = ui.get().phase; if (p !== 'menu' && p !== 'dead' && p !== 'victory') return; this.home = p; this.sound.unlock(); this.sound.play('draw'); this.input.clear(); this.hud.hush(); this.post.look(this.well.scene, this.well.cam); ui.set({ phase: 'tree', notes: [] }); this.well.enter(); }
+  closeTree() { if (ui.get().phase !== 'tree') return; this.post.look(this.scene, this.rig.cam); this.post.slide.set(0, 0); this.post.smear = 0; this.post.fade = 1; this.well.mark = ''; ui.set({ phase: this.home, mark: '' }); this.sound.play('ui'); }
   resume() { this.input.clear(); ui.set({ phase: 'run' }); }
   /** [ref 171.2 s] What the storage ring holds. The world stands still behind it. */
   openLoot() { const h = this.cache.haul; if (!h || ui.get().phase !== 'run') return; this.input.clear(); this.hud.hush(); ui.set({ phase: 'loot', haul: h, stones: this.stones }); this.sound.play('ui'); }
@@ -99,10 +107,10 @@ export class Game {
   get redrawCost() { return 300 * (this.redraws + 1); }
   redraw() { const c = this.redrawCost; if (ui.get().phase !== 'draft' || this.stones < c) return; this.stones -= c; this.redraws++; this.sound.play('draw'); ui.set({ stones: this.stones }); this.director.redraw(); }
   toMenu(show = true) { this.clearRun(); this.setStage('field'); this.setMood('field', 0); this.player.reset(); this.player.place(0, 3.5, Math.PI + 0.35); this.rig.setShot('menu', 2, true); this.rig.snapTo(V.set(-1.5, 0, 3.5)); ui.set(show ? { phase: 'menu', wave: '', notes: [] } : { notes: [] }); }
-  startRun(seed?: number) { this.sound.unlock(); this.clearRun(); rng.seed(seed ?? (performance.now() * 1000) >>> 0); this.mods = baseMods(); this.cardsTaken = []; this.stones = this.redraws = 0; this.relics = []; this.found = false; this.forge.reset(); for (const w of ARMS) this.player.refit(w); this.stats = { kills: 0, parries: 0, chains: 0, time: 0 }; this.setStage('field'); this.setMood('field', 0.5); this.player.reset(); this.player.place(0, 5); this.rig.setShot('field', 1.9); ui.set({ phase: 'run', realm: 0, taken: [], notes: [], cycle: 1, stones: 0, relics: [], haul: null }); this.director.begin(1); }
+  startRun(seed?: number) { this.closeTree(); this.sound.unlock(); this.clearRun(); rng.seed(seed ?? (performance.now() * 1000) >>> 0); this.mods = baseMods(); const kept = this.arts.begin(this.mods); this.cardsTaken = kept ? [kept] : []; this.stones = this.redraws = 0; this.relics = []; this.found = false; this.forge.reset(); for (const w of ARMS) this.player.refit(w); this.stats = { kills: 0, parries: 0, chains: 0, time: 0 }; this.setStage('field'); this.setMood('field', 0.5); this.player.reset(); this.player.place(0, 5); this.rig.setShot('field', 1.9); ui.set({ phase: 'run', realm: 0, taken: [...this.cardsTaken], notes: [], cycle: 1, stones: 0, relics: [], haul: null }); this.director.begin(1); if (kept) ui.note(kept.zh, `${kept.en}, kept from your last life`); }
   /** Next cycle keeps the build and scales the host. */
-  continueRun() { const c = ui.get().cycle + 1; this.clearRun(); this.setStage('field'); this.setMood('field', 0.5); this.player.hp = this.player.maxHp; this.player.place(0, 5); this.rig.setShot('field', 1.9); ui.set({ phase: 'run', cycle: c }); this.director.begin(c); }
-  pickCard(c: Card) { applyCard(c.id, this.mods); this.forge.refresh(); this.cardsTaken.push(c); if (c.id === 'body') this.player.hp = this.player.maxHp; this.sound.play('ui'); this.input.clear(); ui.set({ phase: 'run', taken: [...this.cardsTaken], cards: [] }); ui.note(c.zh, c.en, c.el ? ELEMENTS[c.el].color : undefined); this.director.cardPicked(); }
+  continueRun() { const c = ui.get().cycle + 1; this.clearRun(); this.arts.join(this.mods); this.forge.refresh(); this.setStage('field'); this.setMood('field', 0.5); this.player.hp = this.player.maxHp; this.player.place(0, 5); this.rig.setShot('field', 1.9); ui.set({ phase: 'run', cycle: c }); this.director.begin(c); }
+  pickCard(c: Card) { applyCard(c.id, this.mods); this.arts.took(c.id); this.forge.refresh(); this.cardsTaken.push(c); if (c.id === 'body') this.player.hp = this.player.maxHp; this.sound.play('ui'); this.input.clear(); ui.set({ phase: 'run', taken: [...this.cardsTaken], cards: [] }); ui.note(c.zh, c.en, c.el ? ELEMENTS[c.el].color : undefined); this.director.cardPicked(); }
   clearRun() { for (const f of this.foes) { f.park(); this.pool.push(f); } this.foes = []; this.tokens = 0; this.boss?.park(); this.shots?.clear(); this.spells?.clear(); this.tribulation?.clear(); this.fx?.clear(); this.cache?.clear(); if (this.ring) { this.ring.alive = true; this.ring.hold = true; } this.hud.hush(); this.freeze = 0; this.slowT = 0; this.inFight = false; this.focusBoss = false; this.fadeTo = 0; this.letterTo = 0; if (this.post) { this.post.fade = 0; this.post.letter = 0; } this.hud.boss(false); this.input.clear(); this.input.virtual = null; }
   onPlayerDeath() { this.inFight = false; this.spells.after(1.5, () => ui.set({ phase: 'dead', stats: { ...this.stats } })); }
 
@@ -131,6 +139,7 @@ export class Game {
   scene_(name: SceneName) { return stageScene(this, name); }
 
   tick(rdt: number) {
+    if (ui.get().phase === 'tree') { this.well.update(rdt); this.post.apply(MOODS.well, this.time, rdt); return; }
     const phase = ui.get().phase, running = phase !== 'paused' && phase !== 'arms' && phase !== 'loot' && phase !== 'loading' && phase !== 'error' && phase !== 'victory'; let dt = running ? rdt : 0; if (this.freeze > 0 && running) { this.freeze -= rdt; dt = rdt * 0.015; } else if (this.slowT > 0 && running) { this.slowT -= rdt; dt = rdt * this.slowK; }
     this.time += dt; this.shared.uTime.value = this.time; if (phase === 'run') { this.stats.time += dt; this.input.tick(rdt); this.updateAim(); this.bot?.update(dt); this.director.update(dt); } else if (phase === 'draft') this.player.iframes = Math.max(this.player.iframes, 0.3); // the world lives on behind the slips, but nothing may hurt
     this.player.update(dt); for (let i = this.foes.length - 1; i >= 0; i--) { const f = this.foes[i]!; f.update(dt); if (f.st === 'gone') { f.park(); this.foes.splice(i, 1); this.pool.push(f); } } this.boss.update(dt); this.spells.update(dt); this.shots.update(dt); if (dt > 0) this.tribulation.update(dt); this.fx.updateSouls(this.player.pos, dt, (v) => this.player.gain(v)); this.cache.update(dt); this.player.ghosts.update(dt);
