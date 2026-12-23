@@ -223,6 +223,33 @@ Ngôn ngữ hình chung cho mọi nhân vật: phe trời là trật tự (vòng
 | Lợi | Người chơi thấy ngay là nhân vật cũ | Riêng của game này; ít vải dài đè lên chân nên `take` và `meditate` dễ hơn; vải quấn dễ dựng bằng script hơn lông |
 | Khó | Hai lớp vải dài chồng nhau, đúng chỗ hỏng nhiều nhất ở lãng khách; lông tốn tam giác | Đường xẻ nằm đúng chuỗi `cape_b`, phải chia lại trọng số để hai tà tách nhau; cánh tay trần lộ hết nên mesh và texture của Tripo phải tốt |
 
+## Bản vẽ làm việc của phương án A
+
+| Ảnh | Cho thấy |
+| --- | --- |
+| [hero-a-turnaround](concepts/hero-a-turnaround.jpg) | Ba mặt đủ đồ, cùng tỉ lệ |
+| [hero-a-details](concepts/hero-a-details.jpg) | Sáu món của lớp ngoài, vẽ rời |
+| [hero-a-workshop](concepts/hero-a-workshop.jpg) | Tám ảnh đưa vào xưởng: chỉ lớp trong |
+
+**Lớp ngoài đã chốt**, dựng bằng Blender: áo khoác dài mở trước với hai tay áo rộng, bốn tà rách, cổ lông, giáp vai phải ba lớp có sừng và kim, dải bện có tua, ba vòng tím, đuôi tóc dài. Đuôi tóc trong bản vẽ dừng ở mũi chữ V của cổ lông vì dải bện bắt đầu từ đó.
+
+**Số đo**, đọc từ ảnh rồi quy về chiều cao của hero hiện tại (mét):
+
+| Chỗ | Bản vẽ | Xương hiện tại |
+| --- | --- | --- |
+| Đỉnh búi tóc | 1,92 | 1,945 |
+| Đỉnh đầu | 1,845 | 1,85 |
+| Cằm | 1,605 | 1,60 |
+| Khớp vai | 1,46 | 1,46 |
+| Thắt lưng | 1,16 | 1,085 |
+| Gấu áo trong | 0,86 | |
+| Đầu gối | 0,54 | 0,52 |
+| Miệng ủng | 0,38 | |
+| Sải tay, đầu ngón tới đầu ngón | 1,81 | |
+| Vai tới cổ tay | 0,53 | 0,54 |
+
+Tỉ lệ đầu: 7,7 lần chiều cao tới đỉnh đầu. Các khớp lệch với xương hiện tại nhiều nhất vài xăng-ti-mét, nên clip cũ chạy được trên cùng bộ tên và trục xương.
+
 ## Thứ tự chạy lại
 
 Làm lại một bước thì phải chạy lại mọi bước sau nó, nếu không các sửa phía sau mất hết. Ở lãng khách, cổ và đồ trang bị từng mất theo cách này. Tên script điền vào khi viết xong.

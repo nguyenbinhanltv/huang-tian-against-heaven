@@ -1,0 +1,5 @@
+BRIEF: the HEAD of the hero with his close hair, for a 3D modeller. Square picture, exactly one object. No neck, no shoulders, no clothes: under the jaw and the nape there is only background.
+Adult man of about thirty, lean face, high cheekbones, tan skin, clean-shaven, calm hard look, mouth closed, eyes open, dark brown, level. The head stands upright, not tilted or turned.
+Hair: straight and black, combed up from the forehead and the temples into a round topknot, held by a small dull gold band and one thin gold pin that runs through it from side to side. A few pointed locks fall over the forehead and one longer lock on each side in front of the ears down to the jaw. The ears are free. At the back the hair lies close to the skull and ends at the nape like a short cap.
+LEAVE OUT, it is a separate object: the long tail of hair that falls down his back in the concept.
+The top of the topknot lies 7 % below the upper edge of the picture, the chin 9 % above the lower edge.

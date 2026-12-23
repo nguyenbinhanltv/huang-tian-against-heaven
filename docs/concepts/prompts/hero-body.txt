@@ -1,0 +1,10 @@
+BRIEF: the INNER LAYER of the hero's body, WITHOUT head and hair, for a 3D modeller. Square picture, exactly one figure. The bare tan neck is cut flat just under the jaw line.
+Exact T-pose: both arms stretched straight out to the sides at shoulder height, palms down, fingers straight and slightly apart, legs straight, feet hip-width apart and pointing forward, a clear gap of background between the two legs from the crotch to the boots.
+He wears only what lies close to the body:
+- a short fitted inner robe in ochre brown (#8a5c1c) with a crossed collar edged in worn grey cloth, closed high at the chest so that only the throat shows as skin; two flat dark cinnabar straps cross on the chest; its sleeves are narrow and end just above the elbows; its skirt is short, rust brown (#40200f), close to the hips, and ends at the upper third of the thigh, clearly above the crotch gap at the sides;
+- a dark cinnabar belt (#3a0f10) with a plain square dull gold buckle;
+- indigo trousers (#1e2266), moderately loose, not wide, gathered just below the knee into the boots;
+- soft near-black boots up to below the knee with a few folds.
+His LEFT forearm and hand are bare tan skin. His RIGHT forearm and hand are demon-dark skin (#3a2433), with a plain dark leather bracer from the wrist to below the elbow. No rings on it.
+LEAVE OUT, they are separate objects: the long coat with its wide sleeves, the fur collar, the shoulder guard with horn and needle, the braid, the torn over-skirt, the violet rings.
+The cut of the neck lies 8 % below the upper edge of the picture, the soles 8 % above the lower edge, the hands stay 3 % inside the picture.
