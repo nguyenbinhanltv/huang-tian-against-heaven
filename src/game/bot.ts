@@ -1,0 +1,23 @@
+import type { Game } from './Game';
+import type { Element } from './tuning';
+import { ui } from './store';
+
+const PLANS: Element[][] = [['talisman', 'thunder', 'flame', 'blade'], ['blade', 'flame', 'thunder', 'blade'], ['thunder', 'blade', 'flame', 'thunder']]; const KEY = { talisman: 'n1', blade: 'n2', thunder: 'n3', flame: 'n4' } as const;
+/** Self-play driver (?bot=1). It uses the same input buffer a player does, so the whole loop can be verified unattended. */
+export class Bot {
+  private t = 0; private plan = 0; private think = 0; private side = 1; private dodge = 0;
+  /** 1 reacts to everything; lower values miss that share of threats, which is how difficulty is checked. */
+  skill = 1; private judged = 0; private alert = true;
+  constructor(private g: Game) {}
+  update(dt: number) {
+    const g = this.g, p = g.player, i = g.input; this.t += dt; this.think -= dt; this.dodge -= dt; if (p.state === 'dead' || p.state === 'rite' || dt <= 0) { i.virtual = { x: 0, y: 0 }; return; }
+    let soon = 99; for (const f of g.foes) if (f.committed && f.move !== 'e_cast' && f.pos.distanceTo(p.pos) < 4.6) soon = Math.min(soon, f.strikeAt - f.t); for (const s of g.shots.list) if (s.hostile && s.dmg > 0) { const d = Math.hypot(s.p.x - p.pos.x, s.p.z - p.pos.z); if (d < 5) soon = Math.min(soon, (d - 0.6) / s.speed); } if (g.boss.alive && g.boss.st !== 'gone' && (g.boss.pos.distanceTo(p.pos) < 6 || g.boss.st === 'charge')) soon = Math.min(soon, g.boss.nextStrike);
+    this.judged -= dt; if (this.judged <= 0) { this.judged = 0.6; this.alert = Math.random() < this.skill; }
+    const tide = this.alert && g.boss.tideOn && g.boss.nextStrike < 0.12, th = g.tribulation.threat(p.pos); const mv = { x: 0, y: 0 }; if (tide) { mv.y = 1; i.virtual = mv; i.press('dash'); return; } if (this.alert && Math.min(soon, th.time) < 0.13 && p.parryT <= 0) i.press('parry');
+    if (this.alert && th.bolt && th.time > 0.16) { const dx = p.pos.x - th.bolt.x, dz = p.pos.z - th.bolt.z, l = Math.hypot(dx, dz) || 1; mv.x = dx / l; mv.y = -dz / l; if (Math.hypot(p.pos.x, p.pos.z) > 19) { mv.x = -p.pos.x / 20; mv.y = p.pos.z / 20; } i.virtual = mv; if (th.time < 0.5 && this.dodge < 0) { i.press('dash'); this.dodge = 0.5; } return; }
+    const t = g.nearest(p.pos, 60); if (this.think <= 0) { this.think = 0.25; const pl = PLANS[this.plan % PLANS.length]!; if (p.charge >= 1 && p.woven.length < p.slots) i.press(KEY[pl[p.woven.length % 4]!]); if (p.woven.length >= p.slots && t && t.pos.distanceTo(p.pos) < 11) { i.press('release'); this.plan++; } if (Math.random() < 0.1) this.side *= -1; }
+    if (t) { const dx = t.pos.x - p.pos.x, dz = t.pos.z - p.pos.z, d = Math.hypot(dx, dz) || 1; if (d > 2.6) { mv.x = dx / d; mv.y = -dz / d; if (d > 9 && this.dodge < 0) { i.press('dash'); this.dodge = 1.2; } } else { mv.x = (dz / d) * 0.2 * this.side; mv.y = (dx / d) * 0.2 * this.side; if (soon > 0.3) i.press('attack'); } p.aim.copy(t.pos); } else { const l = Math.hypot(p.pos.x, p.pos.z); if (l > 5) { mv.x = -p.pos.x / l; mv.y = p.pos.z / l; } } i.virtual = mv;
+  }
+  /** Drafts are React overlays, so the bot answers them from outside the frame loop. */
+  static autopick(g: Game) { return ui.subscribe(() => { const s = ui.get(); if (s.phase === 'draft' && s.cards.length) setTimeout(() => { if (ui.get().phase === 'draft') g.pickCard(ui.get().cards[0]!); }, 60); }); }
+}

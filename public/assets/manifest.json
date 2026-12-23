@@ -1,0 +1,772 @@
+{
+ "version": 1,
+ "generator": "scripts/build-assets.mjs",
+ "assets": {
+  "hero": {
+   "id": "hero",
+   "url": "assets/hero.glb",
+   "bytes": 527636,
+   "hash": "7710067225d84a5c",
+   "nodes": [
+    "hero"
+   ],
+   "materials": [
+    "cloth",
+    "skin",
+    "metal",
+    "glow"
+   ],
+   "animations": [
+    "idle",
+    "run",
+    "walk",
+    "dash",
+    "atk1",
+    "atk2",
+    "atk3",
+    "atk4",
+    "parry",
+    "cast",
+    "chain_cast",
+    "hit",
+    "death",
+    "meditate",
+    "e_idle",
+    "e_thrust",
+    "e_sweep",
+    "e_cast",
+    "b_slam",
+    "b_charge",
+    "b_rise"
+   ],
+   "kind": "character",
+   "tris": 13082,
+   "sockets": [
+    "socket_weapon_R",
+    "socket_weapon_L",
+    "socket_talisman_L",
+    "socket_aura_core",
+    "socket_aura_crown",
+    "socket_back",
+    "socket_cape_L",
+    "socket_cape_R"
+   ],
+   "clothChains": [
+    "cape_a",
+    "cape_b",
+    "cape_c",
+    "skirt_f",
+    "skirt_k",
+    "skirt_l",
+    "skirt_r",
+    "hair",
+    "sleeve"
+   ],
+   "clips": {
+    "idle": {
+     "duration": 2,
+     "hit": null
+    },
+    "run": {
+     "duration": 0.6,
+     "hit": null
+    },
+    "walk": {
+     "duration": 1.2,
+     "hit": null
+    },
+    "dash": {
+     "duration": 0.36666666666666664,
+     "hit": null
+    },
+    "atk1": {
+     "duration": 0.4666666666666667,
+     "hit": 0.13333333333333333
+    },
+    "atk2": {
+     "duration": 0.5,
+     "hit": 0.13333333333333333
+    },
+    "atk3": {
+     "duration": 0.6666666666666666,
+     "hit": 0.23333333333333334
+    },
+    "atk4": {
+     "duration": 0.7333333333333333,
+     "hit": 0.2
+    },
+    "parry": {
+     "duration": 0.4666666666666667,
+     "hit": 0.06666666666666667
+    },
+    "cast": {
+     "duration": 0.5666666666666667,
+     "hit": 0.2
+    },
+    "chain_cast": {
+     "duration": 0.8666666666666667,
+     "hit": 0.26666666666666666
+    },
+    "hit": {
+     "duration": 0.3333333333333333,
+     "hit": null
+    },
+    "death": {
+     "duration": 0.8666666666666667,
+     "hit": null
+    },
+    "meditate": {
+     "duration": 2,
+     "hit": null
+    },
+    "e_idle": {
+     "duration": 1.8666666666666667,
+     "hit": null
+    },
+    "e_thrust": {
+     "duration": 1.3333333333333333,
+     "hit": 0.7
+    },
+    "e_sweep": {
+     "duration": 1.5333333333333334,
+     "hit": 0.8
+    },
+    "e_cast": {
+     "duration": 1.5333333333333334,
+     "hit": 0.9333333333333333
+    },
+    "b_slam": {
+     "duration": 1.6,
+     "hit": 0.8
+    },
+    "b_charge": {
+     "duration": 1.4666666666666666,
+     "hit": 0.8
+    },
+    "b_rise": {
+     "duration": 2.4,
+     "hit": 1.8
+    }
+   },
+   "clipSource": "hero"
+  },
+  "soldier": {
+   "id": "soldier",
+   "url": "assets/soldier.glb",
+   "bytes": 432180,
+   "hash": "1e8ec925e592d48f",
+   "nodes": [
+    "soldier"
+   ],
+   "materials": [
+    "cloth",
+    "skin",
+    "metal",
+    "glow"
+   ],
+   "animations": [],
+   "kind": "character",
+   "tris": 14050,
+   "sockets": [
+    "socket_weapon_R",
+    "socket_weapon_L",
+    "socket_talisman_L",
+    "socket_aura_core",
+    "socket_aura_crown",
+    "socket_back",
+    "socket_cape_L",
+    "socket_cape_R"
+   ],
+   "clothChains": [
+    "cape_a",
+    "cape_b",
+    "cape_c",
+    "skirt_f",
+    "skirt_k",
+    "skirt_l",
+    "skirt_r",
+    "hair",
+    "sleeve"
+   ],
+   "clips": {},
+   "clipSource": "hero"
+  },
+  "captain": {
+   "id": "captain",
+   "url": "assets/captain.glb",
+   "bytes": 543508,
+   "hash": "ac4befbb404c52c3",
+   "nodes": [
+    "captain"
+   ],
+   "materials": [
+    "cloth",
+    "skin",
+    "metal",
+    "glow"
+   ],
+   "animations": [],
+   "kind": "character",
+   "tris": 18468,
+   "sockets": [
+    "socket_weapon_R",
+    "socket_weapon_L",
+    "socket_talisman_L",
+    "socket_aura_core",
+    "socket_aura_crown",
+    "socket_back",
+    "socket_cape_L",
+    "socket_cape_R"
+   ],
+   "clothChains": [
+    "cape_a",
+    "cape_b",
+    "cape_c",
+    "skirt_f",
+    "skirt_k",
+    "skirt_l",
+    "skirt_r",
+    "hair",
+    "sleeve"
+   ],
+   "clips": {},
+   "clipSource": "hero"
+  },
+  "boss": {
+   "id": "boss",
+   "url": "assets/boss.glb",
+   "bytes": 355364,
+   "hash": "6e8b0a13fc115d7b",
+   "nodes": [
+    "boss"
+   ],
+   "materials": [
+    "cloth",
+    "skin",
+    "metal",
+    "glow"
+   ],
+   "animations": [],
+   "kind": "character",
+   "tris": 12650,
+   "sockets": [
+    "socket_weapon_R",
+    "socket_weapon_L",
+    "socket_talisman_L",
+    "socket_aura_core",
+    "socket_aura_crown",
+    "socket_back",
+    "socket_cape_L",
+    "socket_cape_R"
+   ],
+   "clothChains": [
+    "cape_a",
+    "cape_b",
+    "cape_c",
+    "skirt_f",
+    "skirt_k",
+    "skirt_l",
+    "skirt_r",
+    "hair",
+    "sleeve"
+   ],
+   "clips": {},
+   "clipSource": "hero"
+  },
+  "weapons": {
+   "id": "weapons",
+   "url": "assets/weapons.glb",
+   "bytes": 109756,
+   "hash": "6c9592e6f380b13d",
+   "nodes": {
+    "jian": {
+     "kind": "sword",
+     "tris": 802,
+     "length": 1.12,
+     "sockets": [
+      "jian_socket_grip",
+      "jian_socket_base",
+      "jian_socket_tip"
+     ]
+    },
+    "blade_boss": {
+     "kind": "sword",
+     "tris": 530,
+     "length": 1.62,
+     "sockets": [
+      "blade_boss_socket_grip",
+      "blade_boss_socket_base",
+      "blade_boss_socket_tip"
+     ]
+    },
+    "spear": {
+     "kind": "polearm",
+     "tris": 658,
+     "length": 2.48,
+     "sockets": [
+      "spear_socket_grip",
+      "spear_socket_base",
+      "spear_socket_tip"
+     ]
+    },
+    "glaive": {
+     "kind": "polearm",
+     "tris": 272,
+     "length": 2.68,
+     "sockets": [
+      "glaive_socket_grip",
+      "glaive_socket_base",
+      "glaive_socket_tip"
+     ]
+    },
+    "talisman": {
+     "kind": "talisman",
+     "tris": 456,
+     "length": 0.28,
+     "sockets": [
+      "talisman_socket_grip",
+      "talisman_socket_base",
+      "talisman_socket_tip"
+     ]
+    },
+    "spirit_blade": {
+     "kind": "spirit",
+     "tris": 178,
+     "length": 0.98,
+     "sockets": [
+      "spirit_blade_socket_grip",
+      "spirit_blade_socket_base",
+      "spirit_blade_socket_tip"
+     ]
+    },
+    "blade_rack": {
+     "kind": "rack",
+     "tris": 348,
+     "sockets": [
+      "rack_pivot_0",
+      "rack_pivot_1",
+      "rack_pivot_2",
+      "rack_pivot_3",
+      "rack_pivot_4",
+      "rack_pivot_5",
+      "rack_pivot_6",
+      "rack_pivot_7"
+     ]
+    }
+   },
+   "materials": [
+    "steel",
+    "wrap",
+    "bronze",
+    "ember",
+    "spirit",
+    "rune",
+    "paper"
+   ],
+   "animations": [],
+   "kind": "props",
+   "tris": 3244
+  },
+  "arena": {
+   "id": "arena",
+   "url": "assets/arena.glb",
+   "bytes": 2637412,
+   "hash": "3db8467058e3f887",
+   "nodes": [
+    "arena_censer",
+    "arena_flora",
+    "arena_platform",
+    "arena_rocks"
+   ],
+   "materials": [
+    "bronze",
+    "coal",
+    "wood",
+    "leaf",
+    "stone",
+    "rune"
+   ],
+   "animations": [],
+   "kind": "diorama",
+   "tris": 105068,
+   "parts": {
+    "platform": 33060,
+    "rocks": 46800,
+    "flora": 23948,
+    "censer": 1260
+   },
+   "colliders": [
+    [
+     4.72,
+     -11.68,
+     0.85
+    ],
+    [
+     -4.72,
+     -11.68,
+     0.85
+    ],
+    [
+     11.65,
+     -6.2,
+     0.85
+    ],
+    [
+     -11.65,
+     -6.2,
+     0.85
+    ],
+    [
+     13.27,
+     1.86,
+     0.85
+    ],
+    [
+     -13.27,
+     1.86,
+     0.85
+    ],
+    [
+     9.66,
+     8.7,
+     0.85
+    ],
+    [
+     -9.66,
+     8.7,
+     0.85
+    ],
+    [
+     16.2,
+     -4.2,
+     0.75
+    ],
+    [
+     17.38,
+     -4.85,
+     0.75
+    ],
+    [
+     18.57,
+     -5.49,
+     0.75
+    ],
+    [
+     -15.8,
+     4.6,
+     0.75
+    ],
+    [
+     -16.7,
+     3.59,
+     0.75
+    ],
+    [
+     22.27,
+     -17.26,
+     3.48
+    ],
+    [
+     20.26,
+     -22.86,
+     3.02
+    ],
+    [
+     15.72,
+     -23.42,
+     3.69
+    ],
+    [
+     10.66,
+     -25.43,
+     2.95
+    ],
+    [
+     5.06,
+     -29.55,
+     3.31
+    ],
+    [
+     0.55,
+     -29.53,
+     3.73
+    ],
+    [
+     -4.4,
+     -27.09,
+     3.4
+    ],
+    [
+     -12.09,
+     -27.96,
+     2.77
+    ],
+    [
+     -13.62,
+     -24.93,
+     4.06
+    ],
+    [
+     -18.58,
+     -22.4,
+     4.04
+    ],
+    [
+     -22.12,
+     -18.64,
+     2.42
+    ],
+    [
+     -25.8,
+     -11.85,
+     3.15
+    ],
+    [
+     -26.18,
+     -7.64,
+     3.62
+    ],
+    [
+     -29.07,
+     -3.05,
+     2.67
+    ],
+    [
+     -26.84,
+     3.35,
+     3.69
+    ],
+    [
+     -25.76,
+     7.01,
+     3.2
+    ],
+    [
+     -24.03,
+     12.06,
+     3.48
+    ],
+    [
+     26.74,
+     -3.76,
+     2.39
+    ],
+    [
+     27.17,
+     6.77,
+     2.76
+    ],
+    [
+     22.25,
+     16.16,
+     2.21
+    ],
+    [
+     -16.62,
+     21.28,
+     2.39
+    ],
+    [
+     -6.77,
+     27.17,
+     2.02
+    ],
+    [
+     13.15,
+     24.72,
+     2.21
+    ],
+    [
+     -18.23,
+     -5.76,
+     0.96
+    ],
+    [
+     5.63,
+     17.58,
+     0.6
+    ],
+    [
+     -7.37,
+     -14.54,
+     0.73
+    ],
+    [
+     22.24,
+     -3.58,
+     0.84
+    ],
+    [
+     0.24,
+     -22.14,
+     0.6
+    ],
+    [
+     -15.32,
+     -11,
+     0.88
+    ],
+    [
+     10.99,
+     -20.31,
+     0.49
+    ],
+    [
+     11.2,
+     -21.24,
+     0.96
+    ],
+    [
+     16.12,
+     -6.49,
+     0.57
+    ],
+    [
+     -10.24,
+     -13.28,
+     0.68
+    ],
+    [
+     -20.43,
+     7.5,
+     0.36
+    ],
+    [
+     1.68,
+     18.87,
+     0.89
+    ],
+    [
+     3.18,
+     23.2,
+     0.64
+    ],
+    [
+     -16.78,
+     3.07,
+     0.73
+    ],
+    [
+     2.69,
+     -15.38,
+     0.44
+    ],
+    [
+     -13.02,
+     -11.01,
+     0.68
+    ],
+    [
+     14.7,
+     5.68,
+     1.02
+    ],
+    [
+     -20.11,
+     2.99,
+     0.91
+    ],
+    [
+     -17.57,
+     4.76,
+     0.79
+    ],
+    [
+     -6.11,
+     18.61,
+     0.64
+    ],
+    [
+     -15.05,
+     11.36,
+     0.89
+    ],
+    [
+     -2.7,
+     20.95,
+     0.89
+    ],
+    [
+     -17.5,
+     -14.5,
+     0.55
+    ],
+    [
+     -21.5,
+     -4,
+     0.55
+    ],
+    [
+     13.5,
+     -19.5,
+     0.55
+    ],
+    [
+     20.5,
+     -11.5,
+     0.55
+    ],
+    [
+     3,
+     -22.5,
+     0.55
+    ],
+    [
+     -10,
+     -21.5,
+     0.55
+    ],
+    [
+     22,
+     8.5,
+     0.55
+    ],
+    [
+     -22.5,
+     9,
+     0.55
+    ],
+    [
+     -7.6,
+     -17.6,
+     1.15
+    ]
+   ],
+   "radius": 24,
+   "platformRadius": 8.6
+  },
+  "backdrop": {
+   "id": "backdrop",
+   "url": "assets/backdrop.glb",
+   "bytes": 1306216,
+   "hash": "eca7543806946b09",
+   "nodes": [
+    "army_rank",
+    "army_ship",
+    "colossus",
+    "drowned_tree",
+    "karst_1",
+    "karst_2",
+    "karst_3",
+    "pagoda"
+   ],
+   "materials": [
+    "silhouette",
+    "lamp"
+   ],
+   "animations": [],
+   "kind": "diorama",
+   "tris": 57730,
+   "parts": {
+    "pagoda": 12598,
+    "karst_1": 5464,
+    "karst_2": 5464,
+    "karst_3": 5464,
+    "army_ship": 10488,
+    "army_rank": 9792,
+    "colossus": 5100,
+    "drowned_tree": 3360
+   }
+  }
+ }
+}

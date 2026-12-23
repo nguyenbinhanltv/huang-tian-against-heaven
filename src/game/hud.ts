@@ -1,0 +1,49 @@
+import type { Element } from './tuning';
+import { ELEMENTS } from './tuning';
+
+/** Imperative bridge: React mounts the nodes once, then the game loop writes to them directly and only when a value changes. */
+export class HudBridge {
+  private el = new Map<string, HTMLElement | SVGElement>();
+  private last = new Map<string, string | number>();
+  bind = (k: string) => (n: HTMLElement | SVGElement | null) => { if (n) this.el.set(k, n); else { this.el.delete(k); } this.last.clear(); };
+  private changed(k: string, v: string | number) { if (this.last.get(k) === v) return false; this.last.set(k, v); return true; }
+  text(k: string, v: string) { const e = this.el.get(k); if (e && this.changed('t' + k, v)) e.textContent = v; }
+  css(k: string, prop: string, v: string) { const e = this.el.get(k); if (e && this.changed(k + prop, v)) e.style.setProperty(prop, v); }
+  attr(k: string, name: string, v: string) { const e = this.el.get(k); if (e && this.changed(k + '@' + name, v)) e.setAttribute(name, v); }
+  cls(k: string, name: string, on: boolean) { const e = this.el.get(k); if (e && this.changed(k + '.' + name, on ? 1 : 0)) e.classList.toggle(name, on); }
+
+  hp(frac: number, lag: number, segments: number) {
+    this.css('hp', '--fill', (frac * 100).toFixed(1) + '%'); this.css('hp', '--lag', (lag * 100).toFixed(1) + '%');
+    this.css('hp', '--segs', String(segments)); this.cls('hp', 'low', frac < 0.3);
+  }
+  gauge(f: number, full: boolean) { this.css('gauge', '--fill', (f * 100).toFixed(1) + '%'); this.css('gauge', '--k', f.toFixed(3)); this.cls('gauge', 'full', full); }
+  pips(n: number, charged: number, woven: readonly Element[]) {
+    for (let i = 0; i < 5; i++) {
+      this.css('pip' + i, 'display', i < n ? 'block' : 'none');
+      const e = woven[i]; this.cls('pip' + i, 'on', i < charged || !!e); this.cls('pip' + i, 'woven', !!e);
+      this.css('pip' + i, '--c', e ? ELEMENTS[e].color : '#8d92ff'); this.text('pipg' + i, e ? ELEMENTS[e].glyph : '');
+    }
+    const lastE = woven[woven.length - 1];
+    this.cls('rune', 'ready', woven.length >= 2); this.cls('rune', 'lit', woven.length > 0 || charged > 0);
+    this.css('rune', '--c', lastE ? ELEMENTS[lastE].color : '#5f63d8');
+  }
+  bar(i: number, on: boolean, x = 0, y = 0, frac = 0, elite = false, flare = false, stun = false) {
+    const k = 'bar' + i; this.css(k, 'display', on ? 'block' : 'none'); if (!on) return;
+    this.css(k, 'transform', `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) translate(-50%,-50%)`);
+    this.css(k, '--fill', (frac * 100).toFixed(1) + '%'); this.cls(k, 'elite', elite); this.cls(k, 'flare', flare); this.cls(k, 'stun', stun);
+  }
+  boss(on: boolean, frac = 0, lag = 0, posture = 0, phase = 1) {
+    this.cls('boss', 'on', on); if (!on) return;
+    this.css('boss', '--fill', (frac * 100).toFixed(2) + '%'); this.css('boss', '--lag', (lag * 100).toFixed(2) + '%'); this.css('boss', '--posture', posture.toFixed(3)); this.cls('boss', 'p2', phase > 1);
+  }
+  trib(on: boolean, left = 0) { this.cls('trib', 'on', on); if (on) this.text('tribn', String(left)); }
+  private toastT = 0; private lineT = 0;
+  toast(glyph: string, name: string, color = '#cfd2ff') { this.text('toastg', glyph); this.text('toastn', name); this.css('toast', '--c', color); this.cls('toast', 'on', true); this.toastT = 1.1; }
+  line(zh: string, en: string, secs = 3.4) { this.text('linez', zh); this.text('linee', en); this.cls('line', 'on', true); this.lineT = secs; }
+  hush() { this.lineT = this.toastT = 0; this.cls('line', 'on', false); this.cls('toast', 'on', false); }
+  prompt(s: string) { this.text('prompt', s); this.cls('prompt', 'on', !!s); }
+  tick(dt: number) {
+    if (this.toastT > 0 && (this.toastT -= dt) <= 0) this.cls('toast', 'on', false);
+    if (this.lineT > 0 && (this.lineT -= dt) <= 0) this.cls('line', 'on', false);
+  }
+}

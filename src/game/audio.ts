@@ -1,0 +1,42 @@
+/** Small synthesised sound set (no audio files). Created on the first user gesture. */
+type Sfx = 'swing' | 'hit' | 'heavy' | 'parry' | 'dash' | 'bolt' | 'cast' | 'blade' | 'fire' | 'hurt' | 'soul' | 'break' | 'wave' | 'ui';
+export class Sound {
+  private ctx: AudioContext | null = null; private out!: GainNode; private noise!: AudioBuffer; private lastAt = new Map<Sfx, number>();
+  muted = false;
+  unlock() {
+    if (this.ctx || typeof AudioContext === 'undefined') return;
+    const c = (this.ctx = new AudioContext()); this.out = c.createGain(); this.out.gain.value = this.muted ? 0 : 0.35;
+    const comp = c.createDynamicsCompressor(); this.out.connect(comp).connect(c.destination);
+    this.noise = c.createBuffer(1, c.sampleRate, c.sampleRate); const d = this.noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  setMuted(m: boolean) { this.muted = m; if (this.ctx) this.out.gain.setTargetAtTime(m ? 0 : 0.35, this.ctx.currentTime, 0.03); }
+  private hiss(t: number, dur: number, f0: number, f1: number, q: number, g: number, type: BiquadFilterType = 'bandpass') {
+    const c = this.ctx!, s = c.createBufferSource(), f = c.createBiquadFilter(), a = c.createGain(); s.buffer = this.noise; s.loop = true; f.type = type; f.Q.value = q;
+    f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur); a.gain.setValueAtTime(0.0001, t); a.gain.exponentialRampToValueAtTime(g, t + 0.008); a.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(f).connect(a).connect(this.out); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.02);
+  }
+  private tone(t: number, dur: number, f0: number, f1: number, g: number, type: OscillatorType = 'sine') {
+    const c = this.ctx!, o = c.createOscillator(), a = c.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+    a.gain.setValueAtTime(g, t); a.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(a).connect(this.out); o.start(t); o.stop(t + dur + 0.02);
+  }
+  play(s: Sfx) {
+    const c = this.ctx; if (!c || this.muted || c.state !== 'running') return; const t = c.currentTime; if (t - (this.lastAt.get(s) ?? -1) < 0.035) return; this.lastAt.set(s, t);
+    switch (s) {
+      case 'swing': this.hiss(t, 0.16, 900, 3800, 1.4, 0.3); break;
+      case 'hit': this.hiss(t, 0.1, 2600, 500, 0.8, 0.7); this.tone(t, 0.12, 190, 60, 0.6); break;
+      case 'heavy': this.hiss(t, 0.28, 3200, 200, 0.6, 0.9); this.tone(t, 0.3, 140, 36, 1); break;
+      case 'parry': for (const f of [1870, 2790, 4160]) this.tone(t, 0.7, f, f * 0.985, 0.25, 'triangle'); this.hiss(t, 0.35, 6000, 700, 0.7, 0.8); this.tone(t, 0.4, 110, 30, 0.9); break;
+      case 'dash': this.hiss(t, 0.22, 500, 2400, 0.9, 0.4); break;
+      case 'bolt': this.hiss(t, 0.7, 5200, 90, 0.4, 1, 'lowpass'); this.tone(t, 0.5, 80, 28, 0.9); break;
+      case 'cast': this.tone(t, 0.35, 420, 880, 0.18, 'triangle'); this.hiss(t, 0.3, 1200, 5200, 2, 0.15); break;
+      case 'blade': this.tone(t, 0.25, 2400, 1700, 0.12, 'triangle'); this.hiss(t, 0.14, 3000, 6000, 3, 0.2); break;
+      case 'fire': this.hiss(t, 0.6, 260, 1400, 0.5, 0.9); this.tone(t, 0.4, 90, 40, 0.7); break;
+      case 'hurt': this.tone(t, 0.25, 220, 70, 0.7, 'sawtooth'); this.hiss(t, 0.2, 800, 200, 0.7, 0.6); break;
+      case 'soul': this.tone(t, 0.3, 980, 1470, 0.06); break;
+      case 'break': this.tone(t, 2.2, 55, 220, 0.6); for (const f of [440, 660, 990]) this.tone(t + 0.25, 1.8, f, f, 0.12); this.hiss(t, 1.6, 300, 7000, 0.6, 0.6); break;
+      case 'wave': this.hiss(t, 1.8, 160, 700, 0.4, 1, 'lowpass'); break;
+      case 'ui': this.tone(t, 0.12, 660, 880, 0.12, 'triangle'); break;
+    }
+  }
+  dispose() { void this.ctx?.close(); this.ctx = null; }
+}

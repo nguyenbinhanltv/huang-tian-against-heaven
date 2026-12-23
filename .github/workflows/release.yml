@@ -1,0 +1,68 @@
+# Pull requests are checked. A push to main also publishes the image and points the branch `deploy`,
+# which Argo CD follows, at it. The browser suite (pnpm verify) needs a GPU, so it runs on a developer's machine.
+name: release
+on:
+  push: { branches: [main] }
+  pull_request:
+  workflow_dispatch:
+concurrency: { group: "release-${{ github.ref }}", cancel-in-progress: false }
+permissions: { contents: read }
+env: { IMAGE: "ghcr.io/${{ github.repository }}" }
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm build
+      - run: node scripts/verify/verify.mjs --only dist
+
+  release:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions: { contents: write, packages: write } # contents: the branch `deploy`
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with: { context: ., platforms: linux/amd64, load: true, tags: candidate, build-args: "VERSION=${{ github.sha }}", cache-from: type=gha, cache-to: "type=gha,mode=max" }
+      - name: Run it the way the cluster does
+        run: |
+          docker run -d --name candidate --read-only --tmpfs /tmp --user 101:101 --cap-drop ALL --security-opt no-new-privileges -p 8080:8080 candidate
+          for _ in $(seq 20); do curl -sf http://localhost:8080/healthz && break; sleep 1; done
+          curl -sf http://localhost:8080/ | grep -q 'id="root"'
+          for f in $(jq -r '.assets[].url' public/assets/manifest.json); do curl -sf -o /dev/null -w "%{http_code} $f\n" "http://localhost:8080/$f"; done
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with: { registry: ghcr.io, username: "${{ github.actor }}", password: "${{ github.token }}" }
+      - name: Publish
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          platforms: linux/amd64
+          push: true
+          tags: "${{ env.IMAGE }}:${{ github.sha }}"
+          build-args: "VERSION=${{ github.sha }}"
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          cache-from: type=gha
+      - name: Point the branch deploy at the new image
+        env: { GIT_AUTHOR_NAME: "github-actions[bot]", GIT_AUTHOR_EMAIL: "41898282+github-actions[bot]@users.noreply.github.com", GIT_COMMITTER_NAME: "github-actions[bot]", GIT_COMMITTER_EMAIL: "41898282+github-actions[bot]@users.noreply.github.com" }
+        run: |
+          set -euo pipefail
+          kubectl kustomize k8s | sed "s/:RELEASE$/:$GITHUB_SHA/" > "$RUNNER_TEMP/app.yaml"
+          grep -q "huang-tian-against-heaven:$GITHUB_SHA" "$RUNNER_TEMP/app.yaml"
+          tree=$(printf '100644 blob %s\thuang-tian-against-heaven.yaml\n' "$(git hash-object -w "$RUNNER_TEMP/app.yaml")" | git mktree)
+          parent=$(git ls-remote origin refs/heads/deploy | cut -f1)
+          [ -z "$parent" ] || git fetch -q --depth=1 origin deploy
+          commit=$(git commit-tree "$tree" ${parent:+-p "$parent"} -m "Deploy $GITHUB_SHA")
+          git push origin "$commit:refs/heads/deploy"

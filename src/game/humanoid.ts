@@ -1,0 +1,106 @@
+import * as THREE from 'three';
+import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
+import type { Kit } from './assets';
+import { clamp, damp, wrapAngle, type Disposer } from './util';
+import { makeCharUniforms, patchCharacter, type CharUniforms, type Shared } from './world/surface';
+import { Trail } from './vfx/trail';
+
+interface Seg { bone: THREE.Bone; rest: THREE.Quaternion; w: THREE.Quaternion; wi: THREE.Quaternion; p: number; vp: number; r: number; vr: number }
+type Chain = { id: string; segs: Seg[]; lean: 'chest' | 'hips' | 'head' };
+const SHARE = [0.36, 0.28, 0.21, 0.15], STIFF = [95, 62, 42, 30];
+const q1 = new THREE.Quaternion(), e1 = new THREE.Euler(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), qi = new THREE.Quaternion();
+export interface PlayOpts { speed?: number; fade?: number; loop?: boolean; at?: number }
+
+/** One rigged character: clip playback, weapon sockets, spring-driven cloth and hit/dissolve uniforms. */
+export class Humanoid {
+  root = new THREE.Group(); model: THREE.Object3D; mixer: THREE.AnimationMixer; bones = new Map<string, THREE.Object3D>(); uniforms: CharUniforms; meshes: THREE.SkinnedMesh[] = [];
+  weapon: THREE.Object3D | null = null; trail: Trail; tip = new THREE.Vector3(); base = new THREE.Vector3(); clip = ''; vel = new THREE.Vector3(); wind = 1;
+  private actions = new Map<string, THREE.AnimationAction>(); private cur: THREE.AnimationAction | null = null; private chains: Chain[] = []; private lastYaw = 0; private yawRate = 0; private flashDecay = 9; private own: { dispose(): void }[] = []; private t = Math.random() * 9;
+  private tipN: THREE.Object3D | null = null; private baseN: THREE.Object3D | null = null;
+
+  constructor(private kit: Kit, model: string, weapon: string | null, shared: Shared, res: Disposer, o: { scale: number; rim: string; rimK: number; trail: string; trailK?: number; tint?: string }) {
+    this.model = cloneSkinned(kit.gltf[model]!.scene); this.model.scale.setScalar(o.scale); this.root.add(this.model); this.uniforms = makeCharUniforms(o.rim, o.rimK, o.tint);
+    let skel: THREE.Skeleton | null = null; const mats = new Map<THREE.Material, THREE.Material>();
+    this.model.traverse((n) => {
+      this.bones.set(n.name, n); const m = n as THREE.SkinnedMesh; if (!m.isSkinnedMesh) return;
+      if (!skel) skel = m.skeleton; else if (m.skeleton !== skel) { const s = m.skeleton; m.bind(skel, m.bindMatrix); if (s !== skel) s.dispose(); }
+      const src = m.material as THREE.MeshStandardMaterial; let mt = mats.get(src) as THREE.MeshStandardMaterial | undefined; if (!mt) { mt = src.clone(); patchCharacter(mt, shared, this.uniforms); mats.set(src, mt); this.own.push(mt); }
+      m.material = mt; m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; this.meshes.push(m);
+    });
+    if (skel) this.own.push(skel); this.mixer = new THREE.AnimationMixer(this.model); this.root.updateMatrixWorld(true);
+    if (weapon) this.equip(kit.gltf.weapons!.scene.getObjectByName(weapon)!, weapon, shared);
+    this.trail = new Trail(res, shared.tNoise.value, new THREE.Color(o.trail).multiplyScalar(o.trailK ?? 1.6));
+    for (const [id, n, lean] of [['cape_a', 4, 'chest'], ['cape_b', 4, 'chest'], ['cape_c', 4, 'chest'], ['skirt_f', 3, 'hips'], ['skirt_k', 3, 'hips'], ['skirt_l', 3, 'hips'], ['skirt_r', 3, 'hips'], ['hair', 3, 'head']] as const) {
+      const segs: Seg[] = []; for (let i = 1; i <= n; i++) { const b = this.bones.get(`${id}_${i}`) as THREE.Bone | undefined; if (!b) break; const w = b.getWorldQuaternion(new THREE.Quaternion()); segs.push({ bone: b, rest: b.quaternion.clone(), w, wi: w.clone().invert(), p: 0, vp: 0, r: 0, vr: 0 }); }
+      if (segs.length) this.chains.push({ id, segs, lean });
+    }
+  }
+  private equip(src: THREE.Object3D, name: string, shared: Shared) {
+    const w = src.clone(true); w.position.set(0, 0, 0); this.weapon = w; w.traverse((n) => { const m = n as THREE.Mesh; if (m.isMesh) { const mt = (m.material as THREE.MeshStandardMaterial).clone(); mt.name = mt.name === 'rune' || mt.name === 'ember' ? 'glow' : mt.name; patchCharacter(mt, shared, this.uniforms); m.material = mt; this.own.push(mt); m.castShadow = true; } });
+    this.bones.get('socket_weapon_R')!.add(w); this.tipN = w.getObjectByName(name + '_socket_tip') ?? null; this.baseN = w.getObjectByName(name + '_socket_base') ?? null;
+  }
+  play(name: string, o: PlayOpts = {}) {
+    const clip = this.kit.clips.get(name); if (!clip) return; const loop = o.loop ?? false; if (loop && this.clip === name && this.cur) { this.cur.timeScale = o.speed ?? 1; return; }
+    let a = this.actions.get(name); if (!a) { a = this.mixer.clipAction(clip); this.actions.set(name, a); }
+    const prev = this.cur; a.reset(); a.setLoop(loop ? THREE.LoopRepeat : THREE.LoopOnce, Infinity); a.clampWhenFinished = true; a.timeScale = o.speed ?? 1; a.time = o.at ?? 0; a.setEffectiveWeight(1); a.play();
+    if (prev && prev !== a) { const f = o.fade ?? 0.08; if (f > 0) prev.crossFadeTo(a, f, false); else prev.stop(); } this.cur = a; this.clip = name;
+  }
+  /** Seconds from the start of a clip to its strike frame at the given playback speed. */
+  hitTime(name: string, speed = 1) { const c = this.kit.clipInfo[name]; return c ? (c.hit ?? c.duration * 0.5) / speed : 0.2; }
+  duration(name: string, speed = 1) { return (this.kit.clipInfo[name]?.duration ?? 0.5) / speed; }
+  flash(c: THREE.Color, k = 1, decay = 9) { this.uniforms.uFlash.value.set(c.r, c.g, c.b, k); this.flashDecay = decay; }
+  socket(name: string, out: THREE.Vector3) { return this.bones.get('socket_' + name)!.getWorldPosition(out); }
+
+  update(dt: number) {
+    this.t += dt; this.mixer.update(dt); const f = this.uniforms.uFlash.value; f.w = Math.max(0, f.w - dt * this.flashDecay);
+    const yaw = this.root.rotation.y; if (dt > 0) this.yawRate = damp(this.yawRate, clamp(wrapAngle(yaw - this.lastYaw) / dt, -9, 9), 14, dt); this.lastYaw = yaw;
+    this.root.updateMatrixWorld(true); this.cloth(Math.min(dt, 0.034));
+    if (this.tipN && this.baseN) { this.tipN.getWorldPosition(this.tip); this.baseN.getWorldPosition(this.base); this.trail.push(this.base, this.tip, dt); }
+  }
+  private leanOf(n: string) { const b = this.bones.get(n)!; v1.set(0, 1, 0).applyQuaternion(b.getWorldQuaternion(q1)).applyQuaternion(qi); return Math.atan2(v1.z, v1.y); }
+  private thigh(s: string) { this.bones.get('thigh_' + s)!.getWorldPosition(v1); this.bones.get('shin_' + s)!.getWorldPosition(v2); v2.sub(v1).applyQuaternion(qi); return Math.atan2(-v2.z, -v2.y); }
+  private cloth(dt: number) {
+    if (dt <= 0) return; this.root.getWorldQuaternion(qi).invert(); const c = Math.cos(-this.root.rotation.y), s = Math.sin(-this.root.rotation.y), vf = this.vel.z * c - this.vel.x * s, vs = this.vel.x * c + this.vel.z * s;
+    const lean = { chest: this.leanOf('chest'), hips: this.leanOf('hips'), head: this.leanOf('head') }, tl = this.thigh('L'), tr = this.thigh('R'), gust = Math.sin(this.t * 2.1) * 0.5 + Math.sin(this.t * 3.7 + 1) * 0.3;
+    for (const ch of this.chains) {
+      let p = clamp(vf * 0.085, -0.35, 1.35) + (0.05 + 0.04 * gust) * this.wind, r = clamp(-vs * 0.06 - this.yawRate * 0.05, -0.7, 0.7) + 0.025 * gust * this.wind, lo = -9, hi = 9; const L = lean[ch.lean];
+      switch (ch.id) {
+        case 'cape_a': r += 0.05; lo = L - 0.02; break; case 'cape_b': lo = L - 0.02; break; case 'cape_c': r -= 0.05; lo = L - 0.02; break;
+        case 'skirt_f': p = Math.min(p * 0.3, Math.min(tl, tr) * 0.95 - 0.04); break; case 'skirt_k': p = Math.max(p * 0.8, Math.max(tl, tr) * 0.9); break;
+        case 'skirt_l': p = p * 0.5 + tl * 0.45; r = Math.max(r, 0) + 0.04; break; case 'skirt_r': p = p * 0.5 + tr * 0.45; r = Math.min(r, 0) - 0.04; break; case 'hair': p = p * 0.9; lo = L - 0.05; break;
+      }
+      const tp = clamp(clamp(p, lo, hi) - L, -1.7, 1.5);
+      for (let i = 0; i < ch.segs.length; i++) {
+        const g = ch.segs[i]!, sh = ch.segs.length === 4 ? SHARE[i]! : [0.52, 0.28, 0.2][i]!, k = STIFF[i]!, d = Math.sqrt(k) * 1.15, w = Math.sin(this.t * 4.2 - i * 1.1 + (ch.id.charCodeAt(ch.id.length - 1) % 7)) * 0.045 * this.wind * (i + 1) * (0.4 + Math.min(1.4, Math.abs(vf) * 0.15));
+        g.vp += ((tp * sh + w - g.p) * k - g.vp * d) * dt; g.p += g.vp * dt; g.vr += ((r * sh - g.r) * k - g.vr * d) * dt; g.r += g.vr * dt;
+        q1.setFromEuler(e1.set(g.p, 0, g.r)); g.bone.quaternion.copy(g.rest).multiply(g.wi).multiply(q1).multiply(g.w);
+      }
+    }
+    this.root.updateMatrixWorld(true);
+  }
+  reset() { this.uniforms.uDissolve.value = 0; this.uniforms.uFlash.value.w = 0; this.trail.clear(); this.mixer.stopAllAction(); this.cur = null; this.clip = ''; this.vel.set(0, 0, 0); this.lastYaw = this.root.rotation.y; for (const c of this.chains) for (const s of c.segs) { s.p = s.r = s.vp = s.vr = 0; } }
+  dispose() { this.mixer.stopAllAction(); this.mixer.uncacheRoot(this.model); for (const o of this.own) o.dispose(); this.root.removeFromParent(); this.trail.mesh.removeFromParent(); }
+}
+
+/** Afterimages: a fixed pool of posed copies that share the hero's geometry. */
+export class Ghosts {
+  group = new THREE.Group(); private pool: { root: THREE.Object3D; nodes: THREE.Object3D[]; mat: THREE.ShaderMaterial; t: number; life: number }[] = []; private src: THREE.Object3D[] = []; private i = 0;
+  constructor(hero: Humanoid, kit: Kit, res: Disposer, n = 8) {
+    const names: string[] = []; hero.model.traverse((o) => { if ((o as THREE.Bone).isBone && !o.name.startsWith('socket')) { names.push(o.name); this.src.push(o); } });
+    for (let k = 0; k < n; k++) {
+      const root = cloneSkinned(kit.gltf.hero!.scene); root.matrixAutoUpdate = false; let skel: THREE.Skeleton | null = null; const by = new Map<string, THREE.Object3D>(); const drop: THREE.Object3D[] = [];
+      const mat = res.add(new THREE.ShaderMaterial({
+        transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uA: { value: 0 }, uC: { value: new THREE.Color() } },
+        vertexShader: '#include <common>\n#include <skinning_pars_vertex>\nvarying vec3 vN; varying vec3 vV; void main(){\n#include <beginnormal_vertex>\n#include <skinbase_vertex>\n#include <skinnormal_vertex>\n#include <begin_vertex>\n#include <skinning_vertex>\nvec4 m=modelViewMatrix*vec4(transformed,1.); vN=normalize(normalMatrix*objectNormal); vV=normalize(-m.xyz); gl_Position=projectionMatrix*m; }',
+        fragmentShader: 'uniform float uA; uniform vec3 uC; varying vec3 vN; varying vec3 vV; void main(){ float f=1.-abs(dot(normalize(vN),normalize(vV))); gl_FragColor=vec4(uC*(.10+pow(f,1.8)*1.1)*uA,1.); }',
+      }));
+      root.traverse((o) => { by.set(o.name, o); const m = o as THREE.SkinnedMesh; if (!m.isSkinnedMesh) return; if ((m.material as THREE.Material).name !== 'cloth') { drop.push(m); return; } if (!skel) { skel = m.skeleton; res.add(skel); } m.material = mat; m.frustumCulled = false; m.renderOrder = 15; });
+      drop.forEach((d) => { const s = (d as THREE.SkinnedMesh).skeleton; if (s !== skel) s.dispose(); d.removeFromParent(); }); root.visible = false; this.group.add(root); this.pool.push({ root, nodes: names.map((x) => by.get(x)!), mat, t: 1, life: 1 });
+    }
+  }
+  spawn(hero: Humanoid, c: THREE.Color, life = 0.34) {
+    const g = this.pool[this.i]!; this.i = (this.i + 1) % this.pool.length; hero.model.updateWorldMatrix(true, false); g.root.matrix.copy(hero.model.matrixWorld); g.root.matrixWorldNeedsUpdate = true;
+    this.src.forEach((s, k) => { const n = g.nodes[k]!; n.position.copy(s.position); n.quaternion.copy(s.quaternion); }); g.mat.uniforms.uC!.value.copy(c); g.t = 0; g.life = life; g.root.visible = true; g.root.updateMatrixWorld(true);
+  }
+  update(dt: number) { for (const g of this.pool) if (g.root.visible) { g.t += dt; const k = 1 - g.t / g.life; g.mat.uniforms.uA!.value = Math.max(0, k) * 0.8; if (k <= 0) g.root.visible = false; } }
+}

@@ -1,0 +1,128 @@
+import * as THREE from 'three';
+import { loadKit, type Kit } from './assets';
+import { Boss } from './boss';
+import { Bot } from './bot';
+import { CameraRig } from './camera';
+import type { Target } from './combat';
+import { Director } from './director';
+import { Foe } from './enemies';
+import { Fx } from './fx';
+import { HudBridge } from './hud';
+import { Input } from './input';
+import { Player } from './player';
+import { Post } from './post';
+import { Projectiles } from './projectiles';
+import { stageScene, type SceneName } from './scenes';
+import { Sound } from './audio';
+import { Spells } from './spells';
+import { ui } from './store';
+import { Tribulation } from './tribulation';
+import { ARENA, REALMS, type EnemyKind } from './tuning';
+import { applyCard, baseMods, type Card, type Mods } from './upgrades';
+import { Disposer, damp, rng } from './util';
+import { Backdrop } from './world/backdrop';
+import { Field } from './world/field';
+import { Flood } from './world/flood';
+import { blendMood, cloneMood, MOODS, type Mood, type MoodName } from './world/moods';
+import { makeMaskTexture, makeNoiseTexture } from './world/noise';
+import { Sky } from './world/sky';
+import { makeShared, patchDiorama, type Shared } from './world/surface';
+
+const V = new THREE.Vector3(), W = new THREE.Vector3(), SUN = new THREE.Vector3();
+export interface GameOptions { quality: 'high' | 'low'; bot: boolean; debug: boolean }
+export class Game {
+  res = new Disposer(); hud: HudBridge; input = new Input(); sound = new Sound(); renderer!: THREE.WebGLRenderer; scene = new THREE.Scene(); rig!: CameraRig; post!: Post; shared!: Shared; kit!: Kit; fx!: Fx; shots!: Projectiles; spells!: Spells; tribulation!: Tribulation; player!: Player; boss!: Boss; director!: Director; flood!: Flood; field!: Field; sky!: Sky; backdrop!: Backdrop; bot: Bot | null = null;
+  foes: Foe[] = []; private pool: Foe[] = []; mods: Mods = baseMods(); stats = { kills: 0, parries: 0, chains: 0, time: 0 }; tokens = 0; maxTokens = 2; inFight = false; stage: 'field' | 'boss' = 'field'; time = 0; manual = false; focusBoss = false; cardsTaken: Card[] = []; speed = 1;
+  private raf = 0; private last = 0; private dead = false; private freeze = 0; private slowK = 1; private slowT = 0; private mood: Mood = cloneMood(MOODS.field); private moodTo: Mood = MOODS.field; private moodRate = 2; private sun = new THREE.DirectionalLight(); private hemi = new THREE.HemisphereLight(); private diorama = new THREE.Group(); private shockT = 9; private shockK = 0; private lightning = 0; private dpr = 1; private cap = 1; private avg = 16; private dbgT = 0; private targetsBuf: Target[] = []; private w = 1; private h = 1; private ro: ResizeObserver | null = null; private slowFor = 0; private cleanFor = 0; private backoff = 4; private raised = false; fadeTo = 0; letterTo = 0; private fps = 60;
+
+  constructor(private canvas: HTMLCanvasElement, hud: HudBridge, private opt: GameOptions) { this.hud = hud; }
+
+  async init() {
+    const low = this.opt.quality === 'low', r = (this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: false, powerPreference: 'high-performance', stencil: false }));
+    this.cap = Math.min(window.devicePixelRatio || 1, low ? 1 : 1.5); this.dpr = this.cap; r.setPixelRatio(this.dpr); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.NoToneMapping; r.info.autoReset = false; this.measure(); r.setSize(this.w, this.h, false);
+    this.kit = await loadKit(this.res, (p) => { if (!this.dead) ui.set({ progress: p * 0.8 }); }); if (this.dead) return;
+    const noise = this.res.add(makeNoiseTexture()); this.shared = makeShared(noise); const mask = this.res.add(makeMaskTexture(this.kit.colliders));
+    this.scene.fog = new THREE.FogExp2('#777', 0.014); this.rig = new CameraRig(this.w / this.h, this.canvas); this.scene.add(this.hemi, this.sun, this.sun.target);
+    const s = this.sun.shadow; this.sun.castShadow = true; s.mapSize.setScalar(low ? 1024 : 2048); s.camera.near = 1; s.camera.far = 90; s.bias = -0.0006; s.normalBias = 0.035; s.radius = 2.5;
+    this.sky = new Sky(this.shared, this.res); this.field = new Field(this.shared, mask, this.kit.colliders, this.res, low ? 0.4 : 1); this.flood = new Flood(this.shared, this.res); this.backdrop = new Backdrop(this.kit, this.shared, this.res); this.buildDiorama(); this.scene.add(this.sky.group, this.field.group, this.flood.group, this.diorama, this.backdrop.field, this.backdrop.flood);
+    this.fx = new Fx(this.res, this.shared); this.fx.onRipple = (x, z, k) => { if (this.stage === 'boss') this.flood.ripple(x, z, this.time, k); }; this.fx.onLight = (k) => { this.lightning = Math.max(this.lightning, k); }; this.scene.add(this.fx.group);
+    this.shots = new Projectiles(this); this.scene.add(this.shots.group); this.spells = new Spells(this); this.tribulation = new Tribulation(this); this.player = new Player(this); this.boss = new Boss(this); this.director = new Director(this); if (this.opt.bot) this.bot = new Bot(this);
+    this.post = new Post(r, this.scene, this.rig.cam, low ? 0 : 4); this.ring = this.fx.decals.add('ring', 0, 0, 0.95, new THREE.Color('#7a6cff').multiplyScalar(1.25), 1, { hold: true, alpha: 0.85 });
+    this.input.attach(this.canvas); this.input.enabled = () => ui.get().phase === 'run'; this.input.onMeta = (k) => this.meta(k); this.ro = new ResizeObserver(() => this.resize()); this.ro.observe(this.canvas.parentElement ?? this.canvas); ui.set({ progress: 0.9, debug: this.opt.debug }); this.setStage('field'); this.toMenu(false); this.resize();
+    // Compile every program before the first visible frame so combat never hitches on a new effect.
+    for (const k of ['spear', 'caster', 'captain'] as EnemyKind[]) { const f = new Foe(this, k); f.h.root.visible = true; this.pool.push(f); } this.boss.h.root.visible = true; for (const g of [this.flood.group, this.backdrop.flood]) g.visible = true; await r.compileAsync(this.scene, this.rig.cam); if (this.dead) return; for (const f of this.pool) f.park(); this.boss.park(); this.setStage('field'); this.tick(1 / 60); this.render(); ui.set({ progress: 1, phase: 'menu' }); this.last = performance.now(); this.raf = requestAnimationFrame(this.frame);
+  }
+  private ring!: ReturnType<Fx['decals']['add']>;
+  private buildDiorama() {
+    const root = this.kit.gltf.arena!.scene.clone(true); root.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; const n = (m.material as THREE.Material).name, mt = m.material as THREE.MeshStandardMaterial; patchDiorama(mt, this.shared, n === 'rune' || n === 'coal' ? 'glow' : n === 'bronze' ? 'metal' : (n as 'stone' | 'rock' | 'wood' | 'leaf')); m.castShadow = n !== 'rune'; m.receiveShadow = true; }); this.diorama.add(root);
+  }
+  private measure() { const e = this.canvas.parentElement ?? this.canvas; this.w = Math.max(2, e.clientWidth); this.h = Math.max(2, e.clientHeight); }
+  resize() { if (!this.post) return; this.measure(); this.renderer.setPixelRatio(this.dpr); this.renderer.setSize(this.w, this.h, false); this.post.resize(this.w, this.h, this.dpr); this.rig.cam.aspect = this.w / this.h; this.rig.cam.updateProjectionMatrix(); }
+
+  private meta(k: 'pause' | 'freelook' | 'debug' | 'mute') {
+    const s = ui.get(); if (k === 'pause') { if (s.phase === 'run') ui.set({ phase: 'paused' }); else if (s.phase === 'paused') this.resume(); }
+    if (k === 'freelook') { const on = !s.freelook; this.rig.freelook(on); ui.set({ freelook: on }); } if (k === 'debug') ui.set({ debug: !s.debug }); if (k === 'mute') { this.sound.setMuted(!s.muted); ui.set({ muted: !s.muted }); }
+  }
+  resume() { this.input.clear(); ui.set({ phase: 'run' }); }
+  toMenu(show = true) { this.clearRun(); this.setStage('field'); this.setMood('field', 0); this.player.reset(); this.player.place(0, 3.5, Math.PI + 0.35); this.rig.setShot('menu', 2, true); this.rig.snapTo(V.set(-1.5, 0, 3.5)); if (show) ui.set({ phase: 'menu', wave: '' }); }
+  startRun(seed?: number) { this.sound.unlock(); this.clearRun(); rng.seed(seed ?? (performance.now() * 1000) >>> 0); this.mods = baseMods(); this.cardsTaken = []; this.stats = { kills: 0, parries: 0, chains: 0, time: 0 }; this.setStage('field'); this.setMood('field', 0.5); this.player.reset(); this.player.place(0, 5); this.rig.setShot('field', 1.9); ui.set({ phase: 'run', realm: 0, taken: [], cycle: 1 }); this.director.begin(1); }
+  /** Next cycle keeps the build and scales the host. */
+  continueRun() { const c = ui.get().cycle + 1; this.clearRun(); this.setStage('field'); this.setMood('field', 0.5); this.player.hp = this.player.maxHp; this.player.place(0, 5); this.rig.setShot('field', 1.9); ui.set({ phase: 'run', cycle: c }); this.director.begin(c); }
+  pickCard(c: Card) { applyCard(c.id, this.mods); this.cardsTaken.push(c); if (c.id === 'body') this.player.hp = this.player.maxHp; this.sound.play('ui'); this.input.clear(); ui.set({ phase: 'run', taken: [...this.cardsTaken], cards: [] }); this.director.cardPicked(); }
+  clearRun() { for (const f of this.foes) { f.park(); this.pool.push(f); } this.foes = []; this.tokens = 0; this.boss?.park(); this.shots?.clear(); this.spells?.clear(); this.tribulation?.clear(); this.fx?.clear(); if (this.ring) { this.ring.alive = true; this.ring.hold = true; } this.freeze = 0; this.slowT = 0; this.inFight = false; this.focusBoss = false; this.fadeTo = 0; this.letterTo = 0; if (this.post) { this.post.fade = 0; this.post.letter = 0; } this.hud.boss(false); this.input.clear(); this.input.virtual = null; }
+  onPlayerDeath() { this.inFight = false; this.spells.after(1.5, () => ui.set({ phase: 'dead', stats: { ...this.stats } })); }
+
+  spawn(kind: EnemyKind, x: number, z: number, scale: number) { const i = this.pool.findIndex((f) => f.kind === kind); const f = i >= 0 ? this.pool.splice(i, 1)[0]! : new Foe(this, kind); V.set(x, 0, z); this.confine(V, 0.6); f.spawn(V.x, V.z, scale); this.foes.push(f); return f; }
+  targets(): Target[] { const b = this.targetsBuf; b.length = 0; for (const f of this.foes) if (f.alive && f.st !== 'enter') b.push(f); if (this.boss.alive && this.boss.st !== 'intro' && this.boss.st !== 'gone') b.push(this.boss); return b.slice(); }
+  nearest(p: THREE.Vector3, r: number) { let best: Target | null = null, d = r; for (const t of this.targets()) { const q = Math.hypot(t.pos.x - p.x, t.pos.z - p.z); if (q < d) { d = q; best = t; } } return best; }
+  confine(p: THREE.Vector3, r: number) { const R = (this.stage === 'boss' ? ARENA.bossRadius : ARENA.radius) - r, l = Math.hypot(p.x, p.z); if (l > R) { p.x *= R / l; p.z *= R / l; } if (this.stage === 'field') for (const c of this.kit.colliders) { const dx = p.x - c[0]!, dz = p.z - c[1]!, m = c[2]! + r, d = Math.hypot(dx, dz); if (d < m && d > 1e-4) { p.x += (dx / d) * (m - d); p.z += (dz / d) * (m - d); } } }
+  stopTime(s: number) { this.freeze = Math.max(this.freeze, s); } slow(k: number, s: number) { this.slowK = k; this.slowT = s; }
+  shock(p: THREE.Vector3, k: number) { const u = this.shared.uShock.value; u.x = p.x; u.y = p.z; this.shockT = 0; this.shockK = k; } ripple(p: THREE.Vector3, k: number) { this.fx.onRipple(p.x, p.z, k); }
+  focusSmear(p: THREE.Vector3) { V.copy(p).project(this.rig.cam); this.post.center.set(V.x * 0.5 + 0.5, V.y * 0.5 + 0.5); }
+  screenAngle(a: THREE.Vector3, b: THREE.Vector3) { const p = V.copy(a).project(this.rig.cam), x = p.x, y = p.y, q = W.copy(b).project(this.rig.cam); return Math.atan2(q.y - y, (q.x - x) * (this.w / this.h)); }
+  setMood(m: MoodName, secs: number) { this.moodTo = MOODS[m]; if (secs <= 0) this.mood = cloneMood(MOODS[m]); this.moodRate = secs > 0 ? 2.6 / secs : 99; }
+  setStage(s: 'field' | 'boss') { this.stage = s; const f = s === 'field'; this.field.group.visible = this.diorama.visible = this.backdrop.field.visible = f; this.flood.group.visible = this.backdrop.flood.visible = !f; this.fx.wet = !f; this.fx.decals.clear(true); this.flood.tide.value.set(-60, 0, 5, 0); }
+
+  private frame = (now: number) => { this.raf = requestAnimationFrame(this.frame); const real = Math.min(0.25, (now - this.last) / 1000); this.last = now; if (this.manual) return; this.avg = damp(this.avg, real * 1000, 1.6, real); this.fps = 1000 / this.avg; const n = Math.max(1, Math.round(this.speed)); for (let i = 0; i < n; i++) this.tick(Math.min(0.05, real)); this.render(); this.adapt(real); };
+  private adaptT = 0;
+  /** Hold frame rate by trimming resolution first; never above the DPR cap. */
+  /** Resolution scaling. Hitches are ignored, sustained load steps down, and a clean stretch steps back up with a growing back-off after each failed try. */
+  private adapt(dt: number) {
+    if (this.time < 3 || dt > 0.1) { this.adaptT = 0; return; } this.adaptT += dt; const lo = Math.min(0.75, this.cap), slow = this.avg > 21; this.slowFor = slow ? this.slowFor + dt : 0; this.cleanFor = this.avg < 17.6 ? this.cleanFor + dt : 0; if (this.adaptT < 1.5) return;
+    let d = this.dpr; if (this.slowFor > 1.2) { d = Math.max(lo, d - 0.15); if (this.raised) this.backoff = Math.min(60, this.backoff * 2); this.raised = false; } else if (this.cleanFor > this.backoff && d < this.cap) { d = Math.min(this.cap, d + 0.15); this.raised = true; }
+    if (Math.abs(d - this.dpr) > 0.01) { this.dpr = d; this.adaptT = this.slowFor = this.cleanFor = 0; this.resize(); }
+  }
+  /** Deterministic stepping for tests and scripted captures. */
+  step(frames: number, dt = 1 / 60) { for (let i = 0; i < frames; i++) this.tick(dt); this.render(); }
+  scene_(name: SceneName) { return stageScene(this, name); }
+
+  tick(rdt: number) {
+    const phase = ui.get().phase, running = phase === 'run' || phase === 'dead' || phase === 'menu'; let dt = running ? rdt : 0; if (this.freeze > 0 && running) { this.freeze -= rdt; dt = rdt * 0.015; } else if (this.slowT > 0 && running) { this.slowT -= rdt; dt = rdt * this.slowK; }
+    this.time += dt; this.shared.uTime.value = this.time; if (phase === 'run') { this.stats.time += dt; this.input.tick(rdt); this.updateAim(); this.bot?.update(dt); this.director.update(dt); }
+    this.player.update(dt); for (let i = this.foes.length - 1; i >= 0; i--) { const f = this.foes[i]!; f.update(dt); if (f.st === 'gone') { f.park(); this.foes.splice(i, 1); this.pool.push(f); } } this.boss.update(dt); this.spells.update(dt); this.shots.update(dt); if (dt > 0) this.tribulation.update(dt); this.fx.updateSouls(this.player.pos, dt, (v) => this.player.gain(v)); this.player.ghosts.update(dt);
+    const p = this.player.pos; this.ring.x = p.x; this.ring.z = p.z; this.ring.y = this.stage === 'boss' ? 0.16 : 0.13; this.ring.alpha = this.player.state === 'dead' || phase === 'menu' ? 0 : 0.85; this.fx.update(dt);
+    let en: THREE.Vector3 | null = null; let k = 0; const ts = this.targets(); if (this.focusBoss) { en = this.boss.pos; k = 1; } else if (ts.length && phase !== 'menu') { W.set(0, 0, 0); let sum = 0; for (const t of ts) { const q = 1 / (2 + t.pos.distanceTo(p)); W.addScaledVector(t.pos, q); sum += q; } en = W.multiplyScalar(1 / sum); k = this.stage === 'boss' ? 0.34 : 0.17; if (en.distanceTo(p) > 14) k *= 14 / en.distanceTo(p); }
+    if (phase !== 'menu') this.rig.update(p, en, k, this.player.vel, rdt); else this.rig.update(V.set(-1.5 + Math.sin(this.time * 0.12) * 0.4, 0, 3.5), null, 0, W.set(0, 0, 0), rdt);
+    this.atmosphere(rdt, dt); this.syncHud(rdt, phase);
+  }
+  private updateAim() { const i = this.input; if (!i.aimWithMouse) return; V.set(i.mx, i.my, 0.5).unproject(this.rig.cam).sub(this.rig.cam.position).normalize(); if (V.y < -0.02) { const t = -this.rig.cam.position.y / V.y; this.player.aim.copy(this.rig.cam.position).addScaledVector(V, t).setY(0); } }
+  private atmosphere(rdt: number, dt: number) {
+    const m = this.mood, s = this.shared; blendMood(m, this.moodTo, 1 - Math.exp(-this.moodRate * rdt)); this.lightning = Math.max(0, this.lightning - rdt * 4.5); const fl = this.lightning, f = this.rig.orbit ? this.player.pos : this.rig.focus;
+    this.sun.color.copy(m.sun); this.sun.intensity = m.sunI + fl * 0.9; SUN.copy(m.sunDir).normalize(); const half = this.stage === 'boss' ? 24 : 17, c = this.sun.shadow.camera; if (c.right !== half) { c.left = c.bottom = -half; c.right = c.top = half; c.updateProjectionMatrix(); } const tx = (half * 2) / this.sun.shadow.mapSize.x * 8; this.sun.target.position.set(Math.round(f.x / tx) * tx, 0, Math.round((f.z - 2) / tx) * tx); this.sun.position.copy(this.sun.target.position).addScaledVector(SUN, 42);
+    this.hemi.color.copy(m.sky); this.hemi.groundColor.copy(m.gnd); this.hemi.intensity = m.hemiI + fl * 0.55; const fog = this.scene.fog as THREE.FogExp2; fog.color.copy(m.fog); fog.density = m.fogD * (this.rig.shot === 'tidal' || this.rig.shot === 'reveal' ? 0.72 : 1); s.uGobo.value = m.gobo; s.uMist.value.copy(m.mist); s.uFogLow.value.z = m.low; s.uWind.value = m.wind; this.flood.glint.value.copy(m.sun).multiplyScalar(m.sunI * 0.28);
+    this.sky.set(m.top, m.hor, m.ember, m.sunDir, m.storm, fl); this.sky.weather(this.rig.focus, m.rain, m.motes, m.mote, this.h * this.dpr); this.field.setCloud(m.cloudA, m.cloudB, m.hor); this.backdrop.update(this.time, m.hor, m.sky);
+    this.shockT += dt; s.uShock.value.z = this.shockT * 15; s.uShock.value.w = Math.max(0, 1 - this.shockT / 0.75) * this.shockK; const ps = s.uPush.value; ps[0]!.set(this.player.pos.x, 0, this.player.pos.z, 0.85 + this.player.vel.length() * 0.03); for (let i = 1; i < 8; i++) { const t = this.foes[i - 1]; if (t && t.st !== 'gone') ps[i]!.set(t.pos.x, 0, t.pos.z, 0.8); else ps[i]!.w = 0; }
+    this.post.fade = damp(this.post.fade, this.fadeTo, 7, rdt); this.post.letter = damp(this.post.letter, this.letterTo, 4, rdt); this.post.apply(m, this.time, rdt);
+  }
+  private syncHud(rdt: number, phase: string) {
+    const h = this.hud, p = this.player; h.cls('root', 'cine', this.boss.st === 'intro'); h.tick(rdt); h.hp(p.hp / p.maxHp, p.lag / p.maxHp, p.segments); h.gauge(p.gaugeMax === Infinity ? 1 : p.gauge / p.gaugeMax, p.ascendant); h.pips(p.slots, Math.floor(p.charge + 1e-3) + p.woven.length, p.woven); h.prompt(phase === 'run' && p.ascendant && !this.director.inTrial && this.inFight ? 'F  Break through' : '');
+    let n = 0; if (phase === 'run') for (const f of this.foes) { if (!f.alive || f.st === 'enter' || n >= 10) continue; V.copy(f.pos).setY(f.height + 0.42).project(this.rig.cam); h.bar(n++, V.z < 1 && Math.abs(V.x) < 1.1, (V.x * 0.5 + 0.5) * this.w, (0.5 - V.y * 0.5) * this.h, Math.max(0, f.hp / f.max), f.elite, f.flareT > 0, f.stunT > 0); } for (; n < 10; n++) h.bar(n, false);
+    const b = this.boss; h.boss(b.st !== 'gone' && b.st !== 'intro' && phase !== 'menu', b.hp / b.max, b.lag / b.max, b.posture / 4, b.phase); if ((this.dbgT -= rdt) < 0) { this.dbgT = 0.25; const i = this.renderer.info; if (ui.get().debug) h.text('dbg', `${this.fps.toFixed(0)} fps  ${this.avg.toFixed(1)} ms\n${i.render.calls} draws  ${(i.render.triangles / 1000).toFixed(0)}k tris\n${i.memory.geometries} geo  ${i.memory.textures} tex  ${i.programs?.length ?? 0} prog\ndpr ${this.dpr.toFixed(2)}  ${this.w}x${this.h}\nfoes ${this.foes.length}  fx ${this.fx.parts.count}  ${this.rig.shot}`); }
+  }
+  render() { this.renderer.info.reset(); this.post.render(); }
+  snapshot() { const i = this.renderer.info, p = this.player; return { phase: ui.get().phase, wave: ui.get().wave, realm: REALMS[p.realm]!.en, hp: p.hp, maxHp: p.maxHp, gauge: p.gauge, charge: p.charge, woven: [...p.woven], state: p.state, foes: this.foes.filter((f) => f.alive).length, bossHp: this.boss.st === 'gone' ? 0 : this.boss.hp, bossState: this.boss.st, bossPhase: this.boss.phase, boltsLeft: this.tribulation.left, stats: { ...this.stats }, time: this.time, fps: this.fps, calls: i.render.calls, triangles: i.render.triangles, geometries: i.memory.geometries, textures: i.memory.textures, programs: i.programs?.length ?? 0, dpr: this.dpr }; }
+
+  dispose() {
+    this.dead = true; cancelAnimationFrame(this.raf); this.ro?.disconnect(); this.input.detach(); this.sound.dispose(); this.rig?.dispose(); for (const f of [...this.foes, ...this.pool]) f.h.dispose(); this.foes = []; this.pool = []; this.player?.h.dispose(); this.boss?.h.dispose(); this.sun.shadow.dispose(); this.sun.dispose(); this.hemi.dispose(); this.post?.dispose(); this.res.dispose(); this.scene.clear(); if (this.renderer) { this.renderer.renderLists.dispose(); const left = { ...this.renderer.info.memory }; this.renderer.dispose(); return left; } return null;
+  }
+}

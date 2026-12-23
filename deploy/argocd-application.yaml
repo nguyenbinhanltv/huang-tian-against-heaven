@@ -1,0 +1,15 @@
+# Apply once: kubectl apply -f deploy/argocd-application.yaml
+# Argo CD then follows the branch `deploy`, which CI rewrites after every push to main.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: huang-tian-against-heaven
+  namespace: argocd
+spec:
+  project: default
+  source: { repoURL: https://github.com/nguyenbinhanltv/huang-tian-against-heaven.git, targetRevision: deploy, path: . }
+  destination: { server: https://kubernetes.default.svc, namespace: indie-game-libraries }
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    # The namespace is shared by several games, so this app creates it if missing but never owns or prunes it.
+    syncOptions: [CreateNamespace=true]

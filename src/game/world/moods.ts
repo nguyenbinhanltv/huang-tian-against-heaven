@@ -1,0 +1,22 @@
+import * as THREE from 'three';
+
+/** Lighting and grading presets, picked against the reference palettes and blended at runtime. */
+export interface Mood {
+  sun: THREE.Color; sunI: number; sunDir: THREE.Vector3; sky: THREE.Color; gnd: THREE.Color; hemiI: number; fog: THREE.Color; fogD: number; mist: THREE.Color; low: number;
+  top: THREE.Color; hor: THREE.Color; ember: THREE.Color; storm: number; cloudA: THREE.Color; cloudB: THREE.Color; gobo: number; rain: number; motes: number; mote: THREE.Color; wind: number;
+  exposure: number; tint: THREE.Color; sat: number; contrast: number; vignette: number; bloom: number;
+}
+const C = (h: string) => new THREE.Color(h);
+const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z).normalize();
+export const MOODS = {
+  field: { sun: C('#ffe2bd'), sunI: 3.4, sunDir: V(-0.55, 1, -0.45), sky: C('#b0b2dc'), gnd: C('#4a4250'), hemiI: 1.55, fog: C('#6d6b7c'), fogD: 0.0135, mist: C('#6f7284'), low: 0.85, top: C('#4d5266'), hor: C('#8b8b99'), ember: C('#c9a68c'), storm: 0.3, cloudA: C('#5c6074'), cloudB: C('#b3b5c4'), gobo: 1, rain: 0, motes: 1, mote: C('#cdc6ff'), wind: 1, exposure: 1.14, tint: C('#f4f4fb'), sat: 0.66, contrast: 1.08, vignette: 0.55, bloom: 0.55 },
+  tribulation: { sun: C('#dfe4f2'), sunI: 1.9, sunDir: V(0.3, 1, -0.6), sky: C('#a3abc2'), gnd: C('#2f2e38'), hemiI: 1.15, fog: C('#3f4560'), fogD: 0.0165, mist: C('#555d7c'), low: 0.9, top: C('#1b1d2f'), hor: C('#59617f'), ember: C('#6a62c0'), storm: 1, cloudA: C('#2c3148'), cloudB: C('#8088a8'), gobo: 0.55, rain: 0.55, motes: 0.5, mote: C('#8f86ff'), wind: 2.3, exposure: 0.94, tint: C('#eef0fa'), sat: 0.62, contrast: 1.13, vignette: 0.75, bloom: 0.8 },
+  boss: { sun: C('#fff6ea'), sunI: 5.0, sunDir: V(-0.16, 0.46, -1), sky: C('#b9b6b2'), gnd: C('#3a3836'), hemiI: 0.95, fog: C('#8f8c88'), fogD: 0.021, mist: C('#a09d98'), low: 0.0, top: C('#63625f'), hor: C('#96938e'), ember: C('#ffb27a'), storm: 0.75, cloudA: C('#77746f'), cloudB: C('#aaa6a0'), gobo: 0, rain: 1, motes: 0, mote: C('#ffffff'), wind: 1.5, exposure: 1.36, tint: C('#f8f7f4'), sat: 0.36, contrast: 1.12, vignette: 0.6, bloom: 0.55 },
+  bossEmber: { sun: C('#ffd2a0'), sunI: 6.0, sunDir: V(-0.10, 0.30, -1), sky: C('#b59e8b'), gnd: C('#3e2c22'), hemiI: 0.8, fog: C('#968a80'), fogD: 0.016, mist: C('#b09a86'), low: 0.0, top: C('#6b625b'), hor: C('#b8a593'), ember: C('#ff9a55'), storm: 0.85, cloudA: C('#77746f'), cloudB: C('#aaa6a0'), gobo: 0, rain: 0.8, motes: 0, mote: C('#ffffff'), wind: 1.8, exposure: 1.34, tint: C('#fbefe2'), sat: 0.42, contrast: 1.12, vignette: 0.7, bloom: 0.65 },
+} satisfies Record<string, Mood>;
+export type MoodName = keyof typeof MOODS;
+export function cloneMood(m: Mood): Mood { const o: Record<string, unknown> = {}; for (const [k, v] of Object.entries(m)) o[k] = typeof v === 'number' ? v : (v as THREE.Color).clone(); return o as unknown as Mood; }
+export function blendMood(a: Mood, b: Mood, t: number) {
+  const x = a as unknown as Record<string, number | THREE.Color | THREE.Vector3>, y = b as unknown as typeof x;
+  for (const k in x) { const v = x[k]!, w = y[k]!; if (typeof v === 'number') x[k] = v + ((w as number) - v) * t; else if (v instanceof THREE.Color) v.lerp(w as THREE.Color, t); else v.lerp(w as THREE.Vector3, t).normalize(); }
+}

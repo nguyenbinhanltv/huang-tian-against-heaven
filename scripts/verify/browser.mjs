@@ -1,0 +1,20 @@
+// Shared launcher: headless Chromium on the real GPU where one exists, software GL otherwise (CI).
+import { chromium } from 'playwright';
+export async function launch() {
+  const gpu = process.platform === 'darwin' ? ['--use-angle=metal'] : process.env.HT_GPU ? [] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
+  return chromium.launch({ channel: 'chromium', headless: true, args: [...gpu, '--ignore-gpu-blocklist', '--enable-gpu', '--mute-audio', '--disable-background-timer-throttling', '--disable-renderer-backgrounding'] });
+}
+/** Open a page that records every console error, warning and page error. */
+export async function open(browser, url, o = {}) {
+  const ctx = await browser.newContext({ viewport: { width: o.width ?? 1280, height: o.height ?? 720 }, deviceScaleFactor: o.dpr ?? 1 }), page = await ctx.newPage(), problems = [], warnings = [];
+  page.on('console', (m) => { if (m.type() === 'error') problems.push('console: ' + m.text()); else if (m.type() === 'warning') warnings.push(m.text()); });
+  page.on('pageerror', (e) => problems.push('page: ' + e.message));
+  page.on('requestfailed', (r) => { if (!r.failure()?.errorText.includes('ERR_ABORTED')) problems.push('request: ' + r.url() + ' ' + r.failure()?.errorText); });
+  await page.goto(url, { waitUntil: 'load' });
+  return { page, ctx, problems, warnings };
+}
+/** Resolves once shaders are compiled and any ?scene= has been staged; rejects on a start-up error. */
+export async function ready(page, ms = 60000) {
+  await page.waitForFunction(() => window.__HT__?.ready || window.__HT__?.ui.get().phase === 'error', null, { timeout: ms, polling: 100 });
+  const err = await page.evaluate(() => (window.__HT__.ready ? '' : window.__HT__.ui.get().error)); if (err) throw new Error('start-up failed: ' + err);
+}

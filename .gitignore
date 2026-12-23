@@ -1,0 +1,10 @@
+node_modules
+dist
+*.log
+.DS_Store
+# Reference footage belongs to its owner: never commit or ship it.
+refs/
+artifacts/
+.claude/
+.assets-cache
+__pycache__

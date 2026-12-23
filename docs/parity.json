@@ -1,0 +1,210 @@
+{
+  "when": "2026-12-23T09:42:36.647Z",
+  "measurements": [
+    {
+      "what": "Field: player height, share of frame",
+      "target": 0.17,
+      "got": 0.17,
+      "within": true,
+      "tolerance": 0.02
+    },
+    {
+      "what": "Boss: player height, share of frame",
+      "target": 0.11,
+      "got": 0.113,
+      "within": true,
+      "tolerance": 0.015
+    },
+    {
+      "what": "Field: player centre, from top",
+      "target": 0.6,
+      "got": 0.602,
+      "within": true,
+      "tolerance": 0.06
+    },
+    {
+      "what": "Boss: player centre, from top",
+      "target": 0.6,
+      "got": 0.62,
+      "within": true,
+      "tolerance": 0.08
+    },
+    {
+      "what": "Tribulation bolts per second",
+      "target": 2.6,
+      "got": 2.4,
+      "within": true,
+      "tolerance": 0.5
+    },
+    {
+      "what": "Finisher streak, seconds",
+      "target": 0.2,
+      "got": 0.27,
+      "within": true,
+      "tolerance": 0.08
+    },
+    {
+      "what": "Parry smear, seconds",
+      "target": 0.35,
+      "got": 0.35,
+      "within": true,
+      "tolerance": 0.05
+    }
+  ],
+  "palette": [
+    {
+      "trailer": "field-stance",
+      "scene": "stance",
+      "ref": {
+        "luma": 0.322,
+        "sat": 0.181,
+        "rgb": [
+          84,
+          80,
+          94
+        ]
+      },
+      "game": {
+        "luma": 0.307,
+        "sat": 0.208,
+        "rgb": [
+          85,
+          75,
+          88
+        ]
+      }
+    },
+    {
+      "trailer": "boss-duel",
+      "scene": "boss",
+      "ref": {
+        "luma": 0.358,
+        "sat": 0.072,
+        "rgb": [
+          94,
+          91,
+          88
+        ]
+      },
+      "game": {
+        "luma": 0.33,
+        "sat": 0.053,
+        "rgb": [
+          86,
+          84,
+          82
+        ]
+      }
+    },
+    {
+      "trailer": "tribulation-start",
+      "scene": "tribulation",
+      "ref": {
+        "luma": 0.297,
+        "sat": 0.234,
+        "rgb": [
+          72,
+          75,
+          92
+        ]
+      },
+      "game": {
+        "luma": 0.31,
+        "sat": 0.369,
+        "rgb": [
+          80,
+          76,
+          105
+        ]
+      }
+    },
+    {
+      "trailer": "boss-reveal",
+      "scene": "reveal",
+      "ref": {
+        "luma": 0.63,
+        "sat": 0.065,
+        "rgb": [
+          164,
+          161,
+          154
+        ]
+      },
+      "game": {
+        "luma": 0.635,
+        "sat": 0.039,
+        "rgb": [
+          165,
+          162,
+          158
+        ]
+      }
+    },
+    {
+      "trailer": "counter-smear",
+      "scene": "parry",
+      "ref": {
+        "luma": 0.453,
+        "sat": 0.115,
+        "rgb": [
+          120,
+          114,
+          122
+        ]
+      },
+      "game": {
+        "luma": 0.542,
+        "sat": 0.142,
+        "rgb": [
+          145,
+          135,
+          150
+        ]
+      }
+    },
+    {
+      "trailer": "boss-wave",
+      "scene": "tidal",
+      "ref": {
+        "luma": 0.479,
+        "sat": 0.152,
+        "rgb": [
+          131,
+          120,
+          114
+        ]
+      },
+      "game": {
+        "luma": 0.439,
+        "sat": 0.18,
+        "rgb": [
+          121,
+          110,
+          101
+        ]
+      }
+    },
+    {
+      "trailer": "hit-streak",
+      "scene": "combo",
+      "ref": {
+        "luma": 0.315,
+        "sat": 0.172,
+        "rgb": [
+          87,
+          78,
+          88
+        ]
+      },
+      "game": {
+        "luma": 0.348,
+        "sat": 0.194,
+        "rgb": [
+          95,
+          86,
+          102
+        ]
+      }
+    }
+  ]
+}

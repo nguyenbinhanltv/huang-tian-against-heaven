@@ -1,0 +1,69 @@
+#!/usr/bin/env node
+// pnpm assets:build [--force] [--only a,b]
+// Runs the Blender scripts (one process per asset, in parallel), optimises the GLBs and writes public/assets/manifest.json.
+// Assets whose scripts have not changed are reused from .assets-cache.
+import { spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, writeFileSync, statSync } from 'node:fs';
+import { cpus } from 'node:os';
+import { join, resolve } from 'node:path';
+import { NodeIO } from '@gltf-transform/core';
+import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
+import { dedup, prune, resample, quantize } from '@gltf-transform/functions';
+
+const root = resolve(import.meta.dirname, '..');
+const S = join(root, 'scripts/blender'), CACHE = join(root, '.assets-cache'), OUT = join(root, 'public/assets');
+const args = process.argv.slice(2), force = args.includes('--force');
+const only = args.includes('--only') ? args[args.indexOf('--only') + 1].split(',') : null;
+mkdirSync(CACHE, { recursive: true }); mkdirSync(OUT, { recursive: true });
+const JOBS = [
+  ...['hero', 'soldier', 'captain', 'boss'].map((k) => ({ id: k, script: 'character.py', args: [k], deps: ['htlib.py', 'rig.py'] })),
+  { id: 'weapons', script: 'weapons.py', args: [], deps: ['htlib.py'] },
+  { id: 'arena', script: 'arena.py', args: [], deps: ['htlib.py'] },
+  { id: 'backdrop', script: 'backdrop.py', args: [], deps: ['htlib.py'] },
+];
+const BLENDER = [process.env.BLENDER_BIN, '/opt/homebrew/bin/blender', '/usr/bin/blender', '/usr/local/bin/blender', '/Applications/Blender.app/Contents/MacOS/Blender'].find((p) => p && existsSync(p)) ?? 'blender';
+const sha = (s) => createHash('sha256').update(s).digest('hex').slice(0, 16);
+const keyOf = (j) => sha([j.script, ...j.deps].map((f) => readFileSync(join(S, f), 'utf8')).join('\0') + j.args.join());
+
+function blender(j) {
+  return new Promise((ok, bad) => {
+    const p = spawn(BLENDER, ['-b', '--factory-startup', '--python-exit-code', '3', '-P', join(S, j.script), '--', CACHE, ...j.args]);
+    let log = ''; p.stdout.on('data', (d) => (log += d)); p.stderr.on('data', (d) => (log += d));
+    p.on('error', (e) => bad(new Error(`Could not start Blender (${BLENDER}): ${e.message}. Run pnpm run setup.`)));
+    p.on('close', (c) => (c === 0 && existsSync(join(CACHE, j.id + '.glb')) ? ok() : bad(new Error(`${j.id} failed (exit ${c})\n${log.slice(-2500)}`))));
+  });
+}
+const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
+const PROCEDURAL = /^(cape|skirt|hair|sleeve|socket)_/; // driven at runtime, so their baked tracks are dropped
+
+async function finish(j) {
+  const doc = await io.read(join(CACHE, j.id + '.glb'));
+  const r = doc.getRoot();
+  for (const an of r.listAnimations()) for (const ch of an.listChannels()) {
+    const n = ch.getTargetNode()?.getName() ?? '', path = ch.getTargetPath();
+    if (PROCEDURAL.test(n) || path === 'scale' || (path === 'translation' && n !== 'hips')) { const s = ch.getSampler(); ch.dispose(); s?.dispose(); }
+  }
+  await doc.transform(dedup(), resample(), prune({ keepLeaves: true, keepAttributes: true }), quantize({ quantizePosition: 14, quantizeNormal: 10, quantizeColor: 8, quantizeWeight: 8 }));
+  const file = join(OUT, j.id + '.glb');
+  await io.write(file, doc);
+  const meta = JSON.parse(readFileSync(join(CACHE, j.id + '.meta.json'), 'utf8'));
+  return { id: j.id, url: `assets/${j.id}.glb`, bytes: statSync(file).size, hash: sha(readFileSync(file)), nodes: r.listNodes().filter((n) => n.getMesh()).map((n) => n.getName()), materials: r.listMaterials().map((m) => m.getName()), animations: r.listAnimations().map((a) => a.getName()), ...meta };
+}
+const t0 = Date.now(), jobs = JOBS.filter((j) => !only || only.includes(j.id)), entries = {};
+const prev = existsSync(join(OUT, 'manifest.json')) ? JSON.parse(readFileSync(join(OUT, 'manifest.json'), 'utf8')).assets : {};
+const queue = [...jobs]; let failed = 0;
+await Promise.all(Array.from({ length: Math.min(4, Math.max(1, cpus().length - 2)) }, async () => {
+  for (let j; (j = queue.shift()); ) {
+    const stamp = join(CACHE, j.id + '.key'), key = keyOf(j), hit = !force && existsSync(stamp) && existsSync(join(CACHE, j.id + '.glb')) && readFileSync(stamp, 'utf8') === key;
+    try {
+      if (!hit) { await blender(j); writeFileSync(stamp, key); }
+      const e = (entries[j.id] = await finish(j));
+      console.log(`${hit ? 'cached' : 'built '}  ${j.id.padEnd(9)} ${String(e.tris).padStart(6)} tris  ${(e.bytes / 1024).toFixed(0).padStart(5)} KB  ${e.animations.length ? e.animations.length + ' clips' : ''}`);
+    } catch (e) { failed++; console.error('FAILED  ' + e.message); }
+  }
+}));
+if (failed) process.exit(1);
+const assets = Object.fromEntries(JOBS.map((j) => [j.id, entries[j.id] ?? prev[j.id]]).filter(([, v]) => v));
+writeFileSync(join(OUT, 'manifest.json'), JSON.stringify({ version: 1, generator: 'scripts/build-assets.mjs', assets }, null, 1));
+console.log(`manifest.json written, ${Object.keys(assets).length} assets, ${((Date.now() - t0) / 1000).toFixed(1)} s`);

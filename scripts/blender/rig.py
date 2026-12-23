@@ -1,0 +1,205 @@
+"""Shared humanoid skeleton and pose library. Character faces -Y in Blender (+Z in glTF); its left is +X."""
+import bpy, math
+from mathutils import Vector, Matrix, Euler
+
+FPS = 30
+
+
+def bone_table():
+    B = [  # name, parent, head, tail
+        ('root', None, (0, 0, 0), (0, 0, .2)), ('hips', 'root', (0, 0, .98), (0, 0, 1.10)),
+        ('spine', 'hips', (0, 0, 1.10), (0, 0, 1.28)), ('chest', 'spine', (0, 0, 1.28), (0, 0, 1.50)),
+        ('neck', 'chest', (0, 0, 1.50), (0, 0, 1.60)), ('head', 'neck', (0, 0, 1.60), (0, 0, 1.86)),
+    ]
+    for s, k in (('L', 1), ('R', -1)):
+        B += [
+            ('shoulder_' + s, 'chest', (.03 * k, 0, 1.47), (.17 * k, 0, 1.47)),
+            ('upperarm_' + s, 'shoulder_' + s, (.19 * k, 0, 1.46), (.27 * k, 0, 1.19)),
+            ('forearm_' + s, 'upperarm_' + s, (.27 * k, 0, 1.19), (.33 * k, -.02, .94)),
+            ('hand_' + s, 'forearm_' + s, (.33 * k, -.02, .94), (.35 * k, -.03, .84)),
+            ('sleeve_' + s, 'forearm_' + s, (.32 * k, .03, .99), (.33 * k, .06, .70)),
+            ('thigh_' + s, 'hips', (.10 * k, 0, .96), (.11 * k, -.01, .52)),
+            ('shin_' + s, 'thigh_' + s, (.11 * k, -.01, .52), (.11 * k, .02, .09)),
+            ('foot_' + s, 'shin_' + s, (.11 * k, .02, .09), (.11 * k, -.13, .03)),
+        ]
+    for n, x in (('a', .17), ('b', 0), ('c', -.17)):
+        p = 'chest'
+        zs = [1.46, 1.18, .88, .58, .28]
+        for i in range(4):
+            nm = f'cape_{n}_{i + 1}'
+            B.append((nm, p, (x, .13 + i * .03, zs[i]), (x, .13 + (i + 1) * .03, zs[i + 1])))
+            p = nm
+    for n, dx, dy in (('f', 0, -1), ('k', 0, 1), ('l', 1, 0), ('r', -1, 0)):
+        p = 'hips'
+        zs = [1.02, .74, .45, .15]; rs = [.13, .20, .26, .32]
+        for i in range(3):
+            nm = f'skirt_{n}_{i + 1}'
+            B.append((nm, p, (dx * rs[i], dy * rs[i], zs[i]), (dx * rs[i + 1], dy * rs[i + 1], zs[i + 1])))
+            p = nm
+    p = 'head'
+    for i, (a, b) in enumerate((((0, .10, 1.76), (0, .15, 1.52)), ((0, .15, 1.52), (0, .17, 1.27)), ((0, .17, 1.27), (0, .18, 1.02)))):
+        nm = f'hair_{i + 1}'; B.append((nm, p, a, b)); p = nm
+    # Sockets: exported as plain nodes for weapons, spells and aura emitters.
+    B += [
+        ('socket_weapon_R', 'hand_R', (-.345, -.035, .87), (-.345, -.155, .87)),
+        ('socket_weapon_L', 'hand_L', (.345, -.035, .87), (.345, -.155, .87)),
+        ('socket_talisman_L', 'hand_L', (.35, -.06, .82), (.35, -.06, .92)),
+        ('socket_aura_core', 'chest', (0, -.13, 1.36), (0, -.13, 1.46)),
+        ('socket_aura_crown', 'head', (0, .02, 2.02), (0, .02, 2.12)),
+        ('socket_back', 'chest', (0, .19, 1.40), (0, .19, 1.50)),
+        ('socket_cape_L', 'chest', (.17, .12, 1.47), (.17, .12, 1.52)),
+        ('socket_cape_R', 'chest', (-.17, .12, 1.47), (-.17, .12, 1.52)),
+    ]
+    return B
+
+
+def make_rig(name='rig'):
+    ad = bpy.data.armatures.new(name)
+    ob = bpy.data.objects.new(name, ad)
+    bpy.context.scene.collection.objects.link(ob)
+    bpy.context.view_layer.objects.active = ob
+    bpy.ops.object.mode_set(mode='EDIT')
+    for n, p, h, t in bone_table():
+        b = ad.edit_bones.new(n); b.head = h; b.tail = t; b.roll = 0
+        if p:
+            b.parent = ad.edit_bones[p]
+    bpy.ops.object.mode_set(mode='OBJECT')
+    for b in ad.bones:
+        if b.name.startswith('socket_') or b.name == 'root':
+            b.use_deform = b.name == 'root'
+    return ob
+
+
+def M(*dicts, **over):
+    r = {}
+    for d in dicts + (over,):
+        r.update(d)
+    return r
+
+
+def mirror(p):
+    out = {}
+    for k, v in p.items():
+        n = k[:-2] + ('_R' if k.endswith('_L') else '_L') if k[-2:] in ('_L', '_R') else k
+        out[n] = (-v[0], v[1], v[2]) if k == 'loc' else (v[0], -v[1], -v[2])
+    return out
+
+
+def level(ua, fa, extra=0):
+    """Hand pitch that keeps the weapon level for the given arm pitch."""
+    return (-(ua + fa) + extra, 0, 0)
+
+
+STANCE = dict(loc=(0, 0, -.06), hips=(4, 0, -18), spine=(4, 0, 6), chest=(4, 0, 6), neck=(-4, 0, 3), head=(-4, 0, 4),
+              thigh_L=(-26, -6, 0), shin_L=(30, 0, 0), foot_L=(-4, 0, 0), thigh_R=(16, 8, 0), shin_R=(20, 0, 0), foot_R=(-32, 0, 0),
+              upperarm_R=(14, 20, 0), forearm_R=(-28, 0, 0), hand_R=(38, 0, 0),
+              upperarm_L=(-22, -14, 0), forearm_L=(-62, 0, 0), hand_L=(-10, 0, 0))
+LUNGE = dict(loc=(0, -.16, -.17), thigh_L=(-58, -5, 0), shin_L=(56, 0, 0), foot_L=(2, 0, 0), thigh_R=(38, 8, 0), shin_R=(16, 0, 0), foot_R=(-40, 0, 0))
+GUARD = M(STANCE, upperarm_R=(8, 12, 0), forearm_R=(-62, 0, 0), hand_R=(44, 0, 0), upperarm_L=(-34, -4, 0), forearm_L=(-48, 0, 20), hand_L=(0, 0, 0))
+
+
+def runpose(phase):
+    s = math.sin(phase); c = math.cos(phase)
+    leg = lambda s_, c_: ((-46 * s_ - 8, 0, 0), (34 + 44 * max(0, c_) + 8 * (1 - s_), 0, 0), (-6 + 18 * -s_, 0, 0))
+    l, r = leg(s, c), leg(-s, -c)
+    return dict(loc=(0, 0, -.06 + .035 * abs(c)), hips=(12, 0, 8 * s), spine=(10, 0, -6 * s), chest=(10, 0, -8 * s), neck=(-10, 0, 3 * s), head=(-14, 0, 3 * s),
+                thigh_L=l[0], shin_L=l[1], foot_L=l[2], thigh_R=r[0], shin_R=r[1], foot_R=r[2],
+                upperarm_R=(52, 22, 0), forearm_R=(-16 - 6 * s, 0, 0), hand_R=(24, 0, 0), upperarm_L=(34 + 18 * s, -20, 0), forearm_L=(-34, 0, 0))
+
+
+def clips():
+    C = {}
+    br = lambda k: M(STANCE, loc=(0, 0, -.06 - .012 * k), chest=(4 + 2.5 * k, 0, 6), upperarm_L=(-22 - 2 * k, -14 - 2 * k, 0), upperarm_R=(14 + 2 * k, 20 + 2 * k, 0))
+    C['idle'] = ([(0, br(0)), (30, br(1)), (60, br(0))], None)
+    C['run'] = ([(int(i * 2), runpose(math.tau * i / 9)) for i in range(10)], None)
+    C['walk'] = ([(0, STANCE), (9, M(STANCE, loc=(0, 0, -.03), thigh_L=(2, 0, 0), shin_L=(22, 0, 0), thigh_R=(-8, 0, 0), shin_R=(30, 0, 0))),
+                  (18, M(STANCE, hips=(4, 0, 12), thigh_L=(20, 0, 0), shin_L=(22, 0, 0), foot_L=(-20, 0, 0), thigh_R=(-28, 0, 0), shin_R=(22, 0, 0), foot_R=(0, 0, 0))),
+                  (27, M(STANCE, loc=(0, 0, -.03), thigh_L=(-10, 0, 0), shin_L=(34, 0, 0), thigh_R=(0, 0, 0), shin_R=(18, 0, 0))), (36, STANCE)], None)
+    dash = dict(loc=(0, -.05, -.24), hips=(34, 0, 0), spine=(16, 0, 0), chest=(12, 0, 0), neck=(-26, 0, 0), head=(-24, 0, 0),
+                thigh_L=(-74, 0, 0), shin_L=(66, 0, 0), foot_L=(10, 0, 0), thigh_R=(34, 0, 0), shin_R=(34, 0, 0), foot_R=(30, 0, 0),
+                upperarm_R=(74, 26, 0), forearm_R=(-10, 0, 0), hand_R=(40, 0, 0), upperarm_L=(66, -28, 0), forearm_L=(-12, 0, 0))
+    C['dash'] = ([(0, STANCE), (2, dash), (7, M(dash, loc=(0, 0, -.2))), (11, STANCE)], None)
+    # Light chain: right-to-left cut, rising backhand, overhead, piercing thrust.
+    w1 = M(STANCE, spine=(2, 0, -22), chest=(4, 0, -34), upperarm_R=(24, 74, 0), forearm_R=(-52, 0, 0), hand_R=(20, 0, 0), upperarm_L=(-50, -10, 0))
+    s1 = M(STANCE, LUNGE, spine=(8, 0, 16), chest=(8, 0, 26), head=(-6, 0, -20), upperarm_R=(-78, 24, 0), forearm_R=(-6, 0, 0), hand_R=(66, 0, 0), upperarm_L=(30, -34, 0), forearm_L=(-30, 0, 0))
+    f1 = M(s1, spine=(8, 0, 24), chest=(8, 0, 40), upperarm_R=(-66, -34, 0), forearm_R=(-26, 0, 0), hand_R=(60, 0, 0))
+    C['atk1'] = ([(0, STANCE), (2, w1), (5, s1), (7, f1), (14, STANCE)], 4)
+    w2 = M(f1, loc=(0, -.10, -.12), chest=(10, 0, 46), upperarm_R=(-50, -44, 0), forearm_R=(-58, 0, 0), hand_R=(40, 0, 0))
+    s2 = M(STANCE, LUNGE, spine=(-2, 0, -12), chest=(-8, 0, -26), head=(0, 0, 18), upperarm_R=(-92, 62, 0), forearm_R=(-6, 0, 0), hand_R=(62, 0, 0), upperarm_L=(20, -46, 0))
+    f2 = M(s2, chest=(-10, 0, -44), upperarm_R=(-112, 96, 0))
+    C['atk2'] = ([(0, f1), (2, w2), (5, s2), (7, f2), (15, STANCE)], 4)
+    w3 = M(STANCE, loc=(0, 0, .10), spine=(-12, 0, 0), chest=(-16, 0, -6), head=(8, 0, 0), upperarm_R=(-172, 12, 0), forearm_R=(-48, 0, 0), hand_R=(6, 0, 0), upperarm_L=(-150, -14, 0), forearm_L=(-40, 0, 0), thigh_L=(-52, 0, 0), shin_L=(70, 0, 0))
+    s3 = M(STANCE, LUNGE, loc=(0, -.18, -.26), spine=(22, 0, 4), chest=(22, 0, 8), head=(-22, 0, 0), upperarm_R=(-64, 6, 0), forearm_R=(-4, 0, 0), hand_R=(58, 0, 0), upperarm_L=(-40, -8, 0), forearm_L=(-30, 0, 0))
+    C['atk3'] = ([(0, f2), (4, w3), (8, s3), (11, M(s3, loc=(0, -.18, -.29))), (20, STANCE)], 7)
+    w4 = M(STANCE, spine=(2, 0, -26), chest=(2, 0, -34), upperarm_R=(52, 26, 0), forearm_R=(-92, 0, 0), hand_R=level(52, -92), upperarm_L=(-84, -6, 0), forearm_L=(-6, 0, 0))
+    s4 = M(STANCE, LUNGE, loc=(0, -.26, -.24), spine=(12, 0, 22), chest=(10, 0, 30), head=(-14, 0, -30), upperarm_R=(-84, 10, 0), forearm_R=(-2, 0, 0), hand_R=level(-84, -2, 6), upperarm_L=(48, -40, 0), forearm_L=(-10, 0, 0))
+    C['atk4'] = ([(0, STANCE), (4, w4), (7, s4), (13, s4), (22, STANCE)], 6)
+    p = M(STANCE, loc=(0, .05, -.10), spine=(0, 0, 10), chest=(-2, 0, 14), upperarm_R=(-66, -20, 0), forearm_R=(-72, 0, 20), hand_R=(30, 0, -60), upperarm_L=(-58, 14, 0), forearm_L=(-84, 0, 0))
+    C['parry'] = ([(0, STANCE), (2, p), (8, p), (14, STANCE)], 2)
+    cst = M(STANCE, loc=(0, -.05, -.08), hips=(4, 0, 14), spine=(4, 0, 14), chest=(4, 0, 20), head=(-6, 0, -26), upperarm_L=(-88, -4, 0), forearm_L=(-6, 0, 0), hand_L=(-54, 0, 0), upperarm_R=(40, 26, 0), forearm_R=(-24, 0, 0))
+    C['cast'] = ([(0, STANCE), (3, M(STANCE, chest=(0, 0, -16), upperarm_L=(-40, 10, 0), forearm_L=(-110, 0, 0))), (6, cst), (11, cst), (17, STANCE)], 6)
+    ch = M(STANCE, loc=(0, 0, .16), spine=(-8, 0, 0), chest=(-12, 0, 0), head=(-6, 0, 0), upperarm_L=(-126, -44, 0), forearm_L=(-22, 0, 0), upperarm_R=(-126, 44, 0), forearm_R=(-22, 0, 0), hand_R=(10, 0, 0), thigh_L=(-22, 0, 0), shin_L=(42, 0, 0), foot_L=(30, 0, 0), thigh_R=(4, 0, 0), shin_R=(24, 0, 0), foot_R=(36, 0, 0))
+    C['chain_cast'] = ([(0, STANCE), (4, M(STANCE, loc=(0, 0, -.2), chest=(22, 0, 0), upperarm_L=(-30, 16, 0), forearm_L=(-90, 0, 0), upperarm_R=(-30, -16, 0), forearm_R=(-90, 0, 0))), (8, ch), (18, ch), (26, STANCE)], 8)
+    h = M(STANCE, loc=(0, .10, -.10), spine=(-10, 0, 14), chest=(-18, 0, 18), head=(14, 0, 10), upperarm_R=(24, 50, 0), upperarm_L=(20, -50, 0), forearm_L=(-30, 0, 0))
+    C['hit'] = ([(0, STANCE), (2, h), (10, STANCE)], None)
+    d1 = M(h, loc=(0, .16, -.34), thigh_L=(-60, 0, 0), shin_L=(110, 0, 0), thigh_R=(-30, 0, 0), shin_R=(110, 0, 0), foot_L=(40, 0, 0), foot_R=(40, 0, 0))
+    d2 = dict(loc=(0, .1, -.84), hips=(-82, 0, 14), spine=(-6, 0, 6), chest=(-4, 0, 0), head=(6, 0, 30), thigh_L=(-14, -12, 0), shin_L=(30, 0, 0), thigh_R=(-34, 16, 0), shin_R=(62, 0, 0), foot_L=(30, 0, 0), foot_R=(30, 0, 0), upperarm_R=(-10, 78, 0), forearm_R=(-20, 0, 0), upperarm_L=(-20, -64, 0), forearm_L=(-40, 0, 0))
+    C['death'] = ([(0, h), (8, d1), (18, d2), (26, d2)], None)
+    med = lambda k: dict(loc=(0, 0, -.42 + .03 * k), hips=(2, 0, 0), spine=(2 - k, 0, 0), chest=(0 + 2 * k, 0, 0), head=(4, 0, 0),
+                         thigh_L=(-82, -46, 0), shin_L=(118, 0, -30), foot_L=(30, 0, 0), thigh_R=(-82, 46, 0), shin_R=(118, 0, 30), foot_R=(30, 0, 0),
+                         upperarm_L=(-26, -26, 0), forearm_L=(-52, 0, 34), hand_L=(-30, 0, 0), upperarm_R=(-26, 26, 0), forearm_R=(-52, 0, -34), hand_R=(90, 0, 0))
+    C['meditate'] = ([(0, med(0)), (30, med(1)), (60, med(0))], None)
+    # Enemies: long readable wind-ups, then a fast strike.
+    g = lambda k: M(GUARD, loc=(0, 0, -.06 - .01 * k), chest=(6 + 2 * k, 0, 6))
+    C['e_idle'] = ([(0, g(0)), (28, g(1)), (56, g(0))], None)
+    ew = M(GUARD, loc=(0, .10, -.12), spine=(4, 0, -24), chest=(4, 0, -34), head=(-6, 0, 30), upperarm_R=(58, 16, 0), forearm_R=(-96, 0, 0), hand_R=level(58, -96), upperarm_L=(-70, 10, 0), forearm_L=(-30, 0, 0))
+    es = M(GUARD, LUNGE, spine=(12, 0, 20), chest=(10, 0, 26), head=(-14, 0, -26), upperarm_R=(-76, 8, 0), forearm_R=(-8, 0, 0), hand_R=level(-76, -8, 4), upperarm_L=(-10, -40, 0))
+    C['e_thrust'] = ([(0, GUARD), (12, ew), (19, ew), (22, es), (27, es), (40, GUARD)], 21)
+    sw = M(GUARD, loc=(0, .04, -.14), spine=(6, 0, -34), chest=(6, 0, -48), head=(-6, 0, 50), upperarm_R=(30, 84, 0), forearm_R=(-30, 0, 0), hand_R=(44, 0, 0), upperarm_L=(-60, 20, 0))
+    ss = M(GUARD, LUNGE, spine=(8, 0, 30), chest=(8, 0, 48), head=(-6, 0, -44), upperarm_R=(-72, -14, 0), forearm_R=(-8, 0, 0), hand_R=(66, 0, 0), upperarm_L=(30, -50, 0))
+    C['e_sweep'] = ([(0, GUARD), (14, sw), (22, sw), (26, ss), (31, ss), (46, GUARD)], 24)
+    ec = M(GUARD, spine=(-4, 0, 10), chest=(-6, 0, 14), upperarm_L=(-150, -14, 0), forearm_L=(-14, 0, 0), hand_L=(-20, 0, 0))
+    C['e_cast'] = ([(0, GUARD), (12, ec), (24, ec), (28, M(cst, loc=(0, -.05, -.1))), (34, cst), (46, GUARD)], 28)
+    bl = M(STANCE, loc=(0, 0, .5), spine=(-16, 0, 0), chest=(-20, 0, 0), upperarm_R=(-176, 8, 0), forearm_R=(-40, 0, 0), hand_R=(10, 0, 0), upperarm_L=(-160, -8, 0), forearm_L=(-40, 0, 0), thigh_L=(-60, 0, 0), shin_L=(90, 0, 0), thigh_R=(-10, 0, 0), shin_R=(80, 0, 0))
+    C['b_slam'] = ([(0, STANCE), (7, M(STANCE, loc=(0, 0, -.3), thigh_L=(-60, 0, 0), shin_L=(80, 0, 0), thigh_R=(-30, 0, 0), shin_R=(90, 0, 0))), (15, bl), (21, bl), (25, s3), (34, s3), (48, STANCE)], 24)
+    C['b_charge'] = ([(0, STANCE), (10, w4), (22, w4), (25, s4), (32, s4), (44, STANCE)], 24)
+    C['b_rise'] = ([(0, STANCE), (14, M(ch, loc=(0, 0, .3))), (50, M(ch, loc=(0, 0, .42), chest=(-18, 0, 0))), (56, M(s1, loc=(0, 0, .1))), (72, STANCE)], 54)
+    return C
+
+
+ORDER = [b[0] for b in bone_table() if not b[0].startswith(('cape', 'skirt', 'hair', 'sleeve', 'socket', 'root'))]
+
+
+def bake_actions(arm):
+    """Key every clip as its own NLA track. Pose angles are about character axes in the parent's rest frame."""
+    bpy.context.scene.render.fps = FPS
+    rest = {b.name: b.matrix_local.to_3x3() for b in arm.data.bones}
+    ad = arm.animation_data_create()
+    meta = {}
+    for name, (keys, hit) in clips().items():
+        act = bpy.data.actions.new(name); ad.action = act
+        prev = {}
+        for fr, pose in keys:
+            for bn in ORDER:
+                pb = arm.pose.bones[bn]; pb.rotation_mode = 'QUATERNION'
+                R = rest[bn]; e = pose.get(bn, (0, 0, 0))
+                q = (R.inverted() @ Euler([math.radians(a) for a in e], 'XYZ').to_matrix() @ R).to_quaternion()
+                if bn in prev and prev[bn].dot(q) < 0:
+                    q.negate()
+                prev[bn] = q.copy(); pb.rotation_quaternion = q
+                pb.keyframe_insert('rotation_quaternion', frame=fr)
+            pb = arm.pose.bones['hips']
+            pb.location = rest['hips'].inverted() @ Vector(pose.get('loc', (0, 0, 0)))
+            pb.keyframe_insert('location', frame=fr)
+        end = keys[-1][0]
+        slot = getattr(ad, 'action_slot', None)
+        ad.action = None
+        tr = ad.nla_tracks.new(); tr.name = name
+        st = tr.strips.new(name, 0, act)
+        if slot is not None and hasattr(st, 'action_slot') and st.action_slot is None:
+            st.action_slot = act.slots[0]
+        tr.mute = False
+        meta[name] = {'duration': end / FPS, 'hit': None if hit is None else hit / FPS}
+    for pb in arm.pose.bones:
+        pb.rotation_quaternion = (1, 0, 0, 0); pb.location = (0, 0, 0)
+    return meta

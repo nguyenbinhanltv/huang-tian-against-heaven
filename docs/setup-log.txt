@@ -1,0 +1,10 @@
+2026-12-23T08:55:39Z  === setup start (check=0) ===
+2026-12-23T08:55:39Z  OK       node v25.9.0
+2026-12-23T08:55:39Z  OK       pnpm 9.15.9
+2026-12-23T08:55:39Z  OK       ffmpeg 8.1
+2026-12-23T08:55:40Z  OK       Blender 5.3.1 at /opt/homebrew/bin/blender
+2026-12-23T08:55:40Z  OK       node_modules present
+2026-12-23T08:55:41Z  OK       gltf-transform 4.5.1
+2026-12-23T08:55:41Z  OK       Playwright Chromium
+2026-12-23T08:55:41Z  WARN     docker installed but daemon not running (only needed for scripts/deploy.sh)
+2026-12-23T08:55:41Z  === setup end (fail=0) ===

@@ -1,0 +1,798 @@
+{
+  "version": 1,
+  "sources": {
+    "X-ExsgwHKQ8": {
+      "url": "https://www.youtube.com/watch?v=X-ExsgwHKQ8",
+      "status": "ingested",
+      "title": "Huang Tian: Against Heaven - Gameplay Trailer",
+      "file": "YTSave.to_YouTube_Media_X-ExsgwHKQ8_Huang-Tian-Against-Heaven-Gameplay-Trailer_001_1080p.mp4",
+      "video": {
+        "width": 1920,
+        "height": 1080,
+        "fps": "30/1",
+        "duration": 244.18
+      },
+      "summary": {
+        "camera": "High three-quarter follow camera, roughly 45-50 deg pitch, long lens. Player height is 11-17% of the frame, resting slightly below centre. The camera lags the player and leans toward the fight.",
+        "hud": "Bottom centre: segmented red HP bar with a branching lightning gauge under it, chain pips and a rune above it. Bottom left: realm dial with vertical plaque. Bottom right: weapon emblem. Boss bar: long tapering red bar, top centre.",
+        "hit": "A single thin white-violet lens streak through the target, about 0.2 s, with a crimson spray and a red flare on the enemy's HP bar.",
+        "burst": "Dash and parry smear the frame radially with RGB split for about 0.35 s."
+      },
+      "measurements": {
+        "playerHeightFrac": {
+          "field": 0.17,
+          "boss": 0.11
+        },
+        "playerScreenY": 0.6,
+        "tribulation": {
+          "counterSamples": [
+            [
+              190.5,
+              25
+            ],
+            [
+              191,
+              24
+            ],
+            [
+              191.5,
+              22
+            ],
+            [
+              192,
+              21
+            ],
+            [
+              192.5,
+              19
+            ],
+            [
+              193,
+              18
+            ],
+            [
+              193.5,
+              17
+            ]
+          ],
+          "boltsPerSecond": 2.6
+        },
+        "hitStreakSeconds": 0.2,
+        "burstSmearSeconds": 0.35,
+        "realmHpSegments": {
+          "Foundation 筑基": 3,
+          "Golden Core 金丹": 4,
+          "Nascent Soul 元婴": 5
+        },
+        "realmChainPips": {
+          "Foundation 筑基": 2,
+          "Golden Core 金丹": 3,
+          "Nascent Soul 元婴": 4
+        }
+      },
+      "sceneCuts": [
+        11.6,
+        13.63,
+        21.5,
+        27.73,
+        29.57,
+        67.57,
+        68.63,
+        72.3,
+        76.77,
+        95.3,
+        119.87,
+        145,
+        145.53,
+        147,
+        159,
+        168.83,
+        173.93,
+        178.67,
+        190.33,
+        205.17,
+        241.93
+      ],
+      "contactSheets": {
+        "dir": "refs/huang-tian/X-ExsgwHKQ8/sheets",
+        "secondsPerTile": 3,
+        "layout": "4x6, left to right"
+      },
+      "shots": [
+        {
+          "id": "field-idle",
+          "t": 40,
+          "beat": "exploration",
+          "camera": "high 3/4 follow",
+          "lighting": "overcast, dappled canopy light on a pale dirt path",
+          "vfx": [],
+          "use": "framing, ground palette",
+          "timecode": "00:40.00",
+          "frame": "refs/huang-tian/X-ExsgwHKQ8/frames/field-idle.jpg",
+          "palette": {
+            "meanLuma": 0.292,
+            "colors": [
+              {
+                "hex": "#423f46",
+                "share": 0.32
+              },
+              {
+                "hex": "#58535d",
+                "share": 0.19
+              },
+              {
+                "hex": "#312d34",
+                "share": 0.16
+              },
+              {
+                "hex": "#1a1a1f",
+                "share": 0.13
+              },
+              {
+                "hex": "#77717c",
+                "share": 0.11
+              },
+              {
+                "hex": "#aa9d9c",
+                "share": 0.09
+              }
+            ]
+          }
+        },
+        {
+          "id": "field-stance",
+          "t": 65,
+          "beat": "stance",
+          "camera": "high 3/4 follow, player at 41% x / 61% y",
+          "lighting": "cold violet shade, warm light pools",
+          "vfx": [
+            "violet lightning ring under the player"
+          ],
+          "use": "player scale, ring, HUD layout",
+          "timecode": "01:05.00",
+          "frame": "refs/huang-tian/X-ExsgwHKQ8/frames/field-stance.jpg",
+          "palette": {
+            "meanLuma": 0.33,
+            "colors": [
+              {
+                "hex": "#3a3848",
+                "share": 0.28
+              },
+              {
+                "hex": "#4a4656",
+                "share": 0.22
+              },
+              {
+                "hex": "#605b69",
+                "share": 0.13
+              },
+              {
+                "hex": "#9d99a7",
+                "share": 0.13
+              },
+              {
+                "hex": "#2c2b39",
+                "share": 0.12
+              },
+              {
+                "hex": "#7d7a8a",
+                "share": 0.12
+              }
+            ]
+          }
+        },
+        {
+          "id": "hit-streak",
+          "t": 47,
+          "beat": "finisher",
+          "camera": "small punch-in",
+          "lighting": "violet flash over desaturated ground",
+          "vfx": [
+            "white-violet lens streak",
+            "crimson radial spray",
+            "red flare on enemy bar"
+          ],
+          "use": "slash VFX",
+          "timecode": "00:47.00",
+          "frame": "refs/huang-tian/X-ExsgwHKQ8/frames/hit-streak.jpg",
+          "palette": {
+            "meanLuma": 0.304,
+            "colors": [
+              {
+                "hex": "#4a424c",
+                "share": 0.27
+              },
+              {
+                "hex": "#373239",
+                "share": 0.23
+              },
+              {
+                "hex": "#645563",
+                "share": 0.2
+              },
+              {
+                "hex": "#897380",
+                "share": 0.12
+              },
+              {
+                "hex": "#1f1c22",
+                "share": 0.11
+              },
+              {
+                "hex": "#beb2ba",
+                "share": 0.06
+              }
+            ]
+          }
+        },
+        {
+          "id": "counter-smear",
+          "t": 63,
+          "beat": "parry / dash burst",
+          "camera": "radial smear centred on the player",
+          "lighting": "blown-out violet white",
+          "vfx": [
+            "radial blur",
+            "RGB split",
+            "white core flash"
+          ],
+          "use": "parry post effect",
+          "timecode": "01:03.00",
+          "frame": "refs/huang-tian/X-ExsgwHKQ8/frames/counter-smear.jpg",
+          "palette": {
+            "meanLuma": 0.476,
+            "colors": [
+              {
+                "hex": "#716972",
+                "share": 0.21
+              },
+              {
+                "hex": "#58535e",
+                "share": 0.2
+              },
+              {
+                "hex": "#8a7f84",
+                "share": 0.18
+              },
+              {
+                "hex": "#9f959b",
+                "share": 0.18
+              },
+              {
+                "hex": "#b2aab2",
+                "share": 0.16
+              },
+              {
+                "hex": "#3e3b44",
+                "share": 0.08
+              }
+            ]
+          }
+        },
+        {
+          "id": "blade-rain",
+          "t": 73,
+          "beat": "spell",
+          "camera": "high 3/4",
+          "lighting": "deep blue",
+          "vfx": [
+            "ring of falling spirit blades"
+          ],
+          "use": "blade node",
+          "timecode": "01:13.00",
+          "frame": "refs/huang-tian/X-ExsgwHKQ8/frames/blade-rain.jpg",
+          "palette": {
+            "meanLuma": 0.207,
+            "colors": [
+              {
+                "hex": "#293448",
+                "share": 0.27
+              },
+              {
+                "hex": "#1d2a39",
+                "share": 0.23
+              },
+              {
+                "hex": "#394253",
+                "share": 0.22
+              },
+              {
+                "hex": "#101d2a",
+                "share": 0.16
+              },
+              {
+                "hex": "#495166",
+                "share": 0.1
+              },
+              {
+                "hex": "#6e7694",
+                "share": 0.03
+              }
+            ]
+          }
+        },
+        {
+          "id": "elite-duel",
+          "t": 78,
+          "beat": "elite melee",
+          "camera": "lower and closer, horizon visible top right",
+          "lighting": "warm path against lavender grass",
+          "vfx": [
+            "red cloth-like sweep"
+          ],
+          "use": "grass colour, elite HP pips",
+          "timecode": "01:18.00",
+          "frame": "refs/huang-tian/X-ExsgwHKQ8/frames/elite-duel.jpg",
+          "palette": {
+            "meanLuma": 0.344,
+            "colors": [
+              {
+                "hex": "#3a303d",
+                "share": 0.24
+              },
+              {
+                "hex": "#857a8c",
+                "share": 0.22
+              },
+              {
+                "hex": "#4a455c",
+                "share": 0.21
+              },
+              {
+                "hex": "#a5949e",
+                "share": 0.13
+              },
+              {
+                "hex": "#7d5155",
+                "share": 0.12
+              },
+              {
+                "hex": "#171318",
+                "share": 0.07
+              }
+            ]
+          }
+        },
+        {
+          "id": "boss-reveal",
+          "t": 94,
+          "beat": "boss intro",
+          "camera": "ground-level wide, boss centred with his back turned",
+          "lighting": "silver mist, ember clouds",
+          "vfx": [
+            "rain",
+            "wind-blown robe"
+          ],
+          "use": "boss arena, pagoda",
+          "timecode": "01:34.00",
+          "frame": "refs/huang-tian/X-ExsgwHKQ8/frames/boss-reveal.jpg",
+          "palette": {
+            "meanLuma": 0.666,
+            "colors": [
+              {
+                "hex": "#a19e97",
+                "share": 0.32
+              },
+              {
+                "hex": "#b2aea8",
+                "share": 0.19
+              },
+              {
+                "hex": "#8d8981",
+                "share": 0.17
+              },
+              {
+                "hex": "#ddd7ce",
+                "share": 0.16
+              },
+              {
+                "hex": "#c6c1bb",
+                "share": 0.13
+              },
+              {
+                "hex": "#4a4542",
+                "share": 0.02
+              }
+            ]
+          }
+        },
+        {
+          "id": "boss-duel",
+          "t": 101,
+          "beat": "boss fight",
+          "camera": "very high 3/4, player 11% of frame height",
+          "lighting": "monochrome water with hard specular glints",
+          "vfx": [
+            "ember aura on player",
+            "long reflections"
+          ],
+          "use": "water shader, boss bar",
+          "timecode": "01:41.00",
+          "frame": "refs/huang-tian/X-ExsgwHKQ8/frames/boss-duel.jpg",
+          "palette": {
+            "meanLuma": 0.374,
+            "colors": [
+              {
+                "hex": "#575351",
+                "share": 0.25
+              },
+              {
+                "hex": "#706866",
+                "share": 0.2
+              },
+              {
+                "hex": "#85807c",
+                "share": 0.2
+              },
+              {
+                "hex": "#3f3c3c",
+                "share": 0.17
+              },
+              {
+                "hex": "#2a2728",
+                "share": 0.1
+              },
+              {
+                "hex": "#aba5a3",
+                "share": 0.08
+              }
+            ]
+          }
+        },
+        {
+          "id": "boss-wave",
+          "t": 113,
+          "beat": "boss ultimate",
+          "camera": "pulls back and drops until the horizon shows",
+          "lighting": "backlit amber on grey swell",
+          "vfx": [
+            "tidal swell",
+            "red charge flares"
+          ],
+          "use": "tidal attack camera",
+          "timecode": "01:53.00",
+          "frame": "refs/huang-tian/X-ExsgwHKQ8/frames/boss-wave.jpg",
+          "palette": {
+            "meanLuma": 0.519,
+            "colors": [
+              {
+                "hex": "#968e89",
+                "share": 0.27
+              },
+              {
+                "hex": "#a99f99",
+                "share": 0.23
+              },
+              {
+                "hex": "#897a73",
+                "share": 0.2
+              },
+              {
+                "hex": "#4a3d39",
+                "share": 0.12
+              },
+              {
+                "hex": "#6e5e57",
+                "share": 0.11
+              },
+              {
+                "hex": "#d6baa8",
+                "share": 0.07
+              }
+            ]
+          }
+        },
+        {
+          "id": "fire-burst",
+          "t": 121.5,
+          "beat": "elemental burst",
+          "camera": "close",
+          "lighting": "orange petals around a blue-white core",
+          "vfx": [
+            "petal ring",
+            "blue core"
+          ],
+          "use": "fire node",
+          "timecode": "02:01.50",
+          "frame": "refs/huang-tian/X-ExsgwHKQ8/frames/fire-burst.jpg",
+          "palette": {
+            "meanLuma": 0.293,
+            "colors": [
+              {
+                "hex": "#2e1f1d",
+                "share": 0.23
+              },
+              {
+                "hex": "#3e2e2e",
+                "share": 0.2
+              },
+              {
+                "hex": "#966661",
+                "share": 0.19
+              },
+              {
+                "hex": "#734e4d",
+                "share": 0.16
+              },
+              {
+                "hex": "#563c3a",
+                "share": 0.13
+              },
+              {
+                "hex": "#aa8b9b",
+                "share": 0.1
+              }
+            ]
+          }
+        },
+        {
+          "id": "ring-chain",
+          "t": 129.5,
+          "beat": "spell chain",
+          "camera": "high 3/4",
+          "lighting": "gold on dark olive",
+          "vfx": [
+            "rotating chain ring",
+            "gold lightning",
+            "rune circles on the ground"
+          ],
+          "use": "talisman node",
+          "timecode": "02:09.50",
+          "frame": "refs/huang-tian/X-ExsgwHKQ8/frames/ring-chain.jpg",
+          "palette": {
+            "meanLuma": 0.309,
+            "colors": [
+              {
+                "hex": "#4f4947",
+                "share": 0.27
+              },
+              {
+                "hex": "#3f3b3b",
+                "share": 0.21
+              },
+              {
+                "hex": "#5f5755",
+                "share": 0.21
+              },
+              {
+                "hex": "#7d716a",
+                "share": 0.16
+              },
+              {
+                "hex": "#302b2c",
+                "share": 0.13
+              },
+              {
+                "hex": "#b8a290",
+                "share": 0.02
+              }
+            ]
+          }
+        },
+        {
+          "id": "violet-cut",
+          "t": 140,
+          "beat": "melee cut",
+          "camera": "high 3/4",
+          "lighting": "violet haze",
+          "vfx": [
+            "lens streak",
+            "sparks",
+            "crimson afterimage on enemy"
+          ],
+          "use": "hit VFX",
+          "timecode": "02:20.00",
+          "frame": "refs/huang-tian/X-ExsgwHKQ8/frames/violet-cut.jpg",
+          "palette": {
+            "meanLuma": 0.233,
+            "colors": [
+              {
+                "hex": "#382d33",
+                "share": 0.31
+              },
+              {
+                "hex": "#413640",
+                "share": 0.23
+              },
+              {
+                "hex": "#4b435b",
+                "share": 0.17
+              },
+              {
+                "hex": "#2e2429",
+                "share": 0.16
+              },
+              {
+                "hex": "#5d5985",
+                "share": 0.1
+              },
+              {
+                "hex": "#a19dbe",
+                "share": 0.02
+              }
+            ]
+          }
+        },
+        {
+          "id": "bolt-column",
+          "t": 138.5,
+          "beat": "thunder spell",
+          "camera": "high 3/4",
+          "lighting": "violet-white column",
+          "vfx": [
+            "twin bolts",
+            "ground flash"
+          ],
+          "use": "thunder node",
+          "timecode": "02:18.50",
+          "frame": "refs/huang-tian/X-ExsgwHKQ8/frames/bolt-column.jpg",
+          "palette": {
+            "meanLuma": 0.432,
+            "colors": [
+              {
+                "hex": "#505357",
+                "share": 0.23
+              },
+              {
+                "hex": "#757c84",
+                "share": 0.23
+              },
+              {
+                "hex": "#6c6568",
+                "share": 0.22
+              },
+              {
+                "hex": "#404044",
+                "share": 0.13
+              },
+              {
+                "hex": "#9d95ac",
+                "share": 0.13
+              },
+              {
+                "hex": "#d1cbd9",
+                "share": 0.06
+              }
+            ]
+          }
+        },
+        {
+          "id": "meditation",
+          "t": 186,
+          "beat": "breakthrough",
+          "camera": "wide, player on a rock stage between broken pillars",
+          "lighting": "violet storm",
+          "vfx": [
+            "swirling qi crest above head",
+            "white star flash"
+          ],
+          "use": "breakthrough",
+          "timecode": "03:06.00",
+          "frame": "refs/huang-tian/X-ExsgwHKQ8/frames/meditation.jpg",
+          "palette": {
+            "meanLuma": 0.178,
+            "colors": [
+              {
+                "hex": "#20171f",
+                "share": 0.24
+              },
+              {
+                "hex": "#2b2330",
+                "share": 0.23
+              },
+              {
+                "hex": "#110b11",
+                "share": 0.18
+              },
+              {
+                "hex": "#3a334d",
+                "share": 0.16
+              },
+              {
+                "hex": "#525177",
+                "share": 0.1
+              },
+              {
+                "hex": "#787ca6",
+                "share": 0.09
+              }
+            ]
+          }
+        },
+        {
+          "id": "tribulation-start",
+          "t": 190.6,
+          "beat": "tribulation",
+          "camera": "high 3/4, arena edge and cloud sea visible",
+          "lighting": "slate blue storm",
+          "vfx": [
+            "violet-white bolts",
+            "strike counter",
+            "ground bursts"
+          ],
+          "use": "tribulation",
+          "timecode": "03:10.60",
+          "frame": "refs/huang-tian/X-ExsgwHKQ8/frames/tribulation-start.jpg",
+          "palette": {
+            "meanLuma": 0.301,
+            "colors": [
+              {
+                "hex": "#414355",
+                "share": 0.26
+              },
+              {
+                "hex": "#323340",
+                "share": 0.25
+              },
+              {
+                "hex": "#555a73",
+                "share": 0.15
+              },
+              {
+                "hex": "#757e98",
+                "share": 0.15
+              },
+              {
+                "hex": "#22232f",
+                "share": 0.14
+              },
+              {
+                "hex": "#acb6d2",
+                "share": 0.05
+              }
+            ]
+          }
+        },
+        {
+          "id": "tribulation-red",
+          "t": 194,
+          "beat": "tribulation",
+          "camera": "high 3/4",
+          "lighting": "crimson telegraphs inside slate blue",
+          "vfx": [
+            "red heavy bolts",
+            "red ground pool"
+          ],
+          "use": "heavy bolt",
+          "timecode": "03:14.00",
+          "frame": "refs/huang-tian/X-ExsgwHKQ8/frames/tribulation-red.jpg",
+          "palette": {
+            "meanLuma": 0.238,
+            "colors": [
+              {
+                "hex": "#393842",
+                "share": 0.3
+              },
+              {
+                "hex": "#2d2e36",
+                "share": 0.22
+              },
+              {
+                "hex": "#48464d",
+                "share": 0.2
+              },
+              {
+                "hex": "#22222a",
+                "share": 0.13
+              },
+              {
+                "hex": "#5b585d",
+                "share": 0.12
+              },
+              {
+                "hex": "#938a87",
+                "share": 0.03
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "_aq-Wb1Dlec": {
+      "url": "https://www.youtube.com/watch?v=_aq-Wb1Dlec",
+      "status": "missing",
+      "blocker": "No local media file. The YouTube page is reachable, but it offers no direct download and no downloader is part of this toolchain. Save the video yourself, then run: pnpm refs:ingest <path-to-mp4> --id _aq-Wb1Dlec",
+      "shots": []
+    }
+  }
+}

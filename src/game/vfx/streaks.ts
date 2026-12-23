@@ -1,0 +1,42 @@
+import * as THREE from 'three';
+import type { Disposer } from '../util';
+
+const MAX = 48;
+/** Screen-facing light shapes: the trailer's white-violet lens cut, star flashes and light columns. */
+export class Streaks {
+  mesh: THREE.Mesh; private g: THREE.InstancedBufferGeometry; private a: THREE.InstancedBufferAttribute[] = [];
+  private s = Array.from({ length: MAX }, () => ({ on: false, p: new THREE.Vector3(), ang: 0, len: 1, wid: 1, col: new THREE.Color(), t: 0, life: 1, kind: 0, up: 0 }));
+  constructor(res: Disposer) {
+    const g = (this.g = res.add(new THREE.InstancedBufferGeometry())); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
+    for (const [n, s] of [['iP', 4], ['iS', 4], ['iC', 3]] as const) { const b = new THREE.InstancedBufferAttribute(new Float32Array(MAX * s), s); b.setUsage(THREE.DynamicDrawUsage); g.setAttribute(n, b); this.a.push(b); }
+    const m = res.add(new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
+      vertexShader: `attribute vec4 iP,iS; attribute vec3 iC; varying vec2 vU; varying vec3 vC; varying vec2 vK; // iP pos, angle; iS len wid t kind
+        void main(){ vU=position.xy; vC=iC; vK=iS.zw; vec4 c;
+        if(iS.w>1.5&&iS.w<2.5){ vec3 r=normalize(vec3(viewMatrix[0][0],0.,viewMatrix[2][0])); vec3 w=iP.xyz+r*position.x*iS.y+vec3(0.,(position.y*.5+.5)*iS.x,0.); c=viewMatrix*vec4(w,1.); }
+        else { c=viewMatrix*vec4(iP.xyz,1.); vec2 q=position.xy*iS.xy; float k=cos(iP.w), s=sin(iP.w); c.xy+=vec2(q.x*k-q.y*s,q.x*s+q.y*k); } gl_Position=projectionMatrix*c; }`,
+      fragmentShader: `varying vec2 vU; varying vec3 vC; varying vec2 vK; void main(){ float t=vK.x; vec3 c;
+        if(vK.y<.5){ float x=abs(vU.x), env=pow(max(1.-x,0.),1.35); float w=.17*env*(1.-t*.75); float y=abs(vU.y); float core=smoothstep(w,w*.15,y)*step(x,1.); float halo=exp(-y*y*26.)*pow(max(1.-x,0.),2.2)*.45; float g=pow(1.-t,1.4); c=(vec3(1.35)*core*1.7+vC*halo*1.8+vC*core*.6)*g; }
+        else if(vK.y<1.5){ float r=length(vU); float s=pow(max(1.-abs(vU.x),0.),3.)*exp(-abs(vU.y)*34.)+pow(max(1.-abs(vU.y),0.),3.)*exp(-abs(vU.x)*34.); vec2 q=vec2(vU.x+vU.y,vU.x-vU.y)*.7071; s+=.5*(pow(max(1.-abs(q.x)*1.7,0.),3.)*exp(-abs(q.y)*40.)+pow(max(1.-abs(q.y)*1.7,0.),3.)*exp(-abs(q.x)*40.)); c=(vC*(s*2.2+pow(max(1.-r,0.),5.)*1.1)+vec3(1.)*pow(max(1.-r*2.4,0.),3.)*1.6)*pow(1.-t,1.3); }
+        else if(vK.y<2.5){ float x=abs(vU.x), y=vU.y*.5+.5; c=vC*exp(-x*x*9.)*smoothstep(1.,.75,x)*pow(1.-y,.8)*pow(1.-t,1.5)*.8; }
+        else if(vK.y<3.5){ float r=length(vU); c=vC*pow(max(1.-r,0.),2.6)*pow(1.-t,1.2); }
+        else { // [ref] the parry's lightning crescent: a jagged hot arc with a softer ghost trailing outside it
+          float r=length(vU), a=atan(vU.y,vU.x), T=floor(t*9.); float jag=(sin(a*17.+T*2.1)+sin(a*31.-T*3.7)*.6+sin(a*53.+T)*.35)*.011; float span=smoothstep(-1.5,-1.1,a)*smoothstep(1.55,.7,a);
+          float w=.055*span*(1.-t*.6), d=abs(r-.66-jag); c=(vec3(1.3,1.25,1.)*smoothstep(w,w*.25,d)*1.7+vC*exp(-d*d*420.)*1.5+vC*.55*smoothstep(.12,.0,abs(r-.80))*smoothstep(.2,.9,span))*span*pow(1.-t,1.1)*step(.001,w); }
+        gl_FragColor=vec4(c,1.); }`,
+    }));
+    this.mesh = new THREE.Mesh(g, m); this.mesh.frustumCulled = false; this.mesh.renderOrder = 30; this.mesh.name = 'streaks';
+  }
+  private put(kind: number, p: THREE.Vector3, ang: number, len: number, wid: number, c: THREE.Color, life: number) { const s = this.s.find((q) => !q.on) ?? this.s.reduce((a, b) => (a.t / a.life > b.t / b.life ? a : b)); s.on = true; s.kind = kind; s.p.copy(p); s.ang = ang; s.len = len; s.wid = wid; s.col.copy(c); s.t = 0; s.life = life; }
+  cut(p: THREE.Vector3, ang: number, len: number, c: THREE.Color, life = 0.2) { this.put(0, p, ang, len, len * 0.42, c, life); }
+  star(p: THREE.Vector3, size: number, c: THREE.Color, life = 0.35) { this.put(1, p, 0, size, size, c, life); }
+  column(p: THREE.Vector3, h: number, w: number, c: THREE.Color, life = 0.6) { this.put(2, p, 0, h, w, c, life); }
+  glow(p: THREE.Vector3, size: number, c: THREE.Color, life = 0.3) { this.put(3, p, 0, size, size, c, life); }
+  arc(p: THREE.Vector3, ang: number, size: number, c: THREE.Color, life = 0.3) { this.put(4, p, ang, size, size, c, life); }
+  update(dt: number) {
+    let n = 0; const [P, S, C] = this.a.map((q) => q.array as Float32Array) as [Float32Array, Float32Array, Float32Array];
+    for (const s of this.s) { if (!s.on) continue; s.t += dt; if (s.t >= s.life) { s.on = false; continue; } const t = s.t / s.life, k = s.kind === 0 ? 0.55 + 0.45 * Math.min(1, t * 5) : 1; P.set([s.p.x, s.p.y, s.p.z, s.ang], n * 4); S.set([s.len * k, s.wid, t, s.kind], n * 4); C.set([s.col.r, s.col.g, s.col.b], n * 3); n++; }
+    this.g.instanceCount = n; this.mesh.visible = n > 0; for (const b of this.a) b.needsUpdate = true;
+  }
+  clear() { for (const s of this.s) s.on = false; }
+}
