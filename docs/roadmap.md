@@ -37,7 +37,8 @@ Mục tiêu: mở `huang-tian.alandev.io.vn` trên điện thoại hoặc tablet
 
 - Playwright với chạm thật ở các khung: điện thoại nhỏ 667×375, iPhone 844×390, Android 915×412, iPad 1024×768 và 1180×820, trên cả Chromium lẫn WebKit: không lỗi console, không nút nào tràn hay đè nhau, đủ cỡ chạm.
 - Một lượt chơi chỉ bằng chạm: di chuyển và đánh cùng lúc, né, đỡ, chuỗi phép, chọn thẻ, nhặt vòng, trò chuyện, tạm dừng.
-- Safari trong iOS Simulator nếu máy có Xcode. Số khung hình trên máy thật phải do người chơi đo; trình giả lập không cho số đáng tin.
+- Safari trong iOS Simulator: máy này có Xcode nhưng chưa có thiết bị giả lập nào, phải tải thêm bản iOS (dung lượng lớn, cần chủ máy đồng ý trước). Không có thì dùng WebKit của Playwright.
+- Số khung hình trên máy thật phải do người chơi đo; trình giả lập không cho số đáng tin.
 - Chạy lại toàn bộ kiểm tra và bảng đối chiếu trailer của bản desktop.
 
 ## Sau đó: các phần còn thiếu so với trailer
