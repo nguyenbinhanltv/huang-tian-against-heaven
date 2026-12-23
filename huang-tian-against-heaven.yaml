@@ -1,0 +1,118 @@
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app: huang-tian-against-heaven
+  name: huang-tian-against-heaven
+  namespace: indie-game-libraries
+spec:
+  ports:
+  - name: http
+    port: 80
+    targetPort: http
+  selector:
+    app: huang-tian-against-heaven
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: huang-tian-against-heaven
+  name: huang-tian-against-heaven
+  namespace: indie-game-libraries
+spec:
+  progressDeadlineSeconds: 150
+  replicas: 2
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      app: huang-tian-against-heaven
+  strategy:
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app: huang-tian-against-heaven
+    spec:
+      automountServiceAccountToken: false
+      containers:
+      - image: ghcr.io/nguyenbinhanltv/huang-tian-against-heaven:586f9e521d856d8176e4ad6cc095ced1aff1f593
+        lifecycle:
+          preStop:
+            exec:
+              command:
+              - sleep
+              - "5"
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          initialDelaySeconds: 10
+          periodSeconds: 15
+        name: web
+        ports:
+        - containerPort: 8080
+          name: http
+        readinessProbe:
+          httpGet:
+            path: /healthz
+            port: http
+          periodSeconds: 5
+        resources:
+          limits:
+            memory: 96Mi
+          requests:
+            cpu: 10m
+            memory: 24Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          readOnlyRootFilesystem: true
+        volumeMounts:
+        - mountPath: /tmp
+          name: tmp
+      nodeSelector:
+        kubernetes.io/arch: amd64
+      securityContext:
+        runAsGroup: 101
+        runAsNonRoot: true
+        runAsUser: 101
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+      - emptyDir:
+          sizeLimit: 64Mi
+        name: tmp
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+  labels:
+    app: huang-tian-against-heaven
+  name: huang-tian-against-heaven
+  namespace: indie-game-libraries
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: huang-tian.alandev.io.vn
+    http:
+      paths:
+      - backend:
+          service:
+            name: huang-tian-against-heaven
+            port:
+              name: http
+        path: /
+        pathType: Prefix
+  tls:
+  - hosts:
+    - huang-tian.alandev.io.vn
+    secretName: huang-tian-against-heaven-tls
