@@ -21,7 +21,7 @@ healthy() { # container name: wait up to 40 s for Docker's own health check
   for _ in $(seq 1 40); do case $(docker inspect -f '{{.State.Health.Status}}' "$1" 2>/dev/null || echo gone) in healthy) return 0 ;; unhealthy|gone) return 1 ;; esac; sleep 1; done; return 1
 }
 serves() { # container name: the page, the manifest and one model must really be served
-  docker exec "$1" sh -c 'wget -qO- http://127.0.0.1:8080/ | grep -q "id=\"root\"" && wget -qO- http://127.0.0.1:8080/assets/manifest.json | grep -q hero && wget -qO /dev/null http://127.0.0.1:8080/assets/hero.glb'
+  docker exec "$1" sh -c 'wget -qO- http://127.0.0.1:8080/ | grep -q "id=\"root\"" && wget -qO- http://127.0.0.1:8080/assets/manifest.json | grep -q hero && wget -qO /dev/null "http://127.0.0.1:8080/$(wget -qO- http://127.0.0.1:8080/assets/manifest.json | grep -o "assets/hero-[0-9a-f]*.bin" | head -1)"'
 }
 swap() { # image: replace the live container, keeping the old one until the new one is proven
   local old=""; if docker inspect "$NAME" >/dev/null 2>&1; then old="$NAME-old"; docker rm -f "$old" >/dev/null 2>&1 || true; docker stop -t 5 "$NAME" >/dev/null; docker rename "$NAME" "$old"; fi

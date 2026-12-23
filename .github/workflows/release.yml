@@ -40,7 +40,7 @@ jobs:
           docker run -d --name candidate --read-only --tmpfs /tmp --user 101:101 --cap-drop ALL --security-opt no-new-privileges -p 8080:8080 candidate
           for _ in $(seq 20); do curl -sf http://localhost:8080/healthz && break; sleep 1; done
           curl -sf http://localhost:8080/ | grep -q 'id="root"'
-          for f in $(jq -r '.assets[].url' public/assets/manifest.json); do curl -sf -o /dev/null -w "%{http_code} $f\n" "http://localhost:8080/$f"; done
+          for f in $(curl -sf http://localhost:8080/assets/manifest.json | jq -r '.assets[] | .url, .files[]?' | sort -u); do curl -sf -o /dev/null -w "%{http_code} $f\n" "http://localhost:8080/$f"; done
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with: { registry: ghcr.io, username: "${{ github.actor }}", password: "${{ github.token }}" }
       - name: Publish

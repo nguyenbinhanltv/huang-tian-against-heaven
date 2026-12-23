@@ -42,6 +42,8 @@ URL options: `?ref=1` compares trailer frames with the matching staged scene (de
 | `node scripts/verify/parity.mjs` | Measures framing, cadence and palette against the trailer; writes `docs/parity.json` (needs `pnpm dev`) |
 | `pnpm deploy` | See below. Use `pnpm run deploy`, because pnpm has its own `deploy` command |
 
+The build renames every model and relief map in `dist/` after its content (`arena-3db84670.bin`), so browsers and Cloudflare keep them for good. The loader asks again when a download hangs for five seconds and races a second request after twelve.
+
 ## Deploy
 
 `scripts/deploy.sh` builds a `linux/amd64` image (static files behind unprivileged Nginx on port 8080), then:
