@@ -57,6 +57,7 @@
           ],
           "boltsPerSecond": 2.6
         },
+        "bloodArtSeconds": 1.31,
         "hitStreakSeconds": 0.2,
         "burstSmearSeconds": 0.35,
         "realmHpSegments": {

@@ -1,5 +1,5 @@
 {
-  "when": "2026-12-23T10:35:54.128Z",
+  "when": "2026-12-23T11:02:09.208Z",
   "measurements": [
     {
       "what": "Field: player height, share of frame",
@@ -18,7 +18,7 @@
     {
       "what": "Field: player centre, from top",
       "target": 0.6,
-      "got": 0.602,
+      "got": 0.604,
       "within": true,
       "tolerance": 0.06
     },
@@ -51,6 +51,13 @@
       "tolerance": 0.05
     },
     {
+      "what": "Needles to blood thrust, seconds",
+      "target": 1.31,
+      "got": 1.346,
+      "within": true,
+      "tolerance": 0.12
+    },
+    {
       "what": "Blade glint to contact, seconds",
       "target": 0.3,
       "got": 0.304,
@@ -79,12 +86,12 @@
         ]
       },
       "game": {
-        "luma": 0.297,
-        "sat": 0.237,
+        "luma": 0.298,
+        "sat": 0.235,
         "rgb": [
           83,
           73,
-          85
+          86
         ]
       }
     },
@@ -123,12 +130,12 @@
         ]
       },
       "game": {
-        "luma": 0.326,
-        "sat": 0.192,
+        "luma": 0.275,
+        "sat": 0.232,
         "rgb": [
-          83,
-          82,
-          96
+          71,
+          69,
+          82
         ]
       }
     },
@@ -145,11 +152,11 @@
         ]
       },
       "game": {
-        "luma": 0.685,
-        "sat": 0.043,
+        "luma": 0.688,
+        "sat": 0.041,
         "rgb": [
-          178,
-          174,
+          179,
+          175,
           171
         ]
       }
@@ -167,8 +174,8 @@
         ]
       },
       "game": {
-        "luma": 0.447,
-        "sat": 0.172,
+        "luma": 0.446,
+        "sat": 0.171,
         "rgb": [
           123,
           110,
@@ -190,7 +197,7 @@
       },
       "game": {
         "luma": 0.455,
-        "sat": 0.176,
+        "sat": 0.175,
         "rgb": [
           125,
           114,
@@ -211,7 +218,7 @@
         ]
       },
       "game": {
-        "luma": 0.339,
+        "luma": 0.34,
         "sat": 0.224,
         "rgb": [
           94,

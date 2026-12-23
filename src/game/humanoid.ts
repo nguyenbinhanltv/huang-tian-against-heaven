@@ -80,7 +80,7 @@ export class Humanoid {
     }
     this.root.updateMatrixWorld(true);
   }
-  reset() { this.uniforms.uDissolve.value = 0; this.uniforms.uFlash.value.w = 0; this.trail.clear(); this.mixer.stopAllAction(); this.cur = null; this.clip = ''; this.vel.set(0, 0, 0); this.lastYaw = this.root.rotation.y; for (const c of this.chains) for (const s of c.segs) { s.p = s.r = s.vp = s.vr = 0; } }
+  reset() { this.uniforms.uDissolve.value = this.uniforms.uForm.value = 0; this.uniforms.uFlash.value.w = 0; this.trail.clear(); this.mixer.stopAllAction(); this.cur = null; this.clip = ''; this.vel.set(0, 0, 0); this.lastYaw = this.root.rotation.y; for (const c of this.chains) for (const s of c.segs) { s.p = s.r = s.vp = s.vr = 0; } }
   dispose() { this.mixer.stopAllAction(); this.mixer.uncacheRoot(this.model); for (const o of this.own) o.dispose(); this.root.removeFromParent(); this.trail.mesh.removeFromParent(); }
 }
 

@@ -27,7 +27,7 @@ const browser = arg('only') === 'dist' ? null : await launch(); // the dist chec
 const parts = {
   // Staged, seeded moments. The first five are the ones the brief asks for.
   async scenes() {
-    const want = { stance: (s) => s.foes === 2, parry: (s) => s.stats.parries === 1, chain: (s) => s.stats.chains === 1, tribulation: (s) => s.boltsLeft > 0 && s.boltsLeft < 26, boss: (s) => s.bossState === 'stalk', combo: (s) => s.state === 'attack', dash: (s) => s.state === 'dash', bladerain: (s) => s.stats.chains === 1, elite: (s) => s.foes === 1, tidal: (s) => s.bossState === 'tide' && s.bossPhase === 2, reveal: (s) => s.bossState === 'intro', breakthrough: (s) => s.state === 'rite' };
+    const want = { stance: (s) => s.foes === 2, parry: (s) => s.stats.parries === 1, chain: (s) => s.stats.chains === 1, tribulation: (s) => s.boltsLeft > 0 && s.boltsLeft < 26, boss: (s) => s.bossState === 'stalk', combo: (s) => s.state === 'attack', dash: (s) => s.state === 'dash', bladerain: (s) => s.stats.chains === 1, elite: (s) => s.foes === 1, needles: (s) => s.foes === 1, bloodstep: (s) => s.foes === 1, tidal: (s) => s.bossState === 'tide' && s.bossPhase === 2, reveal: (s) => s.bossState === 'intro', breakthrough: (s) => s.state === 'rite' };
     const names = Object.keys(want);
     await Promise.all([0, 1].map(async () => { for (let n; (n = names.shift()); ) {
       const s = await open(browser, at('scene=' + n)); await ready(s.page); await s.page.waitForTimeout(450); await s.page.screenshot({ path: join(shots, n + '.png') });

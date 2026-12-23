@@ -71,9 +71,9 @@ export function patchDiorama(mat: THREE.MeshStandardMaterial, shared: Shared, ki
   if (kind === 'leaf') mat.side = THREE.DoubleSide;
 }
 
-export interface CharUniforms { [k: string]: THREE.IUniform; uFlash: { value: THREE.Vector4 }; uDissolve: { value: number }; uRim: { value: THREE.Vector4 }; uTint: { value: THREE.Color } }
+export interface CharUniforms { [k: string]: THREE.IUniform; uFlash: { value: THREE.Vector4 }; uDissolve: { value: number }; uForm: { value: number }; uRim: { value: THREE.Vector4 }; uTint: { value: THREE.Color } }
 export const makeCharUniforms = (rim: THREE.ColorRepresentation, k: number, tint: THREE.ColorRepresentation = '#ffffff'): CharUniforms => {
-  const c = new THREE.Color(rim); return { uFlash: { value: new THREE.Vector4(1, 1, 1, 0) }, uDissolve: { value: 0 }, uRim: { value: new THREE.Vector4(c.r, c.g, c.b, k) }, uTint: { value: new THREE.Color(tint) } };
+  const c = new THREE.Color(rim); return { uFlash: { value: new THREE.Vector4(1, 1, 1, 0) }, uDissolve: { value: 0 }, uForm: { value: 0 }, uRim: { value: new THREE.Vector4(c.r, c.g, c.b, k) }, uTint: { value: new THREE.Color(tint) } };
 };
 /** Characters: rim light, hit flash and ash dissolve, with cloth weave detail in object space. */
 export function patchCharacter(mat: THREE.MeshStandardMaterial, shared: Shared, u: CharUniforms) {
@@ -81,9 +81,10 @@ export function patchCharacter(mat: THREE.MeshStandardMaterial, shared: Shared, 
   mat.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, shared, u); injectVaryings(s);
     s.vertexShader = s.vertexShader.replace('varying vec3 vHtN;', 'varying vec3 vHtN; varying vec3 vObj;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvObj=position;');
-    s.fragmentShader = s.fragmentShader.replace('varying vec3 vHtN;', 'varying vec3 vHtN; varying vec3 vObj; uniform vec4 uFlash; uniform float uDissolve; uniform vec4 uRim; uniform vec3 uTint;')
+    s.fragmentShader = s.fragmentShader.replace('varying vec3 vHtN;', 'varying vec3 vHtN; varying vec3 vObj; uniform vec4 uFlash; uniform float uDissolve,uForm; uniform vec4 uRim; uniform vec3 uTint;')
       .replace('#include <color_fragment>', `#include <color_fragment>
         float dn=texture2D(tNoise,vObj.xy*.9+vObj.z*.7).r*.7+texture2D(tNoise,vObj.zy*2.3).a*.3; if(dn<uDissolve*1.15-.05) discard;
+        float fs=uForm>.0 ? texture2D(tNoise,vec2((vHtW.x+vHtW.z*.8)*1.9,vHtW.y*.22-uTime*.9)).r : 0.; if(uForm>.5&&fs<.37) discard; // brushed streaks when a body turns to blood
         ${glow ? '' : `vec4 cw=texture2D(tNoise,vObj.xy*1.7+vObj.z); diffuseColor.rgb*=uTint*(.62+.45*cw.r+.35*cw.a);
         float wv=texture2D(tNoise,vObj.xy*9.+vObj.z*5.).a, inky=1.-smoothstep(.004,.022,dot(vColor.rgb,vec3(.3,.6,.1))); ${mat.name === 'cloth' ? 'diffuseColor.rgb*=1.+(wv-.5)*.36*(1.-inky);' : ''}`}`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
@@ -91,7 +92,8 @@ export function patchCharacter(mat: THREE.MeshStandardMaterial, shared: Shared, 
       .replace('#include <opaque_fragment>', `
         float fr=pow(1.-saturate(dot(normalize(normal),normalize(vViewPosition))),2.6); outgoingLight+=uRim.rgb*uRim.a*fr*(.45+.55*saturate(vHtN.y+.45));
         float ed=smoothstep(.10,.0,dn-uDissolve*1.15+.05)*step(.001,uDissolve); outgoingLight+=vec3(2.6,.55,.18)*ed*2.;
-        outgoingLight=mix(outgoingLight,uFlash.rgb*2.2,uFlash.a); 
+        outgoingLight=mix(outgoingLight,mix(vec3(.045,.004,.006),vec3(.47,.046,.036),smoothstep(.42,.60,fs))+vec3(.75,.24,.19)*fr*smoothstep(.45,.7,fs),uForm*.94);
+        outgoingLight=mix(outgoingLight,uFlash.rgb*2.2,uFlash.a);
         #include <opaque_fragment>`);
   };
   mat.customProgramCacheKey = () => 'char-' + (glow ? 'g' : mat.name === 'cloth' ? 'c' : 'b');

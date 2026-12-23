@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { HIT, TELL } from './tuning';
 import { col, rng, type Disposer } from './util';
 import { Particles } from './vfx/particles';
+import { Blood } from './vfx/blood';
 import { Decals } from './vfx/decals';
 import { Slashes } from './vfx/slashes';
 import { Streaks } from './vfx/streaks';
@@ -17,10 +18,10 @@ interface Soul { p: THREE.Vector3; v: THREE.Vector3; t: number; val: number }
 
 /** Composite effects built from the pooled primitives. */
 export class Fx {
-  group = new THREE.Group(); parts: Particles; decals: Decals; streaks: Streaks; slashes: Slashes; bolts: Lightning; souls: Soul[] = []; wet = false; onRipple: (x: number, z: number, k: number) => void = () => {}; onLight: (k: number) => void = () => {};
+  group = new THREE.Group(); parts: Particles; decals: Decals; streaks: Streaks; slashes: Slashes; blood: Blood; bolts: Lightning; souls: Soul[] = []; wet = false; onRipple: (x: number, z: number, k: number) => void = () => {}; onLight: (k: number) => void = () => {};
   private lights: { l: THREE.PointLight; k: number; t: number; life: number }[] = [];
   constructor(res: Disposer, shared: Shared) {
-    this.parts = new Particles(res, shared.tNoise.value); this.decals = new Decals(res, shared); this.streaks = new Streaks(res); this.bolts = new Lightning(res); this.slashes = new Slashes(res, shared.tNoise.value); this.group.add(this.slashes.mesh, this.parts.mesh, this.decals.mesh, this.streaks.mesh, this.bolts.mesh);
+    this.parts = new Particles(res, shared.tNoise.value); this.decals = new Decals(res, shared); this.streaks = new Streaks(res); this.bolts = new Lightning(res); this.slashes = new Slashes(res, shared.tNoise.value); this.blood = new Blood(res, shared.tNoise.value); this.group.add(this.slashes.mesh, this.blood.group, this.parts.mesh, this.decals.mesh, this.streaks.mesh, this.bolts.mesh);
     for (let i = 0; i < 3; i++) { const l = new THREE.PointLight('#fff', 0, 16, 1.7); this.group.add(l); this.lights.push({ l, k: 0, t: 1, life: 1 }); }
   }
   light(p: THREE.Vector3, c: THREE.Color, k: number, life: number) { const q = this.lights.reduce((a, b) => (a.t / a.life > b.t / b.life ? a : b)); q.l.position.copy(p); q.l.position.y += 1.3; q.l.color.copy(c); q.k = k * 0.2; q.t = 0; q.life = life; }
@@ -62,6 +63,6 @@ export class Fx {
       s.p.addScaledVector(s.v, dt); this.parts.emit({ n: 1, at: s.p, speed: [0, 0.2], size: [0.09, 0.15], life: [0.18, 0.34], color: PAL.wisp, color2: PAL.violet, shape: 'dot' });
     }
   }
-  update(dt: number) { this.parts.update(dt); this.decals.update(dt); this.streaks.update(dt); this.slashes.update(dt); this.bolts.update(dt); for (const q of this.lights) { q.t += dt; q.l.intensity = q.t < q.life ? q.k * Math.pow(1 - q.t / q.life, 1.6) : 0; } }
-  clear() { this.parts.clear(); this.decals.clear(); this.streaks.clear(); this.slashes.clear(); this.bolts.clear(); this.souls = []; for (const l of this.lights) l.t = l.life; }
+  update(dt: number) { this.parts.update(dt); this.decals.update(dt); this.streaks.update(dt); this.slashes.update(dt); this.blood.update(dt); this.bolts.update(dt); for (const q of this.lights) { q.t += dt; q.l.intensity = q.t < q.life ? q.k * Math.pow(1 - q.t / q.life, 1.6) : 0; } }
+  clear() { this.parts.clear(); this.decals.clear(); this.streaks.clear(); this.slashes.clear(); this.blood.clear(); this.bolts.clear(); this.souls = []; for (const l of this.lights) l.t = l.life; }
 }

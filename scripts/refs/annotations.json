@@ -77,6 +77,30 @@
         "use": "grass colour, elite HP pips"
       },
       {
+        "id": "elite-needles",
+        "t": 77.75,
+        "beat": "elite blood art, gathering",
+        "camera": "static high 3/4",
+        "lighting": "warm path against lavender grass",
+        "vfx": [
+          "hundreds of dark needles rush in and redden",
+          "they drape over the captain like a cloak"
+        ],
+        "use": "elite signature move, first 0.6 s"
+      },
+      {
+        "id": "elite-bloodstep",
+        "t": 78.25,
+        "beat": "elite blood art, rush",
+        "camera": "static high 3/4",
+        "lighting": "warm path against lavender grass",
+        "vfx": [
+          "body becomes brushed crimson",
+          "ink and blood strokes whip round it"
+        ],
+        "use": "elite signature move, rush and thrust"
+      },
+      {
         "id": "boss-reveal",
         "t": 94,
         "beat": "boss intro",
@@ -239,6 +263,7 @@
         ],
         "boltsPerSecond": 2.6
       },
+      "bloodArtSeconds": 1.31,
       "hitStreakSeconds": 0.2,
       "burstSmearSeconds": 0.35,
       "realmHpSegments": {

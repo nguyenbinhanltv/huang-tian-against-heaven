@@ -3,10 +3,10 @@ import { ui } from './store';
 import type { Element } from './tuning';
 import { rng } from './util';
 
-export type SceneName = 'stance' | 'combo' | 'dash' | 'parry' | 'chain' | 'bladerain' | 'tribulation' | 'breakthrough' | 'reveal' | 'boss' | 'tidal' | 'elite';
-export const SCENES: SceneName[] = ['stance', 'combo', 'dash', 'parry', 'chain', 'bladerain', 'tribulation', 'breakthrough', 'reveal', 'boss', 'tidal', 'elite'];
+export type SceneName = 'stance' | 'combo' | 'dash' | 'parry' | 'chain' | 'bladerain' | 'tribulation' | 'breakthrough' | 'reveal' | 'boss' | 'tidal' | 'elite' | 'needles' | 'bloodstep';
+export const SCENES: SceneName[] = ['stance', 'combo', 'dash', 'parry', 'chain', 'bladerain', 'tribulation', 'breakthrough', 'reveal', 'boss', 'tidal', 'elite', 'needles', 'bloodstep'];
 /** Which staged scene to show beside each annotated trailer frame. */
-export const SHOT_SCENE: Record<string, SceneName> = { 'field-idle': 'stance', 'field-stance': 'stance', 'hit-streak': 'combo', 'counter-smear': 'parry', 'blade-rain': 'bladerain', 'elite-duel': 'elite', 'boss-reveal': 'reveal', 'boss-duel': 'boss', 'boss-wave': 'tidal', 'fire-burst': 'chain', 'ring-chain': 'chain', 'violet-cut': 'combo', 'bolt-column': 'chain', meditation: 'breakthrough', 'tribulation-start': 'tribulation', 'tribulation-red': 'tribulation', 'wire-hold': 'elite', 'tell-glint': 'elite', 'parry-gold': 'parry', 'slash-crimson': 'elite', exchange: 'combo', 'counter-hit': 'parry', 'shock-ring': 'chain', 'slash-tear': 'elite' };
+export const SHOT_SCENE: Record<string, SceneName> = { 'field-idle': 'stance', 'field-stance': 'stance', 'hit-streak': 'combo', 'counter-smear': 'parry', 'blade-rain': 'bladerain', 'elite-duel': 'elite', 'elite-needles': 'needles', 'elite-bloodstep': 'bloodstep', 'boss-reveal': 'reveal', 'boss-duel': 'boss', 'boss-wave': 'tidal', 'fire-burst': 'chain', 'ring-chain': 'chain', 'violet-cut': 'combo', 'bolt-column': 'chain', meditation: 'breakthrough', 'tribulation-start': 'tribulation', 'tribulation-red': 'tribulation', 'wire-hold': 'elite', 'tell-glint': 'elite', 'parry-gold': 'parry', 'slash-crimson': 'elite', exchange: 'combo', 'counter-hit': 'parry', 'shock-ring': 'chain', 'slash-tear': 'elite' };
 
 /** Seeded setups for captures and the reference inspector. Returns how many 60 Hz frames to step to the key moment. */
 export function stageScene(g: Game, name: SceneName): number {
@@ -24,6 +24,7 @@ export function stageScene(g: Game, name: SceneName): number {
     case 'reveal': { g.director.duelStage(); g.letterTo = 0; return 70; }
     case 'boss': { g.director.duelStage(); realm(2); g.letterTo = 0; p.place(3.4, 6); g.boss.pos.set(-4.4, 0, 0.6); g.director.duelFight(); g.rig.setShot('boss', 2, true); g.rig.snapTo(p.pos); p.hp = p.maxHp * 0.58; g.boss.hp = g.boss.max * 0.72; for (let i = 0; i < 60; i++) { g.boss.st = 'stalk'; (g.boss as unknown as { cd: number }).cd = 1; g.tick(1 / 60); } return 4; }
     case 'tidal': { g.director.duelStage(); realm(2); g.letterTo = 0; p.place(2, 10); g.boss.pos.set(-3, 0, -6); g.director.duelFight(); p.god = true; g.boss.hp = g.boss.max * 0.5; for (let i = 0; i < 214; i++) g.tick(1 / 60); return 1; }
+    case 'needles': case 'bloodstep': { at(-5.4, 9.4, Math.PI * 0.6); realm(1); g.rig.setShot('elite', 2, true); const f = g.spawn('captain', -1, 10.6, 1.6); settle(58); f.pos.set(-1, 0, 10.6); p.god = true; f.bloodArt(); const end = name === 'needles' ? 0.5 : 0.78; for (let i = 0; i < end * 60; i++) g.tick(1 / 60); return 1; }
     case 'elite': { at(-5, 11, Math.PI * 0.75); realm(1); g.rig.setShot('elite', 2, true); const f = g.spawn('captain', -1.2, 11.6, 1.6); settle(58); f.pos.set(-1.6, 0, 11.4); (f as unknown as { begin(m: string, s: number): void }).begin('e_sweep', 0.95); p.god = true; for (let i = 0; i < 90 && f.strikeAt - f.t > -0.03; i++) g.tick(1 / 60); return 1; }
   }
 }
