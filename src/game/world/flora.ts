@@ -4,13 +4,15 @@ import { TAU, type Disposer, Rng, smooth } from '../util';
 import { PLATFORM_R, fbm, grassDensity, pathMask, rustMask } from './noise';
 import { COMMON, type Shared } from './surface';
 
-type Kind = 'cypress_1' | 'cypress_2' | 'cypress_3' | 'cypress_4' | 'fern' | 'spike' | 'sprig' | 'ember' | 'coral';
+export type Kind = 'bamboo_1' | 'bamboo_2' | 'rosette' | 'weed' | 'litter' | 'cypress_1' | 'cypress_2' | 'cypress_3' | 'cypress_4' | 'fern' | 'spike' | 'sprig' | 'ember' | 'coral';
 /** sway: wind reach in metres at the tip, push: how far fighters shove it, glow: light held at the tips, cast: throws shadows */
 const KIND: Record<Kind, { h: number; sway: number; push: number; glow: number; cast: boolean; trunk?: number }> = {
   cypress_1: { h: 4.6, sway: 0.16, push: 0, glow: 0.1, cast: true, trunk: 0.62 }, cypress_2: { h: 3.1, sway: 0.11, push: 0, glow: 0.12, cast: true, trunk: 0.55 }, cypress_3: { h: 1.4, sway: 0.06, push: 0.06, glow: 0.05, cast: true, trunk: 0.38 },
   cypress_4: { h: 5, sway: 0.16, push: 0, glow: 0.1, cast: true, trunk: 0.62 }, fern: { h: 0.6, sway: 0.07, push: 0.3, glow: 0.05, cast: false }, spike: { h: 0.6, sway: 0.09, push: 0.35, glow: 0.12, cast: false }, sprig: { h: 0.65, sway: 0.12, push: 0.4, glow: 0.22, cast: false }, ember: { h: 0.65, sway: 0.08, push: 0.3, glow: 0.55, cast: false }, coral: { h: 0.9, sway: 0.03, push: 0.12, glow: 0.12, cast: false },
+  bamboo_1: { h: 7, sway: 0.34, push: 0, glow: 0.03, cast: true, trunk: 0.8 }, bamboo_2: { h: 2.8, sway: 0.2, push: 0.3, glow: 0.03, cast: true, trunk: 0.42 }, rosette: { h: 0.4, sway: 0.03, push: 0.12, glow: 0.05, cast: false }, weed: { h: 0.5, sway: 0.06, push: 0.3, glow: 0.04, cast: false }, litter: { h: 1, sway: 0, push: 0, glow: 0.03, cast: false },
 };
-interface Spot { kind: Kind; x: number; z: number; s: number }
+export const trunkOf = (k: Kind) => KIND[k].trunk ?? 0;
+export interface Spot { kind: Kind; x: number; z: number; s: number }
 
 /** [ref] Dark conifers crowd the frame edge. Hand-placed groves ring the fighting ground; a loose belt fills the rim. */
 const GROVES: [Kind, number, number, number][] = [
@@ -31,7 +33,7 @@ export function plantTrees(colliders: number[][]): Spot[] {
 /** Instanced meadow plants. They sway, part around fighters and thin out to a haze when they stand between the camera and the hero. */
 export class Flora {
   group = new THREE.Group();
-  constructor(kit: Kit, private shared: Shared, private res: Disposer, trees: Spot[], colliders: number[][], quality: number) {
+  constructor(kit: Kit, shared: Shared, res: Disposer, trees: Spot[], colliders: number[][], quality: number) {
     const rnd = new Rng(83), spots: Spot[] = [...trees], blocked = (x: number, z: number) => colliders.some((c) => Math.hypot(x - c[0]!, z - c[1]!) < c[2]! * 0.8), nearTree = (x: number, z: number) => trees.reduce((d, t) => Math.min(d, Math.hypot(x - t.x, z - t.z)), 99);
     const sow = (kind: Kind, tries: number, lo: number, hi: number, chance: (x: number, z: number) => number) => { for (let i = 0; i < tries * quality; i++) { const a = rnd.range(0, TAU), r = 28 * Math.sqrt(rnd.next()), x = Math.cos(a) * r, z = Math.sin(a) * r; if (r < PLATFORM_R + 0.5 || rnd.next() > chance(x, z) || blocked(x, z)) continue; spots.push({ kind, x, z, s: rnd.range(lo, hi) }); } };
     sow('fern', 2600, 0.55, 1.15, (x, z) => smooth(3.4, 0.6, nearTree(x, z)) * 0.8 + 0.02 * grassDensity(x, z));
@@ -39,17 +41,22 @@ export class Flora {
     sow('sprig', 5200, 0.8, 1.3, (x, z) => grassDensity(x, z) * (0.03 + 0.5 * smooth(0.56, 0.68, fbm(x * 0.3 + 5, z * 0.3, 4096, 91, 2))));
     sow('spike', 4200, 0.6, 1.25, (x, z) => { const p = pathMask(x, z); return 0.04 + 0.5 * smooth(0.25, 0.5, p) * smooth(0.98, 0.7, p); });
     sow('coral', 420, 0.8, 1.5, (x, z) => { const p = pathMask(x, z); return 0.3 * smooth(0.2, 0.5, p) * smooth(1, 0.75, p); });
-    this.plant(kit, spots, rnd);
+    new Planter(shared, res).plant(this.group, kit.gltf.flora!.scene, spots, rnd);
   }
-  private plant(kit: Kit, spots: Spot[], rnd: Rng) {
-    const root = kit.gltf.flora!.scene, cell = 9, up = new THREE.Vector3(0, 1, 0), P = new THREE.Vector3(), S = new THREE.Vector3(), q = new THREE.Quaternion(), m = new THREE.Matrix4(), c = new THREE.Color();
-    for (const kind of Object.keys(KIND) as Kind[]) {
+}
+
+/** Turns a list of spots into culled, instanced cells, one model per kind. */
+export class Planter {
+  constructor(private shared: Shared, private res: Disposer) {}
+  plant(group: THREE.Group, root: THREE.Object3D, spots: Spot[], rnd: Rng) {
+    const cell = 9, up = new THREE.Vector3(0, 1, 0), P = new THREE.Vector3(), S = new THREE.Vector3(), q = new THREE.Quaternion(), m = new THREE.Matrix4(), c = new THREE.Color();
+    for (const kind of (Object.keys(KIND) as Kind[]).filter((k) => spots.some((s) => s.kind === k))) {
       /* wrapped, because quantisation keeps the real size in the node's own transform */ const geo = bakeGeometry(new THREE.Group().add(root.getObjectByName(kind)!.clone()), this.res), mat = this.material(kind), cells = new Map<string, Spot[]>();
       for (const s of spots) if (s.kind === kind) { const k = `${Math.floor(s.x / cell)},${Math.floor(s.z / cell)}`; let l = cells.get(k); if (!l) cells.set(k, (l = [])); l.push(s); }
       for (const l of cells.values()) {
         const im = this.res.add(new THREE.InstancedMesh(geo, mat, l.length));
         l.forEach((s, i) => { im.setMatrixAt(i, m.compose(P.set(s.x, -0.03, s.z), q.setFromAxisAngle(up, rnd.range(0, TAU)), S.set(s.s * rnd.range(0.9, 1.15), s.s * rnd.range(0.88, 1.12), s.s * rnd.range(0.9, 1.15)))); const k = rnd.range(0.78, 1.22); im.setColorAt(i, c.setRGB(k * rnd.range(0.94, 1.06), k, k * rnd.range(0.94, 1.08))); });
-        im.castShadow = KIND[kind].cast; im.receiveShadow = true; im.computeBoundingSphere(); im.boundingSphere!.radius += 0.6; im.name = kind; this.group.add(im);
+        im.castShadow = KIND[kind].cast; im.receiveShadow = true; im.computeBoundingSphere(); im.boundingSphere!.radius += 0.6; im.name = kind; group.add(im);
       }
     }
   }

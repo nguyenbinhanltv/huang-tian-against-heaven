@@ -3,6 +3,7 @@ export const FOV = 32;
 export const CAMERA = {
   field: { dist: 13.4, pitch: 48, lift: 0.9, lead: 0.35 }, // [ref] player about 17% of frame height, resting near 60% down
   elite: { dist: 12.0, pitch: 41, lift: 0.9, lead: 0.6 },
+  dell: { dist: 13.6, pitch: 38, lift: 0.7, lead: 0.4 }, // [ref 179 to 184 s] the seal reads as an ellipse 0.65 as tall as it is wide
   tribulation: { dist: 20.5, pitch: 28.5, lift: 0.7, lead: 4.8 }, // [ref] far crags, the rim and the cloud sea all in frame
   rite: { dist: 16.3, pitch: 34, lift: 0.5, lead: 0 }, // [ref 186 s] breakthrough between the petrified stumps
   riteWide: { dist: 21.5, pitch: 34, lift: 1.7, lead: 0 }, // [ref 188.3 s] the slow pull back
@@ -114,6 +115,6 @@ export const SPIRES = { wind: 1.0, radius: 6.5, count: 14, height: 6.4, dmg: 1.0
  *  `lane` is the half width that hurts; the line is fixed when the light breaks. `far`, `high`, `side` place him against the hero. */
 export const TIDE = { rise: 2.45, gather: 0.95, hold: 0.8, flash: 0.24, after: 1.3, cuts: 2, again: 0.3, lane: 1.9, dmg: 1.35, far: 15, high: 9.6, side: 12.5 };
 
-export type Stage = 'field' | 'peak' | 'altar' | 'boss';
-export const ARENA = { radius: 23.5, peakRadius: 13, altarRadius: 2.6, bossRadius: 30 };
-export const stageRadius = (s: Stage) => (s === 'boss' ? ARENA.bossRadius : s === 'peak' ? ARENA.peakRadius : s === 'altar' ? ARENA.altarRadius : ARENA.radius);
+export type Stage = 'field' | 'dell' | 'peak' | 'altar' | 'boss';
+export const ARENA = { radius: 23.5, peakRadius: 13, dellRadius: 14.5, altarRadius: 2.6, bossRadius: 30 };
+export const stageRadius = (s: Stage) => (s === 'boss' ? ARENA.bossRadius : s === 'peak' ? ARENA.peakRadius : s === 'dell' ? ARENA.dellRadius : s === 'altar' ? ARENA.altarRadius : ARENA.radius);

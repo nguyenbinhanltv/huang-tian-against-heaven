@@ -92,6 +92,14 @@ export class Fx {
     this.parts.emit({ n: 34, at, speed: [6, 17], size: [0.04, 0.1], life: [0.35, 0.9], color: PAL.ember, color2: PAL.gold, shape: 'spark', stretch: 2.6, drag: 2.4, grav: 5 }); this.parts.emit({ n: 12, at, spread: 0.5, speed: [1, 3], up: 1.4, size: [0.9, 1.7], life: [0.6, 1.2], color: PAL.smoke, shape: 'smoke', add: 0.1, grow: 1.3, drag: 2 });
     this.decals.add('shock', p.x, p.z, r * 1.25, PAL.ember, 0.5); if (!this.wet) this.decals.add('scorch', p.x, p.z, r * 0.8, PAL.ember, 6); this.light(at, PAL.ember, 170, 0.5); this.onRipple(p.x, p.z, 2);
   }
+  /** [ref 181.1 to 182 s] The seal breaks: a white ball ringed with torn petals, pale spirits flung to the rim and a skirt of dust. The column itself belongs to the seal. */
+  release(p: THREE.Vector3) {
+    const at = p.clone().setY(0.8); this.streaks.glow(at, 1.9, PAL.paleGold, 0.4); this.streaks.star(at, 1.5, PAL.goldSoft, 0.3); this.streaks.petals(at, 1.75, PAL.paleGold, 0.5); this.light(at, PAL.white, 210, 0.6);
+    this.parts.emit({ n: 26, at: A.copy(p).setY(0.2), spread: 0.9, speed: [1.5, 5], up: 0.3, size: [0.6, 1.3], life: [0.5, 1.2], color: PAL.grit, shape: 'smoke', add: 0.12, grow: 1.6, drag: 2.6 });
+    this.parts.emit({ n: 46, at, spread: 0.2, speed: [5, 17], size: [0.04, 0.10], life: [0.25, 0.7], color: PAL.white, color2: PAL.gold, shape: 'spark', stretch: 3, drag: 3, grav: 5 });
+    for (let i = 0; i < 22; i++) { const a = (i / 22) * 6.283 + rng.range(-0.12, 0.12), r = rng.range(1.5, 2.2); B.set(Math.cos(a), rng.range(0.10, 0.45), Math.sin(a)); this.parts.emit({ n: 1, at: A.set(p.x + Math.cos(a) * r, rng.range(0.2, 0.6), p.z + Math.sin(a) * r), dir: B, cone: 0.1, speed: [3, 6.5], size: [0.08, 0.17], life: [0.8, 1.7], color: PAL.glass, color2: PAL.spray, shape: 'petal', add: 0.55, stretch: 1.3, drag: 2.4, up: 0.2 }); }
+    this.decals.add('shock', p.x, p.z, 4.4, PAL.spray, 0.5);
+  }
   soulsFrom(p: THREE.Vector3, n: number, val: number) { for (let i = 0; i < n; i++) this.souls.push({ p: p.clone().setY(1.1), v: new THREE.Vector3(rng.range(-1, 1), rng.range(0.5, 1.4), rng.range(-1, 1)).multiplyScalar(4), t: -rng.range(0.1, 0.45), val: val / n }); }
   updateSouls(target: THREE.Vector3, dt: number, gain: (v: number) => void) {
     for (let i = this.souls.length - 1; i >= 0; i--) {

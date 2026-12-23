@@ -46,10 +46,13 @@ export class HudBridge {
   private toastT = 0; private lineT = 0;
   toast(glyph: string, name: string, color = '#cfd2ff') { this.text('toastg', glyph); this.text('toastn', name); this.css('toast', '--c', color); this.cls('toast', 'on', true); this.toastT = 1.1; }
   line(zh: string, en: string, secs = 3.4) { this.text('linez', zh); this.text('linee', en); this.cls('line', 'on', true); this.lineT = secs; }
-  hush() { this.lineT = this.toastT = 0; this.cls('line', 'on', false); this.cls('toast', 'on', false); }
+  /** [ref 179.2 s] The name of a place, written down the upper left while the hero walks in. */
+  place(zh: string, sub: string, en: string, secs = 4.2) { this.text('placez', zh); this.text('places', sub); this.text('placee', en); this.cls('place', 'on', true); this.placeT = secs; } private placeT = 0;
+  hush() { this.placeT = 0; this.cls('place', 'on', false); this.lineT = this.toastT = 0; this.cls('line', 'on', false); this.cls('toast', 'on', false); }
   prompt(s: string) { this.text('prompt', s); this.cls('prompt', 'on', !!s); }
   tick(dt: number) {
     if (this.toastT > 0 && (this.toastT -= dt) <= 0) this.cls('toast', 'on', false);
+    if (this.placeT > 0 && (this.placeT -= dt) <= 0) this.cls('place', 'on', false);
     if (this.lineT > 0 && (this.lineT -= dt) <= 0) this.cls('line', 'on', false);
   }
 }

@@ -3,7 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { TAU, type Disposer, type Rng } from '../util';
 import { COMMON, type Shared } from './surface';
 
-export interface Patch { count: number; radius: number; colliders: number[][]; density: (x: number, z: number) => number; height: (x: number, z: number, d: number) => number; rust: (x: number, z: number) => number; /** 0 lit meadow, 1 storm-dark scrub */ dusk: number }
+export interface Patch { count: number; radius: number; colliders: number[][]; density: (x: number, z: number) => number; height: (x: number, z: number, d: number) => number; rust: (x: number, z: number) => number; /** 0 lit meadow, 1 storm-dark scrub, 2 moss-gold tufts of the valley floor */ dusk: number }
 
 /** One tuft and one wind-blown material, scattered as culled instanced cells. Bends away from fighters and shock rings. */
 export class Grass {
@@ -33,7 +33,7 @@ export class Grass {
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${COMMON.replace(/vec3 htBump[^\n]*\n/, '')}\nvarying vec4 vVar; varying float vK;`)
         .replace('#include <color_fragment>', `
           vec3 rootC=vec3(.034,.038,.085); vec3 tip=mix(vec3(.140,.190,.46),vec3(.34,.42,.74),vVar.x); tip=mix(tip,vec3(.095,.115,.33),step(.70,vVar.y)); tip=mix(tip,mix(vec3(.42,.15,.05),vec3(.60,.36,.17),vVar.x),vVar.z);
-          tip=mix(tip,mix(vec3(dot(tip,vec3(.33))),tip,.45)*.40,vVar.w); rootC*=1.-.45*vVar.w; diffuseColor.rgb=mix(rootC,tip,smoothstep(.02,.95,vK))*htGobo(vHtW.xz); diffuseColor.rgb+=tip*.16*pow(vK,3.);`)
+          float gold=step(1.5,vVar.w), dusk=vVar.w*(1.-gold); tip=mix(tip,mix(vec3(dot(tip,vec3(.33))),tip,.45)*.40,dusk); rootC*=1.-.45*dusk; tip=mix(tip,mix(vec3(.150,.175,.020),vec3(.44,.42,.075),vVar.x*.7+.3*vVar.y),gold); rootC=mix(rootC,vec3(.030,.034,.007),gold); diffuseColor.rgb=mix(rootC,tip,smoothstep(.02,.95,vK))*htGobo(vHtW.xz); diffuseColor.rgb+=tip*.16*pow(vK,3.);`)
         .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal=normalize(vNormal);')
         .replace('#include <fog_fragment>', '#ifdef USE_FOG\n float hf=1.-exp(-fogDensity*fogDensity*vFogDepth*vFogDepth); gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,hf);\n#endif');
     };

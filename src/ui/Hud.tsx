@@ -39,6 +39,7 @@ export const Hud = memo(function Hud({ hud }: { hud: HudBridge }) {
       </div>
       <div className="trib" ref={b('trib')}><span className="omen">劫云漫天</span><p>余 <strong ref={b('tribn')}>0</strong> 道劫雷</p><small>bolts remain</small></div>
       <div className="line" ref={b('line')}><p ref={b('linez')} lang="zh" /><small ref={b('linee')} /></div>
+      <div className="place" ref={b('place')}><p ref={b('placez')} lang="zh" /><span lang="zh"><svg viewBox="0 0 24 24" aria-hidden><path d="M3 5 L20 3 L21 20 L4 21 Z M7 8 C10 5 15 6 17 9 M7 12 C11 9 13 14 17 12 M8 17 C11 13 15 18 17 15 M12 5 L11 19" /></svg><b ref={b('places')} /></span><small ref={b('placee')} /></div>
       <div className="toast" ref={b('toast')}><strong ref={b('toastg')} lang="zh" /><small ref={b('toastn')} /></div>
       <div className="vitals">
         <div className="prompt" ref={b('prompt')} />

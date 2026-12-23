@@ -287,6 +287,32 @@
         "use": "storage ring screen"
       },
       {
+        "id": "valley-seal",
+        "t": 179.6,
+        "beat": "arrival",
+        "camera": "follow camera, a little flatter than in the meadow, about 41 deg",
+        "lighting": "hard sun through old trees, brown-gold gloom around it",
+        "vfx": [
+          "carved disc burning blue from its heart",
+          "two white flames and a column of haze",
+          "place name written down the upper left"
+        ],
+        "use": "sealed valley stage"
+      },
+      {
+        "id": "seal-break",
+        "t": 181.4,
+        "beat": "arrival",
+        "camera": "same, radial smear for about 0.4 s",
+        "lighting": "white from the middle of the disc",
+        "vfx": [
+          "ball of white with torn orange petals",
+          "ragged white wisps that open upward, 0.6 s",
+          "mist and small pale spirits thrown to the rim"
+        ],
+        "use": "breaking the seal"
+      },
+      {
         "id": "meditation",
         "t": 186,
         "beat": "breakthrough",
@@ -445,6 +471,14 @@
         "cardBottom": 0.556,
         "takeY": 0.685,
         "leaveY": 0.778
+      },
+      "seal": {
+        "discWidth": 0.482,
+        "discRatio": 0.654,
+        "titleX": 0.2406,
+        "titleTop": 0.132,
+        "titleBottom": 0.354,
+        "columnSeconds": 0.6
       }
     }
   },

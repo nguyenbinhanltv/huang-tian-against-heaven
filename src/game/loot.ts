@@ -55,7 +55,8 @@ export class Cache {
   /** The next step of the run waits while this is true: until the ring is emptied, or left behind once opened. */
   get waiting() { return this.on; }
   get here() { return this.on && this.stage === this.g.stage; }
-  get near() { return this.here && this.lift < 0 && this.t > 0.35 && Math.hypot(this.pos.x - this.g.player.pos.x, this.pos.z - this.g.player.pos.z) < REACH; }
+  /** Out of reach once the storm has been called: the ring waits for the hero to come back down. */
+  get near() { return this.here && !this.g.director.inTrial && this.lift < 0 && this.t > 0.35 && Math.hypot(this.pos.x - this.g.player.pos.x, this.pos.z - this.g.player.pos.z) < REACH; }
   /** [ref 169.2 s] Down on one knee; the ring's light arcs up into the hand, and the screen opens. */
   collect() { const p = this.g.player; if (p.state !== 'free' || this.lift >= 0) return; p.reach(this.pos, () => { this.lift = 0; this.g.sound.play('draw'); this.g.fx.streaks.star(A.copy(this.pos).setY(0.25), 0.55, PAL.blueSoft, 0.22); }); }
   /** Closing the screen with things still inside leaves the ring there for a few seconds. */

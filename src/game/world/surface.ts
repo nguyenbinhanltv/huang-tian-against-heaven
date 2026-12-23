@@ -15,8 +15,9 @@ export const COMMON = /* glsl */ `
 uniform sampler2D tNoise; uniform float uTime; uniform float uGobo; uniform vec3 uFogLow; uniform vec3 uMist;
 varying vec3 vHtW;
 // Dappled canopy light sliding slowly over the ground.
-float htGobo(vec2 p){ vec2 d=vec2(uTime*.0035,uTime*.0021); float a=texture2D(tNoise,p*.041+d).r, b=texture2D(tNoise,p*.12-d*1.7).a, c=texture2D(tNoise,p*.022+.4).r;
-  float leaf=smoothstep(.46,.60,a*.62+b*.38); return mix(1., mix(.46,1.70,leaf)*mix(.70,1.12,smoothstep(.35,.65,c)), uGobo); }
+float htGobo(vec2 p){ vec2 d=vec2(uTime*.0035,uTime*.0021); float old=step(1.01,uGobo), a=texture2D(tNoise,p*mix(.041,.030,old)+d+old*vec2(.62,.18)).r, b=texture2D(tNoise,p*.12-d*1.7).a, c=texture2D(tNoise,p*.022+.4).r;
+  float leaf=smoothstep(mix(.46,.475,old),mix(.60,.63,old),mix(a*.62+b*.38,a*.80+b*.20,old)); // above 1: old trees, whose crowns let through fewer, larger pools of sun
+  return mix(1., mix(.46,1.70,leaf)*mix(.70,1.12,smoothstep(.35,.65,c)), uGobo); }
 vec3 htBump(vec3 N, float h, float s){ vec3 px=dFdx(-vViewPosition), py=dFdy(-vViewPosition); float hx=dFdx(h)*s, hy=dFdy(h)*s; vec3 r1=cross(py,N), r2=cross(N,px); float det=dot(px,r1); return normalize(abs(det)*N-sign(det)*(hx*r1+hy*r2)); }
 vec4 htTri(vec3 p, vec3 n, float s){ vec3 w=pow(abs(n),vec3(4.)); w/=w.x+w.y+w.z; return texture2D(tNoise,p.zy*s)*w.x+texture2D(tNoise,p.xz*s)*w.y+texture2D(tNoise,p.xy*s)*w.z; }
 `;
@@ -40,7 +41,7 @@ export function injectVaryings(s: Shader) {
 }
 
 /** Weathered stone, rock, bark and bronze for the diorama. */
-export function patchDiorama(mat: THREE.MeshStandardMaterial, shared: Shared, kind: 'summit' | 'altar' | 'vale' | 'bark' | 'crag' | 'stone' | 'rock' | 'wood' | 'leaf' | 'metal' | 'glow') {
+export function patchDiorama(mat: THREE.MeshStandardMaterial, shared: Shared, kind: 'dale' | 'summit' | 'altar' | 'vale' | 'bark' | 'crag' | 'stone' | 'rock' | 'wood' | 'leaf' | 'metal' | 'glow') {
   mat.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, shared); injectVaryings(s); if (kind === 'altar') { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vHtU;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvHtU=uv;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vHtU;'); }
     if (kind === 'glow') { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', `totalEmissiveRadiance *= .35+.9*smoothstep(.3,.75,texture2D(tNoise,vHtW.xz*.05+uTime*.02).r);`); return; }
@@ -62,6 +63,9 @@ export function patchDiorama(mat: THREE.MeshStandardMaterial, shared: Shared, ki
         float moss=smoothstep(.52,.72,a.r*.6+b.r*.4)*smoothstep(.2,.9,N.y); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.085,.08,.125),moss*.7); htH=b.a*.5+a.r*.5-cr*.9;`,
       rock: `vec4 a=htTri(vHtW*vec3(1.,1.8,1.),N,.10), b=htTri(vHtW*vec3(1.,1.5,1.),N,.42); float cr=smoothstep(.62,.85,a.g);
         diffuseColor.rgb*=mix(.4,1.5,a.r*.5+b.a*.5); diffuseColor.rgb*=mix(1.,.35,cr); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.13,.12,.20)*(.5+b.a),smoothstep(.45,.95,N.y)*.55); htH=a.r*1.6+b.a*.7+a.g*.9-cr;`,
+      // Boulders and masonry of the valley floor: grey-green stone under yellow moss.
+      dale: `vec4 a=htTri(vHtW,N,.16), b=htTri(vHtW*vec3(1.,1.4,1.),N,.55); float cr=smoothstep(.66,.88,a.g*.6+b.g*.4), ms=smoothstep(.38,.62,a.a*.5+b.r*.5)*smoothstep(.05,.75,N.y);
+        diffuseColor.rgb*=1.5*mix(.5,1.35,a.r*.5+b.a*.5)*mix(1.,.38,cr); diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.045,.052,.012),vec3(.19,.20,.052),b.a),ms*.85); htH=a.r*.9+b.a*.7-cr*.8+ms*.3;`,
       // Big weathered faces: broad streaks and seams, no small-scale scaling that would read as bark from afar.
       crag: `vec4 a=htTri(vHtW*vec3(1.,.55,1.),N,.055), b=htTri(vHtW*vec3(1.,1.6,1.),N,.19), c=htTri(vHtW,N,.7); float cr=max(smoothstep(.70,.92,a.g*.6+b.g*.4),smoothstep(.62,.9,htTri(vHtW*vec3(1.,.22,1.),N,.34).g)*.75);
         diffuseColor.rgb*=1.75*mix(.55,1.45,a.r*.6+b.r*.4)*(.78+.4*c.a)*mix(1.,.42,cr); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.155,.15,.165)*(.6+.8*b.a),smoothstep(.5,.95,N.y)*.7); htP=(a.rga-.5)*1.0+(b.arg-.5)*.95+(c.gra-.5)*.5;`,

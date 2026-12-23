@@ -111,6 +111,14 @@
           "cardBottom": 0.556,
           "takeY": 0.685,
           "leaveY": 0.778
+        },
+        "seal": {
+          "discWidth": 0.482,
+          "discRatio": 0.654,
+          "titleX": 0.2406,
+          "titleTop": 0.132,
+          "titleBottom": 0.354,
+          "columnSeconds": 0.6
         }
       },
       "sceneCuts": [
@@ -1129,6 +1137,94 @@
               {
                 "hex": "#84858b",
                 "share": 0.14
+              }
+            ]
+          }
+        },
+        {
+          "id": "valley-seal",
+          "t": 179.6,
+          "beat": "arrival",
+          "camera": "follow camera, a little flatter than in the meadow, about 41 deg",
+          "lighting": "hard sun through old trees, brown-gold gloom around it",
+          "vfx": [
+            "carved disc burning blue from its heart",
+            "two white flames and a column of haze",
+            "place name written down the upper left"
+          ],
+          "use": "sealed valley stage",
+          "timecode": "02:59.60",
+          "frame": "refs/huang-tian/X-ExsgwHKQ8/frames/valley-seal.jpg",
+          "palette": {
+            "meanLuma": 0.28,
+            "colors": [
+              {
+                "hex": "#34290e",
+                "share": 0.28
+              },
+              {
+                "hex": "#3d341b",
+                "share": 0.2
+              },
+              {
+                "hex": "#48442b",
+                "share": 0.16
+              },
+              {
+                "hex": "#5b5a42",
+                "share": 0.16
+              },
+              {
+                "hex": "#6e7264",
+                "share": 0.13
+              },
+              {
+                "hex": "#7e8d98",
+                "share": 0.07
+              }
+            ]
+          }
+        },
+        {
+          "id": "seal-break",
+          "t": 181.4,
+          "beat": "arrival",
+          "camera": "same, radial smear for about 0.4 s",
+          "lighting": "white from the middle of the disc",
+          "vfx": [
+            "ball of white with torn orange petals",
+            "ragged white wisps that open upward, 0.6 s",
+            "mist and small pale spirits thrown to the rim"
+          ],
+          "use": "breaking the seal",
+          "timecode": "03:01.40",
+          "frame": "refs/huang-tian/X-ExsgwHKQ8/frames/seal-break.jpg",
+          "palette": {
+            "meanLuma": 0.419,
+            "colors": [
+              {
+                "hex": "#3d300f",
+                "share": 0.2
+              },
+              {
+                "hex": "#676447",
+                "share": 0.2
+              },
+              {
+                "hex": "#807f67",
+                "share": 0.19
+              },
+              {
+                "hex": "#524a29",
+                "share": 0.17
+              },
+              {
+                "hex": "#a09f90",
+                "share": 0.16
+              },
+              {
+                "hex": "#ccccca",
+                "share": 0.08
               }
             ]
           }

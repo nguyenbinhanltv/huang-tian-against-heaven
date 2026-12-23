@@ -22,11 +22,13 @@ pnpm dev            # http://127.0.0.1:5173
 | T | Weapon table: compare and choose what you carry, with time stopped |
 | Esc, C, `, M | Pause, free camera, debug overlay, mute |
 
-A run is four waves of heavenly soldiers with an upgrade draft between them, two lightning tribulations that raise your realm, then the duel with Cheng Ying on the flooded plain. Winning starts a harder cycle.
+A run is four waves of heavenly soldiers with an upgrade draft between them, the middle two on the floor of a sealed valley, two lightning tribulations that raise your realm, then the duel with Cheng Ying on the flooded plain. Winning starts a harder cycle.
+
+In the valley nothing stirs until you step onto the burning seal. Breaking it restores a quarter of your life and every chain slot, and calls the next wave.
 
 The last soldier of a wave leaves a storage ring, a blue point under a sliver of light. Inside are loose spirit stones, a remedy used on the spot and one or two treasures that last the rest of the run. Arrows and F take one thing, R takes everything, X leaves the rest behind. Stones pay for other bamboo slips when an inheritance is on offer (R, 300 the first time and 300 more after each).
 
-URL options: `?ref=1` compares trailer frames with the matching staged scene (dev server only), `?scene=<name>` stages one moment (`stance combo dash parry chain bladerain tribulation breakthrough reveal boss tidal sunder sever spires elite needles bloodstep inheritance greatblade spear armoury ring loot`), `?bot=1` plays by itself, and `?debug=1`, `?q=low`, `?seed=<n>`, `?speed=<n>` do what they say.
+URL options: `?ref=1` compares trailer frames with the matching staged scene (dev server only), `?scene=<name>` stages one moment (`stance combo dash parry chain bladerain tribulation breakthrough reveal boss tidal sunder sever spires elite needles bloodstep inheritance greatblade spear armoury ring loot dell unseal`), `?bot=1` plays by itself, and `?debug=1`, `?q=low`, `?seed=<n>`, `?speed=<n>` do what they say.
 
 ## Commands
 
@@ -34,7 +36,7 @@ URL options: `?ref=1` compares trailer frames with the matching staged scene (de
 | --- | --- |
 | `pnpm setup` | Checks and installs tools; safe to repeat. `bash scripts/setup.sh --check` only reports. Logs to `docs/setup-log.txt` |
 | `pnpm refs:ingest <video.mp4>` | Extracts keyframes and contact sheets to `refs/` and writes `docs/reference-manifest.json`. With no file it only refreshes the notes from `scripts/refs/annotations.json` |
-| `pnpm assets:build` | Runs the Blender scripts and writes `public/assets/*.glb`, six rendered interface pictures (`*.webp`) and `manifest.json`. `--force` rebuilds, `--only hero,boss` limits |
+| `pnpm assets:build` | Runs the Blender scripts and writes `public/assets/*.glb`, six rendered interface pictures and two carved relief maps (`*.webp`) and `manifest.json`. `--force` rebuilds, `--only hero,boss` limits |
 | `pnpm typecheck`, `pnpm build` | Type check; type check and bundle to `dist/` |
 | `pnpm verify` | Tests `dist/` in headless Chromium: staged scenes, real input, full bot runs, leaks, React idleness, frame rate. Writes `artifacts/` |
 | `node scripts/verify/parity.mjs` | Measures framing, cadence and palette against the trailer; writes `docs/parity.json` (needs `pnpm dev`) |

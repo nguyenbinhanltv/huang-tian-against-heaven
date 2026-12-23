@@ -1,5 +1,5 @@
 {
-  "when": "2026-12-23T13:46:30.799Z",
+  "when": "2026-12-23T14:19:04.645Z",
   "measurements": [
     {
       "what": "Field: player height, share of frame",
@@ -226,6 +226,48 @@
       "tolerance": 0.012
     },
     {
+      "what": "Seal: width, share of frame",
+      "target": 0.482,
+      "got": 0.483,
+      "within": true,
+      "tolerance": 0.02
+    },
+    {
+      "what": "Seal: height over width",
+      "target": 0.654,
+      "got": 0.66,
+      "within": true,
+      "tolerance": 0.03
+    },
+    {
+      "what": "Seal: light leaving, seconds",
+      "target": 0.6,
+      "got": 0.65,
+      "within": true,
+      "tolerance": 0.08
+    },
+    {
+      "what": "Seal: name of the place, from the left",
+      "target": 0.2406,
+      "got": 0.244,
+      "within": true,
+      "tolerance": 0.012
+    },
+    {
+      "what": "Seal: name of the place, top",
+      "target": 0.132,
+      "got": 0.126,
+      "within": true,
+      "tolerance": 0.012
+    },
+    {
+      "what": "Seal: name of the place, bottom",
+      "target": 0.354,
+      "got": 0.366,
+      "within": true,
+      "tolerance": 0.02
+    },
+    {
       "what": "Weapon table: left edge of the slab",
       "target": 0.069,
       "got": 0.069,
@@ -331,7 +373,7 @@
         ]
       },
       "game": {
-        "luma": 0.299,
+        "luma": 0.298,
         "sat": 0.235,
         "rgb": [
           83,
@@ -376,7 +418,7 @@
       },
       "game": {
         "luma": 0.24,
-        "sat": 0.271,
+        "sat": 0.272,
         "rgb": [
           62,
           60,
@@ -401,7 +443,7 @@
         "sat": 0.054,
         "rgb": [
           166,
-          162,
+          161,
           157
         ]
       }
@@ -441,8 +483,8 @@
         ]
       },
       "game": {
-        "luma": 0.522,
-        "sat": 0.21,
+        "luma": 0.521,
+        "sat": 0.211,
         "rgb": [
           146,
           131,
@@ -464,7 +506,7 @@
       },
       "game": {
         "luma": 0.348,
-        "sat": 0.224,
+        "sat": 0.223,
         "rgb": [
           96,
           85,
@@ -551,12 +593,56 @@
         ]
       },
       "game": {
-        "luma": 0.379,
-        "sat": 0.206,
+        "luma": 0.377,
+        "sat": 0.209,
         "rgb": [
-          108,
-          93,
-          101
+          107,
+          92,
+          100
+        ]
+      }
+    },
+    {
+      "trailer": "valley-seal",
+      "scene": "dell",
+      "ref": {
+        "luma": 0.27,
+        "sat": 0.458,
+        "rgb": [
+          72,
+          70,
+          47
+        ]
+      },
+      "game": {
+        "luma": 0.283,
+        "sat": 0.473,
+        "rgb": [
+          80,
+          72,
+          51
+        ]
+      }
+    },
+    {
+      "trailer": "seal-break",
+      "scene": "unseal",
+      "ref": {
+        "luma": 0.395,
+        "sat": 0.361,
+        "rgb": [
+          104,
+          102,
+          76
+        ]
+      },
+      "game": {
+        "luma": 0.483,
+        "sat": 0.221,
+        "rgb": [
+          129,
+          123,
+          107
         ]
       }
     }
