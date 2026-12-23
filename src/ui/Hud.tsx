@@ -3,12 +3,27 @@ import type { HudBridge } from '../game/hud';
 import { ELEMENTS, REALMS, type Element } from '../game/tuning';
 import { useUi } from '../game/store';
 
-const BRANCH = 'M20 34 L64 38 L86 43 L112 40 L138 33 L172 36 L205 34 L232 29 L262 32 L286 25 L318 27 L352 24 L380 30 L412 34';
-const TWIGS = 'M78 41 L92 52 L104 55 M112 40 L122 50 M138 33 L150 24 L176 18 L186 12 M232 29 L244 20 L247 11 M262 32 L272 41 L290 44 M286 25 L300 16 M352 24 L364 13 L386 6 M166 36 L176 43';
-const TIPS = 'M16 34 L4 26 M16 34 L2 36 M16 34 L6 44 M10 30 L8 22 M416 34 L428 26 M416 34 L431 36 M416 34 L426 44 M422 30 L425 21';
+type Pt = readonly [number, number];
+/** A tapered limb as a closed outline: r0 at the root, r1 at the tip, slightly knotted. */
+function limb(pts: readonly Pt[], r0: number, r1: number) {
+  const L: string[] = [], R: string[] = [], n = pts.length - 1;
+  pts.forEach(([x, y], i) => { const a = pts[Math.max(0, i - 1)]!, b = pts[Math.min(n, i + 1)]!, l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, w = (r0 + (r1 - r0) * (i / n)) * (i ? (i % 2 ? 1.18 : 0.9) : 0.45), nx = (-(b[1] - a[1]) / l) * w, ny = ((b[0] - a[0]) / l) * w; L.push(`${(x + nx).toFixed(1)} ${(y + ny).toFixed(1)}`); R.unshift(`${(x - nx).toFixed(1)} ${(y - ny).toFixed(1)}`); });
+  return `M${[...L, ...R].join(' L')}Z`;
+}
+/** [ref] The gauge is an antler: overlapping tapered lengths with short tines. */
+const ANTLER = [
+  limb([[20, 32], [42, 37], [64, 40], [84, 44], [104, 41], [118, 38]], 3.4, 1.3), limb([[92, 43], [98, 34], [100, 27]], 1.5, 0.4), limb([[84, 44], [92, 52], [106, 55]], 1.5, 0.3), limb([[92, 50], [94, 57]], 0.9, 0.2),
+  limb([[108, 45], [130, 42], [152, 36], [170, 35], [186, 33]], 3.1, 1.2), limb([[152, 36], [170, 26], [190, 22], [206, 14]], 1.7, 0.4), limb([[128, 42], [140, 49], [154, 51]], 1.4, 0.3), limb([[186, 22], [192, 16]], 0.9, 0.2),
+  limb([[176, 38], [200, 36], [224, 34], [246, 30], [262, 31]], 3, 1.2), limb([[224, 34], [238, 24], [243, 14]], 1.4, 0.3), limb([[246, 31], [258, 40], [276, 43]], 1.4, 0.3),
+  limb([[252, 33], [278, 29], [300, 28], [322, 30], [338, 27]], 2.8, 1.1), limb([[300, 28], [316, 19], [330, 16]], 1.3, 0.3), limb([[278, 29], [282, 20]], 1.1, 0.3),
+  limb([[328, 31], [350, 28], [372, 31], [394, 34], [414, 33]], 2.7, 1.1), limb([[350, 28], [364, 17], [384, 11], [396, 3]], 1.5, 0.3), limb([[372, 31], [386, 39], [396, 41]], 1.1, 0.3),
+].join(' ');
+const TIPS = 'M17 33 L9 31 L2 33 M9 31 L5 25 L6 19 M5 25 L0 24 M11 32 L8 39 L10 45 M8 39 L3 42 M417 33 L425 31 L432 33 M425 31 L429 25 L428 19 M429 25 L434 24 M423 32 L426 39 L424 45 M426 39 L431 42';
+const FRAY = 'polygon(6% 3%, 12% 0, 17% 4%, 24% 1%, 31% 5%, 39% 0, 46% 3%, 55% 1%, 62% 5%, 70% 0, 78% 4%, 86% 1%, 94% 4%, 98% 9%, 93% 17%, 97% 26%, 94% 38%, 99% 50%, 94% 61%, 98% 73%, 93% 84%, 99% 90%, 92% 94%, 88% 100%, 82% 94%, 75% 99%, 68% 93%, 60% 100%, 53% 94%, 45% 99%, 38% 93%, 30% 100%, 23% 95%, 15% 99%, 9% 93%, 2% 96%, 6% 86%, 1% 74%, 6% 62%, 2% 50%, 7% 37%, 2% 25%, 7% 14%, 1% 7%)';
 
+/** [ref] Silver cloud-dragon curl that closes each end of the life bar. */
 function Flourish({ flip }: { flip?: boolean }) {
-  return <svg className={'flourish' + (flip ? ' flip' : '')} viewBox="0 0 34 24" aria-hidden><path d="M33 12 C26 12 25 5 19 5 C14 5 13 10 17 11 C20 12 21 8 18 8 M33 12 C25 14 24 20 17 19 C11 18 12 12 7 13 C3 14 4 18 1 17 M19 5 C16 1 10 2 9 6 M17 19 C14 23 9 21 8 19" /></svg>;
+  return <svg className={'flourish' + (flip ? ' flip' : '')} viewBox="0 0 40 28" aria-hidden><path d="M39 14 C33 13 32 6 26 5 C20 4 17 9 21 11 C24 13 26 9 23 8 M39 15 C32 16 31 22 24 22 C17 22 16 16 21 16 C24 16 25 19 22 20 M26 5 C22 0 14 1 13 6 C12 10 17 11 17 8 M24 22 C20 27 12 26 11 21 C10 17 15 16 15 19 M20 13.5 C14 11 9 12 6 14 C4 15.5 2 15 1 13 M13 6 C9 5 6 7 4 9 M11 21 C8 22 6 21 4 19" /></svg>;
 }
 /** Mounted once. Every changing value is written by HudBridge, so playing never re-renders this tree. */
 export const Hud = memo(function Hud({ hud }: { hud: HudBridge }) {
@@ -29,12 +44,16 @@ export const Hud = memo(function Hud({ hud }: { hud: HudBridge }) {
         <div className="rune" ref={b('rune')}><svg viewBox="0 0 64 32" aria-hidden><path className="chev" d="M12 8 L5 16 L12 24 M18 8 L11 16 L18 24 M52 8 L59 16 L52 24 M46 8 L53 16 L46 24" /><path className="petal" d="M32 15 C27 13 25 7 29 5 C33 4 34 10 32 15 M33 16 C35 11 41 9 43 13 C44 17 38 18 33 16 M32 17 C37 19 39 25 35 27 C31 28 30 22 32 17 M31 16 C29 21 23 23 21 19 C20 15 26 14 31 16" /></svg></div>
         <div className="pips">{Array.from({ length: 5 }, (_, i) => <span key={i} className="pip" ref={b('pip' + i)}><em ref={b('pipg' + i)} lang="zh" /></span>)}</div>
         <div className="hprow"><Flourish /><div className="hp" ref={b('hp')}><i className="lag" /><i className="fill" /><i className="segs" /></div><Flourish flip /></div>
-        <svg className="gauge" ref={b('gauge')} viewBox="0 0 434 58" aria-hidden><g className="off"><path d={BRANCH} /><path className="twig" d={TWIGS} /></g><g className="on"><path d={BRANCH} /><path className="twig" d={TWIGS} /></g><path className="tips" d={TIPS} /><g className="star"><path d="M0 -22 L1.6 -2 L10 0 L1.6 2 L0 22 L-1.6 2 L-10 0 L-1.6 -2 Z" /></g></svg>
+        <svg className="gauge" ref={b('gauge')} viewBox="0 0 434 58" aria-hidden><defs><linearGradient id="antler" x1="0" x2="1"><stop offset="0" stopColor="#fff4ef" /><stop offset=".55" stopColor="#f0cfcb" /><stop offset="1" stopColor="#fff" /></linearGradient></defs><path className="off" d={ANTLER} /><path className="on" d={ANTLER} /><path className="tips" d={TIPS} /><g className="star"><path className="smear" d="M0 -9 L14 -2 L22 0 L14 2 L0 9 Z" /><path d="M0 -25 L1.7 -2.4 L9 0 L1.7 2.4 L0 25 L-1.7 2.4 L-9 0 L-1.7 -2.4 Z" /></g></svg>
       </div>
       <Realm />
       <div className="arms">
         <div className="nodes">{(Object.entries(ELEMENTS) as [Element, (typeof ELEMENTS)[Element]][]).map(([k, e]) => <span key={k} style={{ ['--c' as string]: e.color }}><b lang="zh">{e.glyph}</b><kbd>{e.key}</kbd></span>)}</div>
-        <svg viewBox="0 0 150 74" aria-hidden><path className="arc" d="M38 8 C27 20 27 34 37 50 M112 8 C123 20 123 34 113 50" /><path className="steel" d="M2 26 L70 25 L70 33 L2 32 L6 29 Z" /><path className="guard" d="M70 16 C76 18 80 22 80 29 C80 36 76 40 70 42 C74 34 74 24 70 16 Z" /><path className="grip" d="M80 27 L122 27 L122 31 L80 31 Z" /><circle className="guard" cx="126" cy="29" r="4.4" /><path className="cloud" d="M58 64 C62 58 68 60 68 64 C68 68 62 68 62 65 M92 64 C88 58 82 60 82 64 C82 68 88 68 88 65 M68 64 C72 58 78 58 82 64" /></svg>
+        <svg viewBox="0 0 150 74" aria-hidden><defs><linearGradient id="steel" x2="0" y2="1"><stop offset="0" stopColor="#e4e5e2" /><stop offset=".46" stopColor="#9c9f9c" /><stop offset=".54" stopColor="#5d605f" /><stop offset="1" stopColor="#b5b7b3" /></linearGradient></defs>
+          <path className="arc" d="M39 3 C29 14 27 24 28 33 C31 22 34 13 40 5 Z M28 37 C29 48 33 56 41 64 C35 54 32 46 31 38 Z M111 3 C121 14 123 24 122 33 C119 22 116 13 110 5 Z M122 37 C121 48 117 56 109 64 C115 54 118 46 119 38 Z" />
+          <path className="steel" d="M3 29 L7 28 L20 28.6 L34 28 L52 28.6 L71 28 L71 39 L52 38.5 L36 39 L18 38.4 L5 39 L8 36 L4 34 Z" /><path className="nick" d="M12 33 L24 32 M30 35 L46 34 M50 32 L64 33 M18 36 L26 36" />
+          <path className="guard" d="M70 24 C70 21 74 19 77 21 C81 20 83 23 82 26 C86 28 86 39 82 41 C83 44 81 47 77 46 C74 48 70 46 70 43 L73 40 C71 36 71 31 73 27 Z" /><path className="grip" d="M84 30.5 L121 31 L121 36.4 L84 37 Z" /><path className="wrap" d="M88 30.5 L92 37 M95 30.7 L99 36.9 M102 30.7 L106 36.8 M109 30.8 L113 36.7 M116 30.9 L120 36.5" />
+          <path className="guard" d="M120 29 C124 26 130 27 132 31 L135 33.6 L132 36.5 C130 40 124 41 120 38 L122 33.6 Z" /><path className="cloud" d="M58 66 C62 60 68 62 68 66 C68 70 62 70 62 67 M92 66 C88 60 82 62 82 66 C82 70 88 70 88 67 M68 66 C72 60 78 60 82 66 M54 67 C50 63 47 65 47 68 M96 67 C100 63 103 65 103 68" /></svg>
       </div>
       <pre className="dbg" ref={b('dbg')} />
       <DebugFlag />
@@ -43,6 +62,6 @@ export const Hud = memo(function Hud({ hud }: { hud: HudBridge }) {
 });
 function Realm() {
   const { realm } = useUi(), r = REALMS[realm]!;
-  return <div className="realm"><svg viewBox="0 0 100 100" aria-hidden><circle cx="50" cy="50" r="42" /><circle className="ticks" cx="50" cy="50" r="38.5" /></svg><div className="plaque" lang="zh">{r.name}</div><p lang="zh">{r.full}</p><small>{r.en}</small></div>;
+  return <div className="realm"><svg viewBox="0 0 100 100" aria-hidden><defs><linearGradient id="jade" x1="0" x2="1" y2="1"><stop offset="0" stopColor="#9db45a" /><stop offset=".45" stopColor="#4d6a24" /><stop offset="1" stopColor="#1f2f12" /></linearGradient></defs><circle cx="50" cy="50" r="42" /><circle className="inner" cx="50" cy="50" r="39.6" /><circle className="ticks" cx="50" cy="50" r="37.6" /><ellipse className="jade" cx="7" cy="51" rx="9" ry="15" transform="rotate(24 7 51)" /></svg><div className="plaque" lang="zh" style={{ clipPath: FRAY }}>{r.name}</div><p lang="zh">{r.full}</p><small>{r.en}</small></div>;
 }
 function DebugFlag() { const { debug } = useUi(); return debug ? <style>{'.dbg{display:block}'}</style> : null; }

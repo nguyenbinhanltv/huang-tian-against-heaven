@@ -27,7 +27,7 @@ export class HudBridge {
     }
     const lastE = woven[woven.length - 1];
     this.cls('rune', 'ready', woven.length >= 2); this.cls('rune', 'lit', woven.length > 0 || charged > 0);
-    this.css('rune', '--c', lastE ? ELEMENTS[lastE].color : '#5f63d8');
+    this.css('rune', '--c', woven.length >= 2 ? '#ff4a22' : lastE ? ELEMENTS[lastE].color : '#5b66ff'); // [ref] blue while charging, ember once a chain can be released
   }
   bar(i: number, on: boolean, x = 0, y = 0, frac = 0, elite = false, flare = false, stun = false) {
     const k = 'bar' + i; this.css(k, 'display', on ? 'block' : 'none'); if (!on) return;
