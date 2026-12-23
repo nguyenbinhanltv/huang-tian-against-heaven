@@ -59,6 +59,14 @@
           "boltsPerSecond": 2.6
         },
         "bossFanSeconds": 0.35,
+        "rite": {
+          "playerHeight": 0.173,
+          "playerHeightWide": 0.135,
+          "ringY": 0.54,
+          "ringYWide": 0.606,
+          "ringRatio": 0.575,
+          "burstSeconds": 2.07
+        },
         "inheritance": {
           "bookLeft": 0.125,
           "bookRight": 0.405,
@@ -888,13 +896,15 @@
           "id": "meditation",
           "t": 186,
           "beat": "breakthrough",
-          "camera": "wide, player on a rock stage between broken pillars",
-          "lighting": "violet storm",
+          "camera": "34 degrees down, almost still, easing back from 17% to 13% player height; a place of its own, not the tribulation summit",
+          "lighting": "dim warm rock against a pale lavender valley",
           "vfx": [
-            "swirling qi crest above head",
-            "white star flash"
+            "S-shaped crest of two facing scrolls above the head",
+            "cloud plants drawn in blue ink lines",
+            "strands of light over planted blades",
+            "player rises cross-legged about 0.9 m over the ring"
           ],
-          "use": "breakthrough",
+          "use": "breakthrough place, camera and crest",
           "timecode": "03:06.00",
           "frame": "refs/huang-tian/X-ExsgwHKQ8/frames/meditation.jpg",
           "palette": {
@@ -923,6 +933,50 @@
               {
                 "hex": "#787ca6",
                 "share": 0.09
+              }
+            ]
+          }
+        },
+        {
+          "id": "breakthrough-burst",
+          "t": 187.78,
+          "beat": "breakthrough",
+          "camera": "same as meditation",
+          "lighting": "white from the crest, front rock bleached",
+          "vfx": [
+            "fan of white thorns out of the crest for about 0.3 s",
+            "pale green breath filling the hollow",
+            "needles of light flying outward"
+          ],
+          "use": "breakthrough burst",
+          "timecode": "03:07.78",
+          "frame": "refs/huang-tian/X-ExsgwHKQ8/frames/breakthrough-burst.jpg",
+          "palette": {
+            "meanLuma": 0.364,
+            "colors": [
+              {
+                "hex": "#55526c",
+                "share": 0.24
+              },
+              {
+                "hex": "#696a8c",
+                "share": 0.22
+              },
+              {
+                "hex": "#7c80a3",
+                "share": 0.18
+              },
+              {
+                "hex": "#3f3b4d",
+                "share": 0.16
+              },
+              {
+                "hex": "#241f28",
+                "share": 0.13
+              },
+              {
+                "hex": "#a1a6be",
+                "share": 0.07
               }
             ]
           }

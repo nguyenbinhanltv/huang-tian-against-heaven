@@ -1,5 +1,4 @@
 import type { Game } from './Game';
-import { PAL } from './fx';
 import { ui } from './store';
 import { REALMS, stageRadius, type EnemyKind, type Stage } from './tuning';
 import { draft } from './upgrades';
@@ -43,8 +42,11 @@ export class Director {
   /** Swap stages under a black frame. Anyone still fighting comes along, keeping their place around the player. */
   private travel(s: Stage, x: number, z: number) { const g = this.g, p = g.player, from = p.pos.clone(); g.shots.clear(); g.setStage(s); p.place(x, z, p.yaw); p.iframes = Math.max(p.iframes, 0.8); for (const f of g.foes) if (f.alive) { f.pos.sub(from).add(p.pos); g.confine(f.pos, f.radius); } g.rig.snapTo(p.pos); g.fadeTo = 0; }
   trialEnd() {
-    const g = this.g, p = g.player; if (p.state === 'dead') return; for (const f of g.foes) if (f.alive) f.takeHit({ dmg: 9999, dir: f.pos.clone().sub(p.pos).setY(0).normalize(), kind: 'bolt', el: 'thunder', heavy: true }); g.rig.setShot('rite', 1.2); g.setMood('rite', 1.6);
-    p.rite(() => { p.realm = Math.min(REALMS.length - 1, p.realm + 1); p.gauge = 0; p.hp = p.maxHp; p.charge = p.slots; const from = REALMS[p.realm - 1] ?? REALMS[0], R = REALMS[p.realm]!; ui.set({ realm: p.realm }); g.hud.toast(R.full, `${R.en} attained`, '#e8e6ff'); g.fx.decals.add('rune', p.pos.x, p.pos.z, 5, PAL.violetSoft, 2.4); g.spells.after(1.15, () => { ui.note('命元', `Life segments ${from.segments} → ${R.segments}`, '#ff9a8c'); ui.note('连珠', `Chain slots ${from.pips} → ${R.pips}`, '#a9a4ff'); this.offer(() => { this.early = true; g.spells.after(1.1, () => { g.fadeTo = 1; }); g.spells.after(1.7, () => { this.travel('field', 0, 5); g.setMood('field', 0); g.rig.setShot('field', 2, true); this.trialDone = true; }); }); }); });
+    const g = this.g, p = g.player; if (p.state === 'dead') return; for (const f of g.foes) if (f.alive) f.takeHit({ dmg: 9999, dir: f.pos.clone().sub(p.pos).setY(0).normalize(), kind: 'bolt', el: 'thunder', heavy: true }); g.spells.after(0.9, () => { g.fadeTo = 1; }); g.spells.after(1.5, () => this.riteBegin()); }
+  /** Alone on the mound: the hero gathers the qi of the storm, breaks through, and is offered an inheritance. */
+  riteBegin() {
+    const g = this.g, p = g.player; g.hud.hush(); this.travel('altar', 0, 0); p.yaw = Math.PI; g.setMood('rite', 0); g.rig.setShot('rite', 2, true); g.rig.setShot('riteWide', 0.55); g.altar.begin();
+    p.rite(() => { p.realm = Math.min(REALMS.length - 1, p.realm + 1); p.gauge = 0; p.hp = p.maxHp; p.charge = p.slots; const from = REALMS[p.realm - 1] ?? REALMS[0], R = REALMS[p.realm]!; ui.set({ realm: p.realm }); g.hud.toast(R.full, `${R.en} attained`, '#e8e6ff'); g.spells.after(1.15, () => { ui.note('命元', `Life segments ${from.segments} → ${R.segments}`, '#ff9a8c'); ui.note('连珠', `Chain slots ${from.pips} → ${R.pips}`, '#a9a4ff'); this.offer(() => { this.early = true; g.spells.after(1.1, () => { g.fadeTo = 1; }); g.spells.after(1.7, () => { this.travel('field', 0, 5); g.setMood('field', 0); g.rig.setShot('field', 2, true); this.trialDone = true; }); }); }); });
   }
   private trial(realm: number): Step { const g = this.g; let started = false; return { enter: () => { started = false; if (g.player.realm < realm && realm < REALMS.length) { g.player.gauge = g.player.gaugeMax; this.trialBegin(); started = true; } }, update: () => { if (started) g.inFight = false; return true; } }; }
   /** The duel: fade to the flooded plain, ground-level reveal, then the fight. */

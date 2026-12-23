@@ -860,6 +860,84 @@
     "drowned_tree": 3360
    }
   },
+  "altar": {
+   "id": "altar",
+   "url": "assets/altar.glb",
+   "bytes": 3186816,
+   "hash": "0e2e183f21c3df55",
+   "nodes": [
+    "altar_blades",
+    "altar_crest",
+    "altar_ground",
+    "altar_plants",
+    "altar_stumps",
+    "altar_vista"
+   ],
+   "materials": [
+    "iron",
+    "crest",
+    "altar",
+    "ribbon",
+    "wood",
+    "crag"
+   ],
+   "animations": [],
+   "kind": "diorama",
+   "tris": 181782,
+   "parts": {
+    "ground": 84920,
+    "stumps": 27342,
+    "blades": 976,
+    "vista": 27600,
+    "plants": 37440,
+    "crest": 3504
+   },
+   "posts": [
+    [
+     -6.7,
+     0.54,
+     -0.35,
+     1.75
+    ],
+    [
+     -2.62,
+     -0.11,
+     0.05,
+     0.95
+    ],
+    [
+     3.05,
+     -0.13,
+     -0.75,
+     1.05
+    ],
+    [
+     1.75,
+     0.08,
+     -4.4,
+     0.95
+    ],
+    [
+     -2.6,
+     0.1,
+     -4,
+     0.9
+    ],
+    [
+     6.6,
+     0.55,
+     3.1,
+     1
+    ],
+    [
+     3.9,
+     -2.41,
+     4.4,
+     0.9
+    ]
+   ],
+   "radius": 2.6
+  },
   "relics": {
    "id": "relics",
    "kind": "image",

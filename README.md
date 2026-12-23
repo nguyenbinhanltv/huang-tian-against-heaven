@@ -68,7 +68,7 @@ To roll back, revert the commit on `main`, or revert the last commit on `deploy`
 
 ## Layout
 
-- `scripts/blender/` rig, poses, costumes (`costume.py`: hero, soldier, captain, boss), weapons, arena, meadow plants, tribulation summit and backdrop generators
+- `scripts/blender/` rig, poses, costumes (`costume.py`: hero, soldier, captain, boss), weapons, arena, meadow plants, tribulation summit, breakthrough mound (`altar.py`) and backdrop generators
 - `src/game/` engine: `Game.ts` (loop), `tuning.ts` (all trailer-derived numbers, marked `[ref]`), `director.ts` (encounters), `vfx/`, `world/`
 - `src/ui/` React shell. The HUD mounts once; `hud.ts` writes to it directly, so combat causes no React renders
 - `refs/` local reference frames. Git-ignored and left out of builds and images

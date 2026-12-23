@@ -227,14 +227,16 @@
         "id": "meditation",
         "t": 186,
         "beat": "breakthrough",
-        "camera": "wide, player on a rock stage between broken pillars",
-        "lighting": "violet storm",
+        "camera": "34 degrees down, almost still, easing back from 17% to 13% player height; a place of its own, not the tribulation summit",
+        "lighting": "dim warm rock against a pale lavender valley",
         "vfx": [
-          "swirling qi crest above head",
-          "white star flash"
+          "S-shaped crest of two facing scrolls above the head",
+          "cloud plants drawn in blue ink lines",
+          "strands of light over planted blades",
+          "player rises cross-legged about 0.9 m over the ring"
         ],
-        "use": "breakthrough"
-      }, { "id": "inheritance", "t": 190.2, "beat": "inheritance", "camera": "same as the breakthrough, dimmed to about 40%", "lighting": "violet storm, dimmed", "vfx": ["bamboo slips unrolling leftward, ink fading in from the right", "black ink panel poured downward behind a blue flame edge", "gains stacking up the right edge in puffs of blue ink"], "use": "inheritance screen layout and pace" },
+        "use": "breakthrough place, camera and crest"
+      }, { "id": "breakthrough-burst", "t": 187.78, "beat": "breakthrough", "camera": "same as meditation", "lighting": "white from the crest, front rock bleached", "vfx": ["fan of white thorns out of the crest for about 0.3 s", "pale green breath filling the hollow", "needles of light flying outward"], "use": "breakthrough burst" }, { "id": "inheritance", "t": 190.2, "beat": "inheritance", "camera": "same as the breakthrough, dimmed to about 40%", "lighting": "violet storm, dimmed", "vfx": ["bamboo slips unrolling leftward, ink fading in from the right", "black ink panel poured downward behind a blue flame edge", "gains stacking up the right edge in puffs of blue ink"], "use": "inheritance screen layout and pace" },
       {
         "id": "tribulation-start",
         "t": 190.6,
@@ -302,6 +304,7 @@
         "boltsPerSecond": 2.6
       },
       "bossFanSeconds": 0.35,
+      "rite": { "playerHeight": 0.173, "playerHeightWide": 0.135, "ringY": 0.54, "ringYWide": 0.606, "ringRatio": 0.575, "burstSeconds": 2.07 },
       "inheritance": { "bookLeft": 0.125, "bookRight": 0.405, "bookHeight": 0.436, "panelCentre": 0.506, "panelWidth": 0.176, "slips": 12 },
         "bossSunderSeconds": 1.99,
       "bloodArtSeconds": 1.31,

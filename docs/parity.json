@@ -1,5 +1,5 @@
 {
-  "when": "2026-12-23T12:05:35.350Z",
+  "when": "2026-12-23T12:23:55.226Z",
   "measurements": [
     {
       "what": "Field: player height, share of frame",
@@ -140,6 +140,48 @@
       "got": 0.133,
       "within": true,
       "tolerance": 0.03
+    },
+    {
+      "what": "Breakthrough: player height at first",
+      "target": 0.173,
+      "got": 0.178,
+      "within": true,
+      "tolerance": 0.012
+    },
+    {
+      "what": "Breakthrough: player height pulled back",
+      "target": 0.135,
+      "got": 0.136,
+      "within": true,
+      "tolerance": 0.012
+    },
+    {
+      "what": "Breakthrough: ring, from top, at first",
+      "target": 0.54,
+      "got": 0.544,
+      "within": true,
+      "tolerance": 0.02
+    },
+    {
+      "what": "Breakthrough: ring, from top, pulled back",
+      "target": 0.606,
+      "got": 0.597,
+      "within": true,
+      "tolerance": 0.03
+    },
+    {
+      "what": "Breakthrough: ring height over width",
+      "target": 0.575,
+      "got": 0.581,
+      "within": true,
+      "tolerance": 0.03
+    },
+    {
+      "what": "Breakthrough: opening to burst, seconds",
+      "target": 2.07,
+      "got": 2.033,
+      "within": true,
+      "tolerance": 0.15
     }
   ],
   "palette": [
@@ -157,7 +199,7 @@
       },
       "game": {
         "luma": 0.298,
-        "sat": 0.236,
+        "sat": 0.235,
         "rgb": [
           83,
           73,
@@ -201,7 +243,7 @@
       },
       "game": {
         "luma": 0.24,
-        "sat": 0.27,
+        "sat": 0.271,
         "rgb": [
           62,
           60,
@@ -294,6 +336,28 @@
           94,
           83,
           99
+        ]
+      }
+    },
+    {
+      "trailer": "meditation",
+      "scene": "breakthrough",
+      "ref": {
+        "luma": 0.183,
+        "sat": 0.31,
+        "rgb": [
+          50,
+          44,
+          61
+        ]
+      },
+      "game": {
+        "luma": 0.184,
+        "sat": 0.476,
+        "rgb": [
+          52,
+          44,
+          65
         ]
       }
     }

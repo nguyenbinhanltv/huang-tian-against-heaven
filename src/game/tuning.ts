@@ -4,7 +4,8 @@ export const CAMERA = {
   field: { dist: 13.4, pitch: 48, lift: 0.9, lead: 0.35 }, // [ref] player about 17% of frame height, resting near 60% down
   elite: { dist: 12.0, pitch: 41, lift: 0.9, lead: 0.6 },
   tribulation: { dist: 20.5, pitch: 28.5, lift: 0.7, lead: 4.8 }, // [ref] far crags, the rim and the cloud sea all in frame
-  rite: { dist: 17, pitch: 22, lift: 1.2, lead: 2.4 }, // [ref] breakthrough between the petrified stumps
+  rite: { dist: 16.3, pitch: 34, lift: 0.5, lead: 0 }, // [ref 186 s] breakthrough between the petrified stumps
+  riteWide: { dist: 21.5, pitch: 34, lift: 1.7, lead: 0 }, // [ref 188.3 s] the slow pull back
   boss: { dist: 20.6, pitch: 47, lift: 0.8, lead: 0.4 }, // [ref] player about 11% of frame height
   tidal: { dist: 55, pitch: 17.5, lift: 1.4, lead: 16 }, // [ref 113 s] hero 6% of frame height at 66% down, horizon right under the top edge
   omen: { dist: 17, pitch: 6, lift: 3.4, lead: 14 }, // looks up at the heavenly host before a tribulation
@@ -78,6 +79,6 @@ export const SPIRES = { wind: 1.0, radius: 6.5, count: 14, height: 6.4, dmg: 1.0
  *  `lane` is the half width that hurts; the line is fixed when the light breaks. `far`, `high`, `side` place him against the hero. */
 export const TIDE = { rise: 2.45, gather: 0.95, hold: 0.8, flash: 0.24, after: 1.3, cuts: 2, again: 0.3, lane: 1.9, dmg: 1.35, far: 15, high: 9.6, side: 12.5 };
 
-export type Stage = 'field' | 'peak' | 'boss';
-export const ARENA = { radius: 23.5, peakRadius: 13, bossRadius: 30 };
-export const stageRadius = (s: Stage) => (s === 'boss' ? ARENA.bossRadius : s === 'peak' ? ARENA.peakRadius : ARENA.radius);
+export type Stage = 'field' | 'peak' | 'altar' | 'boss';
+export const ARENA = { radius: 23.5, peakRadius: 13, altarRadius: 2.6, bossRadius: 30 };
+export const stageRadius = (s: Stage) => (s === 'boss' ? ARENA.bossRadius : s === 'peak' ? ARENA.peakRadius : s === 'altar' ? ARENA.altarRadius : ARENA.radius);

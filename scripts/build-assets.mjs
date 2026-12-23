@@ -24,6 +24,7 @@ const JOBS = [
   { id: 'peak', script: 'peak.py', args: [], deps: ['htlib.py'] },
   { id: 'flora', script: 'flora.py', args: [], deps: ['htlib.py'] },
   { id: 'backdrop', script: 'backdrop.py', args: [], deps: ['htlib.py'] },
+  { id: 'altar', script: 'altar.py', args: [], deps: ['htlib.py'] },
   { id: 'relics', script: 'relics.py', args: [], deps: ['htlib.py'], images: ['slips.webp', 'scroll.webp'] },
 ];
 const BLENDER = [process.env.BLENDER_BIN, '/opt/homebrew/bin/blender', '/usr/bin/blender', '/usr/local/bin/blender', '/Applications/Blender.app/Contents/MacOS/Blender'].find((p) => p && existsSync(p)) ?? 'blender';
