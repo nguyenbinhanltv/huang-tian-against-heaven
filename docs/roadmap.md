@@ -10,9 +10,16 @@ Còn lại cho phần này:
 - **Tải lần đầu nhẹ hơn.** Lần mở đầu tải về khoảng 15 MB (đo trên domain, đã nén). Hướng làm: tải khu đầu tiên trước, các khu sau tải ngầm.
 - **Quái dưới ngón tay phải.** Quái ở góc dưới phải có thể bị nút che; cân nhắc lệch khung hình sang trái khi có quái ở đó.
 
-## Vòng kế tiếp: đa ngôn ngữ
+## Đã xong 24/12/2026: đa ngôn ngữ
 
-Tiếng Việt, tiếng Trung và tiếng Anh tách hẳn nhau: mỗi lúc màn hình chỉ có một thứ tiếng, không còn chữ Trung kèm chữ Anh như hiện nay. Hiện có khoảng 400 chỗ viết chữ Trung trực tiếp trong mã, nằm rải ở 23 tệp.
+Tiếng Việt, tiếng Trung và tiếng Anh tách hẳn nhau, mỗi lúc chỉ một thứ tiếng trên màn hình. Cách dùng nằm trong `README.md`, chữ nằm trong `src/i18n/`, cách kiểm tra trong `scripts/verify/tongues.mjs`.
+
+Muốn thêm một thứ tiếng: thêm một tệp theo kiểu `Words`, khai báo trong `src/i18n/index.ts`, thêm phông ở đầu `src/styles.css` và một tệp `manifest` trong `public/`.
+
+Còn lại cho phần này:
+
+- **Đọc lại bằng mắt người.** Bản tiếng Trung cần một người đọc thạo tiếng Trung xem lại câu chữ.
+- **Phông trên Windows và Android.** Bố cục mới thử với phông của macOS; máy khác sẽ dùng phông thay thế cùng loại, độ rộng chữ có thể lệch đôi chút.
 
 ## Sau đó: các phần còn thiếu so với trailer
 
