@@ -30,6 +30,9 @@ const JOBS = [
   { id: 'forge', script: 'forge.py', args: [], deps: ['htlib.py'], images: ['table.webp'] },
   { id: 'dell', script: 'dell.py', args: [], deps: ['htlib.py'] },
   { id: 'carving', script: 'carving.py', args: [], deps: ['htlib.py'], images: ['paving.webp', 'seal.webp'], kind: 'relief' },
+  { id: 'beast', script: 'beast.py', args: [], deps: ['htlib.py'] },
+  { id: 'ledge', script: 'ledge.py', args: ['model'], deps: ['htlib.py'] },
+  { id: 'strata', script: 'ledge.py', args: ['relief'], deps: ['htlib.py'], images: ['strata.webp'], kind: 'relief' },
   { id: 'well', script: 'well.py', args: [], deps: ['htlib.py'], images: ['well.webp', 'depth.webp', 'slip.webp'], kind: 'late' },
   { id: 'trove', script: 'trove.py', args: [], deps: ['htlib.py'], images: ['trove.webp'] },
 ];

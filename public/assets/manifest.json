@@ -1182,6 +1182,135 @@
    "bytes": 459716,
    "hash": "58d59c94edf89fb3"
   },
+  "beast": {
+   "id": "beast",
+   "url": "assets/beast.glb",
+   "bytes": 890580,
+   "hash": "8e605e8861795cf5",
+   "nodes": [
+    "beast"
+   ],
+   "materials": [
+    "hide",
+    "scale",
+    "glow",
+    "horn"
+   ],
+   "animations": [
+    "q_idle",
+    "q_walk",
+    "q_sweep",
+    "q_slam",
+    "q_curl",
+    "q_ball",
+    "q_open",
+    "q_roar",
+    "q_hit",
+    "q_down",
+    "q_death"
+   ],
+   "kind": "character",
+   "tris": 14692,
+   "clips": {
+    "q_idle": {
+     "duration": 2,
+     "hit": null
+    },
+    "q_walk": {
+     "duration": 1,
+     "hit": null
+    },
+    "q_sweep": {
+     "duration": 1.4666666666666666,
+     "hit": 0.6
+    },
+    "q_slam": {
+     "duration": 1.4666666666666666,
+     "hit": 0.7
+    },
+    "q_curl": {
+     "duration": 0.6,
+     "hit": null
+    },
+    "q_ball": {
+     "duration": 0.4,
+     "hit": null
+    },
+    "q_open": {
+     "duration": 0.5333333333333333,
+     "hit": null
+    },
+    "q_roar": {
+     "duration": 1.9,
+     "hit": 0.75
+    },
+    "q_hit": {
+     "duration": 0.43333333333333335,
+     "hit": null
+    },
+    "q_down": {
+     "duration": 0.6,
+     "hit": null
+    },
+    "q_death": {
+     "duration": 1.1,
+     "hit": null
+    }
+   },
+   "sockets": [
+    "socket_core",
+    "socket_mouth",
+    "socket_tail"
+   ],
+   "length": 7.35
+  },
+  "ledge": {
+   "id": "ledge",
+   "url": "assets/ledge.glb",
+   "bytes": 1115796,
+   "hash": "5b7b8e85e5e7bc99",
+   "nodes": [
+    "ledge_rock",
+    "ledge_roots",
+    "ledge_stumps"
+   ],
+   "materials": [
+    "rockbed",
+    "root"
+   ],
+   "animations": [],
+   "kind": "diorama",
+   "tris": 63804,
+   "parts": {
+    "rock": 32004,
+    "stumps": 20640,
+    "roots": 11160
+   },
+   "colliders": [
+    [-3.6,12.9,0.69],
+    [-2.6,13.6,0.56],
+    [-12.6,-6.8,0.9],
+    [-11.7,-8.1,0.62],
+    [6.4,-12.9,0.78],
+    [7.6,-12.2,0.52],
+    [-14.4,3.4,0.83],
+    [-4.4,-14.6,1.03],
+    [8.7,10.9,0.58]
+   ],
+   "radius": 12.5,
+   "span": 40,
+   "brink": [10.17,10.19,10.6,10.28,9.88,11,12.08,11.65,11.27,11.42,11.27,11.09,12.14,12.6,12.5,13.16,14.19,14.77,15.12,14.95,14.16,13.53,13.75,13.9,13.14,12.85,12.92,12.13,11.38,10.7,9.97,9.68,10.67,10.94,10.26,10.61,11.16,10.99,11.62,12.39,11.61]
+  },
+  "strata": {
+   "id": "strata",
+   "kind": "relief",
+   "url": "assets/strata.webp",
+   "files": [
+    "assets/strata.webp"
+   ],
+   "bytes": 439494,
+   "hash": "1552288b92a00aab"
+  },
   "well": {
    "span": [80,50],
    "relief": [-2,1],
