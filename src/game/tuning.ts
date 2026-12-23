@@ -92,6 +92,10 @@ export const SEGMENT_HP = 100;
 export const TRIBULATION = { rate: 2.6, telegraph: 0.85, heavyTelegraph: 1.15, radius: 1.7, heavyRadius: 2.9, dmg: 42, heavyDmg: 70 }; // [ref] 25 to 17 strikes in 3 s
 
 export const HIT = { streak: 0.2, flare: 0.28 }; // [ref]
+/** What a blow does to the hero. [ref UeINBNgiOGY 34.0 and 57.45 s, c3yhmKDMYcw 41.0 and 70.6 s] A narrow red frame round the picture stands for `hold` and then lets go; unless the blow was the last, a pearl of hard qi closes round the body, and the blade stays crimson a little longer than the pearl lasts. */
+export const WOUND = { hold: 0.12, pearl: 0.42, radius: 0.68, blade: 0.55 };
+/** Life hangs by a thread. [ref c3yhmKDMYcw 75.2 to 81 s] A blow that should have killed pulls red threads tight between the body and the sky; the hero is on his feet again after `rise`, the bar stands empty and the frame beats red every `beat` seconds, the first time `first` after the blow. The rest is ours: `spin` parries make a thread (slipping through a blow counts half), one blow spends it, and he has `time` seconds to win back `safe` of his life. `leech` of what his blows take is his, but it comes back no faster than `rate` of his life a second, so that he has to stand it for a while however hard he hits; a parry or a kill counts at once. From `hurry` on the heart beats faster, down to `last`. */
+export const BRINK = { spin: 3, time: 8, rise: 0.8, guard: 1.3, first: 1.1, beat: 1.95, hurry: 5, last: 0.7, safe: 0.25, leech: 0.25, rate: 0.065, kill: 0.15, parry: 0.08, red: 0.38 };
 export const TELL = { lead: 0.3, glint: 0.15 }; // [ref UeINBNgiOGY] the blade glints this long before it lands
 
 /** [ref c3yhmKDMYcw 25.3 to 28.2 s] What a foe's wide cut leaves in the ground, in seconds after it: gold until `hot`, black by `cold`, ink under ash until `fade`, nothing from `gone` on. */
@@ -106,6 +110,9 @@ export const WEB = { hot: 0.45, cold: 0.55, gone: 1.5, radius: 1.45 };
 export const GROOVE = { cut: 0.3, arc: 1.75, wait: 1.5, bursts: 6, every: 0.12, spark: 0.1, glow: 2.4, die: 0.2, radius: 0.83, ring: 0.36, high: 3.1, dmg: 0.6 };
 
 export const BLOOD = { gather: 0.6, flow: 0.3, thrust: 1.6, near: 2.6, far: 10, cooldown: 7.5, dmg: 1.2 }; // [ref 77.4 to 78.7 s] needles close in 0.6 s, contact 1.3 s after they appear
+
+/** [ref c3yhmKDMYcw 36.9 to 38.8 s] A spearman's long thrust, from `near` to `far` metres: a star on him `tell` seconds before it, then light `reach` metres out along the spear, `wide` to either side. He aims until `lock` seconds before it, and stays in his lunge for `rest`, open to anybody who stepped aside. Ours: a spearman need not wait for his turn to do it, but there are `gap` seconds between any two. */
+export const LANCE = { near: 3.3, far: 7, tell: 0.57, lock: 0.22, reach: 7.2, wide: 0.55, dmg: 1.35, rest: 1.15, cooldown: 7, gap: 4 };
 
 export const ENEMY = {
   spear: { model: 'soldier', weapon: 'spear', scale: 1.0, hp: 110, speed: 3.1, dmg: 42, qi: 12, reach: 2.9, posture: 1 },

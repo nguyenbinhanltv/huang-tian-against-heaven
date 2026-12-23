@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { GROOVE, HIT, TELL, WEB } from './tuning';
-import { col, rng, type Disposer } from './util';
+import { col, rng, smooth, type Disposer } from './util';
 import { Particles } from './vfx/particles';
 import { Blood } from './vfx/blood';
 import { Decals } from './vfx/decals';
@@ -10,6 +10,8 @@ import { Slashes } from './vfx/slashes';
 import { Thorns } from './vfx/thorns';
 import { Streaks } from './vfx/streaks';
 import { Lightning } from './vfx/lightning';
+import { Pearl } from './vfx/pearl';
+import { Threads } from './vfx/threads';
 import type { Shared } from './world/surface';
 
 export const PAL = {
@@ -21,10 +23,10 @@ interface Soul { p: THREE.Vector3; v: THREE.Vector3; t: number; val: number }
 
 /** Composite effects built from the pooled primitives. */
 export class Fx {
-  group = new THREE.Group(); parts: Particles; decals: Decals; scars: Scars; streaks: Streaks; slashes: Slashes; blood: Blood; ink: Ink; bolts: Lightning; thorns: Thorns; souls: Soul[] = []; wet = false; onRipple: (x: number, z: number, k: number) => void = () => {}; onLight: (k: number) => void = () => {};
+  group = new THREE.Group(); parts: Particles; decals: Decals; scars: Scars; streaks: Streaks; slashes: Slashes; blood: Blood; ink: Ink; bolts: Lightning; thorns: Thorns; pearl: Pearl; threads: Threads; souls: Soul[] = []; wet = false; onRipple: (x: number, z: number, k: number) => void = () => {}; onLight: (k: number) => void = () => {};
   private lights: { l: THREE.PointLight; k: number; t: number; life: number }[] = [];
   constructor(res: Disposer, shared: Shared) {
-    this.parts = new Particles(res, shared.tNoise.value); this.decals = new Decals(res, shared); this.scars = new Scars(res, shared); this.streaks = new Streaks(res); this.bolts = new Lightning(res); this.slashes = new Slashes(res, shared.tNoise.value); this.blood = new Blood(res, shared.tNoise.value); this.ink = new Ink(res, shared); this.thorns = new Thorns(res); this.group.add(this.thorns.mesh, this.ink.mesh, this.slashes.mesh, this.blood.group, this.parts.mesh, this.scars.mesh, this.decals.mesh, this.streaks.mesh, this.bolts.mesh);
+    this.parts = new Particles(res, shared.tNoise.value); this.decals = new Decals(res, shared); this.scars = new Scars(res, shared); this.streaks = new Streaks(res); this.bolts = new Lightning(res); this.slashes = new Slashes(res, shared.tNoise.value); this.blood = new Blood(res, shared.tNoise.value); this.ink = new Ink(res, shared); this.thorns = new Thorns(res); this.pearl = new Pearl(res, shared.tNoise.value); this.threads = new Threads(res, shared.tNoise.value); this.group.add(this.pearl.mesh, this.threads.mesh, this.thorns.mesh, this.ink.mesh, this.slashes.mesh, this.blood.group, this.parts.mesh, this.scars.mesh, this.decals.mesh, this.streaks.mesh, this.bolts.mesh);
     for (let i = 0; i < 3; i++) { const l = new THREE.PointLight('#fff', 0, 16, 1.7); this.group.add(l); this.lights.push({ l, k: 0, t: 1, life: 1 }); }
   }
   light(p: THREE.Vector3, c: THREE.Color, k: number, life: number) { const q = this.lights.reduce((a, b) => (a.t / a.life > b.t / b.life ? a : b)); q.l.position.copy(p); q.l.position.y += 1.3; q.l.color.copy(c); q.k = k * 0.2; q.t = 0; q.life = life; }
@@ -32,6 +34,13 @@ export class Fx {
 
   /** [ref UeINBNgiOGY] The tall gold star on a blade that says: parry now. */
   tell(tip: THREE.Vector3, size = 1) { this.streaks.glint(tip, 1.9 * size, PAL.glint, TELL.glint); }
+  /** [ref c3yhmKDMYcw 36.9 to 37.2 s] A star stands on whoever is about to thrust from afar. */
+  gleam(p: THREE.Vector3) { A.copy(p).setY(1.75); this.streaks.star(A, 0.8, PAL.white, 0.36); this.streaks.cut(A, Math.PI / 2, 0.85, PAL.white, 0.3); }
+  /** [ref c3yhmKDMYcw 37.47 s] The long thrust itself, with a star where its point ends and splinters thrown along it. */
+  lance(p: THREE.Vector3, f: THREE.Vector3, len: number, eye: THREE.Vector3) {
+    this.threads.lance(p, f, len, eye); A.copy(p).addScaledVector(f, len).setY(1.15); this.streaks.star(A, 1.3, PAL.white, 0.14); A.copy(p).addScaledVector(f, 2.5); this.light(A, PAL.paleGold, 34, 0.22);
+    for (const k of [0.15, 0.45, 0.75]) this.parts.emit({ n: 9, at: A.copy(p).addScaledVector(f, len * k).setY(1.1), spread: 0.55, dir: f, cone: 0.35, speed: [2, 13], size: [0.02, 0.05], life: [0.15, 0.5], color: PAL.white, color2: PAL.paleGold, shape: 'spark', stretch: 3.4, drag: 4 }); this.dust(A.copy(p).addScaledVector(f, -0.5), 6, 1.5);
+  }
   /** [ref 105.05 s] The boss's own tell: white rays burst off the blade and break into splinters. */
   fan(at: THREE.Vector3) {
     this.streaks.fan(at, 3.7, PAL.redSoft, 0.2); this.streaks.star(at, 1.1, PAL.white, 0.12); this.parts.emit({ n: 34, at, spread: 0.3, dir: A.set(0, 0.45, 0), cone: 1, speed: [7, 17], size: [0.03, 0.07], life: [0.12, 0.34], color: PAL.white, color2: PAL.spray, shape: 'spark', stretch: 4.5, drag: 5 }); this.light(at, PAL.white, 60, 0.2);
@@ -123,6 +132,17 @@ export class Fx {
     for (let i = 0; i < 22; i++) { const a = (i / 22) * 6.283 + rng.range(-0.12, 0.12), r = rng.range(1.5, 2.2); B.set(Math.cos(a), rng.range(0.10, 0.45), Math.sin(a)); this.parts.emit({ n: 1, at: A.set(p.x + Math.cos(a) * r, rng.range(0.2, 0.6), p.z + Math.sin(a) * r), dir: B, cone: 0.1, speed: [3, 6.5], size: [0.08, 0.17], life: [0.8, 1.7], color: PAL.glass, color2: PAL.spray, shape: 'petal', add: 0.55, stretch: 1.3, drag: 2.4, up: 0.2 }); }
     this.decals.add('shock', p.x, p.z, 4.4, PAL.spray, 0.5);
   }
+  /** [ref c3yhmKDMYcw 75.2 to 76.3 s] The blow that should have killed: red threads snap tight between the body and the sky, among sparks and torn orange petals. One of them stays. */
+  brink(p: THREE.Vector3, yaw: number) {
+    const at = p.clone().setY(1); this.threads.snare(p, yaw); this.threads.tie(p, yaw); this.streaks.star(at, 0.62, PAL.white, 0.11); this.streaks.glow(at, 0.95, PAL.crimson, 0.5); this.light(at, PAL.crimson, 95, 0.9);
+    this.parts.emit({ n: 40, at, spread: 0.3, speed: [3, 15], size: [0.03, 0.075], life: [0.18, 0.5], color: PAL.white, color2: PAL.gold, shape: 'spark', stretch: 3, drag: 3.4, grav: 5 }); this.parts.emit({ n: 26, at, spread: 0.9, speed: [2.5, 10], up: 0.8, size: [0.05, 0.13], life: [0.25, 0.7], color: PAL.emberDeep, color2: PAL.ember, shape: 'petal', stretch: 1.4, drag: 3.2 });
+  }
+  /** The last thread breaks over his head. */
+  snap(p: THREE.Vector3) { const at = p.clone(); at.y += 2.15; this.threads.part('snap', p); this.streaks.star(at, 0.7, PAL.red, 0.22); this.parts.emit({ n: 18, at, spread: 0.06, speed: [1.5, 7], size: [0.025, 0.06], life: [0.2, 0.6], color: PAL.red, color2: PAL.crimson, shape: 'spark', stretch: 2.6, drag: 3, grav: 7 }); }
+  /** [ref c3yhmKDMYcw 41.05 to 41.35 s] An ordinary blow: the pearl closes round him, and as it wears away white veins of light crawl over his side. */
+  struck(p: THREE.Vector3, yaw: number) {
+    this.pearl.close(p); const cx = Math.cos(yaw), cz = -Math.sin(yaw); for (let i = 0; i < 3; i++) { const x = rng.range(-0.12, 0.12) - 0.1, y = rng.range(1.35, 1.6), dx = rng.range(0.25, 0.5), l = rng.range(0.75, 1.05); this.threads.add(0.62, (r, t) => { r.a.set(p.x + x * cx, p.y + y, p.z + x * cz + 0.45); r.b.set(p.x + (x + dx) * cx, p.y + y - l, p.z + (x + dx) * cz + 0.45); r.w = 0.012; r.c.setRGB(1.5, 0.66, 0.76); r.solid = 0.25; r.stray = 0.24; r.shiver = 2; r.soft = 0.1; r.near = 0.4; r.k = smooth(0.2, 0.28, t) * (1 - smooth(0.42, 0.62, t)); }); }
+  }
   soulsFrom(p: THREE.Vector3, n: number, val: number) { for (let i = 0; i < n; i++) this.souls.push({ p: p.clone().setY(1.1), v: new THREE.Vector3(rng.range(-1, 1), rng.range(0.5, 1.4), rng.range(-1, 1)).multiplyScalar(4), t: -rng.range(0.1, 0.45), val: val / n }); }
   updateSouls(target: THREE.Vector3, dt: number, gain: (v: number) => void) {
     for (let i = this.souls.length - 1; i >= 0; i--) {
@@ -130,6 +150,6 @@ export class Fx {
       s.p.addScaledVector(s.v, dt); this.parts.emit({ n: 1, at: s.p, speed: [0, 0.2], size: [0.09, 0.15], life: [0.18, 0.34], color: PAL.wisp, color2: PAL.violet, shape: 'dot' });
     }
   }
-  update(dt: number) { this.parts.update(dt); this.scars.update(dt); this.decals.update(dt); this.streaks.update(dt); this.slashes.update(dt); this.blood.update(dt); this.ink.update(dt); this.bolts.update(dt); this.thorns.update(dt); for (const q of this.lights) { q.t += dt; q.l.intensity = q.t < q.life ? q.k * Math.pow(1 - q.t / q.life, 1.6) : 0; } }
-  clear() { this.parts.clear(); this.scars.clear(); this.decals.clear(); this.streaks.clear(); this.slashes.clear(); this.blood.clear(); this.ink.clear(); this.bolts.clear(); this.thorns.clear(); this.souls = []; for (const l of this.lights) l.t = l.life; }
+  update(dt: number) { this.parts.update(dt); this.scars.update(dt); this.decals.update(dt); this.streaks.update(dt); this.slashes.update(dt); this.blood.update(dt); this.ink.update(dt); this.bolts.update(dt); this.thorns.update(dt); this.pearl.update(dt); this.threads.update(dt); for (const q of this.lights) { q.t += dt; q.l.intensity = q.t < q.life ? q.k * Math.pow(1 - q.t / q.life, 1.6) : 0; } }
+  clear() { this.parts.clear(); this.scars.clear(); this.decals.clear(); this.streaks.clear(); this.slashes.clear(); this.blood.clear(); this.ink.clear(); this.bolts.clear(); this.thorns.clear(); this.pearl.clear(); this.threads.clear(); this.souls = []; for (const l of this.lights) l.t = l.life; }
 }

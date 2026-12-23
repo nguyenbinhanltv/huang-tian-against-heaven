@@ -24,6 +24,8 @@ export class HudBridge {
     this.css('hp', '--fill', (frac * 100).toFixed(1) + '%'); this.css('hp', '--lag', (lag * 100).toFixed(1) + '%');
     this.css('hp', '--segs', String(segments)); this.cls('hp', 'low', frac < 0.3);
   }
+  /** The red thread tied to the bar: as much of it as is spun; or all that bears him now, beating as his heart does and wearing thin with his time. */
+  thread(spun: number, on: boolean, beat: number, left: number) { this.css('thread', '--spun', (on ? 1 : spun).toFixed(3)); this.cls('thread', 'whole', spun >= 1 && !on); this.cls('thread', 'taut', on); this.cls('hp', 'brink', on); if (!on) return; const k = beat.toFixed(2); this.css('hp', '--beat', k); this.css('thread', '--beat', k); this.css('thread', '--left', left.toFixed(3)); }
   /** Which hilt the seal at the bottom right shows. */
   arm(id: string) { this.attr('arms', 'data-arm', id); this.attr('trade', 'data-arm', id); }
   gauge(f: number, full: boolean) { this.css('gauge', '--fill', (f * 100).toFixed(1) + '%'); this.css('gauge', '--k', f.toFixed(3)); this.cls('gauge', 'full', full); }

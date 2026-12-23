@@ -23,7 +23,7 @@ export const vi: Words = {
   keys: {
     move: ['W A S D', 'Di chuyển'],
     cut: ['Chuột trái hoặc J', 'Chém liên hoàn'],
-    parry: ['Chuột phải hoặc K', 'Đỡ đòn'],
+    parry: ['Chuột phải hoặc K', 'Đỡ đòn. Ba lần se được một sợi chỉ mạng'],
     dash: ['Phím cách', 'Lướt'],
     swap: ['Q hoặc con lăn', 'Đổi vũ khí'],
     weave: ['1 2 3 4', 'Kết một ấn'],
@@ -35,7 +35,7 @@ export const vi: Words = {
   touches: {
     stick: ['Ngón cái trái', 'Di chuyển: chạm đâu, cần gạt hiện ở đó'],
     cut: ['Chém', 'Chạm để chém liên hoàn, hoặc giữ'],
-    parry: ['Đỡ', 'Gạt đòn đúng lúc nó chạm tới'],
+    parry: ['Đỡ', 'Gạt đòn đúng lúc nó tới. Ba lần se được một sợi chỉ mạng'],
     dash: ['Lướt', 'Lách xuyên qua đòn, theo hướng cần gạt'],
     weave: ['Bốn hệ', 'Kết một ấn'],
     release: ['Tung', 'Thả cả chuỗi ấn'],
@@ -77,6 +77,7 @@ export const vi: Words = {
     gained: 'Đã nhận',
     attained: (realm) => `Bước vào ${realm}`,
     broken: 'Phá thế',
+    held: 'Mệnh chưa tuyệt',
     wave: 'Đạp Lãng',
     all: 'Vạn Pháp Quy Nhất',
     borrowed: 'Mượn Lôi',
@@ -114,6 +115,7 @@ export const vi: Words = {
     why: 'Vì sao ngươi còn trở về?',
     tide: ['Triều dâng', 'Ánh sáng bừng lên thì lướt ngay'],
     life: ['Tam Sinh Đạo Quyết', 'Ba mạng, nay đã mất một.'],
+    brink: ['Mạng treo sợi chỉ', 'Đánh trúng để giành lại mạng.'],
     part: ['Có khí phôi mới', 'Nhấn T để vào lò rèn lắp thử.'],
     partTouch: ['Có khí phôi mới', 'Tạm dừng rồi vào lò rèn để lắp.'],
     sense: ['Quanh đây có linh thảo', 'Nhấn V để hồn rời xác mà tìm.'],
@@ -121,6 +123,7 @@ export const vi: Words = {
   },
   notes: {
     seal: ['Phong ấn đã phá', 'Hồi sinh lực, linh châu đầy lại'],
+    thread: 'Đã se sợi chỉ mạng: chịu được một đòn chí mạng',
     life: (a, b) => `Nấc sinh lực ${a} → ${b}`,
     slots: (a, b) => `Linh châu ${a} → ${b}`,
     shards: (n) => `${n} mảnh ngộ tính`,

@@ -20,6 +20,8 @@ const ANTLER = [
   limb([[252, 33], [278, 29], [300, 28], [322, 30], [338, 27]], 2.8, 1.1), limb([[300, 28], [316, 19], [330, 16]], 1.3, 0.3), limb([[278, 29], [282, 20]], 1.1, 0.3),
   limb([[328, 31], [350, 28], [372, 31], [394, 34], [414, 33]], 2.7, 1.1), limb([[350, 28], [364, 17], [384, 11], [396, 3]], 1.5, 0.3), limb([[372, 31], [386, 39], [396, 41]], 1.1, 0.3),
 ].join(' ');
+/** One line: down, twice round into a knot, and down again. */
+const THREAD = 'M6 0 C5 4 7 7 6 11 C5 14 1 16 1.4 12.4 C1.8 9 10.2 9 10.6 12.4 C11 16 7 14 6 11.6 C5 14 4.6 18 6 20.6 C7 22.6 6 24 6 26';
 const TIPS = 'M17 33 L9 31 L2 33 M9 31 L5 25 L6 19 M5 25 L0 24 M11 32 L8 39 L10 45 M8 39 L3 42 M417 33 L425 31 L432 33 M425 31 L429 25 L428 19 M429 25 L434 24 M423 32 L426 39 L424 45 M426 39 L431 42';
 const FRAY = 'polygon(6% 3%, 12% 0, 17% 4%, 24% 1%, 31% 5%, 39% 0, 46% 3%, 55% 1%, 62% 5%, 70% 0, 78% 4%, 86% 1%, 94% 4%, 98% 9%, 93% 17%, 97% 26%, 94% 38%, 99% 50%, 94% 61%, 98% 73%, 93% 84%, 99% 90%, 92% 94%, 88% 100%, 82% 94%, 75% 99%, 68% 93%, 60% 100%, 53% 94%, 45% 99%, 38% 93%, 30% 100%, 23% 95%, 15% 99%, 9% 93%, 2% 96%, 6% 86%, 1% 74%, 6% 62%, 2% 50%, 7% 37%, 2% 25%, 7% 14%, 1% 7%)';
 
@@ -52,7 +54,7 @@ export const Hud = memo(function Hud({ hud }: { hud: HudBridge }) {
         <div className="prompt" ref={b('prompt')} data-act="break"><Rise /></div>
         <div className="rune" ref={b('rune')}><svg viewBox="0 0 64 32" aria-hidden><path className="chev" d="M12 8 L5 16 L12 24 M18 8 L11 16 L18 24 M52 8 L59 16 L52 24 M46 8 L53 16 L46 24" /><path className="petal" d="M32 15 C27 13 25 7 29 5 C33 4 34 10 32 15 M33 16 C35 11 41 9 43 13 C44 17 38 18 33 16 M32 17 C37 19 39 25 35 27 C31 28 30 22 32 17 M31 16 C29 21 23 23 21 19 C20 15 26 14 31 16" /></svg></div>
         <div className="pips">{Array.from({ length: 5 }, (_, i) => <span key={i} className="pip" ref={b('pip' + i)}><em className="glyph" ref={b('pipg' + i)} /></span>)}</div>
-        <div className="hprow"><Flourish /><div className="hp" ref={b('hp')}><i className="lag" /><i className="fill" /><i className="segs" /></div><Flourish flip /></div>
+        <div className="hprow"><svg className="thread" ref={b('thread')} viewBox="0 0 12 34" aria-hidden><path className="bare" d={THREAD} /><path pathLength={1} d={THREAD} /><path className="tuft" d="M6 26 L3.4 34 M6 26 L6 35 M6 26 L8.6 34" /></svg><Flourish /><div className="hp" ref={b('hp')}><i className="lag" /><i className="fill" /><i className="segs" /><i className="mark" /></div><Flourish flip /></div>
         <svg className="gauge" ref={b('gauge')} viewBox="0 0 434 58" aria-hidden><defs><linearGradient id="antler" x1="0" x2="1"><stop offset="0" stopColor="#fff4ef" /><stop offset=".55" stopColor="#f0cfcb" /><stop offset="1" stopColor="#fff" /></linearGradient></defs><path className="off" d={ANTLER} /><path className="on" d={ANTLER} /><path className="tips" d={TIPS} /><g className="star"><path className="smear" d="M0 -9 L14 -2 L22 0 L14 2 L0 9 Z" /><path d="M0 -25 L1.7 -2.4 L9 0 L1.7 2.4 L0 25 L-1.7 2.4 L-9 0 L-1.7 -2.4 Z" /></g></svg>
       </div>
       <Realm />

@@ -11,11 +11,13 @@ Mỗi vòng thêm 1 đến 2 đề xuất, chọn việc cao điểm nhất đ�
 
 | Mã | Tính năng | Vì sao | Tác động | Giá | Điểm | Trạng thái |
 | --- | --- | --- | --- | --- | --- | --- |
-| STRUCK | Trúng đòn nặng: người đỏ lên, vệt đỏ kéo thẳng lên khỏi khung hình | PV 75,2 đến 76,1 s: chừng năm sợi đỏ sẫm căng từ người lên khỏi khung hình, xòe ra, tan trong 0,9 s; người rực đỏ suốt lúc đó. Game mới có viền đỏ quanh khung | 3 | 1 | 5 | Làm ở vòng tới |
+| STRUCK | Trúng đòn: viền đỏ theo số đo của phim, viên ngọc khép quanh người, lưỡi vũ khí đỏ rực; đòn chí mạng thì năm sợi đỏ căng lên trời | PV 41,0 và 75,2 s. Sửa lại cách hiểu cũ: các sợi đỏ chỉ có ở đòn làm cạn thanh máu, không phải ở mọi đòn nặng | 3 | 1 | 5 | Đã viết và commit trên máy, chưa chạy đủ kiểm tra, chưa đẩy lên |
+| THREAD | Mạng treo sợi chỉ (luật của riêng game, dựng trên hình ảnh đòn chí mạng của PV): ba lần đỡ se được một sợi; đòn chí mạng tiêu sợi đó, để lại thanh máu rỗng và 8 giây để đánh lấy lại 25% máu | PV 75,2 đến 80,9 s: nhân vật đánh tiếp 5,7 s với thanh máu rỗng | 3 | 1 | 5 | Đã viết và commit trên máy, chưa chạy đủ kiểm tra, chưa đẩy lên |
 | FORM | Trận pháp có mắt trận: đánh trúng mắt sáu lần thì vỡ | Trailer 53 s, 落霞阵; mắt trận chỉ thấy bằng thần thức | 4 | 3 | 5 | Đề xuất |
 | TELL | Thiên binh báo đòn theo đội hình, boss thêm một pha | Trận đánh dễ đọc hơn, boss dài hơi hơn | 4 | 3 | 5 | Đề xuất |
 | SWORDS | Kiếm trận nhiều nhịp, chọn sẵn vài thế | Trailer 72 đến 76 s có mưa kiếm trên đầm | 4 | 3 | 5 | Đề xuất |
-| LANCE | Cú đâm xuyên: một vệt trắng dài, vòng vàng xoắn quanh | PV 37,5 s: vệt trắng gần 0,4 bề ngang khung hình, hai vòng vàng mảnh quấn quanh, gió bụi dạt hai bên, 0,2 s là tan. Đòn kết của trường thương đang dùng chung vệt sáng với kiếm | 3 | 1 | 5 | Làm ở vòng tới |
+| LANCE | Cú đâm xa của lính thương: sao báo trước 0,57 s, trục sáng 7,2 m, một vòng trắng và một vòng vàng bay ngược về phía hắn, rồi hắn đứng trơ hơn một giây | PV 36,9 đến 38,8 s. Sửa lại cách hiểu cũ: đây là đòn của địch, không phải của nhân vật chính | 3 | 1 | 5 | Đã viết và commit trên máy, chưa chạy đủ kiểm tra, chưa đẩy lên |
+| CLASH | Đối đao (破刃 拼刀): nhát chém của mình gặp đòn của địch đúng lúc thì hai lưỡi bật nhau, cả hai cùng khựng | Nhà phát triển mô tả hệ này trong bài giới thiệu; chưa đo trong phim | 3 | 1 | 5 | Đề xuất |
 | LOAD | Vào game nhanh: tải đồng cỏ trước, các khu sau tải ngầm | Lần mở đầu tải khoảng 16 MB, trong đó 7 MB là năm khu chưa cần tới ngay. Người chơi điện thoại chờ lâu nhất | 4 | 3 | 5 | Đề xuất |
 | WALL | Khu mới: mặt thành đổ trong bão cát vàng, rồi trời quang | Nửa đầu PV, và trailer 29 s nhìn từ xa | 4 | 4 | 4 | Đề xuất |
 | PILLAR | Trụ sáng trời giáng: bụi vàng 0,75 s báo trước, rồi cột sáng và đĩa sáng | PV 65 s và 75 s; chiêu cho thiên binh cầm phép | 3 | 2 | 4 | Đề xuất |
@@ -50,7 +52,7 @@ PV chiến đấu đầu tiên (`c3yhmKDMYcw`) là bản đang phát triển: kh
 | 52 đến 86 | Bãi đá nứt cuối bức thành, rễ xanh phát sáng, nắng xiên | |
 | 62, 72, 86 | Đỡ đúng nhịp phá thế địch, sét mảnh giáng xuống địch | SHEATH |
 | 65, 75 | Trụ sáng trời giáng xuống nhân vật chính | PILLAR |
-| 75,3 | Trúng đòn: vệt đỏ kéo lên trời | STRUCK |
+| 75,3 | Đòn chí mạng: vệt đỏ kéo lên trời | STRUCK, THREAD |
 
 Trailer thứ hai (`_aq-Wb1Dlec`) chưa đối chiếu được: chưa có tệp video. Lưu video về máy rồi chạy `pnpm refs:ingest <tệp mp4> --id _aq-Wb1Dlec`.
 

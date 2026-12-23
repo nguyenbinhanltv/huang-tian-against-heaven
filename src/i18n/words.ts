@@ -39,7 +39,7 @@ export interface Words {
     boss: string; collect: string; talk: string; rise: string; /** With the key that does it. */ riseKey: string;
     omen: string; /** Before and after the number of bolts to come. */ bolts: Two;
     gained: string; attained: (realm: string) => string;
-    broken: string; wave: string; all: string; borrowed: string;
+    broken: string; /** The thread bore him. */ held: string; wave: string; all: string; borrowed: string;
   };
   /** The buttons under the thumbs. A label may be empty where the sign says it. */
   pad: { attack: string; dash: string; parry: string; release: string; labels: boolean; weave: (element: string) => string; swap: string; /** Short: it stands under the sign. */ sense: string; pause: string; turn: string };
@@ -48,8 +48,8 @@ export interface Words {
   realms: Record<RealmId, string>;
   waves: Record<WaveId, string>;
   places: Record<PlaceId, Two>;
-  lines: Record<'storm' | 'seal' | 'beast' | 'demon' | 'why', string> & Record<'tide' | 'life' | 'part' | 'partTouch' | 'sense' | 'senseTouch', Two>;
-  notes: { seal: Two; life: (from: number, to: number) => string; slots: (from: number, to: number) => string; shards: (n: number) => string; stones: (n: number) => string; kept: string };
+  lines: Record<'storm' | 'seal' | 'beast' | 'demon' | 'why', string> & Record<'tide' | 'life' | 'brink' | 'part' | 'partTouch' | 'sense' | 'senseTouch', Two>;
+  notes: { seal: Two; /** Enough blows turned aside to spin a whole one. */ thread: string; life: (from: number, to: number) => string; slots: (from: number, to: number) => string; shards: (n: number) => string; stones: (n: number) => string; kept: string };
   /** What the spirit reads once it is out of the body. */
   sense: {
     /** Two short lines: what is told of it, then what it gives. At most 8 characters each in Chinese, where they are written downwards. */

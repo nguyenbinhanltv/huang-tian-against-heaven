@@ -28,7 +28,7 @@ export const zh: Words = {
   keys: {
     move: ['W A S D', '移动'],
     cut: ['鼠标左键或 J', '连斩'],
-    parry: ['鼠标右键或 K', '格挡'],
+    parry: ['鼠标右键或 K', '格挡，三次可结一缕命线'],
     dash: ['空格', '闪身'],
     swap: ['Q 或滚轮', '更换兵器'],
     weave: ['1 2 3 4', '结一道法印'],
@@ -40,7 +40,7 @@ export const zh: Words = {
   touches: {
     stick: ['左手拇指', '移动：触到何处，摇杆便在何处'],
     cut: ['斩', '点按连斩，亦可长按'],
-    parry: ['格', '敌招临身的一瞬，将它格开'],
+    parry: ['格', '敌招临身的一瞬，将它格开。三次可结一缕命线'],
     dash: ['闪', '朝摇杆所指，穿身而过'],
     weave: ['符 剑 雷 炎', '结一道法印'],
     release: ['释', '释放连印'],
@@ -82,6 +82,7 @@ export const zh: Words = {
     gained: '已收纳',
     attained: (realm) => realm,
     broken: '破势',
+    held: '命不该绝',
     wave: '踏浪',
     all: '万法归一',
     borrowed: '借雷',
@@ -104,6 +105,7 @@ export const zh: Words = {
     why: '你为何还要回来',
     tide: ['潮生', '光破之际，闪身而过'],
     life: ['三生道诀', '三命已去其一'],
+    brink: ['命悬一线', '出手伤敌，夺回性命'],
     part: ['新得器胚', '按 T 前往炼器'],
     partTouch: ['新得器胚', '暂停后可前往炼器'],
     sense: ['此地有灵草', '按 V，神识出窍寻之'],
@@ -111,6 +113,7 @@ export const zh: Words = {
   },
   notes: {
     seal: ['封印已破', '气血恢复，灵珠全满'],
+    thread: '命线已成，可承一记致命之伤',
     life: (a, b) => `气血段数 ${a} → ${b}`,
     slots: (a, b) => `灵珠 ${a} → ${b}`,
     shards: (n) => `悟性碎片 ${n}`,

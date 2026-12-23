@@ -9,6 +9,8 @@ import { createReadStream, existsSync, mkdirSync, readFileSync, readdirSync, sta
 import { dirname, extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { launch, open, ready } from './browser.mjs';
+import { brink } from './brink.mjs';
+import { lance } from './lance.mjs';
 import { scars } from './scars.mjs';
 import { sense } from './sense.mjs';
 import { desk, tongues, words } from './tongues.mjs';
@@ -67,6 +69,8 @@ const parts = {
   // Vietnamese, Chinese and English: the dictionaries, how one is chosen, and every screen on a desk in each.
   async sense() { await sense({ browser, at, check, clean }); },
   // What cuts leave on the ground, and the captain's groove, which goes off a moment later.
+  async brink() { await brink({ browser, at, check, clean, shots }); },
+  async lance() { await lance({ browser, at, check, clean, shots }); },
   async scars() { await scars({ browser, at, check, clean, shots }); },
   async words() { await words({ check, root }); },
   async tongues() { await tongues({ browser, at, check, shots, root }); },

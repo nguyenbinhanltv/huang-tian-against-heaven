@@ -25,7 +25,7 @@ export const en: Words = {
   keys: {
     move: ['W A S D', 'Move'],
     cut: ['Left click or J', 'Blade chain'],
-    parry: ['Right click or K', 'Parry'],
+    parry: ['Right click or K', 'Parry. Three of them spin a life thread'],
     dash: ['Space', 'Dash'],
     swap: ['Q or wheel', 'Trade weapons'],
     weave: ['1 2 3 4', 'Weave a spell node'],
@@ -37,7 +37,7 @@ export const en: Words = {
   touches: {
     stick: ['Left thumb', 'Move: the stick appears where you touch'],
     cut: ['Attack', 'Tap for the blade chain, or hold'],
-    parry: ['Parry', 'Turn a blow back the moment it lands'],
+    parry: ['Parry', 'Turn a blow back as it lands. Three spin a life thread'],
     dash: ['Dash', 'Slip through, the way the stick points'],
     weave: ['Four elements', 'Weave a spell node'],
     release: ['Release', 'Let the chain go'],
@@ -79,6 +79,7 @@ export const en: Words = {
     gained: 'Gained',
     attained: (realm) => `${realm} attained`,
     broken: 'Posture broken',
+    held: 'The thread held',
     wave: 'Wave Step',
     all: 'All Laws Return to One',
     borrowed: 'Borrowed Thunder',
@@ -116,6 +117,7 @@ export const en: Words = {
     why: 'Why did you come back?',
     tide: ['The tide rises', 'Dash as the light breaks'],
     life: ['Art of Three Lives', 'One of three lives is spent.'],
+    brink: ['Life hangs by a thread', 'Strike to win it back.'],
     part: ['A new weapon part', 'Press T to fit it at the forge.'],
     partTouch: ['A new weapon part', 'Pause to fit it at the forge.'],
     sense: ['Spirit herbs grow here', 'Press V to leave your body and look for them.'],
@@ -123,6 +125,7 @@ export const en: Words = {
   },
   notes: {
     seal: ['Seal broken', 'Life and chain slots restored'],
+    thread: 'A life thread is spun: it bears one fatal blow',
     life: (a, b) => `Life segments ${a} → ${b}`,
     slots: (a, b) => `Chain slots ${a} → ${b}`,
     shards: (n) => many(n, 'insight shard'),

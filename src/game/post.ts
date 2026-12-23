@@ -3,13 +3,14 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
-import { damp } from './util';
+import { WOUND } from './tuning';
+import { clamp } from './util';
 import type { Mood } from './world/moods';
 
 /** Bloom plus a single grade pass: radial smear with RGB split, flash, tone map, tint, vignette, grain. */
 export class Post {
   composer: EffectComposer; private pass: RenderPass; private bloom: UnrealBloomPass; private grade: ShaderPass; private rt: THREE.WebGLRenderTarget;
-  smear = 0; private smearRate = 3; center = new THREE.Vector2(0.5, 0.5); flash = 0; flashCol = new THREE.Color('#e9e4ff'); hurt = 0; fade = 0; letter = 0; /** 0 to 1: how far the frame darkens round a hot effect. Set every frame, it clears itself. */ dim = 0; /** Lens flare: screen x, y (0-1, y up) and strength. */ flare = new THREE.Vector3(); /** 0 to 1: the world as the spirit sees it, dark and blue. */ sense = 0; /** The spirit's own light: screen x, y (0-1, y up) and strength. */ wisp = new THREE.Vector3(0.5, 0.5, 0); /** How far the picture slid this frame, in shares of the frame: it smears along that. */ slide = new THREE.Vector2();
+  smear = 0; private smearRate = 3; center = new THREE.Vector2(0.5, 0.5); flash = 0; flashCol = new THREE.Color('#e9e4ff'); /** How red the edge of the frame stands, 0 to 1. */ hurt = 0; private woundT = 9; private woundK = 0; /** The same red while life hangs by a thread, set every frame. */ pulse = 0; fade = 0; letter = 0; /** 0 to 1: how far the frame darkens round a hot effect. Set every frame, it clears itself. */ dim = 0; /** Lens flare: screen x, y (0-1, y up) and strength. */ flare = new THREE.Vector3(); /** 0 to 1: the world as the spirit sees it, dark and blue. */ sense = 0; /** The spirit's own light: screen x, y (0-1, y up) and strength. */ wisp = new THREE.Vector3(0.5, 0.5, 0); /** How far the picture slid this frame, in shares of the frame: it smears along that. */ slide = new THREE.Vector2();
   constructor(private r: THREE.WebGLRenderer, scene: THREE.Scene, cam: THREE.Camera, samples: number) {
     const s = r.getDrawingBufferSize(new THREE.Vector2()); this.rt = new THREE.WebGLRenderTarget(s.x, s.y, { type: THREE.HalfFloatType, samples }); this.composer = new EffectComposer(r, this.rt);
     this.composer.addPass((this.pass = new RenderPass(scene, cam))); this.bloom = new UnrealBloomPass(new THREE.Vector2(s.x / 2, s.y / 2), 0.6, 0.5, 1.0);
@@ -38,17 +39,24 @@ export class Post {
           n=max(n,0.)*(1.+.8*lit)+vec3(.006,.012,.036)*lit;
           vec3 a=(vec3(R)-vec3(.158,.142,.114))/vec3(.012,.010,.024); n+=vec3(.015,.011,.036)*exp(-a*a)*smoothstep(.45,.97,abs(w.x)/max(R,1e-3))*uWisp.z; // a lens far too close to it
           c=mix(c,n,uSense); }
-        vec2 q=(uv-.5)*vec2(1.,.92); float v=smoothstep(.28,.88,length(q)*1.25); c*=1.-v*min(.92,uVig+.22*uSense); c=mix(c,vec3(.40,.02,.03)*(.35+l),uHurt*.7*smoothstep(.34,.78,length(uv-.5)));
-        c=pow(max(c,0.),vec3(1./2.2)); c+=(fract(sin(dot(uv*vec2(913.,517.)+uTime,vec2(12.9898,78.233)))*43758.5453)-.5)*.022; c*=1.-uFade; c*=step(uLet,uv.y)*step(uLet,1.-uv.y); gl_FragColor=vec4(c,1.); }`,
+        vec2 q=(uv-.5)*vec2(1.,.92); float v=smoothstep(.28,.88,length(q)*1.25); c*=1.-v*min(.92,uVig+.22*uSense);
+        c=pow(max(c,0.),vec3(1./2.2));
+        if(uHurt>.002){ // [ref UeINBNgiOGY 34.05 and 57.55 s] a narrow red frame, a tenth of the picture's height wide, stronger above and below and most of all where two sides meet
+          vec2 e=pow(clamp(1.-min(uv,1.-uv)*vec2(uAsp/.09,1./.115),0.,1.),vec2(1.4,1.25)); c=mix(c,vec3(.78,.17,.10),1.-(1.-.26*e.x*uHurt)*(1.-.36*e.y*uHurt)); }
+        c+=(fract(sin(dot(uv*vec2(913.,517.)+uTime,vec2(12.9898,78.233)))*43758.5453)-.5)*.022; c*=1.-uFade; c*=step(uLet,uv.y)*step(uLet,1.-uv.y); gl_FragColor=vec4(c,1.); }`,
     })); this.composer.addPass(this.grade);
   }
   /** Draw another scene through the same chain. */
   look(scene: THREE.Scene, cam: THREE.Camera) { this.pass.scene = scene; this.pass.camera = cam; }
   /** How many times each edge is sampled; the buffers are made again at their next use. */
   smooth(samples: number) { for (const t of [this.composer.renderTarget1, this.composer.renderTarget2]) if (t.samples !== samples) { t.dispose(); t.samples = samples; } }
+  /** A blow has landed on the hero. */
+  wound(k = 1) { this.woundT = 0; this.woundK = k; }
+  /** Wash the red off at once, for a new run or a picture that must be clean. */
+  heal() { this.woundT = 9; this.hurt = this.pulse = 0; }
   kick(k: number, secs: number) { this.smear = Math.max(this.smear, k); this.smearRate = k / secs; }
   apply(m: Mood, t: number, rdt: number) {
-    this.smear = Math.max(0, this.smear - this.smearRate * rdt); this.flash = Math.max(0, this.flash - rdt * 5); this.hurt = damp(this.hurt, 0, 3.2, rdt); const u = this.grade.uniforms;
+    this.smear = Math.max(0, this.smear - this.smearRate * rdt); this.flash = Math.max(0, this.flash - rdt * 5); { const t = (this.woundT += rdt), s = clamp((t - 0.1) / 0.17); /* measured: full for 0.12 s, half at 0.2 s, a fifth at 0.4 s, then a long tail */ this.hurt = Math.max(this.pulse, t > 3 ? 0 : this.woundK * (0.65 * (1 - s * s * (3 - 2 * s)) + 0.35 * Math.exp(-2.2 * Math.max(0, t - WOUND.hold)))); } const u = this.grade.uniforms;
     u.uSmear!.value = this.smear; u.uCen!.value.copy(this.center); u.uFlash!.value.set(this.flashCol.r, this.flashCol.g, this.flashCol.b, this.flash); u.uExp!.value = m.exposure * (1 - 0.76 * this.dim); this.dim = 0; u.uTint!.value.copy(m.tint); u.uSat!.value = m.sat; u.uCon!.value = m.contrast; u.uVig!.value = m.vignette; u.uTime!.value = t % 10; u.uHurt!.value = this.hurt; u.uFade!.value = this.fade; u.uLet!.value = this.letter; u.uSense!.value = this.sense; this.bloom.strength = m.bloom;
   }
   resize(w: number, h: number, dpr: number) { this.composer.setPixelRatio(dpr); this.composer.setSize(w, h); this.bloom.setSize((w * dpr) / 2, (h * dpr) / 2); this.grade.uniforms.uAsp!.value = w / h; }

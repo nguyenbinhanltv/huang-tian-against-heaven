@@ -13,13 +13,13 @@ export interface PlayOpts { speed?: number; fade?: number; loop?: boolean; at?: 
 
 /** One rigged character: clip playback, weapon sockets, spring-driven cloth and hit/dissolve uniforms. */
 export class Humanoid {
-  root = new THREE.Group(); model: THREE.Object3D; mixer: THREE.AnimationMixer; bones = new Map<string, THREE.Object3D>(); uniforms: CharUniforms; meshes: THREE.SkinnedMesh[] = [];
+  root = new THREE.Group(); model: THREE.Object3D; mixer: THREE.AnimationMixer; bones = new Map<string, THREE.Object3D>(); uniforms: CharUniforms; /** The same for what he holds, but for its own flash. */ private steel: CharUniforms; meshes: THREE.SkinnedMesh[] = [];
   weapon: THREE.Object3D | null = null; trail: Trail; tip = new THREE.Vector3(); base = new THREE.Vector3(); clip = ''; vel = new THREE.Vector3(); wind = 1;
   private actions = new Map<string, THREE.AnimationAction>(); private cur: THREE.AnimationAction | null = null; private chains: Chain[] = []; private lastYaw = 0; private yawRate = 0; private flashDecay = 9; private own: { dispose(): void }[] = []; private t = Math.random() * 9;
   private tipN: THREE.Object3D | null = null; private baseN: THREE.Object3D | null = null;
 
   constructor(private kit: Kit, model: string, weapon: string | null, shared: Shared, res: Disposer, o: { scale: number; rim: string; rimK: number; trail: string; trailK?: number; tint?: string; /** Blows light it up from inside, brightest at its outline, instead of whitening it. */ outline?: boolean }) {
-    this.model = cloneSkinned(kit.gltf[model]!.scene); this.model.scale.setScalar(o.scale); this.root.add(this.model); this.uniforms = makeCharUniforms(o.rim, o.rimK, o.tint);
+    this.model = cloneSkinned(kit.gltf[model]!.scene); this.model.scale.setScalar(o.scale); this.root.add(this.model); this.uniforms = makeCharUniforms(o.rim, o.rimK, o.tint); this.steel = { ...this.uniforms, uFlash: { value: new THREE.Vector4(1, 1, 1, 0) } };
     let skel: THREE.Skeleton | null = null; const mats = new Map<THREE.Material, THREE.Material>();
     this.model.traverse((n) => {
       this.bones.set(n.name, n); const m = n as THREE.SkinnedMesh; if (!m.isSkinnedMesh) return;
@@ -50,8 +50,8 @@ export class Humanoid {
     for (const { src, y, k } of parts) { const at = new THREE.Group(), p = src.clone(true); at.position.y = y; at.scale.setScalar(k); p.traverse((n) => { const m = n as THREE.Mesh; if (m.isMesh) { m.material = this.metal(m.material as THREE.MeshStandardMaterial, shared); m.castShadow = true; } }); at.add(p); w.add(at); }
     if (this.weapon === w) this.wield(name);
   }
-  private metals = new Map<THREE.Material, THREE.Material>();
-  private metal(src: THREE.MeshStandardMaterial, shared: Shared) { let mt = this.metals.get(src); if (!mt) { const c = src.clone(); c.name = /^(rune|ember|coal)$/.test(src.name) ? 'glow' : src.name; patchCharacter(c, shared, this.uniforms); this.metals.set(src, (mt = c)); this.own.push(c); } return mt; }
+  private metals = new Map<THREE.Material, THREE.Material>(); private hot = new THREE.Vector4(0, 0, 0, 0);
+  private metal(src: THREE.MeshStandardMaterial, shared: Shared) { let mt = this.metals.get(src); if (!mt) { const c = src.clone(); c.name = /^(rune|ember|coal)$/.test(src.name) ? 'glow' : src.name; patchCharacter(c, shared, this.steel); this.metals.set(src, (mt = c)); this.own.push(c); } return mt; }
   play(name: string, o: PlayOpts = {}) {
     const clip = this.kit.clips.get(name); if (!clip) return; const loop = o.loop ?? false; if (loop && this.clip === name && this.cur) { this.cur.timeScale = o.speed ?? 1; return; }
     let a = this.actions.get(name); if (!a) { a = this.mixer.clipAction(clip); this.actions.set(name, a); }
@@ -67,11 +67,13 @@ export class Humanoid {
   /** Seconds from the start of a clip to its strike frame at the given playback speed. */
   hitTime(name: string, speed = 1) { const c = this.kit.clipInfo[name]; return c ? (c.hit ?? c.duration * 0.5) / speed : 0.2; }
   duration(name: string, speed = 1) { return (this.kit.clipInfo[name]?.duration ?? 0.5) / speed; }
+  /** The weapon alone glows `c` for `secs`, whatever the body does. */
+  heat(c: THREE.Color, secs: number) { this.hot.set(c.r, c.g, c.b, secs); }
   flash(c: THREE.Color, k = 1, decay = 9) { this.uniforms.uFlash.value.set(c.r, c.g, c.b, k); this.flashDecay = decay; }
   socket(name: string, out: THREE.Vector3) { return this.bones.get('socket_' + name)!.getWorldPosition(out); }
 
   update(dt: number) {
-    this.t += dt; this.mixer.update(dt); const f = this.uniforms.uFlash.value; f.w = Math.max(0, f.w - dt * this.flashDecay);
+    this.t += dt; this.mixer.update(dt); const f = this.uniforms.uFlash.value, e = this.steel.uFlash.value; f.w = Math.max(0, f.w - dt * this.flashDecay); if (this.hot.w > 0) { this.hot.w -= dt; e.set(this.hot.x, this.hot.y, this.hot.z, 0.94 * clamp(this.hot.w / 0.18)); } else e.copy(f);
     const yaw = this.root.rotation.y; if (dt > 0) this.yawRate = damp(this.yawRate, clamp(wrapAngle(yaw - this.lastYaw) / dt, -9, 9), 14, dt); this.lastYaw = yaw;
     this.root.updateMatrixWorld(true); this.cloth(Math.min(dt, 0.034));
     if (this.tipN && this.baseN) { this.tipN.getWorldPosition(this.tip); this.baseN.getWorldPosition(this.base); this.trail.push(this.base, this.tip, dt); }
@@ -97,7 +99,7 @@ export class Humanoid {
     }
     this.root.updateMatrixWorld(true);
   }
-  reset() { this.uniforms.uDissolve.value = this.uniforms.uForm.value = 0; this.uniforms.uFlash.value.w = 0; this.trail.clear(); this.mixer.stopAllAction(); this.cur = null; this.clip = ''; this.vel.set(0, 0, 0); this.lastYaw = this.root.rotation.y; for (const c of this.chains) for (const s of c.segs) { s.p = s.r = s.vp = s.vr = 0; } }
+  reset() { this.uniforms.uDissolve.value = this.uniforms.uForm.value = 0; this.uniforms.uFlash.value.w = this.hot.w = 0; this.trail.clear(); this.mixer.stopAllAction(); this.cur = null; this.clip = ''; this.vel.set(0, 0, 0); this.lastYaw = this.root.rotation.y; for (const c of this.chains) for (const s of c.segs) { s.p = s.r = s.vp = s.vr = 0; } }
   dispose() { this.mixer.stopAllAction(); this.mixer.uncacheRoot(this.model); for (const o of this.own) o.dispose(); this.root.removeFromParent(); this.trail.mesh.removeFromParent(); }
 }
 
