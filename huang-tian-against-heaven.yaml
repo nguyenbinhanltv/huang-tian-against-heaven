@@ -22,7 +22,7 @@ metadata:
   namespace: indie-game-libraries
 spec:
   progressDeadlineSeconds: 150
-  replicas: 2
+  replicas: 1
   revisionHistoryLimit: 5
   selector:
     matchLabels:
@@ -39,7 +39,7 @@ spec:
     spec:
       automountServiceAccountToken: false
       containers:
-      - image: ghcr.io/nguyenbinhanltv/huang-tian-against-heaven:4d646150456424ac038c42db7016c3c1d405bde7
+      - image: ghcr.io/nguyenbinhanltv/huang-tian-against-heaven:738aec1a3282f48941845384237d9282fb1d7241
         lifecycle:
           preStop:
             exec:
