@@ -6,7 +6,7 @@ export const CAMERA = {
   tribulation: { dist: 20.5, pitch: 28.5, lift: 0.7, lead: 4.8 }, // [ref] far crags, the rim and the cloud sea all in frame
   rite: { dist: 17, pitch: 22, lift: 1.2, lead: 2.4 }, // [ref] breakthrough between the petrified stumps
   boss: { dist: 20.6, pitch: 47, lift: 0.8, lead: 0.4 }, // [ref] player about 11% of frame height
-  tidal: { dist: 27, pitch: 24, lift: 1.4, lead: 2.6 }, // [ref] pulls back until the horizon shows
+  tidal: { dist: 27, pitch: 15.5, lift: 1.4, lead: 7.5 }, // [ref] drops until the horizon sits near the top quarter
   omen: { dist: 17, pitch: 6, lift: 3.4, lead: 14 }, // looks up at the heavenly host before a tribulation
   reveal: { dist: 11.5, pitch: -9.5, lift: 2.75, lead: 0 }, // [ref] water-level, tilted up; boss about 35% of frame height under the pagoda
   menu: { dist: 7.2, pitch: 7, lift: 1.7, lead: 3 },

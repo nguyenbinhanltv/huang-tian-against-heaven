@@ -17,6 +17,8 @@ export class HudBridge {
     this.css('hp', '--segs', String(segments)); this.cls('hp', 'low', frac < 0.3);
   }
   gauge(f: number, full: boolean) { this.css('gauge', '--fill', (f * 100).toFixed(1) + '%'); this.css('gauge', '--k', f.toFixed(3)); this.cls('gauge', 'full', full); }
+  /** [ref] The player's bars burn orange once the boss calls the tide. */
+  ember(on: boolean) { this.cls('hp', 'ember', on); this.cls('gauge', 'ember', on); }
   pips(n: number, charged: number, woven: readonly Element[]) {
     for (let i = 0; i < 5; i++) {
       this.css('pip' + i, 'display', i < n ? 'block' : 'none');

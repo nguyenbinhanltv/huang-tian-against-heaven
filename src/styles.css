@@ -36,6 +36,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--violet); ou
 .gauge { --fill: 0%; width: calc(var(--u) * 34); margin-top: calc(var(--u) * -.1); overflow: visible; fill: none; stroke-linejoin: bevel; }
 .gauge path { stroke-width: 3.2; } .gauge .twig { stroke-width: 1.7; }
 .gauge .off { stroke: #2c2a7c; filter: drop-shadow(0 0 1px #000); } .gauge .on { stroke: #f3e6ea; filter: drop-shadow(0 0 2px #fff8) drop-shadow(0 0 5px #b7a4ff88); clip-path: inset(-20px calc(100% - 4.4% - var(--fill) * .905) -20px 0); }
+.hp.ember .fill { background: linear-gradient(180deg, #ffab45, #b8430a 60%, #ff8424); box-shadow: inset -2px 0 3px #ffe2b0, 0 0 6px #ff7a1a; } .hp.ember { border-color: #b35a1e; } .gauge.ember .off { stroke: #f2741c; filter: drop-shadow(0 0 3px #ff5a00aa); }
 .gauge .tips { stroke: #cfc7cf; stroke-width: 1.4; } .gauge .star { transform: translate(calc(20px + 392px * var(--k, 0)), 33px); }
 .gauge .star path { fill: #fff; stroke: none; filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 8px #a99cff); }
 .gauge.full .on { stroke: #fff; animation: full 1s infinite alternate; } @keyframes full { to { filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 12px #8f7cff); } }

@@ -9,7 +9,7 @@ import type { Mood } from './world/moods';
 /** Bloom plus a single grade pass: radial smear with RGB split, flash, tone map, tint, vignette, grain. */
 export class Post {
   composer: EffectComposer; private bloom: UnrealBloomPass; private grade: ShaderPass; private rt: THREE.WebGLRenderTarget;
-  smear = 0; private smearRate = 3; center = new THREE.Vector2(0.5, 0.5); flash = 0; flashCol = new THREE.Color('#e9e4ff'); hurt = 0; fade = 0; letter = 0;
+  smear = 0; private smearRate = 3; center = new THREE.Vector2(0.5, 0.5); flash = 0; flashCol = new THREE.Color('#e9e4ff'); hurt = 0; fade = 0; letter = 0; /** Lens flare: screen x, y (0-1, y up) and strength. */ flare = new THREE.Vector3();
   constructor(private r: THREE.WebGLRenderer, scene: THREE.Scene, cam: THREE.Camera, samples: number) {
     const s = r.getDrawingBufferSize(new THREE.Vector2()); this.rt = new THREE.WebGLRenderTarget(s.x, s.y, { type: THREE.HalfFloatType, samples }); this.composer = new EffectComposer(r, this.rt);
     this.composer.addPass(new RenderPass(scene, cam)); this.bloom = new UnrealBloomPass(new THREE.Vector2(s.x / 2, s.y / 2), 0.6, 0.5, 1.0);
@@ -17,14 +17,18 @@ export class Post {
     const hp = this.bloom.materialHighPassFilter, cut = 'gl_FragColor = mix( outputColor, texel, alpha );'; if (!hp.fragmentShader.includes(cut)) console.warn('Bloom cap not applied: three.js changed its high-pass shader'); hp.fragmentShader = hp.fragmentShader.replace(cut, `${cut} { float mx = max( gl_FragColor.r, max( gl_FragColor.g, gl_FragColor.b ) ); gl_FragColor.rgb *= min( 1., 1.25 / max( mx, 1e-4 ) ); }`);
     this.composer.addPass(this.bloom);
     this.grade = new ShaderPass(new THREE.ShaderMaterial({
-      uniforms: { tDiffuse: { value: null }, uSmear: { value: 0 }, uCen: { value: new THREE.Vector2(0.5, 0.5) }, uFlash: { value: new THREE.Vector4() }, uExp: { value: 1 }, uTint: { value: new THREE.Color('#fff') }, uSat: { value: 1 }, uCon: { value: 1 }, uVig: { value: 0.5 }, uTime: { value: 0 }, uHurt: { value: 0 }, uFade: { value: 0 }, uAsp: { value: 1.78 }, uLet: { value: 0 } },
+      uniforms: { tDiffuse: { value: null }, uSmear: { value: 0 }, uCen: { value: new THREE.Vector2(0.5, 0.5) }, uFlash: { value: new THREE.Vector4() }, uExp: { value: 1 }, uTint: { value: new THREE.Color('#fff') }, uSat: { value: 1 }, uCon: { value: 1 }, uVig: { value: 0.5 }, uTime: { value: 0 }, uHurt: { value: 0 }, uFade: { value: 0 }, uAsp: { value: 1.78 }, uLet: { value: 0 }, uFlare: { value: this.flare } },
       vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }',
-      fragmentShader: `uniform sampler2D tDiffuse; uniform float uSmear,uExp,uSat,uCon,uVig,uTime,uHurt,uFade,uAsp,uLet; uniform vec2 uCen; uniform vec4 uFlash; uniform vec3 uTint; varying vec2 vUv;
+      fragmentShader: `uniform sampler2D tDiffuse; uniform float uSmear,uExp,uSat,uCon,uVig,uTime,uHurt,uFade,uAsp,uLet; uniform vec2 uCen; uniform vec4 uFlash; uniform vec3 uTint,uFlare; varying vec2 vUv;
+        // One hexagonal iris ghost, t along the line from the light past the middle of the frame, clear of the player.
+        vec3 ghost(vec2 uv,float t,float r,vec3 c){ vec2 q=abs((uv-mix(uFlare.xy,vec2(.60,.53),t))*vec2(uAsp,1.)); float h=max(q.x*.866+q.y*.5,q.y); return c*(1.-smoothstep(r*.72,r,h))*(.38+.34*smoothstep(r*.4,r,h)); }
         vec3 aces(vec3 x){ return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); }
         void main(){ vec2 uv=vUv, d=uCen-uv; float L=length(d*vec2(uAsp,1.)); vec3 c;
         if(uSmear>.004){ vec3 s=vec3(0.); float w=0.; float amt=uSmear*(.05+.30*smoothstep(.08,.9,L)); float j=fract(sin(dot(uv,vec2(12.9898,78.233)))*43758.5453);
           for(int i=0;i<14;i++){ float t=(float(i)+j)/14.*amt; s+=vec3(texture2D(tDiffuse,uv+d*(t*1.12+uSmear*.020)).r,texture2D(tDiffuse,uv+d*t).g,texture2D(tDiffuse,uv+d*(t*.90-uSmear*.020)).b); } c=s/14.; c*=1.+uSmear*.30; }
         else { vec2 e=(uv-.5)*.0012; c=vec3(texture2D(tDiffuse,uv+e).r,texture2D(tDiffuse,uv).g,texture2D(tDiffuse,uv-e).b); }
+        if(uFlare.z>.004){ vec2 q=(uv-uFlare.xy)*vec2(uAsp,1.); vec3 f=vec3(1.9,.62,.42)*exp(-dot(q,q)*1500.)+vec3(.9,.16,.10)*exp(-dot(q,q)*130.)*.55+vec3(1.,.20,.12)*exp(-abs(q.y)*330.)*exp(-abs(q.x)*4.5)*.55;
+          f+=ghost(uv,.28,.030,vec3(.40,.17,.08))+ghost(uv,.62,.014,vec3(.60,.16,.10))+ghost(uv,1.18,.040,vec3(.30,.17,.09))+ghost(uv,1.52,.062,vec3(.42,.08,.07))+ghost(uv,1.66,.066,vec3(.34,.07,.07))+ghost(uv,2.1,.022,vec3(.30,.20,.10)); c+=f*uFlare.z; }
         c=mix(c,uFlash.rgb*1.1,uFlash.a*(1.-smoothstep(.0,1.3,L)*.55)*.8); c*=uExp*uTint; c=aces(c*.82); float l=dot(c,vec3(.2126,.7152,.0722)); c=mix(vec3(l),c,uSat); c=mix(vec3(.18),c,uCon); 
         vec2 q=(uv-.5)*vec2(1.,.92); float v=smoothstep(.28,.88,length(q)*1.25); c*=1.-v*uVig; c=mix(c,vec3(.40,.02,.03)*(.35+l),uHurt*.7*smoothstep(.34,.78,length(uv-.5)));
         c=pow(max(c,0.),vec3(1./2.2)); c+=(fract(sin(dot(uv*vec2(913.,517.)+uTime,vec2(12.9898,78.233)))*43758.5453)-.5)*.022; c*=1.-uFade; c*=step(uLet,uv.y)*step(uLet,1.-uv.y); gl_FragColor=vec4(c,1.); }`,
