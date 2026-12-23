@@ -4,7 +4,7 @@ metadata:
   name: huang-tian-against-heaven
   labels: { app: huang-tian-against-heaven }
 spec:
-  replicas: 2
+  replicas: 1
   revisionHistoryLimit: 5
   progressDeadlineSeconds: 150
   selector: { matchLabels: { app: huang-tian-against-heaven } }
