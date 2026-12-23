@@ -4,7 +4,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Disposer } from './util';
 
 export interface AssetEntry { id: string; url: string; bytes: number; hash: string; tris: number; colliders?: number[][]; clips?: Record<string, { duration: number; hit: number | null }>; sockets?: string[] }
-export interface Kit { gltf: Record<string, GLTF>; clips: Map<string, THREE.AnimationClip>; clipInfo: Record<string, { duration: number; hit: number | null }>; colliders: number[][] }
+export interface Kit { gltf: Record<string, GLTF>; clips: Map<string, THREE.AnimationClip>; clipInfo: Record<string, { duration: number; hit: number | null }>; colliders: number[][]; peakColliders: number[][] }
 
 export async function loadKit(res: Disposer, onProgress: (p: number) => void): Promise<Kit> {
   const base = import.meta.env.BASE_URL, r = await fetch(base + 'assets/manifest.json');
@@ -13,7 +13,7 @@ export async function loadKit(res: Disposer, onProgress: (p: number) => void): P
   const total = list.reduce((s, a) => s + a.bytes, 0); let done = 0; const gltf: Record<string, GLTF> = {};
   await Promise.all(list.map(async (a) => { const g = await loader.loadAsync(`${base}${a.url}?v=${a.hash}`); gltf[a.id] = g; res.addTree(g.scene); done += a.bytes; onProgress(done / total); }));
   const clips = new Map(gltf.hero!.animations.map((c) => [c.name, c]));
-  return { gltf, clips, clipInfo: man.assets.hero!.clips ?? {}, colliders: man.assets.arena!.colliders ?? [] };
+  return { gltf, clips, clipInfo: man.assets.hero!.clips ?? {}, colliders: man.assets.arena!.colliders ?? [], peakColliders: man.assets.peak!.colliders ?? [] };
 }
 
 /** Flatten a node into one float geometry (undoing mesh quantisation) for instancing. */

@@ -735,6 +735,59 @@
    "radius": 24,
    "platformRadius": 8.6
   },
+  "peak": {
+   "id": "peak",
+   "url": "assets/peak.glb",
+   "bytes": 3219828,
+   "hash": "9c800309198f767f",
+   "nodes": [
+    "peak_crags",
+    "peak_ground",
+    "peak_mosaic",
+    "peak_scrub",
+    "peak_stumps",
+    "stack_1",
+    "stack_2",
+    "stack_3"
+   ],
+   "materials": [
+    "crag",
+    "summit",
+    "stone",
+    "leaf"
+   ],
+   "animations": [],
+   "kind": "diorama",
+   "tris": 144722,
+   "parts": {
+    "ground": 23976,
+    "crags": 59064,
+    "stack_1": 5730,
+    "stack_2": 4500,
+    "stack_3": 5910,
+    "stumps": 10222,
+    "scrub": 29640,
+    "mosaic": 5680
+   },
+   "colliders": [
+    [
+     -8.7,
+     -10.6,
+     1.46
+    ],
+    [
+     6.6,
+     -12.4,
+     1.23
+    ],
+    [
+     8.7,
+     -11.3,
+     0.9
+    ]
+   ],
+   "radius": 13
+  },
   "backdrop": {
    "id": "backdrop",
    "url": "assets/backdrop.glb",

@@ -17,10 +17,12 @@ import { Sound } from './audio';
 import { Spells } from './spells';
 import { ui } from './store';
 import { Tribulation } from './tribulation';
-import { ARENA, REALMS, type EnemyKind } from './tuning';
+import { REALMS, stageRadius, type EnemyKind, type Stage } from './tuning';
 import { applyCard, baseMods, type Card, type Mods } from './upgrades';
-import { Disposer, damp, rng } from './util';
+import { Disposer, Rng, damp, rng } from './util';
 import { Backdrop } from './world/backdrop';
+import { Grass } from './world/grass';
+import { Peak } from './world/peak';
 import { Field } from './world/field';
 import { Flood } from './world/flood';
 import { blendMood, cloneMood, MOODS, type Mood, type MoodName } from './world/moods';
@@ -31,8 +33,8 @@ import { makeShared, patchDiorama, type Shared } from './world/surface';
 const V = new THREE.Vector3(), W = new THREE.Vector3(), SUN = new THREE.Vector3();
 export interface GameOptions { quality: 'high' | 'low'; bot: boolean; debug: boolean }
 export class Game {
-  res = new Disposer(); hud: HudBridge; input = new Input(); sound = new Sound(); renderer!: THREE.WebGLRenderer; scene = new THREE.Scene(); rig!: CameraRig; post!: Post; shared!: Shared; kit!: Kit; fx!: Fx; shots!: Projectiles; spells!: Spells; tribulation!: Tribulation; player!: Player; boss!: Boss; director!: Director; flood!: Flood; field!: Field; sky!: Sky; backdrop!: Backdrop; bot: Bot | null = null;
-  foes: Foe[] = []; private pool: Foe[] = []; mods: Mods = baseMods(); stats = { kills: 0, parries: 0, chains: 0, time: 0 }; tokens = 0; maxTokens = 2; inFight = false; stage: 'field' | 'boss' = 'field'; time = 0; manual = false; focusBoss = false; cardsTaken: Card[] = []; speed = 1;
+  res = new Disposer(); hud: HudBridge; input = new Input(); sound = new Sound(); renderer!: THREE.WebGLRenderer; scene = new THREE.Scene(); rig!: CameraRig; post!: Post; shared!: Shared; kit!: Kit; fx!: Fx; shots!: Projectiles; spells!: Spells; tribulation!: Tribulation; player!: Player; boss!: Boss; director!: Director; flood!: Flood; peak!: Peak; field!: Field; sky!: Sky; backdrop!: Backdrop; bot: Bot | null = null;
+  foes: Foe[] = []; private pool: Foe[] = []; mods: Mods = baseMods(); stats = { kills: 0, parries: 0, chains: 0, time: 0 }; tokens = 0; maxTokens = 2; inFight = false; stage: Stage = 'field'; time = 0; manual = false; focusBoss = false; cardsTaken: Card[] = []; speed = 1;
   private raf = 0; private last = 0; private dead = false; private freeze = 0; private slowK = 1; private slowT = 0; private mood: Mood = cloneMood(MOODS.field); private moodTo: Mood = MOODS.field; private moodRate = 2; private sun = new THREE.DirectionalLight(); private hemi = new THREE.HemisphereLight(); private diorama = new THREE.Group(); private shockT = 9; private shockK = 0; private lightning = 0; private dpr = 1; private cap = 1; private avg = 16; private dbgT = 0; private targetsBuf: Target[] = []; private w = 1; private h = 1; private ro: ResizeObserver | null = null; private slowFor = 0; private cleanFor = 0; private backoff = 4; private raised = false; fadeTo = 0; letterTo = 0; private fps = 60;
 
   constructor(private canvas: HTMLCanvasElement, hud: HudBridge, private opt: GameOptions) { this.hud = hud; }
@@ -44,13 +46,13 @@ export class Game {
     const noise = this.res.add(makeNoiseTexture()); this.shared = makeShared(noise); const mask = this.res.add(makeMaskTexture(this.kit.colliders));
     this.scene.fog = new THREE.FogExp2('#777', 0.014); this.rig = new CameraRig(this.w / this.h, this.canvas); this.scene.add(this.hemi, this.sun, this.sun.target);
     const s = this.sun.shadow; this.sun.castShadow = true; s.mapSize.setScalar(low ? 1024 : 2048); s.camera.near = 1; s.camera.far = 90; s.bias = -0.0006; s.normalBias = 0.035; s.radius = 2.5;
-    this.sky = new Sky(this.shared, this.res); this.field = new Field(this.shared, mask, this.kit.colliders, this.res, low ? 0.4 : 1); this.flood = new Flood(this.shared, this.res); this.backdrop = new Backdrop(this.kit, this.shared, this.res); this.buildDiorama(); this.scene.add(this.sky.group, this.field.group, this.flood.group, this.diorama, this.backdrop.field, this.backdrop.flood);
+    this.sky = new Sky(this.shared, this.res); const grass = new Grass(this.shared, this.res, new Rng(5)), q = low ? 0.4 : 1; this.field = new Field(this.shared, mask, this.kit.colliders, this.res, q, grass); this.peak = new Peak(this.kit, this.shared, grass, q); this.flood = new Flood(this.shared, this.res); this.backdrop = new Backdrop(this.kit, this.shared, this.res); this.buildDiorama(); this.scene.add(this.sky.group, this.field.sea, this.field.group, this.peak.group, this.backdrop.peak, this.flood.group, this.diorama, this.backdrop.field, this.backdrop.flood);
     this.fx = new Fx(this.res, this.shared); this.fx.onRipple = (x, z, k) => { if (this.stage === 'boss') this.flood.ripple(x, z, this.time, k); }; this.fx.onLight = (k) => { this.lightning = Math.max(this.lightning, k); }; this.scene.add(this.fx.group);
     this.shots = new Projectiles(this); this.scene.add(this.shots.group); this.spells = new Spells(this); this.tribulation = new Tribulation(this); this.player = new Player(this); this.boss = new Boss(this); this.director = new Director(this); if (this.opt.bot) this.bot = new Bot(this);
     this.post = new Post(r, this.scene, this.rig.cam, low ? 0 : 4); this.ring = this.fx.decals.add('ring', 0, 0, 0.95, new THREE.Color('#7a6cff').multiplyScalar(1.25), 1, { hold: true, alpha: 0.85 });
     this.input.attach(this.canvas); this.input.enabled = () => ui.get().phase === 'run'; this.input.onMeta = (k) => this.meta(k); this.ro = new ResizeObserver(() => this.resize()); this.ro.observe(this.canvas.parentElement ?? this.canvas); ui.set({ progress: 0.9, debug: this.opt.debug }); this.setStage('field'); this.toMenu(false); this.resize();
     // Compile every program before the first visible frame so combat never hitches on a new effect.
-    for (const k of ['spear', 'caster', 'captain'] as EnemyKind[]) { const f = new Foe(this, k); f.h.root.visible = true; this.pool.push(f); } this.boss.h.root.visible = true; for (const g of [this.flood.group, this.backdrop.flood]) g.visible = true; await r.compileAsync(this.scene, this.rig.cam); if (this.dead) return; for (const f of this.pool) f.park(); this.boss.park(); this.setStage('field'); this.tick(1 / 60); this.render(); ui.set({ progress: 1, phase: 'menu' }); this.last = performance.now(); this.raf = requestAnimationFrame(this.frame);
+    for (const k of ['spear', 'caster', 'captain'] as EnemyKind[]) { const f = new Foe(this, k); f.h.root.visible = true; this.pool.push(f); } this.boss.h.root.visible = true; for (const g of [this.flood.group, this.backdrop.flood, this.peak.group, this.backdrop.peak]) g.visible = true; await r.compileAsync(this.scene, this.rig.cam); if (this.dead) return; for (const f of this.pool) f.park(); this.boss.park(); this.setStage('field'); this.tick(1 / 60); this.render(); ui.set({ progress: 1, phase: 'menu' }); this.last = performance.now(); this.raf = requestAnimationFrame(this.frame);
   }
   private ring!: ReturnType<Fx['decals']['add']>;
   private buildDiorama() {
@@ -75,13 +77,13 @@ export class Game {
   spawn(kind: EnemyKind, x: number, z: number, scale: number) { const i = this.pool.findIndex((f) => f.kind === kind); const f = i >= 0 ? this.pool.splice(i, 1)[0]! : new Foe(this, kind); V.set(x, 0, z); this.confine(V, 0.6); f.spawn(V.x, V.z, scale); this.foes.push(f); return f; }
   targets(): Target[] { const b = this.targetsBuf; b.length = 0; for (const f of this.foes) if (f.alive && f.st !== 'enter') b.push(f); if (this.boss.alive && this.boss.st !== 'intro' && this.boss.st !== 'gone') b.push(this.boss); return b.slice(); }
   nearest(p: THREE.Vector3, r: number) { let best: Target | null = null, d = r; for (const t of this.targets()) { const q = Math.hypot(t.pos.x - p.x, t.pos.z - p.z); if (q < d) { d = q; best = t; } } return best; }
-  confine(p: THREE.Vector3, r: number) { const R = (this.stage === 'boss' ? ARENA.bossRadius : ARENA.radius) - r, l = Math.hypot(p.x, p.z); if (l > R) { p.x *= R / l; p.z *= R / l; } if (this.stage === 'field') for (const c of this.kit.colliders) { const dx = p.x - c[0]!, dz = p.z - c[1]!, m = c[2]! + r, d = Math.hypot(dx, dz); if (d < m && d > 1e-4) { p.x += (dx / d) * (m - d); p.z += (dz / d) * (m - d); } } }
+  confine(p: THREE.Vector3, r: number) { const R = stageRadius(this.stage) - r, l = Math.hypot(p.x, p.z); if (l > R) { p.x *= R / l; p.z *= R / l; } if (this.stage !== 'boss') for (const c of this.stage === 'peak' ? this.kit.peakColliders : this.kit.colliders) { const dx = p.x - c[0]!, dz = p.z - c[1]!, m = c[2]! + r, d = Math.hypot(dx, dz); if (d < m && d > 1e-4) { p.x += (dx / d) * (m - d); p.z += (dz / d) * (m - d); } } }
   stopTime(s: number) { this.freeze = Math.max(this.freeze, s); } slow(k: number, s: number) { this.slowK = k; this.slowT = s; }
   shock(p: THREE.Vector3, k: number) { const u = this.shared.uShock.value; u.x = p.x; u.y = p.z; this.shockT = 0; this.shockK = k; } ripple(p: THREE.Vector3, k: number) { this.fx.onRipple(p.x, p.z, k); }
   focusSmear(p: THREE.Vector3) { V.copy(p).project(this.rig.cam); this.post.center.set(V.x * 0.5 + 0.5, V.y * 0.5 + 0.5); }
   screenAngle(a: THREE.Vector3, b: THREE.Vector3) { const p = V.copy(a).project(this.rig.cam), x = p.x, y = p.y, q = W.copy(b).project(this.rig.cam); return Math.atan2(q.y - y, (q.x - x) * (this.w / this.h)); }
   setMood(m: MoodName, secs: number) { this.moodTo = MOODS[m]; if (secs <= 0) this.mood = cloneMood(MOODS[m]); this.moodRate = secs > 0 ? 2.6 / secs : 99; }
-  setStage(s: 'field' | 'boss') { this.stage = s; const f = s === 'field'; this.field.group.visible = this.diorama.visible = this.backdrop.field.visible = f; this.flood.group.visible = this.backdrop.flood.visible = !f; this.fx.wet = !f; this.fx.decals.clear(true); this.flood.tide.value.set(-60, 0, 5, 0); }
+  setStage(s: Stage) { this.stage = s; const wet = s === 'boss'; this.field.group.visible = this.diorama.visible = this.backdrop.field.visible = s === 'field'; this.peak.group.visible = this.backdrop.peak.visible = s === 'peak'; this.field.sea.visible = !wet; this.field.sea.position.y = s === 'peak' ? 4.5 : 0; this.flood.group.visible = this.backdrop.flood.visible = wet; this.fx.wet = wet; this.fx.decals.clear(true); this.flood.tide.value.set(-60, 0, 5, 0); }
 
   private frame = (now: number) => { this.raf = requestAnimationFrame(this.frame); const real = Math.min(0.25, (now - this.last) / 1000); this.last = now; if (this.manual) return; this.avg = damp(this.avg, real * 1000, 1.6, real); this.fps = 1000 / this.avg; const n = Math.max(1, Math.round(this.speed)); for (let i = 0; i < n; i++) this.tick(Math.min(0.05, real)); this.render(); this.adapt(real); };
   private adaptT = 0;

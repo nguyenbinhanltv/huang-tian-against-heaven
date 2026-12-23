@@ -20,6 +20,7 @@ const JOBS = [
   ...['hero', 'soldier', 'captain', 'boss'].map((k) => ({ id: k, script: 'character.py', args: [k], deps: ['htlib.py', 'rig.py'] })),
   { id: 'weapons', script: 'weapons.py', args: [], deps: ['htlib.py'] },
   { id: 'arena', script: 'arena.py', args: [], deps: ['htlib.py'] },
+  { id: 'peak', script: 'peak.py', args: [], deps: ['htlib.py'] },
   { id: 'backdrop', script: 'backdrop.py', args: [], deps: ['htlib.py'] },
 ];
 const BLENDER = [process.env.BLENDER_BIN, '/opt/homebrew/bin/blender', '/usr/bin/blender', '/usr/local/bin/blender', '/Applications/Blender.app/Contents/MacOS/Blender'].find((p) => p && existsSync(p)) ?? 'blender';

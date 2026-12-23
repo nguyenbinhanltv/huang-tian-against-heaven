@@ -3,7 +3,8 @@ export const FOV = 32;
 export const CAMERA = {
   field: { dist: 13.4, pitch: 48, lift: 0.9, lead: 0.35 }, // [ref] player about 17% of frame height, resting near 60% down
   elite: { dist: 12.0, pitch: 41, lift: 0.9, lead: 0.6 },
-  tribulation: { dist: 19, pitch: 31, lift: 0.6, lead: 3.4 }, // [ref] arena edge and cloud sea visible
+  tribulation: { dist: 20.5, pitch: 28.5, lift: 0.7, lead: 4.8 }, // [ref] far crags, the rim and the cloud sea all in frame
+  rite: { dist: 17, pitch: 22, lift: 1.2, lead: 2.4 }, // [ref] breakthrough between the petrified stumps
   boss: { dist: 20.6, pitch: 47, lift: 0.8, lead: 0.4 }, // [ref] player about 11% of frame height
   tidal: { dist: 27, pitch: 24, lift: 1.4, lead: 2.6 }, // [ref] pulls back until the horizon shows
   omen: { dist: 17, pitch: 6, lift: 3.4, lead: 14 }, // looks up at the heavenly host before a tribulation
@@ -66,4 +67,6 @@ export type EnemyKind = keyof typeof ENEMY;
 
 export const BOSS = { hp: 5600, dmg: 58, scale: 1.24, speed: 4.4, posture: 4, stagger: 3.6, phase2: 0.55 };
 
-export const ARENA = { radius: 23.5, bossRadius: 30 };
+export type Stage = 'field' | 'peak' | 'boss';
+export const ARENA = { radius: 23.5, peakRadius: 13, bossRadius: 30 };
+export const stageRadius = (s: Stage) => (s === 'boss' ? ARENA.bossRadius : s === 'peak' ? ARENA.peakRadius : ARENA.radius);

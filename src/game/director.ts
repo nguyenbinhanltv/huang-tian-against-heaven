@@ -1,7 +1,7 @@
 import type { Game } from './Game';
 import { PAL } from './fx';
 import { ui } from './store';
-import { ARENA, REALMS, type EnemyKind } from './tuning';
+import { REALMS, stageRadius, type EnemyKind, type Stage } from './tuning';
 import { draft } from './upgrades';
 import { rng } from './util';
 
@@ -27,19 +27,21 @@ export class Director {
     const s = this.steps[this.i]; if (!s) return; this.t += dt; const g = this.g; if (g.input.take('break') && g.player.ascendant && !this.inTrial && g.inFight && g.stage === 'field') this.trialBegin(); if (this.inTrial && !this.trialDone) return; if (this.inTrial && this.trialDone) { this.inTrial = false; }
     if (s.update(dt)) { this.i++; this.t = 0; this.steps[this.i]?.enter(); }
   }
-  private ring(kinds: EnemyKind[]) { const p = this.g.player.pos, a0 = rng.range(0, 6.28); kinds.forEach((k, i) => { const a = a0 + (i / kinds.length) * 6.283 + rng.range(-0.3, 0.3), r = k === 'caster' ? 8.5 : 6.5; let x = p.x + Math.cos(a) * r, z = p.z + Math.sin(a) * r; const l = Math.hypot(x, z), R = ARENA.radius - 3; if (l > R) { x *= R / l; z *= R / l; } this.g.spells.after(i * 0.16, () => { if (ui.get().phase === 'run') this.g.spawn(k, x, z, this.scale); }); }); }
+  private ring(kinds: EnemyKind[]) { const p = this.g.player.pos, a0 = rng.range(0, 6.28); kinds.forEach((k, i) => { const a = a0 + (i / kinds.length) * 6.283 + rng.range(-0.3, 0.3), r = k === 'caster' ? 8.5 : 6.5; let x = p.x + Math.cos(a) * r, z = p.z + Math.sin(a) * r; const l = Math.hypot(x, z), R = stageRadius(this.g.stage) - 2.5; if (l > R) { x *= R / l; z *= R / l; } this.g.spells.after(i * 0.16, () => { if (ui.get().phase === 'run') this.g.spawn(k, x, z, this.scale); }); }); }
   private wave(w: (typeof WAVES)[number]): Step {
     let gi = 0, wait = 0; const g = this.g; return { enter: () => { gi = 0; wait = 1.1; g.inFight = true; g.setMood('field', 2); g.rig.setShot(w.groups[0]!.includes('captain') ? 'elite' : 'field', 1.4); g.hud.line(w.zh, w.en); ui.set({ wave: w.name }); }, update: (dt) => { wait -= dt; const alive = g.foes.filter((f) => f.alive).length; if (gi < w.groups.length && wait <= 0 && alive <= (gi ? 1 : 0)) { this.ring(w.groups[gi++]!); wait = 1.4; } const over = gi >= w.groups.length && wait <= 0 && !g.foes.length && !g.fx.souls.length; if (over) g.inFight = false; return over; } };
   }
   private draft(): Step { const g = this.g; return { enter: () => { this.picked = false; const cards = draft(rng, g.cardsTaken); if (!cards.length) { this.picked = true; return; } g.input.clear(); ui.set({ phase: 'draft', cards }); }, update: () => this.picked }; }
   /** Heavenly tribulation: omen, counted barrage with a few soldiers caught in it, then the breakthrough rite. */
-  trialBegin(quick = false) {
+  trialBegin() {
     const g = this.g, p = g.player, R = REALMS[p.realm]!; this.inTrial = true; this.trialDone = false; g.inFight = true; g.setMood('tribulation', 1.8); g.hud.line('劫云漫天', 'Tribulation clouds gather', 3.2); ui.set({ wave: 'Tribulation' });
-    const go = () => { g.rig.setShot('tribulation', 2); g.tribulation.start(R.bolts, () => this.trialEnd()); if (!g.foes.some((f) => f.alive)) this.ring(p.realm >= 1 ? ['captain', 'spear', 'spear'] : ['spear', 'spear']); }; if (quick) go(); else { g.rig.setShot('omen', 1.7); g.spells.after(2.3, go); }
+    const go = () => { this.travel('peak', 5, 3); g.rig.setShot('tribulation', 2, true); g.tribulation.start(R.bolts, () => this.trialEnd()); if (!g.foes.some((f) => f.alive)) this.ring(p.realm >= 1 ? ['captain', 'spear', 'spear'] : ['spear', 'spear']); }; g.rig.setShot('omen', 1.7); g.spells.after(1.8, () => { g.fadeTo = 1; }); g.spells.after(2.35, go);
   }
+  /** Swap stages under a black frame. Anyone still fighting comes along, keeping their place around the player. */
+  private travel(s: Stage, x: number, z: number) { const g = this.g, p = g.player, from = p.pos.clone(); g.shots.clear(); g.setStage(s); p.place(x, z, p.yaw); p.iframes = Math.max(p.iframes, 0.8); for (const f of g.foes) if (f.alive) { f.pos.sub(from).add(p.pos); g.confine(f.pos, f.radius); } g.rig.snapTo(p.pos); g.fadeTo = 0; }
   private trialEnd() {
-    const g = this.g, p = g.player; if (p.state === 'dead') return; for (const f of g.foes) if (f.alive) f.takeHit({ dmg: 9999, dir: f.pos.clone().sub(p.pos).setY(0).normalize(), kind: 'bolt', el: 'thunder', heavy: true }); g.rig.setShot('elite', 1.2);
-    p.rite(() => { p.realm = Math.min(REALMS.length - 1, p.realm + 1); p.gauge = 0; p.hp = p.maxHp; p.charge = p.slots; const R = REALMS[p.realm]!; ui.set({ realm: p.realm }); g.hud.toast(R.full, `${R.en} attained`, '#e8e6ff'); g.fx.decals.add('rune', p.pos.x, p.pos.z, 5, PAL.violetSoft, 2.4); g.setMood('field', 3); g.spells.after(2.2, () => { this.trialDone = true; }); });
+    const g = this.g, p = g.player; if (p.state === 'dead') return; for (const f of g.foes) if (f.alive) f.takeHit({ dmg: 9999, dir: f.pos.clone().sub(p.pos).setY(0).normalize(), kind: 'bolt', el: 'thunder', heavy: true }); g.rig.setShot('rite', 1.2); g.setMood('rite', 1.6);
+    p.rite(() => { p.realm = Math.min(REALMS.length - 1, p.realm + 1); p.gauge = 0; p.hp = p.maxHp; p.charge = p.slots; const R = REALMS[p.realm]!; ui.set({ realm: p.realm }); g.hud.toast(R.full, `${R.en} attained`, '#e8e6ff'); g.fx.decals.add('rune', p.pos.x, p.pos.z, 5, PAL.violetSoft, 2.4); g.spells.after(1.7, () => { g.fadeTo = 1; }); g.spells.after(2.3, () => { this.travel('field', 0, 5); g.setMood('field', 0); g.rig.setShot('field', 2, true); this.trialDone = true; }); });
   }
   private trial(realm: number): Step { const g = this.g; let started = false; return { enter: () => { started = false; if (g.player.realm < realm && realm < REALMS.length) { g.player.gauge = g.player.gaugeMax; this.trialBegin(); started = true; } }, update: () => { if (started) g.inFight = false; return true; } }; }
   /** The duel: fade to the flooded plain, ground-level reveal, then the fight. */
