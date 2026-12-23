@@ -37,6 +37,8 @@ export class Post {
   }
   /** Draw another scene through the same chain. */
   look(scene: THREE.Scene, cam: THREE.Camera) { this.pass.scene = scene; this.pass.camera = cam; }
+  /** How many times each edge is sampled; the buffers are made again at their next use. */
+  smooth(samples: number) { for (const t of [this.composer.renderTarget1, this.composer.renderTarget2]) if (t.samples !== samples) { t.dispose(); t.samples = samples; } }
   kick(k: number, secs: number) { this.smear = Math.max(this.smear, k); this.smearRate = k / secs; }
   apply(m: Mood, t: number, rdt: number) {
     this.smear = Math.max(0, this.smear - this.smearRate * rdt); this.flash = Math.max(0, this.flash - rdt * 5); this.hurt = damp(this.hurt, 0, 3.2, rdt); const u = this.grade.uniforms;

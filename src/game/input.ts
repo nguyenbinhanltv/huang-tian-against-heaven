@@ -7,6 +7,8 @@ export class Input {
   mx = 0; my = 0; aimWithMouse = false; attackHeld = false;
   /** Set by the self-play bot and scripted scenes; overrides keyboard movement. */
   virtual: { x: number; y: number } | null = null;
+  /** The thumb on glass: any length up to one. */
+  stick: { x: number; y: number } | null = null;
   private buf = new Map<Action, number>();
   private off: (() => void)[] = []; private wheelAt = 0;
   onMeta: (k: 'pause' | 'arms' | 'tree' | 'freelook' | 'debug' | 'mute') => void = () => {};
@@ -30,14 +32,15 @@ export class Input {
     });
     on<KeyboardEvent>(window, 'keyup', (e) => { this.held.delete(e.code); if (e.code === 'KeyJ') this.attackHeld = false; });
     on(window, 'blur', () => this.clear());
-    on<PointerEvent>(el, 'pointermove', (e) => { const r = el.getBoundingClientRect(); this.mx = ((e.clientX - r.left) / r.width) * 2 - 1; this.my = 1 - ((e.clientY - r.top) / r.height) * 2; this.aimWithMouse = true; });
-    on<PointerEvent>(el, 'pointerdown', (e) => { if (!this.enabled()) return; if (e.button === 0) { this.press('attack'); this.attackHeld = true; } if (e.button === 2) this.press('parry'); });
-    on<PointerEvent>(window, 'pointerup', (e) => { if (e.button === 0) this.attackHeld = false; });
+    on<PointerEvent>(el, 'pointermove', (e) => { if (e.pointerType !== 'mouse') return; const r = el.getBoundingClientRect(); this.mx = ((e.clientX - r.left) / r.width) * 2 - 1; this.my = 1 - ((e.clientY - r.top) / r.height) * 2; this.aimWithMouse = true; });
+    on<PointerEvent>(el, 'pointerdown', (e) => { if (e.pointerType !== 'mouse' || !this.enabled()) return; // fingers go through touch.ts
+      if (e.button === 0) { this.press('attack'); this.attackHeld = true; } if (e.button === 2) this.press('parry'); });
+    on<PointerEvent>(window, 'pointerup', (e) => { if (e.pointerType === 'mouse' && e.button === 0) this.attackHeld = false; });
     on<WheelEvent>(el, 'wheel', (e) => { if (Math.abs(e.deltaY) > 8 && e.timeStamp - this.wheelAt > 260 && this.enabled()) { this.wheelAt = e.timeStamp; this.press('swap'); } }, { passive: true }); // a trackpad sends dozens of these per flick
     on(el, 'contextmenu', (e) => e.preventDefault());
   }
   detach() { this.off.forEach((f) => f()); this.off = []; this.clear(); }
-  clear() { this.held.clear(); this.buf.clear(); this.attackHeld = false; }
+  clear() { this.held.clear(); this.buf.clear(); this.attackHeld = false; this.stick = null; }
   /** Releasing a chain is a commitment, so it waits out a full stagger; quick actions expire sooner. */
   press(a: Action) { this.buf.set(a, a === 'release' ? 0.45 : a === 'attack' ? 0.16 : 0.22); }
   peek(a: Action) { return (this.buf.get(a) ?? 0) > 0; }
@@ -45,6 +48,7 @@ export class Input {
   tick(dt: number) { for (const [k, v] of this.buf) { if (v - dt <= 0) this.buf.delete(k); else this.buf.set(k, v - dt); } }
   axis(out: { x: number; y: number }) {
     if (this.virtual) { out.x = this.virtual.x; out.y = this.virtual.y; return out; }
+    if (this.stick) { out.x = this.stick.x; out.y = this.stick.y; return out; }
     const h = (...c: string[]) => (c.some((k) => this.held.has(k)) ? 1 : 0);
     out.x = h('KeyD', 'ArrowRight') - h('KeyA', 'ArrowLeft'); out.y = h('KeyW', 'ArrowUp') - h('KeyS', 'ArrowDown');
     const l = Math.hypot(out.x, out.y); if (l > 1) { out.x /= l; out.y /= l; } return out;

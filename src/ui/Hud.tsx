@@ -32,8 +32,8 @@ export const Hud = memo(function Hud({ hud }: { hud: HudBridge }) {
   return (
     <div className="hud" ref={b('root')}>
       {Array.from({ length: 10 }, (_, i) => <div key={i} className="foebar" ref={b('bar' + i)}><i /><b /></div>)}
-      <div className="collect" ref={b('collect')}><p><b lang="zh">收纳</b>Collect</p><kbd>F</kbd></div>
-      <div className="collect" ref={b('greet')}><p><b lang="zh">交谈</b>Talk</p><kbd>F</kbd></div>
+      <div className="collect" ref={b('collect')} data-act="break"><p><b lang="zh">收纳</b>Collect</p><kbd>F</kbd></div>
+      <div className="collect" ref={b('greet')} data-act="break"><p><b lang="zh">交谈</b>Talk</p><kbd>F</kbd></div>
       <div className="bossbar" ref={b('boss')}>
         <div className="bossname">承影<small>Cheng Ying</small></div>
         <div className="bosshp"><i className="lag" /><i className="fill" /></div>
@@ -44,7 +44,7 @@ export const Hud = memo(function Hud({ hud }: { hud: HudBridge }) {
       <div className="place" ref={b('place')}><p ref={b('placez')} lang="zh" /><span lang="zh"><svg viewBox="0 0 24 24" aria-hidden><path d="M3 5 L20 3 L21 20 L4 21 Z M7 8 C10 5 15 6 17 9 M7 12 C11 9 13 14 17 12 M8 17 C11 13 15 18 17 15 M12 5 L11 19" /></svg><b ref={b('places')} /></span><small ref={b('placee')} /></div>
       <div className="toast" ref={b('toast')}><strong ref={b('toastg')} lang="zh" /><small ref={b('toastn')} /></div>
       <div className="vitals">
-        <div className="prompt" ref={b('prompt')} />
+        <div className="prompt" ref={b('prompt')} data-act="break" />
         <div className="rune" ref={b('rune')}><svg viewBox="0 0 64 32" aria-hidden><path className="chev" d="M12 8 L5 16 L12 24 M18 8 L11 16 L18 24 M52 8 L59 16 L52 24 M46 8 L53 16 L46 24" /><path className="petal" d="M32 15 C27 13 25 7 29 5 C33 4 34 10 32 15 M33 16 C35 11 41 9 43 13 C44 17 38 18 33 16 M32 17 C37 19 39 25 35 27 C31 28 30 22 32 17 M31 16 C29 21 23 23 21 19 C20 15 26 14 31 16" /></svg></div>
         <div className="pips">{Array.from({ length: 5 }, (_, i) => <span key={i} className="pip" ref={b('pip' + i)}><em ref={b('pipg' + i)} lang="zh" /></span>)}</div>
         <div className="hprow"><Flourish /><div className="hp" ref={b('hp')}><i className="lag" /><i className="fill" /><i className="segs" /></div><Flourish flip /></div>
@@ -64,7 +64,7 @@ export const Hud = memo(function Hud({ hud }: { hud: HudBridge }) {
   );
 });
 /** The hilt in hand, put together from the same parts as on the forge. It only changes there. */
-function Hilts() { const { forge } = useUi(); return forge && ARMS.map((w) => <div key={w} className={`hilt ${w}`}><Weapon smith={forge.smith} id={w} fit={forge.fit[w]} /></div>); }
+export function Hilts() { const { forge } = useUi(); return forge && ARMS.map((w) => <div key={w} className={`hilt ${w}`}><Weapon smith={forge.smith} id={w} fit={forge.fit[w]} /></div>); }
 function Realm() {
   const { realm } = useUi(), r = REALMS[realm]!;
   return <div className="realm"><svg viewBox="0 0 100 100" aria-hidden><defs><linearGradient id="jade" x1="0" x2="1" y2="1"><stop offset="0" stopColor="#9db45a" /><stop offset=".45" stopColor="#4d6a24" /><stop offset="1" stopColor="#1f2f12" /></linearGradient></defs><circle cx="50" cy="50" r="42" /><circle className="inner" cx="50" cy="50" r="39.6" /><circle className="ticks" cx="50" cy="50" r="37.6" /><ellipse className="jade" cx="7" cy="51" rx="9" ry="15" transform="rotate(24 7 51)" /></svg><div className="plaque" lang="zh" style={{ clipPath: FRAY }}>{r.name}</div><p lang="zh">{r.full}</p><small>{r.en}</small></div>;

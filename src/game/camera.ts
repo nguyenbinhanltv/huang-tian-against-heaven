@@ -6,8 +6,12 @@ import { damp, lerp } from './util';
 const D2R = Math.PI / 180;
 /** Lagging three-quarter follow camera with per-stage shots, trauma shake, punch-in and a freelook toggle. */
 export class CameraRig {
+  /** The trailer is framed for 16:9. Wider screens simply see more to the sides; a squarer one opens its angle part of the way, so the fight does not run out of the frame. */
+  private wide = 1;
+  fit(aspect: number) { this.cam.aspect = aspect; this.wide = aspect < 16 / 9 ? Math.min(1.3, Math.sqrt(16 / 9 / aspect)) : 1; this.cam.fov = this.angle(); this.cam.updateProjectionMatrix(); }
+  private angle() { const f = lerp(FOV, FOV * 0.94, this.punch); return this.wide === 1 ? f : (Math.atan(Math.tan((f * D2R) / 2) * this.wide) * 2) / D2R; }
   cam: THREE.PerspectiveCamera; shot: Shot = 'menu'; private p = { ...CAMERA.menu } as { dist: number; pitch: number; lift: number; lead: number }; focus = new THREE.Vector3(); yaw = 0; targetYaw = 0; private trauma = 0; private punch = 0; private t = 0; orbit: OrbitControls | null = null; rate = 2.2;
-  constructor(aspect: number, private dom: HTMLElement) { this.cam = new THREE.PerspectiveCamera(FOV, aspect, 0.3, 900); }
+  constructor(aspect: number, private dom: HTMLElement) { this.cam = new THREE.PerspectiveCamera(FOV, aspect, 0.3, 900); this.fit(aspect); }
   setShot(s: Shot, rate = 2.2, snap = false) { this.shot = s; this.rate = rate; if (snap) Object.assign(this.p, CAMERA[s]); }
   shake(k: number) { this.trauma = Math.min(1, this.trauma + k); }
   kick(k: number) { this.punch = Math.max(this.punch, k); }
@@ -21,7 +25,7 @@ export class CameraRig {
     let x = player.x + vel.x * 0.12, z = player.z + vel.z * 0.12; if (enemies) { x += (enemies.x - player.x) * weight; z += (enemies.z - player.z) * weight; } this.focus.x = damp(this.focus.x, x, 4.6, rdt); this.focus.z = damp(this.focus.z, z, 4.6, rdt); this.focus.y = damp(this.focus.y, this.shot === 'rite' || this.shot === 'riteWide' ? 0 : player.y, 6, rdt);
     this.trauma = Math.max(0, this.trauma - rdt * 1.9); this.punch = damp(this.punch, 0, 7, rdt); const q = this.trauma * this.trauma, sh = (a: number) => (Math.sin(this.t * 61 + a * 7.1) + Math.sin(this.t * 87.3 + a * 3.7)) * 0.5 * q, d = p.dist * (1 - this.punch), a = p.pitch * D2R, c = Math.cos(a);
     this.cam.position.set(this.focus.x + Math.sin(this.yaw) * c * d + sh(1) * 0.34, this.focus.y + p.lift + Math.sin(a) * d + sh(2) * 0.34, this.focus.z + Math.cos(this.yaw) * c * d + sh(3) * 0.2);
-    this.cam.lookAt(this.focus.x - Math.sin(this.yaw) * p.lead + sh(4) * 0.2, this.focus.y + p.lift, this.focus.z - Math.cos(this.yaw) * p.lead); this.cam.rotateZ(sh(5) * 0.02); const f = lerp(FOV, FOV * 0.94, this.punch); if (Math.abs(this.cam.fov - f) > 0.01) { this.cam.fov = f; this.cam.updateProjectionMatrix(); }
+    this.cam.lookAt(this.focus.x - Math.sin(this.yaw) * p.lead + sh(4) * 0.2, this.focus.y + p.lift, this.focus.z - Math.cos(this.yaw) * p.lead); this.cam.rotateZ(sh(5) * 0.02); const f = this.angle(); if (Math.abs(this.cam.fov - f) > 0.01) { this.cam.fov = f; this.cam.updateProjectionMatrix(); }
   }
   dispose() { this.orbit?.dispose(); this.orbit = null; }
 }

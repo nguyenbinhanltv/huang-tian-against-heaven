@@ -158,7 +158,7 @@ export class Well {
   update(rdt: number) {
     this.clock += rdt; this.t.value += rdt; const v = this.view, w = this.want, was = { x: v.x, y: v.y }; let opened = false; this.wallMix.value = damp(this.wallMix.value, this.ready ? 1 : 0.0, 6, rdt); this.post.fade = damp(this.post.fade, 0, 6, rdt);
     if (this.stage === 0 && this.clock > 0.7) { this.stage = 1; } if (this.stage >= 1) this.grown.value = Math.min(1, this.grown.value + rdt / 0.3);
-    if (this.stage === 1 && this.clock > 1.5) { this.stage = 2; Object.assign(w, this.focus, { w: Math.min(NEAR, this.wide) }); this.hem(); this.rate = 9; this.post.kick(0.5, 0.45); if (!this.arts.open.size) this.choose(TREE.trunks[0]![0]!.id); /* somebody new is shown where to begin */ }
+    if (this.stage === 1 && this.clock > 1.5) { const first = TREE.trunks[0]![0]!; this.stage = 2; Object.assign(w, !this.arts.open.size && this.aspect > 1.9 ? { x: first.x - 1, y: first.y + 1 } /* a long screen is too low to show it otherwise */ : this.focus, { w: Math.min(NEAR, this.wide) }); this.hem(); this.rate = 9; this.post.kick(0.5, 0.45); if (!this.arts.open.size) this.choose(TREE.trunks[0]![0]!.id); /* somebody new is shown where to begin */ }
     const k = 1 - Math.exp(-this.rate * rdt); v.x += (w.x - v.x) * k; v.y += (w.y - v.y) * k; v.w += (w.w - v.w) * k;
     // The frame smears along its own travel, as the trailer's does.
     const sx = (v.x - was.x) / v.w, sy = ((v.y - was.y) / v.w) * this.aspect, f = rdt > 0 ? Math.min(2.2, 1 / 60 / rdt) * 2.4 : 0; this.post.slide.set(clamp(sx * f, -0.12, 0.12), clamp(sy * f, -0.12, 0.12)); this.post.center.set(0.5, 0.5);

@@ -1,20 +1,24 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Bot } from './game/bot';
+import { automatic, quality } from './game/device';
 import { Game } from './game/Game';
 import { HudBridge } from './game/hud';
 import { SCENES, type SceneName } from './game/scenes';
 import { ui, useUi } from './game/store';
+import { TouchPad } from './game/touch';
 import { Hud } from './ui/Hud';
 import { Overlays } from './ui/Overlays';
 import { RefInspector } from './ui/RefInspector';
+import { Touch, Turn } from './ui/Touch';
 
 declare global { interface Window { __HT__?: { game: Game; ui: typeof ui; lastDispose: unknown; ready: boolean } } }
 const q = new URLSearchParams(location.search);
 
 export function App() {
-  const canvas = useRef<HTMLCanvasElement>(null), hud = useMemo(() => new HudBridge(), []), [game, setGame] = useState<Game | null>(null), { phase, freelook } = useUi();
+  const canvas = useRef<HTMLCanvasElement>(null), stage = useRef<HTMLDivElement>(null), hud = useMemo(() => new HudBridge(), []), [game, setGame] = useState<Game | null>(null), { phase, freelook, touch } = useUi();
   useEffect(() => {
-    const c = canvas.current!; let off: (() => void) | undefined; const bot = q.get('bot') === '1', g = new Game(c, hud, { quality: q.get('q') === 'low' ? 'low' : 'high', bot, debug: q.get('debug') === '1', keep: !bot && !q.get('scene') });
+    const c = canvas.current!; let off: (() => void) | undefined; const bot = q.get('bot') === '1', g = new Game(c, hud, { quality: quality(), auto: automatic(), bot, debug: q.get('debug') === '1', keep: !bot && !q.get('scene') });
+    const pad = new TouchPad(g.input, stage.current!, { on: () => ui.get().touch, set: (on) => ui.set({ touch: on }) }), wake = () => { if (g.sound.awake && !document.hidden) g.sound.unlock(); }; window.addEventListener('pointerup', wake);
     window.__HT__ = { game: g, ui, lastDispose: window.__HT__?.lastDispose ?? null, ready: false };
     const boot = setTimeout(() => {
       g.init().then(async () => {
@@ -23,12 +27,12 @@ export function App() {
         window.__HT__.ready = true;
       }).catch((e: unknown) => { console.error(e); ui.set({ phase: 'error', error: e instanceof Error ? e.message : String(e) }); });
     }, 0); // StrictMode mounts twice; the first pass is cancelled before it touches the GPU.
-    return () => { clearTimeout(boot); off?.(); const left = g.dispose(); if (window.__HT__) window.__HT__.lastDispose = left; setGame(null); };
+    return () => { clearTimeout(boot); off?.(); pad.dispose(); window.removeEventListener('pointerup', wake); const left = g.dispose(); if (window.__HT__) window.__HT__.lastDispose = left; setGame(null); };
   }, [hud]);
   const inspector = q.get('ref') === '1';
   return (
-    <div className={`app phase-${phase}${inspector ? ' with-ref' : ''}${freelook ? ' freelook' : ''}`}>
-      <div className="stage"><canvas ref={canvas} aria-label="Game view" /><Hud hud={hud} />{game && <Overlays game={game} />}{!game && <Overlays game={null} />}</div>
+    <div className={`app phase-${phase}${inspector ? ' with-ref' : ''}${freelook ? ' freelook' : ''}${touch ? ' touch' : ''}`}>
+      <div className="stage" ref={stage}><canvas ref={canvas} aria-label="Game view" /><Hud hud={hud} />{touch && <Touch hud={hud} />}{game && <Overlays game={game} />}{!game && <Overlays game={null} />}<Turn /></div>
       {inspector && game && <RefInspector game={game} />}
     </div>
   );

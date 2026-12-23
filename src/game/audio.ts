@@ -4,11 +4,15 @@ export class Sound {
   private ctx: AudioContext | null = null; private out!: GainNode; private noise!: AudioBuffer; private lastAt = new Map<Sfx, number>();
   muted = false;
   unlock() {
-    if (this.ctx || typeof AudioContext === 'undefined') return;
+    if (this.ctx) { if (this.ctx.state !== 'running' && this.ctx.state !== 'closed') void this.ctx.resume().catch(() => {}); return; } // a call or a locked screen stops it
+    if (typeof AudioContext === 'undefined') return;
     const c = (this.ctx = new AudioContext()); this.out = c.createGain(); this.out.gain.value = this.muted ? 0 : 0.35;
     const comp = c.createDynamicsCompressor(); this.out.connect(comp).connect(c.destination);
     this.noise = c.createBuffer(1, c.sampleRate, c.sampleRate); const d = this.noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   }
+  /** Quiet while the page is out of sight. */
+  hush() { if (this.ctx?.state === 'running') void this.ctx.suspend().catch(() => {}); }
+  get awake() { return !!this.ctx; }
   setMuted(m: boolean) { this.muted = m; if (this.ctx) this.out.gain.setTargetAtTime(m ? 0 : 0.35, this.ctx.currentTime, 0.03); }
   private hiss(t: number, dur: number, f0: number, f1: number, q: number, g: number, type: BiquadFilterType = 'bandpass') {
     const c = this.ctx!, s = c.createBufferSource(), f = c.createBiquadFilter(), a = c.createGain(); s.buffer = this.noise; s.loop = true; f.type = type; f.Q.value = q;

@@ -37,7 +37,7 @@ export function Inherit({ game }: { game: Game }) {
         <div className="relic"><img src={PICTURES.scroll} alt="" /><span lang="zh">{el?.glyph ?? c.zh[0]}</span></div>
         <h3><span lang="zh">{c.zh}</span>{c.en}</h3><p className="src"><i lang="zh">承</i>{held ? `Held ${held} of ${c.max}` : c.max > 1 ? `Stacks ${c.max} times` : 'Taken once'}</p>
         <p>{c.text}</p><ul>{rows.map(([k, a, b]) => <li key={k}><span>{k}</span><em>{a} → <strong>{b}</strong></em></li>)}</ul>
-        <small className="how">Click a slip, or press 1 to {n}</small><small className="tap">Tap again to take it</small>
+        <small className="how">Click a slip, or press 1 to {n}</small><small className="tap">Tap the slip again to take it</small>
       </article>
     </section>);
 }

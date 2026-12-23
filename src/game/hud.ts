@@ -17,7 +17,7 @@ export class HudBridge {
     this.css('hp', '--segs', String(segments)); this.cls('hp', 'low', frac < 0.3);
   }
   /** Which hilt the seal at the bottom right shows. */
-  arm(id: string) { this.attr('arms', 'data-arm', id); }
+  arm(id: string) { this.attr('arms', 'data-arm', id); this.attr('trade', 'data-arm', id); }
   gauge(f: number, full: boolean) { this.css('gauge', '--fill', (f * 100).toFixed(1) + '%'); this.css('gauge', '--k', f.toFixed(3)); this.cls('gauge', 'full', full); }
   /** [ref] The player's bars burn orange once the boss calls the tide. */
   ember(on: boolean) { this.cls('hp', 'ember', on); this.cls('gauge', 'ember', on); }
@@ -29,6 +29,7 @@ export class HudBridge {
     }
     const lastE = woven[woven.length - 1];
     this.cls('rune', 'ready', woven.length >= 2); this.cls('rune', 'lit', woven.length > 0 || charged > 0);
+    this.cls('pad', 'spark', charged > woven.length); this.cls('pad', 'loose', woven.length > 0); this.cls('pad', 'ready', woven.length >= 2); // the same, on the buttons
     this.css('rune', '--c', woven.length >= 2 ? '#ff4a22' : lastE ? ELEMENTS[lastE].color : '#5b66ff'); // [ref] blue while charging, ember once a chain can be released
   }
   bar(i: number, on: boolean, x = 0, y = 0, frac = 0, elite = false, flare = false, stun = false, /** The beast's emblem: how full the ring round it is, or -1 for no emblem. */ ring = -1) {
@@ -52,6 +53,8 @@ export class HudBridge {
   /** [ref 179.2 s] The name of a place, written down the upper left while the hero walks in. */
   place(zh: string, sub: string, en: string, secs = 4.2) { this.text('placez', zh); this.text('places', sub); this.text('placee', en); this.cls('place', 'on', true); this.placeT = secs; } private placeT = 0;
   hush() { this.placeT = 0; this.cls('place', 'on', false); this.lineT = this.toastT = 0; this.cls('line', 'on', false); this.cls('toast', 'on', false); }
+  /** The button that turns up when there is something to open, somebody to talk to, or a realm to break into. */
+  act(glyph: string, name: string) { if (glyph) { this.text('actg', glyph); this.text('actn', name); } this.cls('act', 'on', !!glyph); }
   prompt(s: string) { this.text('prompt', s); this.cls('prompt', 'on', !!s); }
   tick(dt: number) {
     if (this.toastT > 0 && (this.toastT -= dt) <= 0) this.cls('toast', 'on', false);
