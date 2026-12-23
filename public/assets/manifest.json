@@ -1182,6 +1182,21 @@
    "bytes": 459716,
    "hash": "58d59c94edf89fb3"
   },
+  "well": {
+   "span": [80,50],
+   "relief": [-2,1],
+   "slip": [1.2,9.4],
+   "id": "well",
+   "kind": "late",
+   "url": "assets/well.webp",
+   "files": [
+    "assets/well.webp",
+    "assets/depth.webp",
+    "assets/slip.webp"
+   ],
+   "bytes": 747600,
+   "hash": "915d5ca2c4f1c1b6"
+  },
   "trove": {
    "id": "trove",
    "kind": "image",

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // pnpm assets:build [--force] [--only a,b]
 // Runs the Blender scripts (one process per asset, in parallel), optimises the GLBs and writes public/assets/manifest.json.
-// `images` jobs make pictures instead of exporting a model: for the interface, or (kind `relief`) height maps for the game's shaders.
+// `images` jobs make pictures instead of exporting a model: for the interface, or (kind `relief`) height maps for the game's shaders, or (kind `late`) textures fetched after the menu is up.
 // Assets whose scripts have not changed are reused from .assets-cache.
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -30,6 +30,7 @@ const JOBS = [
   { id: 'forge', script: 'forge.py', args: [], deps: ['htlib.py'], images: ['table.webp'] },
   { id: 'dell', script: 'dell.py', args: [], deps: ['htlib.py'] },
   { id: 'carving', script: 'carving.py', args: [], deps: ['htlib.py'], images: ['paving.webp', 'seal.webp'], kind: 'relief' },
+  { id: 'well', script: 'well.py', args: [], deps: ['htlib.py'], images: ['well.webp', 'depth.webp', 'slip.webp'], kind: 'late' },
   { id: 'trove', script: 'trove.py', args: [], deps: ['htlib.py'], images: ['trove.webp'] },
 ];
 const BLENDER = [process.env.BLENDER_BIN, '/opt/homebrew/bin/blender', '/usr/bin/blender', '/usr/local/bin/blender', '/Applications/Blender.app/Contents/MacOS/Blender'].find((p) => p && existsSync(p)) ?? 'blender';
