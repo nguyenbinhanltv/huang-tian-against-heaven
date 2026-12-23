@@ -62,7 +62,7 @@ URL options: `?lang=vi`, `zh` or `en` picks the language, `?touch=1` or `?touch=
 | Command | What it does |
 | --- | --- |
 | `pnpm setup` | Checks and installs tools; safe to repeat. `bash scripts/setup.sh --check` only reports. Logs to `docs/setup-log.txt` |
-| `pnpm refs:ingest <video.mp4>` | Extracts keyframes and contact sheets to `refs/` and writes `docs/reference-manifest.json`. With no file it only refreshes the notes from `scripts/refs/annotations.json` |
+| `pnpm refs:ingest <video.mp4>` | Extracts keyframes and contact sheets to `refs/` and writes `docs/reference-manifest.json`. With no file it only refreshes the notes from `scripts/refs/annotations.json`. A film it already knows is not scanned again; `--rescan` forces it |
 | `pnpm assets:build` | Runs the Blender scripts and writes `public/assets/*.glb`, six rendered interface pictures, three relief maps and three pictures of the meridian well (`*.webp`) and `manifest.json`. `--force` rebuilds, `--only hero,boss` limits |
 | `pnpm typecheck`, `pnpm build` | Type check; type check and bundle to `dist/` |
 | `pnpm verify` | Tests `dist/` in headless Chromium: staged scenes, real input, multi-touch, every screen in all three languages at four desktop sizes (`desk`) and seven phone and tablet sizes (`screens`), changing the language in the middle of a run, the spirit sense tick by tick (`sense`), a whole climb by touch, full bot runs, leaks, React idleness, frame rate. Writes `artifacts/`. `--only screens --engine webkit` repeats the screens in Safari's engine (`npx playwright install webkit` first) |
