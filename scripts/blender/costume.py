@@ -1,4 +1,4 @@
-"""Costumes, drawn after the trailer: Lu Chen's ochre coat, the rival cultivators, the hooded captain, Cheng Ying."""
+"""Costumes, drawn after the trailer: the rival cultivators, the hooded captain, Cheng Ying, the old man in white. Lu Chen has hero.py."""
 import math, random
 from htlib import *
 
@@ -171,10 +171,6 @@ def ribbon(path, width, colour, ws, relief=0., nu=36, nv=6, mat=None, out=None):
     b.sheet(fn, nu, nv, mat or cloth)
 
 
-def silver(u, v, r):
-    return hexc('#33343c').lerp(hexc('#f0f0f6'), smooth(.12, .62, r)) * (1 - .25 * abs(v - .5))
-
-
 # ---------------------------------------------------------------- hair
 def scalp(tone=1.0, full=1.0):
     def cap(d):
@@ -215,52 +211,6 @@ def fringe(n=11, drop=.19):
         p = Vector((u * .062, -.072 + .035 * side, 1.838 - .02 * side))
         b.tube([(p.x * .72, p.y * .72, p.z - .006), p + Vector((u * .022, -.034 + .012 * side, .004)), p + Vector((u * .034 + s, -.042 + .018 * side, -.40 * L)), p + Vector((u * .030 + s * 1.7, -.036 + .018 * side, -.75 * L)), p + Vector((u * .014 + s * 2.4, -.044 + .02 * side, -L))],
                [.005, .013, .011, .007, .001], C['hair'] * random.uniform(1, 1.9), H, cloth, 5, flat=.4)
-
-
-# ---------------------------------------------------------------- Lu Chen
-def hero():
-    lit, deep, rust = hexc('#b98508'), hexc('#4d2f06'), hexc('#33180c')
-
-    def ochre(u, v, x, f):
-        c = deep.lerp(lit, .34 + .66 * f) * (1 + .30 * n3(u * 38, v * 30, 2) + .16 * n3(u * 90, v * 60, 7))
-        c = c.lerp(rust, .85 * smooth(.62, 1.0, v + .10 * n3(u * 12, v * 3, 9)))
-        return c.lerp(hexc('#1c1f74'), .85 * smooth(.90, .97, abs(x)) * smooth(.3, .5, v))
-    wrap(1.515, .20, 104, 66, (.105, .262, .40), (.085, .158, .305), 9, .075, ochre, 3, 72, 34, .13)
-    edge = lambda u, v, r: hexc('#3d1210').lerp(hexc('#8c4a22'), .8 * (n3(u * 40, v * 5, 3) > .08))
-    robe = lambda t, h: rust.lerp(deep, smooth(0, .4, h + .2)).lerp(lit, (.10 + .70 * h) * (1 - .45 * smooth(.45, 1, t)))
-    sleeves(deep, lit, 1.10, .30, 1.08, 3, robe)
-    bodice(fine([(1.10, .152, .112), (1.19, .162, .120), (1.28, .180, .130), (1.36, .198, .138), (1.43, .198, .132), (1.485, .152, .106), (1.515, .090, .080)], 22), deep, lit, .07, 5, lambda th, z, h: deep.lerp(lit, .12 + .55 * h))
-    lapel(1, 1.02, .034, lambda u, v, r: hexc('#b9b2a6') * (1 - .3 * u), .010); lapel(1, 1.04, .050, edge, .028)
-    lapel(-1, 1.0, .034, lambda u, v, r: hexc('#b9b2a6') * (1 - .3 * u), .004); lapel(-1, 1.02, .050, edge, .018)
-    # Rugged silver collar: over both shoulders, meeting low between the shoulder blades.
-    for k in (-1, 1):
-        ribbon([(.066 * k, -.165, 1.19), (.112 * k, -.168, 1.35), (.158 * k, -.112, 1.492), (.182 * k, .010, 1.545), (.172 * k, .122, 1.500), (.112 * k, .205, 1.340), (.022 * k, .238, 1.120)],
-               lambda u: (.092 + .070 * math.sin(math.pi * min(1, u * 1.1)) ** 2) * (1 + .22 * math.sin(u * 47)), silver, lambda u: {'chest': 1 - .7 * smooth(.7, 1, u), 'cape_b_1': .7 * smooth(.7, 1, u)}, .024, 52, 9, metal, lambda p: (p.x * .8, p.y * 1.4 if p.y > 0 else p.y, .22 + .8 * smooth(1.40, 1.54, p.z)))
-    # Red embroidered braid down the spine.
-    def braid(u, v, r):
-        return hexc('#7e1512').lerp(hexc('#d99a45'), .75 * (math.sin(u * 60 + abs(v - .5) * 9) > .35)) * (1.1 - .5 * u)
-    ribbon([(0, .232, 1.165), (0, .262, 1.00), (0, .292, .82), (0, .322, .62), (0, .345, .44)], lambda u: .062 - .026 * u, braid, lambda u: cape_w(0, .27 + .52 * u, 0), .006, 34, 4, cloth, lambda p: (0, 1, 0))
-    strips(5, lambda i: (-.024 + .012 * i, .347, .45), .012, .16, [hexc('#8a1814'), hexc('#5d0f0d')], lambda t: cape_w(0, .80 + .16 * t, 0), .015, .02, nv=5)
-    # Carved silver guard on the sword shoulder, with its crescent horn and long needle.
-    for q in range(3):
-        r = .118 + .012 * q; z = 1.505 - .058 * q; x = -.172 - .036 * q
-        ribbon([(x + .052, -r * .86, z - .045), (x - .035, -r * .52, z - .008), (x - .058, 0, z + .006), (x - .035, r * .52, z - .008), (x + .052, r * .90, z - .045)], lambda u: .078 * (1 + .30 * math.sin(u * 31 + q * 2)) * (.45 + .55 * math.sin(math.pi * u)), silver,
-               lambda u, q=q: {'shoulder_R': .65 - .2 * q, 'upperarm_R': .35 + .2 * q}, .016, 30, 6, metal, lambda p: (p.x + .150, p.y * .8, .55 - .22 * q))
-    sw = {'shoulder_R': .7, 'chest': .3}
-    b.tube([(-.175, .060, 1.515), (-.270, .085, 1.560), (-.360, .100, 1.545), (-.430, .105, 1.470), (-.462, .100, 1.365)], [.030, .034, .028, .018, .001], [hexc('#8d8c96'), hexc('#c4c3cc'), hexc('#dddde4'), hexc('#efeff4'), hexc('#ffffff')], sw, metal, 7, flat=.34)
-    b.tube([(-.13, .10, 1.520), (-.22, .20, 1.590), (-.33, .315, 1.655)], [.008, .007, .001], hexc('#c9c8d2'), sw, metal, 5)
-    b.tube([(.10, .150, 1.52), (.13, .178, 1.46), (.135, .200, 1.39), (.115, .215, 1.33)], [.006, .008, .007, .003], hexc('#a3151a'), {'chest': 1}, cloth, 5)  # red cord
-    b.blob((0, -.142, 1.30), (.018, .012, .024), GLOW, {'chest': 1}, glow, 8, 6)
-    # Indigo threads under each cuff.
-    for s, k in (('L', 1), ('R', -1)):
-        strips(9, lambda i, k=k: (.322 * k + .085 * math.cos(i * .7), .02 + .085 * math.sin(i * .7), .950 - .05 * max(0, math.sin(i * .7))), .016, .09, [hexc('#20238a'), hexc('#14164f'), hexc('#2c30a8')], lambda t, s=s: {'sleeve_' + s: .5 + .5 * t, 'forearm_' + s: .5 * (1 - t)}, .012, .03, nv=4)
-    # Hair: tied high, a heavy mane inside the collar, a torn fringe.
-    scalp(1.0, 1.02); bun(1.900, .038)
-    b.loft([dict(c=(0, .030, z), rx=r, ry=r, w=H, col=C['trim']) for z, r in ((1.850, .024), (1.854, .036), (1.872, .034), (1.876, .022))], metal, 14, (False, False))
-    b.tube([(-.085, .035, 1.885), (.085, .035, 1.900)], [.004, .006], C['trim'], H, metal, 6)
-    locks(11, .058, .036, .088, .236, 1.815, .66, .021, tone=(1, 1.9), curl=.022)
-    locks(9, .056, .052, .068, .222, 1.800, .50, .015, tone=(1.3, 2.6), curl=.035)
-    fringe(11, .20)
 
 
 # ---------------------------------------------------------------- rival cultivators

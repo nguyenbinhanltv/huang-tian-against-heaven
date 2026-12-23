@@ -6,8 +6,8 @@
    "id": "hero",
    "url": "assets/hero.glb",
    "skin": "assets/hero.webp",
-   "bytes": 1693104,
-   "hash": "e7954073f14a4dd3",
+   "bytes": 1736084,
+   "hash": "28aaedb8de2ab0ce",
    "nodes": [
     "hero"
    ],

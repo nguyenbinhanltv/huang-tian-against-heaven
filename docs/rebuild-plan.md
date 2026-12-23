@@ -1,6 +1,6 @@
 # Kế hoạch dựng lại nhân vật
 
-Viết ngày 24/12/2026, đo trên commit `2c9c98a`. Kế hoạch được duyệt ngày 24/12/2026. Cùng ngày, **phương án A** được chọn, các cổng còn lại của hero và 440 credit Tripo được duyệt trước. Việc đẩy lên `main` vẫn chờ câu "Đẩy đi".
+Viết ngày 24/12/2026, đo trên commit `2c9c98a`. Kế hoạch được duyệt ngày 24/12/2026. Cùng ngày, **phương án A** được chọn, các cổng còn lại của hero và 440 credit Tripo được duyệt trước. Việc đẩy lên `main` vẫn chờ câu "Đẩy đi". Chặng 0 tới 9 của hero đã làm xong trên nhánh; phần [Kết quả](#kết-quả) ghi số đo.
 
 Nhân vật chính được dựng lại bằng [AAA Studio](https://github.com/nguyenbinhanltv/aaa-studio), theo cách đang làm với lãng khách của Hồn Kiếm. Luật chơi giữ nguyên, chỉ thay phần nhìn thấy.
 
@@ -14,9 +14,11 @@ Nhân vật chính được dựng lại bằng [AAA Studio](https://github.com/
 | Chia nhân vật | Lớp trong bằng Tripo: đầu, tóc sát đầu và búi, thân, áo trong ngắn, quần, giày, tay. Lớp ngoài bằng script Blender: áo khoác, bốn tà, cổ lông, giáp vai, dải bện, đuôi tóc dài |
 | Vũ khí | Giữ nguyên trong `weapons.glb` |
 | Biểu cảm | Bỏ qua, trừ khi cần cảnh cận mặt |
-| Đưa vào game | Sau `?look=new`; hero cũ là mặc định cho tới chặng 9 |
+| Đưa vào game | Kế hoạch ban đầu là thử sau `?look=new`. Vì các cổng được duyệt trước, bước này được bỏ: hero mới là mặc định ngay, mesh cũ đã gỡ, muốn xem lại thì lấy ở lịch sử git |
 
-## Cần bạn quyết
+## Các câu hỏi lúc lập kế hoạch
+
+Đã được quyết cùng lúc với phương án A: theo đề xuất ở cả ba câu.
 
 | Câu hỏi | Đề xuất | Cần trước |
 | --- | --- | --- |
@@ -190,7 +192,7 @@ Các chặng còn lại chạy trên máy, không tốn credit. Trong cài đặ
 | 4 | Tách phần, UV, texture, tỉ lệ. Chỉ chạy khi bạn gõ "Chạy texture" | 4. Màu, tỉ lệ | 240 |
 | 5 | Xương, thử ngay bằng clip của game | 5. Dáng khi cử động | 0 |
 | 6 | Lớp ngoài | 6. Nhân vật đủ đồ | 0 |
-| 7 | Bản chơi thử sau `?look=new` | 7. Đi tiếp, sửa hay dừng | 0 |
+| 7 | Bản chơi thử | 7. Đi tiếp, sửa hay dừng | 0 |
 | 8 | Nâng cấp động tác, giữ tên, thời lượng và lúc trúng đòn | 8. Phim các động tác | 0 |
 | 9 | Hero mới thành mặc định, gỡ mesh cũ, kiểm tra đủ | 9. "Đẩy đi" | 0 |
 | 10 | Boss, đội trưởng, ông lão, lính, lần lượt từng người | Như trên | khoảng 440 mỗi người |
@@ -252,16 +254,18 @@ Tỉ lệ đầu: 7,7 lần chiều cao tới đỉnh đầu. Các khớp lệch
 
 ## Thứ tự chạy lại
 
-Làm lại một bước thì phải chạy lại mọi bước sau nó, nếu không các sửa phía sau mất hết. Ở lãng khách, cổ và đồ trang bị từng mất theo cách này. Tên script điền vào khi viết xong.
+Làm lại một bước thì phải chạy lại mọi bước sau nó, nếu không các sửa phía sau mất hết. Ở lãng khách, cổ và đồ trang bị từng mất theo cách này.
 
-1. Mesh, texture, tỉ lệ
-2. Đặt khớp xương
-3. Trọng số da
-4. Sửa cổ, rồi vai và nách, cổ tay, vải trên chân
-5. Biểu cảm, nếu có
-6. Lớp ngoài, chuỗi vải, socket
-7. Hoàn tất trong xưởng, giảm lưới
-8. Chuyển clip, nhập vào game
+| Bước | Ở đâu | Ra gì |
+| --- | --- | --- |
+| 1. Mesh, texture, tỉ lệ | Xưởng nhân vật, dự án "Against Heaven" | Lớp trong đứng dang tay, đã tô |
+| 2. Khớp xương, trọng số da, cổ | Xưởng: skeleton, bones, weights, springs, finish | Tệp của xưởng |
+| 3. Nhập lớp trong | `intake.py` | `hero/inner.npz`, `hero/atlas.webp` |
+| 4. Lớp ngoài, chuỗi vải, socket | `hero.py`, `bind.py` | |
+| 5. Động tác | `hero_moves.py`, thời lượng và lúc trúng đòn lấy từ `rig.py` | |
+| 6. Đóng gói | `pnpm assets:build --only hero` | `hero.glb`, `hero.webp`, `manifest.json` |
+
+Bước 3 chỉ cần khi lớp trong đổi. Hai tệp trong `hero/` nằm trong git, nên ai cũng dựng lại được từ bước 4 mà không cần xưởng hay credit.
 
 ## Những chỗ trong mã sẽ hỏng nếu chỉ thay tệp
 

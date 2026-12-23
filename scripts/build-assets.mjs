@@ -19,7 +19,7 @@ const args = process.argv.slice(2), force = args.includes('--force');
 const only = args.includes('--only') ? args[args.indexOf('--only') + 1].split(',') : null;
 mkdirSync(CACHE, { recursive: true }); mkdirSync(OUT, { recursive: true });
 const JOBS = [
-  { id: 'hero', script: 'hero.py', args: [], deps: ['htlib.py', 'rig.py', 'hero_moves.py', 'bind.py', 'hero/inner.npz'], skin: 'hero/atlas.webp' },
+  { id: 'hero', script: 'hero.py', args: [], deps: ['htlib.py', 'rig.py', 'hero_moves.py', 'bind.py', 'hero/inner.npz'], skin: 'hero/atlas.webp', sleeves: true }, // his sleeves swing with the moves they were made for
   { id: 'moves', script: 'moves.py', args: [], deps: ['htlib.py', 'rig.py'] },
   ...['soldier', 'captain', 'boss', 'elder'].map((k) => ({ id: k, script: 'character.py', args: [k], deps: ['htlib.py', 'rig.py', 'costume.py'] })),
   { id: 'weapons', script: 'weapons.py', args: [], deps: ['htlib.py', 'armoury.py'] },
@@ -66,7 +66,7 @@ async function finish(j) {
   if (bind) for (const [a, s] of new Map(r.listSkins().map((s) => [s.getInverseBindMatrices(), s]))) { const m = []; s.listJoints().forEach((b, i) => { const d = bind[b.getName()]; if (d) a.setElement(i, times(a.getElement(i, m), d)); }); } // a mesh modelled in another pose than the skeleton rests in: see scripts/blender/bind.py
   for (const an of r.listAnimations()) for (const ch of an.listChannels()) {
     const n = ch.getTargetNode()?.getName() ?? '', path = ch.getTargetPath();
-    if (PROCEDURAL.test(n) || path === 'scale' || (path === 'translation' && n !== 'hips')) { const s = ch.getSampler(); ch.dispose(); s?.dispose(); }
+    if ((PROCEDURAL.test(n) && !(j.sleeves && n.startsWith('sleeve_'))) || path === 'scale' || (path === 'translation' && n !== 'hips')) { const s = ch.getSampler(); ch.dispose(); s?.dispose(); }
   }
   await doc.transform(dedup(), resample(), prune({ keepLeaves: true, keepAttributes: true }), quantize({ quantizePosition: 14, quantizeNormal: 10, quantizeColor: 8, quantizeTexcoord: 16, quantizeWeight: 8 }));
   const file = join(OUT, j.id + '.glb');
