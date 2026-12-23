@@ -22,6 +22,16 @@ pnpm dev            # http://127.0.0.1:5173
 | T | Weapon table: compare and choose what you carry, with time stopped |
 | Esc, C, `, M | Pause, free camera, debug overlay, mute |
 
+### On a phone or a tablet
+
+Hold it sideways. The left thumb moves: the stick appears wherever it lands, and a short push walks. Under the right thumb are 斩 attack (tap, or hold to keep cutting), 闪 dash, 格 parry, 释 release, the four spell glyphs and the hilt that trades weapons. Cuts, parries and spells pick the nearest foe the stick points at. One more button lights up when there is a ring to open, somebody to talk to or a realm to break into. The meridian tree is dragged with one finger, pinched with two, and a knot opens when you hold it.
+
+The buttons show up at the first touch and go away at the first key or mouse click. Turning the screen upright or leaving for another app pauses the fight.
+
+Graphics can be set in the menu and the pause screen. On Auto a touch device starts at medium, and any machine that cannot keep up first draws fewer pixels, then drops a level. Grass keeps its thickness until the next load.
+
+To play without the browser's bars, add the page to the home screen (iPhone: Share, then Add to Home Screen), or press Full screen in the pause menu where the browser allows it.
+
 A run is four waves of heavenly soldiers with an upgrade draft between them, the middle two on the floor of a sealed valley, two lightning tribulations that raise your realm, a scaled beast on a broken ledge, an old man on a cloud court who will either bless you or fight you, then the duel with Cheng Ying on the flooded plain. Winning starts a harder cycle.
 
 In the valley nothing stirs until you step onto the burning seal. Breaking it restores a quarter of your life and every chain slot, and calls the next wave.
@@ -36,7 +46,7 @@ Each of the three weapons is put together from a blade, a guard, a grip and a po
 
 The meridian tree is what stays between runs. Four vessels grow round the mouth of a well with 157 points on them, and 15 bamboo slips lead to techniques with circuits of their own: a dash that cuts, a full chain at every wave, a second life. Three insight shards are there to start with, two more come with every breakthrough and four with the duel. Point beside an open spot and hold the mouse button, or walk there with the arrows and hold Enter; dragging and the wheel move the view. Q keeps up to three sets, W gives every shard back, E lists what is in effect. The tree is saved in the browser. With nothing open a run plays as it did before.
 
-URL options: `?ref=1` compares trailer frames with the matching staged scene (dev server only), `?scene=<name>` stages one moment (`stance combo dash parry chain bladerain tribulation breakthrough reveal boss tidal sunder sever spires elite needles bloodstep inheritance greatblade spear armoury forging ring loot dell unseal ledge tailsweep thornburst court parley dare volley well meridians knot`), `?bot=1` plays by itself, and `?debug=1`, `?q=low`, `?seed=<n>`, `?speed=<n>` do what they say.
+URL options: `?touch=1` or `?touch=0` shows or hides the touch buttons, `?q=high`, `medium` or `low` sets the graphics, `?ref=1` compares trailer frames with the matching staged scene (dev server only), `?scene=<name>` stages one moment (`stance combo dash parry chain bladerain tribulation breakthrough reveal boss tidal sunder sever spires elite needles bloodstep inheritance greatblade spear armoury forging ring loot dell unseal ledge tailsweep thornburst court parley dare volley well meridians knot`), `?bot=1` plays by itself, and `?debug=1`, `?q=low`, `?seed=<n>`, `?speed=<n>` do what they say.
 
 ## Commands
 
@@ -46,7 +56,8 @@ URL options: `?ref=1` compares trailer frames with the matching staged scene (de
 | `pnpm refs:ingest <video.mp4>` | Extracts keyframes and contact sheets to `refs/` and writes `docs/reference-manifest.json`. With no file it only refreshes the notes from `scripts/refs/annotations.json` |
 | `pnpm assets:build` | Runs the Blender scripts and writes `public/assets/*.glb`, six rendered interface pictures, three relief maps and three pictures of the meridian well (`*.webp`) and `manifest.json`. `--force` rebuilds, `--only hero,boss` limits |
 | `pnpm typecheck`, `pnpm build` | Type check; type check and bundle to `dist/` |
-| `pnpm verify` | Tests `dist/` in headless Chromium: staged scenes, real input, full bot runs, leaks, React idleness, frame rate. Writes `artifacts/` |
+| `pnpm verify` | Tests `dist/` in headless Chromium: staged scenes, real input, multi-touch, every screen at five phone and tablet sizes, a whole climb by touch, full bot runs, leaks, React idleness, frame rate. Writes `artifacts/`. `--only screens --engine webkit` repeats the screens in Safari's engine (`npx playwright install webkit` first) |
+| `node scripts/icons.mjs` | Draws the home-screen icons again |
 | `node scripts/verify/parity.mjs` | Measures framing, cadence and palette against the trailer; writes `docs/parity.json` (needs `pnpm dev`) |
 | `pnpm deploy` | See below. Use `pnpm run deploy`, because pnpm has its own `deploy` command |
 

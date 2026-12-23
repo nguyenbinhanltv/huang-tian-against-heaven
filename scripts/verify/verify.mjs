@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 // End-to-end check of the production build in headless Chromium with real WebGL. `pnpm verify` runs every part in parallel.
-//   --only scenes,input,loop,skill,forge,tree,beast,parley,lifecycle,perf,dist   run some parts      --url <base>   test a running deployment instead of ./dist
+//   --only scenes,input,touch,screens,journey,loop,skill,forge,tree,beast,parley,lifecycle,perf,dist   run some parts      --url <base>   test a running deployment instead of ./dist
+//   --engine webkit   run `screens` in Safari's engine
 //   --share 1/2   only every second scene, so that two runs can split them
 import { createServer } from 'node:http';
 import { createReadStream, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { launch, open, ready } from './browser.mjs';
+import { SIZES, hardship, journey, layouts, thumbs } from './touch.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..'), arg = (n) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : undefined; };
 const shots = join(root, 'artifacts/screenshots'); mkdirSync(shots, { recursive: true });
@@ -18,12 +20,12 @@ let base = arg('url'), server;
 if (!base) {
   if (!existsSync(join(root, 'dist/index.html'))) { console.error('dist/ is missing. Run `pnpm build` first.'); process.exit(2); }
   // A tiny static server on a free port, so several runs (or an open `pnpm preview`) never collide.
-  const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.glb': 'model/gltf-binary', '.svg': 'image/svg+xml', '.webp': 'image/webp' }, dist = join(root, 'dist');
+  const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.glb': 'model/gltf-binary', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.webmanifest': 'application/manifest+json' }, dist = join(root, 'dist');
   server = createServer((q, r) => { const f = normalize(join(dist, decodeURIComponent(new URL(q.url, 'http://x').pathname))), file = f === dist || f === dist + '/' ? join(dist, 'index.html') : f; if (!file.startsWith(dist + '/') || !existsSync(file) || !statSync(file).isFile()) { r.writeHead(404).end(); return; } r.writeHead(200, { 'content-type': types[extname(file)] ?? 'application/octet-stream' }); createReadStream(file).pipe(r); });
   await new Promise((ok) => server.listen(0, '127.0.0.1', ok)); base = `http://127.0.0.1:${server.address().port}/`;
 }
 const at = (q) => base.replace(/\/?$/, '/') + (q ? '?' + q : '');
-const browser = arg('only') === 'dist' ? null : await launch(); // the dist checks need no browser, so CI can run them
+const browser = arg('only') === 'dist' ? null : await launch(arg('engine')); // the dist checks need no browser, so CI can run them
 
 const parts = {
   // Staged, seeded moments. The first five are the ones the brief asks for.
@@ -55,6 +57,10 @@ const parts = {
     const lit = () => p.evaluate(() => [...document.querySelectorAll('.book button')].findIndex((e) => e.classList.contains('lit'))); await p.waitForTimeout(700); await p.keyboard.press('ArrowRight'); await p.waitForTimeout(80); check('input', 'arrow moves along the slips', (await lit()) === 1); const slip = p.locator('.book button').nth(2); await slip.hover(); await p.waitForTimeout(80); check('input', 'pointing at a slip reads it', (await lit()) === 2);
     await slip.click(); check('input', 'click takes the slip', await until(() => window.__took && window.__HT__.ui.get().phase === 'run' && window.__HT__.ui.get().taken.length === 1)); check('input', 'the gain is noted, then clears', (await until(() => document.querySelectorAll('.notes li').length === 1)) && (await until(() => !document.querySelector('.notes li') && !document.querySelector('.draft'), 9000))); clean('input', s); await s.ctx.close();
   },
+  // Phones and tablets: one life by thumbs alone on each, a slow machine, a lost graphics card. `screens` measures every screen at five sizes; --share splits them.
+  async touch() { const o = { browser, at, check, shots }; await Promise.all([thumbs(o), thumbs({ ...o, w: 1180, h: 820 }), hardship(o)]); },
+  async screens() { const [share, of] = (arg('share') ?? '1/1').split('/').map(Number); await layouts({ browser, at, check, shots, sizes: SIZES.filter((_, i) => i % of === share - 1), part: 'screens' }); },
+  async journey() { await journey({ browser, at, check, shots }); },
   // The storage ring's screen, driven by keys and pointer, then what its stones buy.
   async loot() {
     const s = await open(browser, at('scene=loot'), { width: 1280, height: 720 }), p = s.page; await ready(p); const until = (f, ms = 6000) => p.waitForFunction(f, null, { timeout: ms }).then(() => true, () => false), get = (f) => p.evaluate(f), lit = () => get(() => [...document.querySelector('.cells').children].findIndex((e) => e.classList.contains('lit')));
@@ -82,7 +88,7 @@ const parts = {
   // The game must also be losable, and the death and draft screens must work.
   async skill() {
     // The bot rolls its own dice, and about one defenceless run in fourteen still gets through: three runs, and two must fail.
-    const runs = await Promise.all([21, 22, 23].map(async (seed) => { const s = await open(browser, at('bot=1&q=low&seed=' + seed), { width: 960, height: 540 }); await ready(s.page); const r = await s.page.evaluate(async () => { const g = window.__HT__.game, ui = window.__HT__.ui; g.manual = true; g.bot.skill = 0; const T = performance.now(); /* a run lasts under 200 s of game time; the clock on the wall only guards against a hang */ while (performance.now() - T < 60000 && g.stats.time < 300 && !['dead', 'victory'].includes(ui.get().phase)) { if (['draft', 'loot'].includes(ui.get().phase)) { await new Promise((r) => setTimeout(r, 70)); continue; } for (let i = 0; i < 20; i++) g.tick(1 / 60); } g.render(); return { end: ui.get().phase, hp: g.player.hp, t: g.stats.time }; }); return { s, r }; }));
+    const runs = await Promise.all([21, 22, 23].map(async (seed) => { const s = await open(browser, at('bot=1&q=low&seed=' + seed), { width: 960, height: 540 }); await ready(s.page); const r = await s.page.evaluate(async () => { const g = window.__HT__.game, ui = window.__HT__.ui; g.manual = true; g.bot.skill = 0; const T = performance.now(); /* a run lasts under 200 s of game time; the clock on the wall only guards against a hang */ while (performance.now() - T < 60000 && g.stats.time < 300 && !['dead', 'victory'].includes(ui.get().phase)) { if (['draft', 'loot', 'talk'].includes(ui.get().phase)) { await new Promise((r) => setTimeout(r, 70)); continue; } for (let i = 0; i < 20; i++) g.tick(1 / 60); } g.render(); return { end: ui.get().phase, hp: g.player.hp, t: g.stats.time }; }); return { s, r }; }));
     const lost = runs.filter(({ r }) => r.end === 'dead' && r.hp === 0); check('skill', 'a player who never defends dies', lost.length >= 2, runs.map(({ r }) => `${r.end} after ${r.t.toFixed(0)} s`).join(', ')); const { s } = lost[0] ?? runs[0]; for (const o of runs) if (o.s !== s) { clean('skill', o.s); await o.s.ctx.close(); } await s.page.screenshot({ path: join(shots, 'death.png') }); await s.page.evaluate(() => { const g = window.__HT__.game; g.bot = null; g.manual = false; }); await s.page.getByRole('button', { name: 'Rise again' }).click(); check('skill', 'Rise again restarts at full health', await s.page.waitForFunction(() => window.__HT__.ui.get().phase === 'run' && window.__HT__.game.player.hp === 300, null, { timeout: 5000 }).then(() => true, () => false)); clean('skill', s); await s.ctx.close();
     const d = await open(browser, at('seed=3'), { width: 1280, height: 720 }); await ready(d.page); await d.page.evaluate(() => { const g = window.__HT__.game; g.startRun(3); g.player.god = true; for (let i = 0; i < 2400 && !g.cache.near; i++) { g.tick(1 / 60); for (const f of [...g.foes]) if (f.alive && f.st !== 'enter') f.takeHit({ dmg: 9999, dir: { x: 0, y: 0, z: 1, clone() { return this; } }, kind: 'melee' }); } }).catch((e) => check('skill', 'reach the first draft', false, e.message.split('\n')[0]));
     const ph = (w) => d.page.waitForFunction((w) => window.__HT__.ui.get().phase === w, w, { timeout: 6000 }).then(() => true, () => false); check('skill', 'the last of a wave leaves a ring within reach', await d.page.waitForFunction(() => document.querySelector('.collect.on'), null, { timeout: 5000 }).then(() => true, () => false)); await d.page.keyboard.press('f'); check('skill', 'F opens the ring', await ph('loot')); await d.page.waitForTimeout(700); await d.page.keyboard.press('r'); check('skill', 'taking everything leads on to the slips', await ph('draft'));
