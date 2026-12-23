@@ -5,7 +5,7 @@ import { clamp, damp, wrapAngle, type Disposer } from './util';
 import { makeCharUniforms, patchCharacter, type CharUniforms, type Shared } from './world/surface';
 import { Trail } from './vfx/trail';
 
-interface Seg { bone: THREE.Bone; rest: THREE.Quaternion; w: THREE.Quaternion; wi: THREE.Quaternion; p: number; vp: number; r: number; vr: number }
+interface Seg { /** The way to its end in the rest pose, seen from the side: up, then forward; and how far behind the skirt that end lies. */ y: number; z: number; gap: number; bone: THREE.Bone; rest: THREE.Quaternion; w: THREE.Quaternion; wi: THREE.Quaternion; p: number; vp: number; r: number; vr: number }
 type Chain = { id: string; segs: Seg[]; lean: 'chest' | 'hips' | 'head' };
 /** How a hem that a knee lifts hangs again below it. */
 const DRAPE = [0.95, -0.42, -0.28];
@@ -20,7 +20,7 @@ export class Humanoid {
   private actions = new Map<string, THREE.AnimationAction>(); private cur: THREE.AnimationAction | null = null; private chains: Chain[] = []; private lastYaw = 0; private yawRate = 0; private flashDecay = 9; private own: { dispose(): void }[] = []; private t = Math.random() * 9;
   private tipN: THREE.Object3D | null = null; private baseN: THREE.Object3D | null = null;
 
-  private moves: Moves; private lead = false; private hipsRest = new THREE.Quaternion();
+  private moves: Moves; private lead = false; private hipsRest = new THREE.Quaternion(); private still = { chest: 0, hips: 0 };
   constructor(kit: Kit, model: string, weapon: string | null, shared: Shared, res: Disposer, o: { scale: number; rim: string; rimK: number; trail: string; trailK?: number; tint?: string; /** Blows light it up from inside, brightest at its outline, instead of whitening it. */ outline?: boolean }) {
     this.lead = model === 'hero'; this.moves = this.lead ? kit.moves.hero : kit.moves.foes; this.model = cloneSkinned(kit.gltf[model]!.scene); this.model.scale.setScalar(o.scale); this.root.add(this.model); this.uniforms = makeCharUniforms(o.rim, o.rimK, o.tint);
     let skel: THREE.Skeleton | null = null; const mats = new Map<THREE.Material, THREE.Material>();
@@ -34,9 +34,11 @@ export class Humanoid {
     if (weapon) { this.equip(kit.gltf.weapons!.scene.getObjectByName(weapon)!, weapon, shared); this.wield(weapon); }
     this.bones.get('hips')?.getWorldQuaternion(this.hipsRest).invert(); this.trail = new Trail(res, shared.tNoise.value, new THREE.Color(o.trail).multiplyScalar(o.trailK ?? 1.6));
     for (const [id, n, lean] of [['cape_a', 4, 'chest'], ['cape_b', 4, 'chest'], ['cape_c', 4, 'chest'], ['skirt_f', 3, 'hips'], ['skirt_k', 3, 'hips'], ['skirt_l', 3, 'hips'], ['skirt_r', 3, 'hips'], ['hair', 3, 'head']] as const) {
-      const segs: Seg[] = []; for (let i = 1; i <= n; i++) { const b = this.bones.get(`${id}_${i}`) as THREE.Bone | undefined; if (!b) break; const w = b.getWorldQuaternion(new THREE.Quaternion()); segs.push({ bone: b, rest: b.quaternion.clone(), w, wi: w.clone().invert(), p: 0, vp: 0, r: 0, vr: 0 }); }
+      const segs: Seg[] = []; for (let i = 1; i <= n; i++) { const b = this.bones.get(`${id}_${i}`) as THREE.Bone | undefined; if (!b) break; const w = b.getWorldQuaternion(new THREE.Quaternion()); segs.push({ y: 0, z: 0, gap: NaN, bone: b, rest: b.quaternion.clone(), w, wi: w.clone().invert(), p: 0, vp: 0, r: 0, vr: 0 }); }
+      segs.forEach((g, i) => { const a = segs[Math.min(i, n - 2)]!, b = segs[Math.min(i, n - 2) + 1]; if (!b) return; b.bone.getWorldPosition(v1).sub(a.bone.getWorldPosition(v2)); g.y = v1.y; g.z = v1.z; });
       if (segs.length) this.chains.push({ id, segs, lean });
     }
+    if (this.lead) { qi.identity(); this.still = { chest: this.leanOf('chest'), hips: this.leanOf('hips') }; this.cover(this.still.chest, this.still.hips); }
   }
   private equip(src: THREE.Object3D, name: string, shared: Shared) {
     const w = src.clone(true); w.position.set(0, 0, 0); w.visible = false; this.held.set(name, w); w.traverse((n) => { const m = n as THREE.Mesh; if (m.isMesh) { m.material = this.metal(m.material as THREE.MeshStandardMaterial, shared); m.castShadow = true; } });
@@ -106,7 +108,22 @@ export class Humanoid {
         q1.setFromEuler(e1.set(g.p, 0, g.r)); g.bone.quaternion.copy(g.rest).multiply(g.wi).multiply(q1).multiply(g.w);
       }
     }
+    if (this.lead) this.cover(lean.chest, lean.hips);
     this.root.updateMatrixWorld(true);
+  }
+  /** The coat always hangs outside the back of the skirt: seen from the side, no joint of it may come nearer to the skirt than in the rest pose, which is where the first call measures. */
+  private cover(chest: number, hips: number) {
+    const at = (b: THREE.Bone) => { const m = b.parent!.matrixWorld; return v1.copy(b.position).applyMatrix4(m).sub(this.root.position).applyQuaternion(qi); }, under = this.chains.find((c) => c.id === 'skirt_k')!.segs, line: [number, number][] = [];
+    at(under[0]!.bone); let y = v1.y, z = v1.z, a = hips - this.still.hips; line.push([y, z]); for (const g of under) { a += g.p; y += g.y * Math.cos(a) - g.z * Math.sin(a); z += g.y * Math.sin(a) + g.z * Math.cos(a); line.push([y, z]); }
+    const skirt = (h: number) => { for (let i = 1; i < line.length; i++) { const [y0, z0] = line[i - 1]!, [y1, z1] = line[i]!; if (h <= y0 && h > y1) return z0 + ((z1 - z0) * (h - y0)) / (y1 - y0); } return h > line[0]![0] ? 9 : line.at(-1)![1]; }, first = Number.isNaN(this.chains[0]!.segs[0]!.gap);
+    for (const ch of this.chains) if (ch.lean === 'chest') {
+      at(ch.segs[0]!.bone); y = v1.y; z = v1.z; a = chest - this.still.chest;
+      for (const g of ch.segs) {
+        const len = Math.hypot(g.y, g.z); a += g.p;
+        for (let k = 0; k < 2; k++) { const e = y + g.y * Math.cos(a) - g.z * Math.sin(a), s = skirt(e), over = z + g.y * Math.sin(a) + g.z * Math.cos(a) - s; if (first) { g.gap = s === 9 ? 0 : over; break; } if (s !== 9 && over > g.gap) { const d = Math.min(0.6, (over - g.gap) / len); a += d; g.p += d; g.vp = Math.max(0, g.vp); } }
+        y += g.y * Math.cos(a) - g.z * Math.sin(a); z += g.y * Math.sin(a) + g.z * Math.cos(a); q1.setFromEuler(e1.set(g.p, 0, g.r)); g.bone.quaternion.copy(g.rest).multiply(g.wi).multiply(q1).multiply(g.w);
+      }
+    }
   }
   reset() { this.uniforms.uDissolve.value = this.uniforms.uForm.value = 0; this.uniforms.uFlash.value.w = 0; this.trail.clear(); this.mixer.stopAllAction(); this.cur = null; this.clip = ''; this.vel.set(0, 0, 0); this.lastYaw = this.root.rotation.y; for (const c of this.chains) for (const s of c.segs) { s.p = s.r = s.vp = s.vr = 0; } }
   dispose() { this.mixer.stopAllAction(); this.mixer.uncacheRoot(this.model); for (const o of this.own) o.dispose(); this.root.removeFromParent(); this.trail.mesh.removeFromParent(); }
