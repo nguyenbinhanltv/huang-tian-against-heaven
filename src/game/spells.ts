@@ -26,6 +26,8 @@ export class Spells {
   rain(c: THREE.Vector3, n: number, r: number, dmg: number, end?: () => void) {
     const g = this.g; g.fx.decals.add('rune', c.x, c.z, r * 1.1, PAL.violetSoft, 1.1); for (let i = 0; i < n; i++) { const a = (i / n) * TAU, q = i % 3 === 2 ? r * rng.range(0.1, 0.6) : r; g.shots.fire({ kind: 'blade', from: new THREE.Vector3(c.x + Math.cos(a) * q, rng.range(8, 11), c.z + Math.sin(a) * q), dir: new THREE.Vector3(0, -1, 0), speed: 34, dmg, delay: 0.12 + i * 0.03, fall: true, life: 1, hit: (_t, s) => { if (rng.next() < 0.5) g.fx.decals.add('shock', s.p.x, s.p.z, 0.9, PAL.violetSoft, 0.35); } }); } if (end) this.after(0.45 + n * 0.03, end);
   }
+  /** The rusted gourd: a felled foe looses a flying sword at whoever stands nearest. */
+  hunt(p: THREE.Vector3, n: number) { const g = this.g, t = g.nearest(p, 14); if (!t) return; const d = t.pos.clone().sub(p).setY(0).normalize().setY(0.25); for (let i = 0; i < n; i++) g.shots.fire({ kind: 'blade', from: p.clone().setY(1.7 + i * 0.3), dir: d, target: t, speed: 31, turn: 10, dmg: 55 * g.mods.spell, delay: 0.22 + i * 0.06 }); }
   private finisher() { const g = this.g, c = this.focus(); g.hud.toast('万法归一', 'All Laws Return to One', '#e8e6ff'); g.post.kick(0.55, 0.45); g.post.flash = 0.35; g.rig.kick(0.1); this.rain(c, 22, 4.2, 20 * this.power, () => { this.flame(c, 90 * this.power, 4.6); this.bolt(c, 60 * this.power, 3); }); }
   private cast(el: Element, prev: Element | null) {
     const g = this.g, m = g.mods, p = g.player, k = this.power, fuse = prev ? FUSIONS[`${prev}>${el}`] : undefined, info = ELEMENTS[el]; g.hud.toast(fuse?.glyph ?? info.glyph, fuse?.name ?? info.name, info.color); if (fuse) { g.rig.kick(0.05); g.post.kick(0.22, 0.25); }

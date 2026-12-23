@@ -1,12 +1,13 @@
 import type { Game } from './Game';
 import { ui } from './store';
+import { fill } from './loot';
 import type { Element } from './tuning';
 import { rng } from './util';
 
-export type SceneName = 'stance' | 'combo' | 'dash' | 'parry' | 'chain' | 'bladerain' | 'tribulation' | 'breakthrough' | 'reveal' | 'boss' | 'tidal' | 'elite' | 'needles' | 'bloodstep' | 'sever' | 'spires' | 'sunder' | 'inheritance' | 'greatblade' | 'spear' | 'armoury';
-export const SCENES: SceneName[] = ['stance', 'combo', 'dash', 'parry', 'chain', 'bladerain', 'tribulation', 'breakthrough', 'reveal', 'boss', 'tidal', 'elite', 'needles', 'bloodstep', 'sever', 'spires', 'sunder', 'inheritance', 'greatblade', 'spear', 'armoury'];
+export type SceneName = 'stance' | 'combo' | 'dash' | 'parry' | 'chain' | 'bladerain' | 'tribulation' | 'breakthrough' | 'reveal' | 'boss' | 'tidal' | 'elite' | 'needles' | 'bloodstep' | 'sever' | 'spires' | 'sunder' | 'inheritance' | 'greatblade' | 'spear' | 'armoury' | 'ring' | 'loot';
+export const SCENES: SceneName[] = ['stance', 'combo', 'dash', 'parry', 'chain', 'bladerain', 'tribulation', 'breakthrough', 'reveal', 'boss', 'tidal', 'elite', 'needles', 'bloodstep', 'sever', 'spires', 'sunder', 'inheritance', 'greatblade', 'spear', 'armoury', 'ring', 'loot'];
 /** Which staged scene to show beside each annotated trailer frame. */
-export const SHOT_SCENE: Record<string, SceneName> = { 'field-idle': 'stance', 'field-stance': 'stance', 'hit-streak': 'combo', 'counter-smear': 'parry', 'blade-rain': 'bladerain', 'elite-duel': 'elite', 'elite-needles': 'needles', 'elite-bloodstep': 'bloodstep', 'boss-reveal': 'reveal', 'boss-duel': 'boss', 'boss-wave': 'tidal', 'boss-sunder': 'sunder', 'boss-sever': 'sever', 'boss-spires': 'spires', 'fire-burst': 'chain', 'ring-chain': 'chain', 'violet-cut': 'combo', 'bolt-column': 'chain', meditation: 'breakthrough', inheritance: 'inheritance', 'tribulation-start': 'tribulation', 'tribulation-red': 'tribulation', 'wire-hold': 'elite', 'tell-glint': 'elite', 'parry-gold': 'parry', 'slash-crimson': 'elite', exchange: 'combo', 'counter-hit': 'parry', 'shock-ring': 'chain', 'slash-tear': 'elite', 'great-blade': 'greatblade', 'red-spear': 'spear', 'weapon-table': 'armoury' };
+export const SHOT_SCENE: Record<string, SceneName> = { 'field-idle': 'stance', 'field-stance': 'stance', 'hit-streak': 'combo', 'counter-smear': 'parry', 'blade-rain': 'bladerain', 'elite-duel': 'elite', 'elite-needles': 'needles', 'elite-bloodstep': 'bloodstep', 'boss-reveal': 'reveal', 'boss-duel': 'boss', 'boss-wave': 'tidal', 'boss-sunder': 'sunder', 'boss-sever': 'sever', 'boss-spires': 'spires', 'fire-burst': 'chain', 'ring-chain': 'chain', 'violet-cut': 'combo', 'bolt-column': 'chain', meditation: 'breakthrough', inheritance: 'inheritance', 'tribulation-start': 'tribulation', 'tribulation-red': 'tribulation', 'wire-hold': 'elite', 'tell-glint': 'elite', 'parry-gold': 'parry', 'slash-crimson': 'elite', exchange: 'combo', 'counter-hit': 'parry', 'shock-ring': 'chain', 'slash-tear': 'elite', 'great-blade': 'greatblade', 'red-spear': 'spear', 'weapon-table': 'armoury', 'ring-drop': 'ring', 'ring-screen': 'loot' };
 
 /** Seeded setups for captures and the reference inspector. Returns how many 60 Hz frames to step to the key moment. */
 export function stageScene(g: Game, name: SceneName): number {
@@ -15,6 +16,9 @@ export function stageScene(g: Game, name: SceneName): number {
   switch (name) {
     case 'stance': { at(-3.2, 13); g.spawn('spear', 1.8, 7.6, 1); g.spawn('caster', -8.5, 7.5, 1); realm(1); settle(80); p.charge = 2; return 1; }
     case 'combo': { at(-3, 12.4); realm(1); const f = g.spawn('spear', -4.4, 10.6, 3); settle(60); f.stunT = 3; f.st = 'stun'; aim(f.pos.x, f.pos.z); for (let i = 0; i < 46; i++) { g.input.press('attack'); g.tick(1 / 60); } return 5; }
+    case 'ring': case 'loot': { // the ring one of the fallen left, then what is inside it
+      at(-2.6, 12.6); realm(1); for (const [x, z] of [[-3.6, 11.2], [-1.2, 10.4]] as const) { const f = g.spawn('spear', x, z, 1); settle(95); f.takeHit({ dmg: 9999, dir: f.pos.clone().sub(p.pos).setY(0).normalize(), kind: 'melee', heavy: true }); } settle(150); g.inFight = false; const haul = fill(2, [], ['vase', 'sprig', 'ginseng', 'dais']); haul.stones = 482; g.cache.drop(p.pos.clone().add({ x: -0.75, y: 0, z: -0.95 }), haul); p.yaw = Math.atan2(-0.75, -0.95); settle(60);
+      p.hp = p.lag = p.maxHp * 0.42; if (name === 'loot') { g.cache.collect(); for (let i = 0; i < 120 && ui.get().phase === 'run'; i++) g.tick(1 / 60); } return 1; }
     case 'greatblade': case 'spear': { // the last blow of the weapon's own combo, just after it lands
       at(-3, 12.6); realm(2); p.swap(name === 'spear' ? 'thorn' : 'cleaver'); const f = g.spawn('spear', -3.8, 9.6, 6), e = g.spawn('spear', -5.6, 11.6, 6), n = p.w.attacks.length, me = p as unknown as { combo: number; struck: boolean }; settle(60); for (const x of [f, e]) { x.stunT = 9; x.st = 'stun'; } aim(f.pos.x, f.pos.z); p.god = true;
       for (let i = 0; i < 400 && !(me.combo === n && me.struck && p.state === 'attack'); i++) { g.input.press('attack'); g.tick(1 / 60); } g.input.clear(); return 15; }

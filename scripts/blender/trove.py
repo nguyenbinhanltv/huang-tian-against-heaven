@@ -1,5 +1,5 @@
 """Pictures of what a storage ring holds. Reference: the loot screens at 170 to 174 s.
-trove.webp   5 x 3 cells: stones, hoard, vase, golden sprig, ginseng / gourd, severing block, dais, jade slip, bell / mirror, struck wood, three storage rings"""
+trove.webp   5 x 3 cells: stones, hoard, vase, golden sprig, ginseng / gourd, severing block, lotus dais, jade slip, bell / mirror, struck wood, three storage rings"""
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from htlib import *
@@ -85,7 +85,7 @@ def leaf(at, ang, ln, wd, m, lean=.2, bend=.25):
 cell = lambda i: (i % 5 + .5, 0, 2.5 - i // 5)
 at = lambda i, x=0, y=0, z=0: (cell(i)[0] + x, y, cell(i)[2] + z)
 stone = mat('stone', '#4d5674', '#aeb9d4', .22, 0, 7, .15, ('#5a78ff', .22), .4); gold = mat('gold', '#6e4a16', '#e2b04c', .3, 1, 9, .35); bronze = mat('bronze', '#3a3322', '#a08a55', .42, 1, 8, .5); silver = mat('silver', '#5b5f68', '#d3d6dc', .3, 1, 9, .3)
-jade = mat('jade', '#0d2a1f', '#6d9a72', .16, 0, 5, .08, None, .8); bone = mat('bone', '#857a55', '#d8cda2', .6, 0, 7, .3); red = mat('red', '#4e0b08', '#c2261a', .22, 0, 4, .1, None, .7); rock = mat('rock', '#2e2f33', '#8d8f94', .75, 0, 4, .8); root = mat('root', '#6b4a28', '#c89b62', .7, 0, 9, .7); green = mat('green', '#1f3a16', '#6b8a35', .55, 0, 6, .2); char = mat('char', '#0c0a0d', '#3a2f33', .8, 0, 9, .9); vein = mat('vein', '#8f86ff', '#cfcaff', .5, 0, 3, 0, ('#8a7bff', 4)); cord = mat('cord', '#5d1512', '#a5382c', .7, 0, 20, .3); tassel = mat('tassel', '#7a5a1c', '#d9ad52', .7, 0, 30, .6)
+jade = mat('jade', '#0d2a1f', '#6d9a72', .16, 0, 5, .08, None, .8); bone = mat('bone', '#857a55', '#d8cda2', .6, 0, 7, .3); rust = mat('rust', '#2b0f0b', '#93492f', .62, .35, 7, .7); rock = mat('rock', '#2e2f33', '#8d8f94', .75, 0, 4, .8); root = mat('root', '#6b4a28', '#c89b62', .7, 0, 9, .7); green = mat('green', '#1f3a16', '#6b8a35', .55, 0, 6, .2); char = mat('char', '#0c0a0d', '#3a2f33', .8, 0, 9, .9); vein = mat('vein', '#8f86ff', '#cfcaff', .5, 0, 3, 0, ('#8a7bff', 4)); cord = mat('cord', '#5d1512', '#a5382c', .7, 0, 20, .3); tassel = mat('tassel', '#7a5a1c', '#d9ad52', .7, 0, 30, .6)
 
 # 0 a few spirit stones, 1 a hoard
 for k, (x, z, s, t) in enumerate([(-.10, -.04, .17, -.35), (.13, -.10, .14, .5), (.03, .14, .12, .15)]): crystal(at(0, x, -.1 * k, z), s, stone, 11 + k, 1.35, t)
@@ -102,19 +102,24 @@ tube(smoothp([(.0, 0, .12), (-.02, 0, .02), (.03, 0, -.10), (.0, 0, -.22)], 8), 
 for k, (x, z) in enumerate([(-.20, -.40), (-.07, -.44), (.10, -.44), (.24, -.36), (-.27, -.18), (.27, -.12)]): tube(smoothp([(x * .12, 0, -.16 if k < 4 else -.03), (x * .6, -.03, z * .72), (x, -.02, z)], 7), .034, root, at(4), lambda t: 1.05 - t)
 tube([(0, 0, .1), (.01, 0, .28)], .012, green, at(4))
 for a in (.2, .85, 1.57, 2.3, 2.95): leaf(at(4, .01, -.01, .26), a, .25, .058, green, .35, .35 * math.cos(a) * (1 if a > 1.57 else -1))
-# 5 vermilion sword gourd
-lathe(smoothp([(.0, -.40), (.10, -.395), (.225, -.27), (.225, -.13), (.10, .01), (.085, .05), (.14, .15), (.12, .25), (.04, .32), (.03, .35)]), red, at(5)); lathe([(.034, .34), (.036, .40), (.0, .405)], gold, at(5)); tube([(.098 * math.cos(t), .098 * math.sin(t), .03 + .01 * math.sin(3 * t)) for t in [math.tau * i / 40 for i in range(40)]], .016, tassel, at(5), None, True)
+# 5 rust-blood sword gourd
+lathe(smoothp([(.0, -.40), (.10, -.395), (.225, -.27), (.225, -.13), (.10, .01), (.085, .05), (.14, .15), (.12, .25), (.04, .32), (.03, .35)]), rust, at(5)); lathe([(.034, .34), (.036, .40), (.0, .405)], gold, at(5)); tube([(.098 * math.cos(t), .098 * math.sin(t), .03 + .01 * math.sin(3 * t)) for t in [math.tau * i / 40 for i in range(40)]], .016, tassel, at(5), None, True)
 tube(smoothp([(.07, -.09, .02), (.17, -.14, -.06), (.20, -.22, -.2), (.18, -.24, -.32)], 7), .012, tassel, at(5)); lathe([(.018, .0), (.03, -.02), (.038, -.13), (.0, -.13)], tassel, at(5, .18, -.24, -.30), 16)
 # 6 dragon-severing block: a cloven slab with a chipped edge
 R = random.Random(6); prof = [(-.40, -.16), (-.30, -.25), (.12, -.27), (.36, -.18), (.42, -.02), (.33, .12), (.10, .17), (-.02, .06), (-.08, .19), (-.30, .13)]
 v = [(x + R.uniform(-.02, .02), y, z + R.uniform(-.02, .02)) for y in (-.17, .17) for x, z in prof]; n = len(prof); g = solid(v, [tuple(range(n))[::-1], tuple(range(n, 2 * n))] + [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)], rock, at(6), False); g.rotation_euler = (.35, .1, .5)
 bv = g.modifiers.new('b', 'BEVEL'); bv.width = .022; bv.segments = 2
 for k in range(3): tube(smoothp([(-.30 + .03 * k, -.21, -.10 + .07 * k), (-.12, -.215, -.02 + .05 * k), (.10, -.215, -.09 + .07 * k), (.28, -.21, .0 + .035 * k)], 7), .008, silver, at(6), lambda t: math.sin(math.pi * t) + .1).rotation_euler = (.35, .1, .5)
-# 7 spirit-gathering dais: a little pavilion lamp
-S4 = dict(seg=4, smooth=False)
-for z, a, b_, h in ((-.40, .30, .27, .06), (-.34, .22, .20, .05), (-.02, .31, .10, .10), (.20, .24, .05, .10)): lathe([(0, z), (a, z), (b_, z + h), (0, z + h)], bronze, at(7), tilt=(.12, 0, .55), **S4)
-lathe([(.0, -.29), (.145, -.29), (.145, -.02), (0, -.02)], mat('lamp', '#8a5a2a', '#ffcf7a', .6, 0, 3, 0, ('#ffb14d', 1.6)), at(7), tilt=(.12, 0, .55), **S4); lathe([(0, .08), (.10, .08), (.10, .2), (0, .2)], bronze, at(7), tilt=(.12, 0, .55), **S4); lathe([(.03, .29), (.035, .33), (.0, .41)], gold, at(7), 12)
-for k in range(4): a = .55 + math.tau * k / 4; tube([(.165 * math.cos(a), .165 * math.sin(a), -.30), (.165 * math.cos(a), .165 * math.sin(a), 0)], .016, bronze, at(7)).rotation_euler = (.12, 0, 0)
+# 7 lotus dais: two rows of petals round a lit seed head, on a turned foot
+T7 = (.52, 0, 0); lotus = mat('lotus', '#3f6e63', '#cfe0cf', .3, 0, 5, .12, None, .5); lathe(smoothp([(.0, -.40), (.21, -.40), (.215, -.36), (.10, -.30), (.085, -.24), (.20, -.17), (.21, -.12), (.0, -.10)], 5), bronze, at(7, 0, 0, .06), tilt=T7)
+for n, r0, reach, h, w, turn in ((11, .13, .25, .16, .165, 0), (9, .10, .14, .23, .15, .3)):
+    for k in range(n):
+        a = math.tau * k / n + turn; v = []
+        for i in range(9):
+            t = i / 8; rad = r0 + reach * math.sin(t * 1.35); z = -.13 + h * t ** 1.5; half = w * .5 * math.sin(math.pi * (.16 + .84 * t)) ** .75 if t < 1 else .002
+            for q in (-1, -.5, 0, .5, 1): e = rad - .22 * half * q * q; v.append((e * math.cos(a) - half * q * math.sin(a), e * math.sin(a) + half * q * math.cos(a), z + .30 * half * q * q))
+        o = solid(v, [(i * 5 + q, i * 5 + q + 1, i * 5 + q + 6, i * 5 + q + 5) for i in range(8) for q in range(4)], lotus, at(7, 0, 0, .06)); o.rotation_euler = T7; so = o.modifiers.new('s', 'SOLIDIFY'); so.thickness = .012
+lathe([(0, -.10), (.10, -.10), (.125, .02), (.11, .035), (0, .04)], mat('seed', '#9a6a22', '#ffdb8a', .5, 0, 9, .2, ('#ffb14d', .9)), at(7, 0, 0, .06), tilt=T7)
 # 8 jade slip with a tassel
 sl = solid([(x, y, z) for z in (-.38, .40) for x, y in ((-.075, -.02), (.075, -.02), (.075, .02), (-.075, .02))], [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7), (4, 5, 6, 7), (3, 2, 1, 0)], bone, at(8), False); sl.rotation_euler = (0, -.24, 0); bm_ = sl.modifiers.new('b', 'BEVEL'); bm_.width = .014; bm_.segments = 3
 for k in range(6): tube([(-.030 + .012 * (k % 3), -.026, .22 - .075 * k), (.032, -.026, .205 - .075 * k)], .0045, char, at(8)).rotation_euler = (0, -.24, 0)

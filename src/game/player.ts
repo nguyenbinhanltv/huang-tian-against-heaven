@@ -7,7 +7,7 @@ import { ui } from './store';
 import { ARMS, BLOW, GUARD_SHARE, PLAYER, REALMS, SEGMENT_HP, SWAP, WEAPONS, type Attack, type Element, type WeaponId } from './tuning';
 import { Rng, clamp, col, damp, dampAngle, wrapAngle } from './util';
 
-type State = 'free' | 'attack' | 'dash' | 'parry' | 'cast' | 'hurt' | 'dead' | 'rite';
+type State = 'free' | 'attack' | 'dash' | 'parry' | 'cast' | 'hurt' | 'dead' | 'rite' | 'take';
 const ax = { x: 0, y: 0 }, V = new THREE.Vector3(), P = new THREE.Vector3(), TINT = Object.fromEntries(ARMS.map((w) => [w, w === 'jian' ? PAL.violet : col(WEAPONS[w].tint, w === 'cleaver' ? 0.6 : 1)])) as Record<WeaponId, THREE.Color>, TRAIL = Object.fromEntries(ARMS.map((w) => [w, col(WEAPONS[w].trail, w === 'cleaver' ? 0.8 : 1.5)])) as Record<WeaponId, THREE.Color>;
 const GHOST_A = col('#6f7dff', 1.1), GHOST_B = col('#ff5a66', 0.8), NODES: [`n${1 | 2 | 3 | 4}`, Element][] = [['n1', 'talisman'], ['n2', 'blade'], ['n3', 'thunder'], ['n4', 'flame']];
 
@@ -26,7 +26,7 @@ export class Player {
   get gaugeMax() { return REALMS[this.realm]!.gauge; }
   get ascendant() { return this.gauge >= this.gaugeMax; }
   forward(o: THREE.Vector3) { return o.set(Math.sin(this.yaw), 0, Math.cos(this.yaw)); }
-  reset() { this.realm = 0; this.hp = this.lag = this.maxHp; this.gauge = 0; this.charge = 1; this.woven = []; this.state = 'free'; this.t = this.combo = this.dashCd = this.parryT = this.iframes = 0; this.vel.set(0, 0, 0); this.h.reset(); this.luck.seed(77); this.wield('jian'); this.swapCd = this.fresh = 0; this.h.play('idle', { loop: true, fade: 0 }); }
+  reset() { this.taken = null; this.realm = 0; this.hp = this.lag = this.maxHp; this.gauge = 0; this.charge = 1; this.woven = []; this.state = 'free'; this.t = this.combo = this.dashCd = this.parryT = this.iframes = 0; this.vel.set(0, 0, 0); this.h.reset(); this.luck.seed(77); this.wield('jian'); this.swapCd = this.fresh = 0; this.h.play('idle', { loop: true, fade: 0 }); }
   place(x: number, z: number, yaw = Math.PI) { this.pos.set(x, 0, z); this.yaw = yaw; this.vel.set(0, 0, 0); this.h.root.position.copy(this.pos); this.h.root.rotation.y = yaw; this.h.reset(); this.h.play(this.w.idle, { loop: true, fade: 0 }); if (this.state !== 'dead') this.state = 'free'; }
   get w() { return WEAPONS[this.arm]; }
   private wield(id: WeaponId) { this.arm = id; this.h.wield(id); this.h.trail.color(TRAIL[id]); if (ui.get().phase === 'arms') ui.set({ weapon: id }); /* the HUD reads the player, so a trade in a fight costs React nothing */ }
@@ -36,7 +36,7 @@ export class Player {
     this.h.root.updateMatrixWorld(true); g.fx.draw(this.h.weapon!.getWorldPosition(V), this.h.weapon!.localToWorld(P.set(0, 1.2, 0)), TINT[id]); g.sound.play('draw'); return true;
   }
   addCharge(k: number) { this.charge = Math.min(this.slots - this.woven.length, this.charge + k); }
-  heal(k: number) { this.hp = Math.min(this.maxHp, this.hp + k); }
+  heal(k: number) { this.hp = Math.min(this.maxHp, this.hp + k * this.g.mods.mend); }
   gain(v: number) { this.gauge = Math.min(this.gaugeMax, this.gauge + v * this.g.mods.qi); this.g.sound.play('soul'); }
   weave(el: Element) { if (this.charge < 1 || this.woven.length >= this.slots) return false; this.charge -= 1; this.woven.push(el); this.g.sound.play('ui'); this.g.fx.streaks.glow(this.h.socket('aura_crown', P), 0.9, el === 'flame' ? PAL.ember : el === 'talisman' ? PAL.gold : PAL.violet, 0.3); return true; }
 
@@ -44,7 +44,7 @@ export class Player {
   hurt(dmg: number, from: THREE.Vector3, parryable: boolean, src?: Target): Outcome {
     const g = this.g; if (this.state === 'dead' || this.state === 'rite') return 'none'; V.copy(from).sub(this.pos).setY(0); const d = V.length() || 1; V.divideScalar(d);
     if (parryable && this.parryT > 0) { this.onParry(V, src); return 'parry'; } if (this.iframes > 0) { this.addCharge(0.34); return 'evade'; } if (this.state === 'hurt' && this.t < 0.12) return 'none';
-    dmg *= 1 - this.w.stat.guard / GUARD_SHARE; if (!this.god) this.hp -= dmg; g.post.hurt = 0.85; g.rig.shake(0.42); g.sound.play('hurt'); this.h.flash(PAL.red, 0.7, 6); const at = P.copy(this.pos).setY(1.1); g.fx.parts.emit({ n: 14, at, dir: V.clone().negate(), cone: 0.6, speed: [3, 10], size: [0.08, 0.2], life: [0.2, 0.45], color: PAL.blood, color2: PAL.bloodHot, shape: 'spark', stretch: 3, drag: 4, grav: 6 });
+    dmg *= (1 - this.w.stat.guard / GUARD_SHARE) * (1 - this.g.mods.guard); if (!this.god) this.hp -= dmg; g.post.hurt = 0.85; g.rig.shake(0.42); g.sound.play('hurt'); this.h.flash(PAL.red, 0.7, 6); const at = P.copy(this.pos).setY(1.1); g.fx.parts.emit({ n: 14, at, dir: V.clone().negate(), cone: 0.6, speed: [3, 10], size: [0.08, 0.2], life: [0.2, 0.45], color: PAL.blood, color2: PAL.bloodHot, shape: 'spark', stretch: 3, drag: 4, grav: 6 });
     if (this.hp <= 0) { this.hp = 0; this.state = 'dead'; this.t = 0; this.woven = []; this.h.play('death', { fade: 0.06 }); g.stopTime(0.12); g.slow(0.25, 1.1); g.onPlayerDeath(); return 'hit'; } if (this.w.armor && this.state === 'attack' && this.t < this.hitT + 0.12) return 'hit'; this.vel.copy(V).multiplyScalar(-7); if (this.state !== 'dash') { this.state = 'hurt'; this.t = 0; this.h.trail.active = false; this.h.play('hit', { fade: 0.03, speed: 1.2 }); } return 'hit';
   }
   /** [ref] Timed parry: hit-stop, white flash, radial smear, then a counter burst around the player. */
@@ -55,7 +55,7 @@ export class Player {
   }
   private soft(): Target | null { let best: Target | null = null, bs = 1e9; const a = Math.atan2(this.aim.x - this.pos.x, this.aim.z - this.pos.z); for (const t of this.g.targets()) { const dx = t.pos.x - this.pos.x, dz = t.pos.z - this.pos.z, d = Math.hypot(dx, dz) - t.radius, off = Math.abs(wrapAngle(Math.atan2(dx, dz) - a)); if (d > 7.5) continue; const s = d + off * 2.2; if (s < bs) { bs = s; best = t; } } return best; }
   private startAttack() {
-    const set = this.w.attacks, a = set[this.combo % set.length]!, sp = a.speed * this.g.mods.haste, t = this.soft(); this.atk = a; this.combo++; this.state = 'attack'; this.t = 0; this.struck = false; this.hitT = this.h.hitTime(a.clip, sp); this.atkDur = this.h.duration(a.clip, sp); this.h.play(a.clip, { speed: sp, fade: 0.05 }); this.h.trail.active = true; this.g.sound.play(this.w.armor ? 'heave' : 'swing');
+    const set = this.w.attacks, a = set[this.combo % set.length]!, sp = a.speed * this.g.mods.haste * (1 + (1 - this.g.mods.load) * this.w.stat.weight / 420), t = this.soft(); this.atk = a; this.combo++; this.state = 'attack'; this.t = 0; this.struck = false; this.hitT = this.h.hitTime(a.clip, sp); this.atkDur = this.h.duration(a.clip, sp); this.h.play(a.clip, { speed: sp, fade: 0.05 }); this.h.trail.active = true; this.g.sound.play(this.w.armor ? 'heave' : 'swing');
     if (t) { const dx = t.pos.x - this.pos.x, dz = t.pos.z - this.pos.z, d = Math.hypot(dx, dz) - t.radius - 1.0; this.yaw = Math.atan2(dx, dz); this.lungeV = clamp(d / this.hitT, 0, a.lunge * 3.2); } else { if (this.g.input.aimWithMouse) this.yaw = Math.atan2(this.aim.x - this.pos.x, this.aim.z - this.pos.z); this.lungeV = a.lunge; }
   }
   private strike() {
@@ -69,10 +69,14 @@ export class Player {
   /** Breakthrough rite: hover, gather qi, then a white star flash. */
   rite(done: () => void) { this.state = 'rite'; this.t = 0; this.vel.set(0, 0, 0); this.h.play('meditate', { loop: true, fade: 0.25 }); this.riteDone = done; } private riteDone: (() => void) | null = null;
 
+  /** Down on one knee beside `at`; `done` runs as the hand closes. */
+  reach(at: THREE.Vector3, done: () => void) { this.state = 'take'; this.t = 0; this.vel.set(0, 0, 0); this.iframes = Math.max(this.iframes, 1); this.yaw = Math.atan2(at.x - this.pos.x, at.z - this.pos.z); this.h.trail.active = false; this.h.play('take', { fade: 0.08 }); this.taken = done; } private taken: (() => void) | null = null;
+
   update(dt: number) {
     const g = this.g, inp = g.input; this.t += dt; this.comboT -= dt; this.iframes -= dt; this.parryT -= dt; this.dashCd -= dt; this.swapCd -= dt; this.fresh -= dt; if (this.dashCd <= 0) this.dashN = g.mods.dash; if (this.comboT <= 0 && this.state !== 'attack') this.combo = 0; this.lag = damp(this.lag, this.hp, this.lag > this.hp ? 2.6 : 20, dt); inp.axis(ax);
     const c = Math.cos(g.rig.yaw), s = Math.sin(g.rig.yaw), mx = ax.x * c - ax.y * s, mz = -ax.y * c - ax.x * s, mv = Math.hypot(mx, mz) > 0.05, free = this.state === 'free'; if (!inp.aimWithMouse) { if (mv) this.aim.set(this.pos.x + mx * 4, 0, this.pos.z + mz * 4); else this.aim.copy(this.pos).addScaledVector(this.forward(V), 4); } let want = 0; const alive = this.state !== 'dead' && this.state !== 'rite';
-    if (alive) {
+    if (alive) this.addCharge(g.mods.well * dt);
+    if (alive && this.state !== 'take') {
       for (const [k, el] of NODES) if (inp.take(k)) this.weave(el);
       if (inp.peek('swap') && this.swapCd <= 0 && this.state !== 'hurt' && this.state !== 'cast' && !(this.state === 'attack' && !this.struck)) { inp.take('swap'); this.swap(); }
       if (inp.peek('dash') && this.dashN > 0 && this.state !== 'dash') { inp.take('dash'); this.startDash(mx, mz); }
@@ -81,12 +85,13 @@ export class Player {
       else if ((inp.peek('attack') || (inp.attackHeld && (free || this.t > this.hitT + 0.12))) && (this.state === 'free' || (this.state === 'attack' && this.t > this.hitT + 0.09) || (this.state === 'parry' && this.parryT < 0.12))) { inp.take('attack'); this.startAttack(); }
     }
     switch (this.state) {
-      case 'free': { const w = this.w, sp = PLAYER.speed * g.mods.move * w.pace; if (mv) { want = Math.atan2(mx, mz); this.yaw = dampAngle(this.yaw, want, 15, dt); this.vel.x = damp(this.vel.x, mx * sp, PLAYER.accel, dt); this.vel.z = damp(this.vel.z, mz * sp, PLAYER.accel, dt); this.h.play(w.run, { loop: true, fade: 0.1, speed: 1.12 * g.mods.move * w.pace }); this.stepT -= dt; if (this.stepT <= 0) { this.stepT = 0.27; g.fx.dust(this.pos, 2, 0.7); } } else { this.vel.multiplyScalar(Math.exp(-13 * dt)); this.h.play(w.idle, { loop: true, fade: 0.16 }); } break; }
+      case 'free': { const w = this.w, pace = 1 - (1 - w.pace) * (w.pace < 1 ? g.mods.load : 1), sp = PLAYER.speed * g.mods.move * pace; if (mv) { want = Math.atan2(mx, mz); this.yaw = dampAngle(this.yaw, want, 15, dt); this.vel.x = damp(this.vel.x, mx * sp, PLAYER.accel, dt); this.vel.z = damp(this.vel.z, mz * sp, PLAYER.accel, dt); this.h.play(w.run, { loop: true, fade: 0.1, speed: 1.12 * g.mods.move * pace }); this.stepT -= dt; if (this.stepT <= 0) { this.stepT = 0.27; g.fx.dust(this.pos, 2, 0.7); } } else { this.vel.multiplyScalar(Math.exp(-13 * dt)); this.h.play(w.idle, { loop: true, fade: 0.16 }); } break; }
       case 'attack': { const f = this.forward(V), k = this.t < this.hitT ? this.lungeV : 0; this.vel.x = damp(this.vel.x, f.x * k, 40, dt); this.vel.z = damp(this.vel.z, f.z * k, 40, dt); if (!this.struck && this.t >= this.hitT) this.strike(); if (this.t > this.hitT + 0.16) this.h.trail.active = false; if (this.t >= this.atkDur * 0.72 || (mv && this.t > this.hitT + 0.2)) { this.state = 'free'; this.comboT = 0.5; if (this.combo >= this.w.attacks.length) this.combo = 0; } break; }
       case 'dash': { const D = PLAYER.dash, k = 1 - Math.pow(this.t / D.time, 3) * 0.75; this.vel.copy(this.dashDir).multiplyScalar(D.speed * k); this.ghostT -= dt; if (this.ghostT <= 0 && this.ghostI < D.ghosts) { this.ghostT = D.time / D.ghosts; this.ghosts.spawn(this.h, this.ghostI++ % 3 === 1 ? GHOST_B : GHOST_A); } if (this.t >= D.time) { this.state = 'free'; this.vel.multiplyScalar(0.3); } break; }
       case 'parry': this.vel.multiplyScalar(Math.exp(-16 * dt)); if (this.t > PLAYER.parry.recover) this.state = 'free'; break;
       case 'cast': this.vel.multiplyScalar(Math.exp(-12 * dt)); if (this.t > 0.34 && !(g.spells.busy && this.t < 0.7)) this.state = 'free'; break;
       case 'hurt': this.vel.multiplyScalar(Math.exp(-9 * dt)); if (this.t > 0.3) this.state = 'free'; break;
+      case 'take': this.vel.multiplyScalar(Math.exp(-16 * dt)); if (this.t > 0.4 && this.taken) { const f = this.taken; this.taken = null; f(); } if (this.t > 0.92) this.state = 'free'; break;
       case 'dead': this.vel.multiplyScalar(Math.exp(-6 * dt)); break;
       case 'rite': { const p = this.h.socket('aura_core', P); if (this.t > 0.45 && this.t < 2.9) this.pos.y = damp(this.pos.y, 0.85, 2.4, dt); if (this.t < 2.2 && g.time % 0.05 < dt) { const a = this.t * 7.3; g.fx.parts.emit({ n: 1, at: V.set(this.pos.x + Math.cos(a) * 1.3, 0.1, this.pos.z + Math.sin(a) * 1.1), dir: P.set(0, 1, 0), speed: [0.5, 1.3], size: [0.02, 0.05], life: [0.7, 1.4], color: PAL.wisp, color2: PAL.violet, shape: 'dot' }); } if (this.t > 2.05 && this.riteDone) { const f = this.riteDone; this.riteDone = null; g.altar.burst(); g.altar.heart(p); g.fx.light(p, PAL.white, 420, 1.1); g.fx.parts.emit({ n: 90, at: p, spread: 0.25, speed: [3, 11], size: [0.03, 0.09], life: [0.35, 0.95], color: PAL.white, color2: PAL.wisp, shape: 'spark', stretch: 2.6, drag: 2.4 }); g.post.flash = 0.1; g.rig.shake(0.3); g.sound.play('break'); f(); } if (this.t > 3.1) { this.state = 'free'; } break; }
     }

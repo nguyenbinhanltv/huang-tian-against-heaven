@@ -1,13 +1,14 @@
 import { Arms } from './Arms';
 import { Flame, Inherit, Notes } from './Inherit';
+import { Loot } from './Loot';
 import type { Game } from '../game/Game';
 import { REALMS } from '../game/tuning';
 import { useUi } from '../game/store';
 
-const KEYS: [string, string][] = [['W A S D', 'Move'], ['Left click or J', 'Blade chain'], ['Right click or K', 'Parry'], ['Space', 'Dash'], ['Q or wheel', 'Trade weapons'], ['1 2 3 4', 'Weave a spell node'], ['E', 'Release the chain'], ['F', 'Break through when the gauge is full']];
+const KEYS: [string, string][] = [['W A S D', 'Move'], ['Left click or J', 'Blade chain'], ['Right click or K', 'Parry'], ['Space', 'Dash'], ['Q or wheel', 'Trade weapons'], ['1 2 3 4', 'Weave a spell node'], ['E', 'Release the chain'], ['F', 'Break through when the gauge is full, or open a fallen ring']];
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
-export function Overlays({ game }: { game: Game | null }) { return <><Flame />{game && <Inherit game={game} />}{game && <Arms game={game} />}<Notes /><Screen game={game} /></>; }
+export function Overlays({ game }: { game: Game | null }) { return <><Flame />{game && <Inherit game={game} />}{game && <Arms game={game} />}{game && <Loot game={game} />}<Notes /><Screen game={game} /></>; }
 function Screen({ game }: { game: Game | null }) {
   const s = useUi();
   if (s.phase === 'error') return <div className="veil"><div className="panel"><h2>The game could not start</h2><p>{s.error}</p><p>Check that WebGL 2 is enabled in this browser, then reload.</p></div></div>;
@@ -23,4 +24,4 @@ function Screen({ game }: { game: Game | null }) {
       <div className="row">{won && <button autoFocus onClick={() => game.continueRun()}>Climb higher (cycle {s.cycle + 1})</button>}<button className={won ? 'quiet' : ''} autoFocus={!won} onClick={() => game.startRun()}>{won ? 'New run' : 'Rise again'}</button><button className="quiet" onClick={() => game.toMenu()}>Main menu</button></div></div></div>); }
   return null;
 }
-function Build({ game: _g }: { game: Game }) { const { taken } = useUi(); return taken.length ? <ul className="build">{taken.map((c, i) => <li key={i} title={c.text}><span lang="zh">{c.zh}</span>{c.en}</li>)}</ul> : null; }
+function Build({ game: _g }: { game: Game }) { const { taken, relics } = useUi(), all = [...taken, ...relics]; return all.length ? <ul className="build">{all.map((c, i) => <li key={i} title={c.text}><span lang="zh">{c.zh}</span>{c.en}</li>)}</ul> : null; }

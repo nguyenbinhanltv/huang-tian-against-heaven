@@ -31,6 +31,7 @@ export const Hud = memo(function Hud({ hud }: { hud: HudBridge }) {
   return (
     <div className="hud" ref={b('root')}>
       {Array.from({ length: 10 }, (_, i) => <div key={i} className="foebar" ref={b('bar' + i)}><i /><b /></div>)}
+      <div className="collect" ref={b('collect')}><p><b lang="zh">收纳</b>Collect</p><kbd>F</kbd></div>
       <div className="bossbar" ref={b('boss')}>
         <div className="bossname">承影<small>Cheng Ying</small></div>
         <div className="bosshp"><i className="lag" /><i className="fill" /></div>

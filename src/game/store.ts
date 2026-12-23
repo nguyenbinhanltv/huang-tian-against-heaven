@@ -1,25 +1,27 @@
 import { useSyncExternalStore } from 'react';
+import type { Haul, Item } from './loot';
 import type { WeaponId } from './tuning';
 import type { Card } from './upgrades';
 
 /** Coarse UI state only. It changes on discrete events, never per frame; per-frame HUD writes go through HudBridge. */
-export type Phase = 'loading' | 'menu' | 'run' | 'paused' | 'arms' | 'draft' | 'dead' | 'victory' | 'error';
+export type Phase = 'loading' | 'menu' | 'run' | 'paused' | 'arms' | 'loot' | 'draft' | 'dead' | 'victory' | 'error';
 /** A line at the right edge naming something just gained. */
-export interface Note { id: number; zh: string; en: string; color: string }
+export interface Note { id: number; zh: string; en: string; color: string; cell?: number; wait: number }
 let noteId = 0;
 export interface UiState {
-  phase: Phase; progress: number; realm: number; cards: Card[]; taken: Card[]; notes: Note[]; wave: string; cycle: number; weapon: WeaponId;
+  phase: Phase; progress: number; realm: number; cards: Card[]; taken: Card[]; notes: Note[]; wave: string; cycle: number; weapon: WeaponId; haul: Haul | null; stones: number; relics: Item[];
   debug: boolean; freelook: boolean; muted: boolean; error: string; stats: { kills: number; parries: number; chains: number; time: number };
 }
 let state: UiState = {
-  phase: 'loading', progress: 0, realm: 0, cards: [], taken: [], notes: [], wave: '', cycle: 1, weapon: 'jian', debug: false, freelook: false, muted: false, error: '',
+  phase: 'loading', progress: 0, realm: 0, cards: [], taken: [], notes: [], wave: '', cycle: 1, weapon: 'jian', haul: null, stones: 0, relics: [], debug: false, freelook: false, muted: false, error: '',
   stats: { kills: 0, parries: 0, chains: 0, time: 0 },
 };
 const subs = new Set<() => void>();
 export const ui = {
   get: () => state,
   set(p: Partial<UiState>) { state = { ...state, ...p }; subs.forEach((f) => f()); },
-  note(zh: string, en: string, color = '#cfd2ff') { ui.set({ notes: [...state.notes, { id: ++noteId, zh, en, color }].slice(-6) }); },
+  /** `cell` shows an item's picture; `wait` staggers a handful taken at once. */
+  note(zh: string, en: string, color = '#cfd2ff', cell?: number, wait = 0) { ui.set({ notes: [...state.notes, { id: ++noteId, zh, en, color, cell, wait }].slice(-6) }); },
   dropNote(id: number) { ui.set({ notes: state.notes.filter((n) => n.id !== id) }); },
   subscribe(f: () => void) { subs.add(f); return () => { subs.delete(f); }; },
 };

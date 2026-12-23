@@ -1,15 +1,17 @@
 import type { Game } from './Game';
 import { ui } from './store';
 import { REALMS, stageRadius, type EnemyKind, type Stage } from './tuning';
+import { fill } from './loot';
 import { draft } from './upgrades';
 import { rng } from './util';
 
 interface Step { enter(): void; update(dt: number): boolean }
-const WAVES: { name: string; zh: string; en: string; groups: EnemyKind[][] }[] = [
-  { name: 'Vanguard', zh: '道友请留步', en: 'Fellow cultivator, stay a moment.', groups: [['spear', 'spear', 'spear'], ['spear', 'spear', 'caster']] },
-  { name: 'Skirmish line', zh: '天兵再临', en: 'The heavenly host descends again.', groups: [['spear', 'spear', 'caster'], ['spear', 'spear', 'spear', 'caster', 'caster']] },
-  { name: 'Banner captain', zh: '奉天讨逆', en: 'By heaven’s mandate, strike down the rebel.', groups: [['captain', 'spear', 'spear'], ['spear', 'spear', 'caster', 'caster']] },
-  { name: 'Twin banners', zh: '天罗地网', en: 'Nets above, snares below.', groups: [['captain', 'caster', 'caster'], ['captain', 'spear', 'spear', 'caster']] },
+/** `ring` grades what the last of a wave leaves on the ground. */
+const WAVES: { name: string; zh: string; en: string; ring: 0 | 1 | 2; groups: EnemyKind[][] }[] = [
+  { name: 'Vanguard', zh: '道友请留步', en: 'Fellow cultivator, stay a moment.', ring: 0, groups: [['spear', 'spear', 'spear'], ['spear', 'spear', 'caster']] },
+  { name: 'Skirmish line', zh: '天兵再临', en: 'The heavenly host descends again.', ring: 1, groups: [['spear', 'spear', 'caster'], ['spear', 'spear', 'spear', 'caster', 'caster']] },
+  { name: 'Banner captain', zh: '奉天讨逆', en: 'By heaven’s mandate, strike down the rebel.', ring: 1, groups: [['captain', 'spear', 'spear'], ['spear', 'spear', 'caster', 'caster']] },
+  { name: 'Twin banners', zh: '天罗地网', en: 'Nets above, snares below.', ring: 2, groups: [['captain', 'caster', 'caster'], ['captain', 'spear', 'spear', 'caster']] },
 ];
 
 /** Encounter flow: waves, drafts, tribulations, then the duel. Loops with a stronger host each cycle. */
@@ -24,13 +26,17 @@ export class Director {
   cardPicked() { this.picked = true; const f = this.then; this.then = null; f?.(); }
   /** Open the bamboo slips and carry on once one is taken. */
   offer(then: () => void) { const g = this.g, cards = draft(rng, g.cardsTaken); if (!cards.length) { then(); return; } this.then = then; g.input.clear(); g.hud.hush(); ui.set({ phase: 'draft', cards }); }
+  /** Turn down the slips on offer for three others. */
+  redraw() { ui.set({ cards: draft(rng, this.g.cardsTaken, ui.get().cards) }); }
   update(dt: number) {
-    const s = this.steps[this.i]; if (!s) return; this.t += dt; const g = this.g; if (g.input.take('break') && g.player.ascendant && !this.inTrial && g.inFight && g.stage === 'field') this.trialBegin(); if (this.inTrial && !this.trialDone) return; if (this.inTrial && this.trialDone) { this.inTrial = false; }
+    const s = this.steps[this.i]; if (!s) return; this.t += dt; const g = this.g; if (g.cache.near && g.input.take('break')) g.cache.collect(); else if (g.input.take('break') && g.player.ascendant && !this.inTrial && g.inFight && g.stage === 'field') this.trialBegin(); if (this.inTrial && !this.trialDone) return; if (this.inTrial && this.trialDone) { this.inTrial = false; }
     if (s.update(dt)) { this.i++; this.t = 0; this.steps[this.i]?.enter(); }
   }
-  private ring(kinds: EnemyKind[]) { const p = this.g.player.pos, a0 = rng.range(0, 6.28); kinds.forEach((k, i) => { const a = a0 + (i / kinds.length) * 6.283 + rng.range(-0.3, 0.3), r = k === 'caster' ? 8.5 : 6.5; let x = p.x + Math.cos(a) * r, z = p.z + Math.sin(a) * r; const l = Math.hypot(x, z), R = stageRadius(this.g.stage) - 2.5; if (l > R) { x *= R / l; z *= R / l; } this.g.spells.after(i * 0.16, () => { if (ui.get().phase === 'run') this.g.spawn(k, x, z, this.scale); }); }); }
+  /** `more` keeps later fights as tight as they were before the hero carried treasures into them. */
+  private ring(kinds: EnemyKind[], more = 1) { const p = this.g.player.pos, a0 = rng.range(0, 6.28); kinds.forEach((k, i) => { const a = a0 + (i / kinds.length) * 6.283 + rng.range(-0.3, 0.3), r = k === 'caster' ? 8.5 : 6.5; let x = p.x + Math.cos(a) * r, z = p.z + Math.sin(a) * r; const l = Math.hypot(x, z), R = stageRadius(this.g.stage) - 2.5; if (l > R) { x *= R / l; z *= R / l; } this.g.spells.after(i * 0.16, () => { if (ui.get().phase === 'run') this.g.spawn(k, x, z, this.scale * more); }); }); }
   private wave(w: (typeof WAVES)[number]): Step {
-    let gi = 0, wait = 0; const g = this.g; return { enter: () => { gi = 0; wait = 1.1; g.inFight = true; g.setMood('field', 2); g.rig.setShot(w.groups[0]!.includes('captain') ? 'elite' : 'field', 1.4); g.hud.line(w.zh, w.en); ui.set({ wave: w.name }); }, update: (dt) => { wait -= dt; const alive = g.foes.filter((f) => f.alive).length; if (gi < w.groups.length && wait <= 0 && alive <= (gi ? 1 : 0)) { this.ring(w.groups[gi++]!); wait = 1.4; } const over = gi >= w.groups.length && wait <= 0 && !g.foes.length && !g.fx.souls.length; if (over) g.inFight = false; return over; } };
+    let gi = 0, wait = 0, left = false; const g = this.g; return { enter: () => { gi = 0; wait = 1.1; left = false; g.inFight = true; g.setMood('field', 2); g.rig.setShot(w.groups[0]!.includes('captain') ? 'elite' : 'field', 1.4); g.hud.line(w.zh, w.en); ui.set({ wave: w.name }); }, update: (dt) => { wait -= dt; const alive = g.foes.filter((f) => f.alive).length; if (gi < w.groups.length && wait <= 0 && alive <= (gi ? 1 : 0)) { this.ring(w.groups[gi++]!, 1 + 0.1 * WAVES.indexOf(w)); wait = 1.4; } const last = gi >= w.groups.length && wait <= 0; if (last && !alive && !left) { left = true; g.cache.drop(g.foes[g.foes.length - 1]?.pos ?? g.player.pos, fill(w.ring, g.relics)); }
+      const over = last && !g.foes.length && !g.fx.souls.length; if (over) g.inFight = false; return over && !g.cache.waiting; } };
   }
   /** `rite`: a breakthrough already offers one on the summit, so do not ask twice. */
   private draft(rite = false): Step { return { enter: () => { if (rite && this.early) { this.early = false; this.picked = true; return; } this.picked = false; this.offer(() => { this.picked = true; }); }, update: () => this.picked }; }
@@ -53,6 +59,6 @@ export class Director {
   private duel(): Step {
     const g = this.g; let st = 0, t = 0; return { enter: () => { st = 0; t = 0; g.fadeTo = 1; g.inFight = false; ui.set({ wave: 'Cheng Ying' }); }, update: (dt) => { t += dt; if (st === 0 && t > 0.8) { this.duelStage(); g.fadeTo = 0; st = 1; t = 0; } else if (st === 1 && t > 4.4) { this.duelFight(); st = 2; t = 0; } else if (st === 2 && g.boss.st === 'gone') { st = 3; t = 0; } else if (st === 3 && t > 1.2) { ui.set({ phase: 'victory', stats: { ...g.stats } }); st = 4; } return false; } };
   }
-  duelStage() { const g = this.g; g.fx.clear(); g.shots.clear(); g.setStage('boss'); g.setMood('boss', 0); g.player.place(0, 13); g.player.hp = g.player.maxHp; g.boss.spawn(0, -3, this.scale); g.focusBoss = true; g.rig.setShot('reveal', 2, true); g.rig.snapTo(g.boss.pos); g.letterTo = 0.115; g.hud.line('他们先说你死了，又说你是天魔', 'First they said you had died. Then they called you a demon.', 4); }
+  duelStage() { const g = this.g; g.fx.clear(); g.shots.clear(); g.setStage('boss'); g.setMood('boss', 0); g.player.place(0, 13); g.player.hp = g.player.maxHp; g.boss.spawn(0, -3, this.scale * 1.25); g.focusBoss = true; g.rig.setShot('reveal', 2, true); g.rig.snapTo(g.boss.pos); g.letterTo = 0.115; g.hud.line('他们先说你死了，又说你是天魔', 'First they said you had died. Then they called you a demon.', 4); }
   duelFight() { const g = this.g; g.focusBoss = false; g.letterTo = 0; g.rig.setShot('boss', 1.6); g.inFight = true; g.boss.engage(); }
 }

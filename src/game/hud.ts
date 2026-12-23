@@ -36,6 +36,8 @@ export class HudBridge {
     this.css(k, 'transform', `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) translate(-50%,-50%)`);
     this.css(k, '--fill', (frac * 100).toFixed(1) + '%'); this.cls(k, 'elite', elite); this.cls(k, 'flare', flare); this.cls(k, 'stun', stun);
   }
+  /** [ref 169.2 s] The plate under a storage ring within reach. */
+  collect(on: boolean, x = 0, y = 0) { this.cls('collect', 'on', on); if (on) this.css('collect', 'transform', `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) translate(-50%,0)`); }
   boss(on: boolean, frac = 0, lag = 0, posture = 0, phase = 1) {
     this.cls('boss', 'on', on); if (!on) return;
     this.css('boss', '--fill', (frac * 100).toFixed(2) + '%'); this.css('boss', '--lag', (lag * 100).toFixed(2) + '%'); this.css('boss', '--posture', posture.toFixed(3)); this.cls('boss', 'p2', phase > 1);

@@ -97,6 +97,20 @@
           "numbersX": 0.156,
           "nodesY": 0.12,
           "weaponY": 0.465
+        },
+        "storageRing": {
+          "columnLeft": 0.417,
+          "columnRight": 0.583,
+          "ringY": 0.065,
+          "slotY": 0.259,
+          "rowY": 0.435,
+          "rowPitch": 0.0926,
+          "cellPitch": 0.0521,
+          "cardLeft": 0.601,
+          "cardRight": 0.734,
+          "cardBottom": 0.556,
+          "takeY": 0.685,
+          "leaveY": 0.778
         }
       },
       "sceneCuts": [
@@ -1027,6 +1041,94 @@
               {
                 "hex": "#8b7f81",
                 "share": 0.11
+              }
+            ]
+          }
+        },
+        {
+          "id": "ring-drop",
+          "t": 169.2,
+          "beat": "loot",
+          "camera": "static high 3/4",
+          "lighting": "grey rock, no fight mood",
+          "vfx": [
+            "blue point",
+            "cream sliver of light",
+            "ink plate with a button under it"
+          ],
+          "use": "collect prompt",
+          "timecode": "02:49.20",
+          "frame": "refs/huang-tian/X-ExsgwHKQ8/frames/ring-drop.jpg",
+          "palette": {
+            "meanLuma": 0.327,
+            "colors": [
+              {
+                "hex": "#484856",
+                "share": 0.23
+              },
+              {
+                "hex": "#383842",
+                "share": 0.22
+              },
+              {
+                "hex": "#5b5c68",
+                "share": 0.18
+              },
+              {
+                "hex": "#76767c",
+                "share": 0.16
+              },
+              {
+                "hex": "#272931",
+                "share": 0.13
+              },
+              {
+                "hex": "#909198",
+                "share": 0.1
+              }
+            ]
+          }
+        },
+        {
+          "id": "ring-screen",
+          "t": 171.2,
+          "beat": "loot",
+          "camera": "frozen and blurred",
+          "lighting": "black column down the middle",
+          "vfx": [
+            "blue ink burning edges",
+            "comet star on the chosen thing",
+            "graded scrollwork"
+          ],
+          "use": "storage ring screen",
+          "timecode": "02:51.20",
+          "frame": "refs/huang-tian/X-ExsgwHKQ8/frames/ring-screen.jpg",
+          "palette": {
+            "meanLuma": 0.249,
+            "colors": [
+              {
+                "hex": "#31333c",
+                "share": 0.26
+              },
+              {
+                "hex": "#0b0c11",
+                "share": 0.17
+              },
+              {
+                "hex": "#1d1e25",
+                "share": 0.15
+              },
+              {
+                "hex": "#484a53",
+                "share": 0.14
+              },
+              {
+                "hex": "#67676e",
+                "share": 0.14
+              },
+              {
+                "hex": "#84858b",
+                "share": 0.14
               }
             ]
           }

@@ -1,5 +1,5 @@
 {
-  "when": "2026-12-23T13:19:25.256Z",
+  "when": "2026-12-23T13:46:30.799Z",
   "measurements": [
     {
       "what": "Field: player height, share of frame",
@@ -142,6 +142,90 @@
       "tolerance": 0.03
     },
     {
+      "what": "Storage ring: left edge of the column",
+      "target": 0.417,
+      "got": 0.418,
+      "within": true,
+      "tolerance": 0.012
+    },
+    {
+      "what": "Storage ring: right edge of the column",
+      "target": 0.583,
+      "got": 0.582,
+      "within": true,
+      "tolerance": 0.012
+    },
+    {
+      "what": "Storage ring: ring picture, from top",
+      "target": 0.065,
+      "got": 0.066,
+      "within": true,
+      "tolerance": 0.012
+    },
+    {
+      "what": "Storage ring: round slot, from top",
+      "target": 0.259,
+      "got": 0.259,
+      "within": true,
+      "tolerance": 0.012
+    },
+    {
+      "what": "Storage ring: first row, from top",
+      "target": 0.435,
+      "got": 0.439,
+      "within": true,
+      "tolerance": 0.015
+    },
+    {
+      "what": "Storage ring: row spacing",
+      "target": 0.0926,
+      "got": 0.092,
+      "within": true,
+      "tolerance": 0.008
+    },
+    {
+      "what": "Storage ring: column spacing",
+      "target": 0.0521,
+      "got": 0.052,
+      "within": true,
+      "tolerance": 0.005
+    },
+    {
+      "what": "Storage ring: card, left edge",
+      "target": 0.601,
+      "got": 0.599,
+      "within": true,
+      "tolerance": 0.012
+    },
+    {
+      "what": "Storage ring: card, right edge",
+      "target": 0.734,
+      "got": 0.741,
+      "within": true,
+      "tolerance": 0.015
+    },
+    {
+      "what": "Storage ring: card, bottom",
+      "target": 0.556,
+      "got": 0.566,
+      "within": true,
+      "tolerance": 0.02
+    },
+    {
+      "what": "Storage ring: Take, from top",
+      "target": 0.685,
+      "got": 0.688,
+      "within": true,
+      "tolerance": 0.012
+    },
+    {
+      "what": "Storage ring: Leave, from top",
+      "target": 0.778,
+      "got": 0.781,
+      "within": true,
+      "tolerance": 0.012
+    },
+    {
       "what": "Weapon table: left edge of the slab",
       "target": 0.069,
       "got": 0.069,
@@ -247,8 +331,8 @@
         ]
       },
       "game": {
-        "luma": 0.298,
-        "sat": 0.236,
+        "luma": 0.299,
+        "sat": 0.235,
         "rgb": [
           83,
           73,
@@ -296,7 +380,7 @@
         "rgb": [
           62,
           60,
-          73
+          74
         ]
       }
     },
@@ -357,7 +441,7 @@
         ]
       },
       "game": {
-        "luma": 0.521,
+        "luma": 0.522,
         "sat": 0.21,
         "rgb": [
           146,
@@ -433,6 +517,28 @@
       }
     },
     {
+      "trailer": "ring-screen",
+      "scene": "loot",
+      "ref": {
+        "luma": 0.249,
+        "sat": 0.177,
+        "rgb": [
+          61,
+          64,
+          70
+        ]
+      },
+      "game": {
+        "luma": 0.178,
+        "sat": 0.276,
+        "rgb": [
+          49,
+          44,
+          54
+        ]
+      }
+    },
+    {
       "trailer": "great-blade",
       "scene": "greatblade",
       "ref": {
@@ -446,7 +552,7 @@
       },
       "game": {
         "luma": 0.379,
-        "sat": 0.207,
+        "sat": 0.206,
         "rgb": [
           108,
           93,

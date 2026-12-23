@@ -261,6 +261,32 @@
         "use": "weapon table layout"
       },
       {
+        "id": "ring-drop",
+        "t": 169.2,
+        "beat": "loot",
+        "camera": "static high 3/4",
+        "lighting": "grey rock, no fight mood",
+        "vfx": [
+          "blue point",
+          "cream sliver of light",
+          "ink plate with a button under it"
+        ],
+        "use": "collect prompt"
+      },
+      {
+        "id": "ring-screen",
+        "t": 171.2,
+        "beat": "loot",
+        "camera": "frozen and blurred",
+        "lighting": "black column down the middle",
+        "vfx": [
+          "blue ink burning edges",
+          "comet star on the chosen thing",
+          "graded scrollwork"
+        ],
+        "use": "storage ring screen"
+      },
+      {
         "id": "meditation",
         "t": 186,
         "beat": "breakthrough",
@@ -405,6 +431,20 @@
         "numbersX": 0.156,
         "nodesY": 0.12,
         "weaponY": 0.465
+      },
+      "storageRing": {
+        "columnLeft": 0.417,
+        "columnRight": 0.583,
+        "ringY": 0.065,
+        "slotY": 0.259,
+        "rowY": 0.435,
+        "rowPitch": 0.0926,
+        "cellPitch": 0.0521,
+        "cardLeft": 0.601,
+        "cardRight": 0.734,
+        "cardBottom": 0.556,
+        "takeY": 0.685,
+        "leaveY": 0.778
       }
     }
   },

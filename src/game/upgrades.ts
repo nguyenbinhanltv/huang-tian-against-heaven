@@ -1,7 +1,7 @@
 import type { Rng } from './util';
 import { PLAYER, type Element } from './tuning';
 
-export const baseMods = () => ({ melee: 1, spell: 1, haste: 1, dash: 1, dashBolt: 0, parryWindow: 0, parryHeal: 0, counter: 1, leech: 0, charge: 0.5, blades: 6, thunder: 2, flame: 1, talismans: 3, qi: 1, hp: 0, move: 1, resist: 0, echo: 0, burn: 1 });
+export const baseMods = () => ({ melee: 1, spell: 1, haste: 1, dash: 1, dashBolt: 0, parryWindow: 0, parryHeal: 0, counter: 1, leech: 0, charge: 0.5, blades: 6, thunder: 2, flame: 1, talismans: 3, qi: 1, hp: 0, move: 1, resist: 0, echo: 0, burn: 1, mend: 1, hunt: 0, load: 1, well: 0, guard: 0 });
 export type Mods = ReturnType<typeof baseMods>;
 export interface Card { id: string; zh: string; en: string; verse: string; text: string; tier: 1 | 2 | 3; el?: Element; max: number }
 const C = (id: string, zh: string, en: string, verse: string, text: string, tier: 1 | 2 | 3, apply: (m: Mods) => void, el?: Element, max = 2) => ({ id, zh, en, verse, text, tier, el, max, apply });
@@ -28,13 +28,17 @@ const pct = (v: number) => `${Math.round(v * 100)}%`, num = (v: number) => Strin
 const STAT: Record<keyof Mods, [string, (v: number) => string]> = {
   melee: ['Blade damage', pct], spell: ['Spell damage', pct], haste: ['Swing speed', pct], dash: ['Dash charges', num], dashBolt: ['Bolts per dash', num], parryWindow: ['Parry window', (v) => `${Math.round((PLAYER.parry.window + v) * 1000)} ms`], parryHeal: ['Life per parry', num], counter: ['Counter damage', pct],
   leech: ['Life per hit', num], charge: ['Charge per hit', pct], blades: ['Spirit swords', num], thunder: ['Foes struck', num], flame: ['Burst reach', pct], talismans: ['Seals thrown', num], qi: ['Qi absorbed', pct], hp: ['Bonus life', (v) => `+${v}`], move: ['Move speed', pct], resist: ['Bolt damage taken', (v) => pct(1 - v)], echo: ['Bolts turned back', num], burn: ['Burn time', pct],
+  mend: ['Healing', pct], hunt: ['Swords per kill', num], load: ['Weapon weight', pct], well: ['Slots filled each second', (v) => v.toFixed(2)], guard: ['Damage taken', (v) => pct(1 - v)],
 };
-/** What a card would change right now: label, value before, value after. */
-export function gains(id: string, m: Mods): [string, string, string][] {
-  const next = { ...m }; applyCard(id, next); return (Object.keys(STAT) as (keyof Mods)[]).filter((k) => next[k] !== m[k]).map((k) => [STAT[k][0], STAT[k][1](m[k]), STAT[k][1](next[k])]);
+export type Row = [label: string, before: string, after: string];
+/** What a card or a treasure would change right now. */
+export const gains = (id: string, m: Mods) => change(m, (n) => applyCard(id, n));
+export function change(m: Mods, apply: (m: Mods) => void): Row[] {
+  const next = { ...m }; apply(next); return (Object.keys(STAT) as (keyof Mods)[]).filter((k) => next[k] !== m[k]).map((k) => [STAT[k][0], STAT[k][1](m[k]), STAT[k][1](next[k])]);
 }
-export function draft(r: Rng, taken: Card[], n = 3): Card[] {
-  const left = POOL.filter((c) => taken.filter((t) => t.id === c.id).length < c.max), out: Card[] = [];
+/** `not` names the slips just turned down, so a redraw shows new ones for as long as there are enough. */
+export function draft(r: Rng, taken: Card[], not: Card[] = [], n = 3): Card[] {
+  const open = POOL.filter((c) => taken.filter((t) => t.id === c.id).length < c.max), other = open.filter((c) => !not.some((x) => x.id === c.id)), left = other.length >= n ? other : open, out: Card[] = [];
   while (out.length < n && left.length) { const w = left.map((c) => [0, 6, 4, 2][c.tier]!); let k = r.next() * w.reduce((a, b) => a + b, 0), i = 0; while ((k -= w[i]!) > 0 && i < left.length - 1) i++; const { apply: _a, ...card } = left.splice(i, 1)[0]!; out.push(card); }
   return out;
 }
