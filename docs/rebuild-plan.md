@@ -1,6 +1,6 @@
 # Kế hoạch dựng lại nhân vật
 
-Viết ngày 24/12/2026, đo trên commit `2c9c98a`. Kế hoạch được duyệt ngày 24/12/2026. Chặng 1 đã vẽ xong hai phương án, đang chờ chọn ở cổng 1. Chưa dựng, chưa tốn credit.
+Viết ngày 24/12/2026, đo trên commit `2c9c98a`. Kế hoạch được duyệt ngày 24/12/2026. Cùng ngày, **phương án A** được chọn, các cổng còn lại của hero và 440 credit Tripo được duyệt trước. Việc đẩy lên `main` vẫn chờ câu "Đẩy đi".
 
 Nhân vật chính được dựng lại bằng [AAA Studio](https://github.com/nguyenbinhanltv/aaa-studio), theo cách đang làm với lãng khách của Hồn Kiếm. Luật chơi giữ nguyên, chỉ thay phần nhìn thấy.
 
