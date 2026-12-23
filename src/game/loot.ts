@@ -60,21 +60,23 @@ export function grant(it: Item, g: Game) { if (it.part) { g.forge.own(it.id); re
 const A = new THREE.Vector3(), REACH = 2.3;
 /** A storage ring left on the ground by the last of a wave: a blue point under a sliver of light. It borrows the shared effect pools, so there is nothing of its own to dispose. */
 export class Cache {
-  on = false; pos = new THREE.Vector3(); haul: Haul | null = null; private stage: Stage = 'field'; private t = 0; private beat = 0; private seen = false; private linger = 0; private lift = -1;
+  on = false; pos = new THREE.Vector3(); haul: Haul | null = null; private stage: Stage = 'field'; private t = 0; private beat = 0; private seen = false; private linger = 0; private lift = -1; private wish = 0;
   constructor(private g: Game) {}
-  drop(at: THREE.Vector3, haul: Haul) { this.on = true; this.seen = false; this.lift = -1; this.t = this.beat = 0; this.haul = haul; this.stage = this.g.stage; this.pos.copy(at).setY(0); this.g.confine(this.pos, 1); this.g.fx.streaks.star(A.copy(this.pos).setY(0.3), 1.6, PAL.blueSoft, 0.5); this.g.sound.play('soul'); }
-  clear() { this.on = false; this.haul = null; this.lift = -1; }
+  drop(at: THREE.Vector3, haul: Haul) { this.on = true; this.seen = false; this.lift = -1; this.wish = 0; this.t = this.beat = 0; this.haul = haul; this.stage = this.g.stage; this.pos.copy(at).setY(0); this.g.confine(this.pos, 1); this.g.fx.streaks.star(A.copy(this.pos).setY(0.3), 1.6, PAL.blueSoft, 0.5); this.g.sound.play('soul'); }
+  clear() { this.on = false; this.haul = null; this.lift = -1; this.wish = 0; }
   /** The next step of the run waits while this is true: until the ring is emptied, or left behind once opened. */
   get waiting() { return this.on; }
   get here() { return this.on && this.stage === this.g.stage; }
   /** Out of reach once the storm has been called: the ring waits for the hero to come back down. */
   get near() { return this.here && !this.g.director.inTrial && this.lift < 0 && this.t > 0.35 && Math.hypot(this.pos.x - this.g.player.pos.x, this.pos.z - this.g.player.pos.z) < REACH; }
   /** [ref 169.2 s] Down on one knee; the ring's light arcs up into the hand, and the screen opens. */
-  collect() { const p = this.g.player; if (p.state !== 'free' || this.lift >= 0) return; p.reach(this.pos, () => { this.lift = 0; this.g.sound.play('draw'); this.g.fx.streaks.star(A.copy(this.pos).setY(0.25), 0.55, PAL.blueSoft, 0.22); }); }
+  private take() { this.wish = 0; this.g.player.reach(this.pos, () => { this.lift = 0; this.g.sound.play('draw'); this.g.fx.streaks.star(A.copy(this.pos).setY(0.25), 0.55, PAL.blueSoft, 0.22); }); }
+  /** Asked for in the middle of a cut or a dash, it waits until he has seen that through. */
+  collect() { this.wish = 0.6; }
   /** Closing the screen with things still inside leaves the ring there for a few seconds. */
   shut() { this.lift = -1; if (!this.haul || (!this.haul.stones && this.haul.items.every((i) => !i))) this.clear(); else { this.seen = true; this.linger = 6; } }
   update(dt: number) {
-    if (!this.here || dt <= 0) return; const g = this.g, p = g.player; this.t += dt; this.beat -= dt; if (this.seen && this.lift < 0 && p.state !== 'take' && (this.linger -= dt) <= 0) { g.fx.streaks.glow(A.copy(this.pos).setY(0.3), 0.9, PAL.blueSoft, 0.4); this.clear(); return; }
+    if (!this.here || dt <= 0) return; const g = this.g, p = g.player; this.t += dt; this.beat -= dt; if (this.wish > 0) { this.wish -= dt; if (this.near && p.state === 'free') this.take(); } if (this.seen && this.lift < 0 && p.state !== 'take' && (this.linger -= dt) <= 0) { g.fx.streaks.glow(A.copy(this.pos).setY(0.3), 0.9, PAL.blueSoft, 0.4); this.clear(); return; }
     if (!this.seen && this.t > 7) { const dx = p.pos.x - this.pos.x, dz = p.pos.z - this.pos.z, d = Math.hypot(dx, dz); if (d > 1.8) { const k = Math.min(d - 1.8, 4.5 * dt) / d; this.pos.x += dx * k; this.pos.z += dz * k; } } // nobody has to hunt for it: it comes over by itself
     A.copy(this.pos).setY(0.22); const s = g.fx.streaks;
     if (this.lift >= 0) { this.lift += dt / 0.34; const k = Math.min(1, this.lift), h = p.h.socket('aura_core', new THREE.Vector3()); A.lerp(h, k * k); A.y += Math.sin(k * Math.PI) * 0.9; g.fx.parts.emit({ n: 3, at: A, spread: 0.05, speed: [0, 0.4], size: [0.07, 0.13], life: [0.16, 0.34], color: PAL.blueSoft, color2: PAL.violet, shape: 'dot' }); s.glow(A, 0.3, PAL.blueSoft, 0.1); if (k >= 1) { this.lift = -1; g.openLoot(); } return; }
