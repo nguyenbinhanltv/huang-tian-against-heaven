@@ -1,8 +1,10 @@
 // Shared launcher: headless Chromium on the real GPU where one exists, software GL otherwise (CI).
 import { chromium } from 'playwright';
+// HT_RESOLVE=host:ip checks a new domain before this machine's DNS cache has caught up.
 export async function launch() {
   const gpu = process.platform === 'darwin' ? ['--use-angle=metal'] : process.env.HT_GPU ? [] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
-  return chromium.launch({ channel: 'chromium', headless: true, args: [...gpu, '--ignore-gpu-blocklist', '--enable-gpu', '--mute-audio', '--disable-background-timer-throttling', '--disable-renderer-backgrounding'] });
+  const [host, ip] = (process.env.HT_RESOLVE ?? '').split(':'), dns = host && ip ? [`--host-resolver-rules=MAP ${host} ${ip}`] : [];
+  return chromium.launch({ channel: 'chromium', headless: true, args: [...gpu, ...dns, '--ignore-gpu-blocklist', '--enable-gpu', '--mute-audio', '--disable-background-timer-throttling', '--disable-renderer-backgrounding'] });
 }
 /** Open a page that records every console error, warning and page error. */
 export async function open(browser, url, o = {}) {
