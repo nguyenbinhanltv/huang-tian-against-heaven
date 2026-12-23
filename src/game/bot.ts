@@ -1,5 +1,5 @@
 import type { Game } from './Game';
-import { stageRadius, type Element, type WeaponId } from './tuning';
+import { SENSE, stageRadius, type Element, type WeaponId } from './tuning';
 import { LINES } from './parley';
 import { ui } from './store';
 
@@ -11,7 +11,7 @@ export class Bot {
   skill = 1; private judged = 0; private alert = true;
   constructor(private g: Game) {}
   update(dt: number) {
-    const g = this.g, p = g.player, i = g.input; this.t += dt; this.think -= dt; this.dodge -= dt; if (p.state === 'dead' || p.state === 'rite' || dt <= 0) { i.virtual = { x: 0, y: 0 }; return; }
+    const g = this.g, p = g.player, i = g.input; this.t += dt; this.think -= dt; this.dodge -= dt; if (p.state === 'dead' || p.state === 'rite' || dt <= 0) { i.virtual = { x: 0, y: 0 }; return; } if (this.roam(dt)) return;
     let soon = 99; for (const f of g.foes) soon = Math.min(soon, f.threat(p.pos)); for (const s of g.shots.list) if (s.hostile && s.dmg > 0) { const d = Math.hypot(s.p.x - p.pos.x, s.p.z - p.pos.z); if (d < 5) soon = Math.min(soon, (d - 0.6) / s.speed); } if (g.boss.alive && g.boss.st !== 'gone' && (g.boss.pos.distanceTo(p.pos) < 6 || g.boss.st === 'charge' || g.boss.st === 'sever' || g.boss.st === 'spires')) soon = Math.min(soon, g.boss.nextStrike);
     this.judged -= dt; if (this.judged <= 0) { this.judged = 0.6; this.alert = Math.random() < this.skill; }
     const tide = this.alert && g.boss.tideOn && g.boss.nextStrike < 0.12, th = g.tribulation.threat(p.pos); const mv = { x: 0, y: 0 }; if (tide) { mv.y = 1; i.virtual = mv; i.press('dash'); return; } if (this.alert && Math.min(soon, th.time) < 0.13 && p.parryT <= 0) i.press('parry');
@@ -19,6 +19,13 @@ export class Bot {
     const t = g.nearest(p.pos, 60); if (this.think <= 0) { this.think = 0.25; const pl = PLANS[this.plan % PLANS.length]!; if (p.charge >= 1 && p.woven.length < p.slots) i.press(KEY[pl[p.woven.length % 4]!]); if (p.woven.length >= p.slots && t && t.pos.distanceTo(p.pos) < 11) { i.press('release'); this.plan++; } if (Math.random() < 0.1) this.side *= -1; }
     if ((this.pick -= dt) <= 0) { this.pick = 2.6; const near = g.foes.filter((f) => f.alive && f.pos.distanceTo(p.pos) < 5.5).length; this.want = near >= 3 ? 'cleaver' : g.boss.alive && g.boss.st === 'stagger' ? 'cleaver' : p.charge < 1 ? 'jian' : 'thorn'; } if (p.arm !== this.want) i.press('swap');
     if (t) { const dx = t.pos.x - p.pos.x, dz = t.pos.z - p.pos.z, d = Math.hypot(dx, dz) || 1; if (d > p.w.attacks[0]!.reach - 0.1) { mv.x = dx / d; mv.y = -dz / d; if (d > 9 && this.dodge < 0 && !g.boss.tideOn) { i.press('dash'); this.dodge = 1.2; } } else { mv.x = (dz / d) * 0.2 * this.side; mv.y = (dx / d) * 0.2 * this.side; if (soon > 0.3) i.press('attack'); } p.aim.copy(t.pos); } else if (g.cache.here) { const dx = g.cache.pos.x - p.pos.x, dz = g.cache.pos.z - p.pos.z, d = Math.hypot(dx, dz) || 1; if (g.cache.near) i.press('break'); else if (p.state === 'free') { mv.x = dx / d; mv.y = -dz / d; } } else if (g.parley.host?.st === 'guest' && !g.parley.verdict) { const h = g.parley.host, dx = h.pos.x - p.pos.x, dz = h.pos.z - p.pos.z, d = Math.hypot(dx, dz) || 1; if (g.parley.near) i.press('break'); else if (p.state === 'free') { mv.x = dx / d; mv.y = -dz / d; } } else { const l = Math.hypot(p.pos.x, p.pos.z); if (l > (g.dell.burning ? 0.3 : 5)) { mv.x = -p.pos.x / l; mv.y = p.pos.z / l; } } i.virtual = mv;
+  }
+  private garden: unknown = null; private out = 0;
+  /** Once in every garden, while nobody is about, it lets its spirit out to gather what grows there, as a curious player would. */
+  private roam(dt: number) {
+    const g = this.g, s = g.sense, i = g.input, all = g.herbs.list, p = g.player.pos; if (!s.on) { if (this.skill < 1 || this.garden === all || !all.length || !s.ready || !(g.cache.here || g.stage === 'dell') || g.foes.some((f) => f.alive)) return false; this.garden = all; this.out = 0; i.press('sense'); return true; }
+    this.out += dt; let x = 0, z = 0, d = 99; for (const h of all) { if (h.got || Math.hypot(h.x - p.x, h.z - p.z) > SENSE.tether - 1) continue; const a = h.x - s.pos.x, b = h.z - s.pos.z, q = Math.hypot(a, b); if (q < d) { d = q; x = a; z = b; } }
+    if (s.st !== 'out') i.virtual = { x: 0, y: 0 }; else if (d > 98 || this.out > 6) i.press('sense'); else i.virtual = { x: x / d, y: -z / d }; return true;
   }
   /** Drafts, storage rings and talks are React overlays, so the bot answers them from outside the frame loop. It likes a fight. */
   private static busy = false;

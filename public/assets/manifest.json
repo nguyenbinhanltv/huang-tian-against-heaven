@@ -5,8 +5,8 @@
   "hero": {
    "id": "hero",
    "url": "assets/hero.glb",
-   "bytes": 1055760,
-   "hash": "817ce4f7b1fd7926",
+   "bytes": 1062552,
+   "hash": "58043832b8c73a5c",
    "nodes": [
     "hero"
    ],
@@ -43,6 +43,7 @@
     "hit",
     "death",
     "meditate",
+    "sense",
     "e_idle",
     "e_thrust",
     "e_sweep",
@@ -182,6 +183,10 @@
     },
     "meditate": {
      "duration": 2,
+     "hit": null
+    },
+    "sense": {
+     "duration": 2.4,
      "hit": null
     },
     "e_idle": {
@@ -858,6 +863,36 @@
     "coral": 2976
    }
   },
+  "herbs": {
+   "id": "herbs",
+   "url": "assets/herbs.glb",
+   "bytes": 180284,
+   "hash": "19dd752b1d9a6d5a",
+   "nodes": [
+    "childfern",
+    "lotus",
+    "skyleaf",
+    "soulgrass",
+    "starwort",
+    "swordcap",
+    "vein"
+   ],
+   "materials": [
+    "leaf"
+   ],
+   "animations": [],
+   "kind": "foliage",
+   "tris": 5384,
+   "parts": {
+    "starwort": 550,
+    "soulgrass": 540,
+    "skyleaf": 192,
+    "swordcap": 336,
+    "childfern": 1880,
+    "lotus": 626,
+    "vein": 1260
+   }
+  },
   "backdrop": {
    "id": "backdrop",
    "url": "assets/backdrop.glb",
@@ -1109,13 +1144,13 @@
    "radius": 2.6
   },
   "relics": {
-   "id": "relics",
    "kind": "image",
-   "url": "assets/slips.webp",
    "files": [
     "assets/slips.webp",
     "assets/scroll.webp"
    ],
+   "id": "relics",
+   "url": "assets/slips.webp",
    "bytes": 65254,
    "hash": "0d303fc23e8f6133"
   },

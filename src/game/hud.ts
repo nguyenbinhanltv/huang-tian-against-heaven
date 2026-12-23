@@ -1,8 +1,14 @@
 import type { Glyph } from '../i18n';
 import type { PlaceId } from './director';
 import { words, type Say } from './store';
-import { ELEMENTS, type Element } from './tuning';
+import { ELEMENTS, SENSE, type Element, type EnemyKind, type RealmId } from './tuning';
+import { HERBS, type HerbId } from './world/herbs';
 
+type Deed = 'collect' | 'talk' | 'break' | 'steal';
+/** The realm each kind of foe stands in. The old man lets nobody see his. */
+const READ: Record<EnemyKind, RealmId | null> = { spear: 'foundation', caster: 'foundation', captain: 'core', beast: 'soul', elder: null };
+/** How many plates there are to go round. */
+export const PLATES = { herbs: 14, souls: 8 };
 /** Imperative bridge: React mounts the nodes once, then the game loop writes to them directly and only when a value changes. */
 export class HudBridge {
   private el = new Map<string, HTMLElement | SVGElement>();
@@ -43,7 +49,21 @@ export class HudBridge {
   collect(on: boolean, x = 0, y = 0) { this.plate('collect', on, x, y); }
   /** The same plate over somebody who will talk. */
   greet(on: boolean, x = 0, y = 0) { this.plate('greet', on, x, y); }
-  private plate(k: 'collect' | 'greet', on: boolean, x: number, y: number) { this.cls(k, 'on', on); if (on) this.css(k, 'transform', `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) translate(-50%,0)`); }
+  /** [ref 56.2 s] The same prompt beside a foe whose breath can be taken. */
+  steal(on: boolean, x = 0, y = 0) { this.plate('steal', on, x, y); }
+  private put(k: string, x: number, y: number) { this.css(k, 'transform', `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`); }
+  /** [ref 202.8 s] A herb seen from afar: its name on a dim plate, a white dot under it. Gathered, the dot becomes a star and a flag says so. */
+  herb(i: number, on: boolean, x = 0, y = 0, id: HerbId = 'starwort', got = false) { const k = 'herb' + i; this.cls(k, 'on', on); if (!on) return; this.put(k, x, y); this.text(k + 'n', words().sense.herbs[id].name); this.cls(k, 'got', got); this.cls(k, 'vein', id === 'vein'); }
+  /** The one the spirit stops at unrolls: grade, name, what is told of it, and how its qi stirs. */
+  read(on: boolean, x = 0, y = 0, id: HerbId = 'starwort', got = false) {
+    this.cls('read', 'on', on); if (!on) return; const W = words(), S = W.sense, h = S.herbs[id], tier = HERBS[id].tier, vein = id === 'vein'; this.put('read', x, y); this.attr('read', 'data-tier', String(tier)); this.cls('read', 'got', got); this.cls('read', 'vein', vein);
+    this.text('readr', S.grade(W.tiers[tier])); this.text('readn', h.name); this.text('reada', h.text[0]); this.text('readb', h.text[1]); this.text('readf', vein ? S.marked : S.got); this.text('reads', S.stir); this.text('readk', got && !vein ? S.spent : S.stirs[tier]);
+  }
+  /** [ref 56.2 s] Realm and name of a foe over its bar, with the pulse of its breath between them. `hot`: the spirit touches it. */
+  soul(i: number, on: boolean, x = 0, y = 0, kind: EnemyKind = 'spear', hot = false, open = 0) {
+    const k = 'soul' + i; this.cls(k, 'on', on); if (!on) return; const W = words(), R = READ[kind]; this.put(k, x, y); this.text(k + 'r', R ? W.realms[R] : W.sense.veiled); this.text(k + 'n', W.sense.foes[kind]); this.cls(k, 'hot', hot); this.cls(k, 'open', open > 0); this.css(k, '--left', Math.max(0, open / SENSE.open).toFixed(2));
+  }
+  private plate(k: 'collect' | 'greet' | 'steal', on: boolean, x: number, y: number) { this.cls(k, 'on', on); if (on) this.css(k, 'transform', `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) translate(-50%,0)`); }
   boss(on: boolean, frac = 0, lag = 0, posture = 0, phase = 1) {
     this.cls('boss', 'on', on); if (!on) return;
     this.css('boss', '--fill', (frac * 100).toFixed(2) + '%'); this.css('boss', '--lag', (lag * 100).toFixed(2) + '%'); this.css('boss', '--posture', posture.toFixed(3)); this.cls('boss', 'p2', phase > 1);
@@ -51,12 +71,14 @@ export class HudBridge {
   trib(on: boolean, left = 0) { this.cls('trib', 'on', on); if (on) this.text('tribn', String(left)); }
   /** A sign in the present language: a character, or nothing for the style sheet to draw over. */
   private glyph(k: string, g: Glyph | '') { this.signs.set(k, g); this.attr(k, 'data-g', g); this.text(k, g ? (words().glyph[g] ?? '') : ''); }
-  private toastT = 0; private lineT = 0; private placeT = 0; private said = new Map<'toast' | 'line' | 'place', Say>(); private signs = new Map<string, Glyph | ''>(); private doing: 'collect' | 'talk' | 'break' | '' = '';
+  private toastT = 0; private lineT = 0; private placeT = 0; private said = new Map<'toast' | 'line' | 'place', Say>(); private signs = new Map<string, Glyph | ''>(); private doing: Deed | '' = '';
   private speak(k: 'toast' | 'line' | 'place', say: Say) { this.said.set(k, say); const s = say(words()), two = typeof s !== 'string'; this.text(k + 'a', two ? s[0] : s); this.text(k + 'b', two ? s[1] : ''); this.cls(k, 'on', true); }
   /** The language changed: what is still on screen, or fading from it, is said again. A paused game writes nothing by itself. */
   renew() {
     const left = { toast: this.toastT, line: this.lineT, place: this.placeT }; for (const [k, say] of this.said) { this.speak(k, say); this.cls(k, 'on', left[k] > 0); }
     for (const [k, g] of this.signs) this.glyph(k, g); this.act(this.doing);
+    // Plates that are put away keep no words of the old language; those in use are written again by `Game.plates`.
+    for (let i = 0; i < PLATES.herbs; i++) this.text(`herb${i}n`, ''); for (let i = 0; i < PLATES.souls; i++) { this.text(`soul${i}r`, ''); this.text(`soul${i}n`, ''); } for (const c of 'rnabfsk') this.text('read' + c, '');
   }
   toast(say: Say, color = '#cfd2ff') { this.speak('toast', say); this.css('toast', '--c', color); this.toastT = 1.1; }
   line(say: Say, secs = 3.4) { this.speak('line', say); this.lineT = secs; }
@@ -64,7 +86,7 @@ export class HudBridge {
   place(id: PlaceId, secs = 4.2) { this.speak('place', (W) => W.places[id]); this.placeT = secs; }
   hush() { this.placeT = 0; this.cls('place', 'on', false); this.lineT = this.toastT = 0; this.cls('line', 'on', false); this.cls('toast', 'on', false); }
   /** The button that turns up when there is something to open, somebody to talk to, or a realm to break into. */
-  act(what: 'collect' | 'talk' | 'break' | '') { this.doing = what; if (what) { this.glyph('actg', what); this.text('actn', words().hud[what === 'break' ? 'rise' : what]); } this.cls('act', 'on', !!what); }
+  act(what: Deed | '') { this.doing = what; if (what) { const W = words(); this.glyph('actg', what); this.text('actn', what === 'steal' ? W.sense.steal : W.hud[what === 'break' ? 'rise' : what]); } this.cls('act', 'on', !!what); }
   prompt(on: boolean) { this.cls('prompt', 'on', on); }
   tick(dt: number) {
     if (this.toastT > 0 && (this.toastT -= dt) <= 0) this.cls('toast', 'on', false);

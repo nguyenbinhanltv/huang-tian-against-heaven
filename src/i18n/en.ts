@@ -31,6 +31,7 @@ export const en: Words = {
     weave: ['1 2 3 4', 'Weave a spell node'],
     release: ['E', 'Release the chain'],
     act: ['F', 'Break through when the gauge is full, open a fallen ring, or talk'],
+    sense: ['V', 'Spirit sense: leave the body, find herbs and see where foes are weak'],
     other: ['T · P · C · M · `', 'Forge, pause, free camera, mute, debug'],
   },
   touches: {
@@ -41,6 +42,7 @@ export const en: Words = {
     weave: ['Four elements', 'Weave a spell node'],
     release: ['Release', 'Let the chain go'],
     swap: ['The hilt', 'Trade weapons'],
+    sense: ['Sense', 'Leave the body, find herbs and see where foes are weak'],
   },
   settings: {
     language: 'Language',
@@ -81,7 +83,7 @@ export const en: Words = {
     all: 'All Laws Return to One',
     borrowed: 'Borrowed Thunder',
   },
-  pad: { attack: 'Attack', dash: 'Dash', parry: 'Parry', release: 'Release', labels: true, weave: (el) => `Weave ${el}`, swap: 'Trade weapons', pause: 'Pause', turn: 'Turn the screen on its side to play' },
+  pad: { attack: 'Attack', dash: 'Dash', parry: 'Parry', release: 'Release', labels: true, weave: (el) => `Weave ${el}`, swap: 'Trade weapons', sense: 'Sense', pause: 'Pause', turn: 'Turn the screen on its side to play' },
   elements: { talisman: 'Talisman', blade: 'Blade', thunder: 'Thunder', flame: 'Flame' },
   fusions: {
     writ: 'Heaven’s Writ',
@@ -116,6 +118,8 @@ export const en: Words = {
     life: ['Art of Three Lives', 'One of three lives is spent.'],
     part: ['A new weapon part', 'Press T to fit it at the forge.'],
     partTouch: ['A new weapon part', 'Pause to fit it at the forge.'],
+    sense: ['Spirit herbs grow here', 'Press V to leave your body and look for them.'],
+    senseTouch: ['Spirit herbs grow here', 'Tap Sense to leave your body and look for them.'],
   },
   notes: {
     seal: ['Seal broken', 'Life and chain slots restored'],
@@ -124,6 +128,27 @@ export const en: Words = {
     shards: (n) => many(n, 'insight shard'),
     stones: (n) => many(n, 'spirit stone'),
     kept: 'Kept from your last life',
+  },
+  sense: {
+    herbs: {
+      starwort: { name: 'Stardust Grass', text: ['Star dust settles on its tips', 'Fills one chain slot'] },
+      childfern: { name: 'Infant Fern', text: ['Shoots curled like a child’s fist', 'Adds to the breakthrough gauge'] },
+      soulgrass: { name: 'Soulbind Grass', text: ['Its buds light the dead home', 'Restores 8% life'] },
+      swordcap: { name: 'Sword Lingzhi', text: ['A fungus that grows like a blade', '3% more blade damage'] },
+      skyleaf: { name: 'Skyturn Leaf', text: ['Daylight still runs in its veins', 'Restores 20% life'] },
+      lotus: { name: 'Withered Lotus', text: ['The flower is gone, the qi is not', '4% more spell damage'] },
+      vein: { name: 'Spirit Vein', text: ['Qi of the earth, broken through', 'Stand near it to fill chain slots'] },
+    },
+    grade: (tier) => `${tier} spirit herb`,
+    got: 'Gathered',
+    marked: 'Marked',
+    stir: 'Qi stir',
+    stirs: ['faint', 'steady', 'strong', 'overwhelming'],
+    spent: 'spent',
+    foes: { spear: 'Heavenly Soldier', caster: 'Talisman Envoy', captain: 'Heavenly Captain', elder: 'The old man in white', beast: 'Thorntail' },
+    veiled: 'Beyond your sight',
+    steal: 'Steal its breath',
+    rest: 'Your spirit needs rest',
   },
   draft: {
     title: 'Choose one inheritance',

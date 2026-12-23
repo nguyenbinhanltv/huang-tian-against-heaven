@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import type { HudBridge } from '../game/hud';
+import { PLATES, type HudBridge } from '../game/hud';
 import { ARMS, ELEMENTS, KINDS, REALMS } from '../game/tuning';
 import { useUi, useWords } from '../game/store';
 import { Glyph } from './Glyph';
@@ -29,12 +29,16 @@ function Flourish({ flip }: { flip?: boolean }) {
 }
 /** Mounted once. Every changing value is written by HudBridge, so playing never re-renders this tree; only another language does. */
 export const Hud = memo(function Hud({ hud }: { hud: HudBridge }) {
-  const b = hud.bind, { hud: T } = useWords();
+  const b = hud.bind, { hud: T, sense: S } = useWords();
   return (
     <div className="hud" ref={b('root')}>
       {Array.from({ length: 10 }, (_, i) => <div key={i} className="foebar" ref={b('bar' + i)}><i /><b /></div>)}
       <div className="collect" ref={b('collect')} data-act="break"><p>{T.collect}</p><kbd>F</kbd></div>
       <div className="collect" ref={b('greet')} data-act="break"><p>{T.talk}</p><kbd>F</kbd></div>
+      {Array.from({ length: PLATES.herbs }, (_, i) => <div key={i} className="hb" ref={b('herb' + i)}><p ref={b(`herb${i}n`)} /><b /><em>{S.got}</em><em className="red">{S.marked}</em></div>)}
+      {Array.from({ length: PLATES.souls }, (_, i) => <div key={i} className="fp" ref={b('soul' + i)}><small ref={b(`soul${i}r`)} /><p ref={b(`soul${i}n`)} /><i /></div>)}
+      <div className="rd" ref={b('read')}><b /><em ref={b('readf')} /><small ref={b('readr')} /><p className="who" ref={b('readn')} /><div className="lines"><span ref={b('reada')} /><span ref={b('readb')} /></div><div className="stir"><span ref={b('reads')} /><span ref={b('readk')} /><u /></div></div>
+      <div className="collect steal" ref={b('steal')} data-act="break"><p>{S.steal}</p><kbd>F</kbd></div>
       <div className="bossbar" ref={b('boss')}>
         <div className="bossname">{T.boss}</div>
         <div className="bosshp"><i className="lag" /><i className="fill" /></div>

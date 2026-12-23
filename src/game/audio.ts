@@ -1,27 +1,29 @@
 /** Small synthesised sound set (no audio files). Created on the first user gesture. */
-type Sfx = 'swing' | 'heave' | 'draw' | 'hit' | 'heavy' | 'parry' | 'dash' | 'bolt' | 'cast' | 'blade' | 'fire' | 'hurt' | 'soul' | 'break' | 'wave' | 'ui' | 'forge' | 'quench' | 'growl' | 'roar';
+type Sfx = 'swing' | 'heave' | 'draw' | 'hit' | 'heavy' | 'parry' | 'dash' | 'bolt' | 'cast' | 'blade' | 'fire' | 'hurt' | 'soul' | 'break' | 'wave' | 'ui' | 'forge' | 'quench' | 'growl' | 'roar' | 'leave' | 'home' | 'find' | 'steal';
 export class Sound {
-  private ctx: AudioContext | null = null; private out!: GainNode; private noise!: AudioBuffer; private lastAt = new Map<Sfx, number>();
+  private ctx: AudioContext | null = null; private out!: GainNode; /** Past the veil that muffles the world while the spirit is out. */ private clear!: GainNode; private veil!: BiquadFilterNode; private noise!: AudioBuffer; private lastAt = new Map<Sfx, number>();
   muted = false;
   unlock() {
     if (this.ctx) { if (this.ctx.state !== 'running' && this.ctx.state !== 'closed') void this.ctx.resume().catch(() => {}); return; } // a call or a locked screen stops it
     if (typeof AudioContext === 'undefined') return;
     const c = (this.ctx = new AudioContext()); this.out = c.createGain(); this.out.gain.value = this.muted ? 0 : 0.35;
-    const comp = c.createDynamicsCompressor(); this.out.connect(comp).connect(c.destination);
+    this.clear = c.createGain(); this.clear.gain.value = this.out.gain.value; this.veil = c.createBiquadFilter(); this.veil.type = 'lowpass'; this.veil.frequency.value = this.deep ? 520 : 20000; const comp = c.createDynamicsCompressor(); this.out.connect(this.veil).connect(comp).connect(c.destination); this.clear.connect(comp);
     this.noise = c.createBuffer(1, c.sampleRate, c.sampleRate); const d = this.noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   }
   /** Quiet while the page is out of sight. */
   hush() { if (this.ctx?.state === 'running') void this.ctx.suspend().catch(() => {}); }
   get awake() { return !!this.ctx; }
-  setMuted(m: boolean) { this.muted = m; if (this.ctx) this.out.gain.setTargetAtTime(m ? 0 : 0.35, this.ctx.currentTime, 0.03); }
-  private hiss(t: number, dur: number, f0: number, f1: number, q: number, g: number, type: BiquadFilterType = 'bandpass') {
+  setMuted(m: boolean) { this.muted = m; if (this.ctx) for (const g of [this.out, this.clear]) g.gain.setTargetAtTime(m ? 0 : 0.35, this.ctx.currentTime, 0.03); }
+  /** The world heard from outside the body. */
+  muffle(on: boolean) { if (this.deep === on) return; this.deep = on; if (this.ctx) this.veil.frequency.setTargetAtTime(on ? 520 : 20000, this.ctx.currentTime, on ? 0.09 : 0.05); } private deep = false;
+  private hiss(t: number, dur: number, f0: number, f1: number, q: number, g: number, type: BiquadFilterType = 'bandpass', into = this.out) {
     const c = this.ctx!, s = c.createBufferSource(), f = c.createBiquadFilter(), a = c.createGain(); s.buffer = this.noise; s.loop = true; f.type = type; f.Q.value = q;
     f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur); a.gain.setValueAtTime(0.0001, t); a.gain.exponentialRampToValueAtTime(g, t + 0.008); a.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    s.connect(f).connect(a).connect(this.out); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.02);
+    s.connect(f).connect(a).connect(into); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.02);
   }
-  private tone(t: number, dur: number, f0: number, f1: number, g: number, type: OscillatorType = 'sine') {
+  private tone(t: number, dur: number, f0: number, f1: number, g: number, type: OscillatorType = 'sine', into = this.out) {
     const c = this.ctx!, o = c.createOscillator(), a = c.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
-    a.gain.setValueAtTime(g, t); a.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(a).connect(this.out); o.start(t); o.stop(t + dur + 0.02);
+    a.gain.setValueAtTime(g, t); a.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(a).connect(into); o.start(t); o.stop(t + dur + 0.02);
   }
   play(s: Sfx) {
     const c = this.ctx; if (!c || this.muted || c.state !== 'running') return; const t = c.currentTime; if (t - (this.lastAt.get(s) ?? -1) < 0.035) return; this.lastAt.set(s, t);
@@ -45,6 +47,10 @@ export class Sound {
       case 'quench': this.hiss(t, 1.5, 7200, 700, 0.5, 0.6); for (const f of [523, 784, 1046]) this.tone(t + 0.1, 1.6, f, f, 0.09, 'triangle'); break;
       case 'growl': this.tone(t, 0.55, 74, 46, 0.5, 'sawtooth'); this.tone(t, 0.5, 79, 52, 0.35, 'sawtooth'); this.hiss(t, 0.5, 300, 160, 1.2, 0.5); break;
       case 'roar': for (const f of [58, 87, 123]) this.tone(t, 1.3, f * 1.5, f * 0.7, 0.42, 'sawtooth'); this.hiss(t, 1.4, 900, 180, 0.8, 0.9); this.hiss(t + 0.1, 1.1, 2400, 500, 1.6, 0.3); break;
+      case 'leave': this.hiss(t, 0.5, 400, 5200, 0.8, 0.5, 'bandpass', this.clear); this.tone(t, 0.9, 196, 392, 0.2, 'sine', this.clear); this.tone(t + 0.12, 1.4, 587, 581, 0.07, 'triangle', this.clear); this.tone(t, 0.7, 92, 40, 0.6); break;
+      case 'home': this.hiss(t, 0.36, 5200, 260, 0.7, 0.6, 'bandpass', this.clear); this.tone(t, 0.32, 520, 130, 0.22, 'sine', this.clear); this.tone(t + 0.26, 0.4, 120, 38, 0.7, 'sine', this.clear); break;
+      case 'find': for (const [i, f] of [784, 1175, 1568].entries()) this.tone(t + i * 0.07, 0.8, f, f * 1.003, 0.1, 'triangle', this.clear); break;
+      case 'steal': this.hiss(t, 0.45, 260, 2600, 1.4, 0.6, 'bandpass', this.clear); this.tone(t, 0.5, 110, 330, 0.3, 'sawtooth', this.clear); this.tone(t + 0.3, 0.6, 990, 985, 0.08, 'triangle', this.clear); break;
       case 'ui': this.tone(t, 0.12, 660, 880, 0.12, 'triangle'); break;
     }
   }

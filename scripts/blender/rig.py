@@ -180,6 +180,11 @@ def clips():
                          thigh_L=(-82, -46, 0), shin_L=(118, 0, -30), foot_L=(30, 0, 0), thigh_R=(-82, 46, 0), shin_R=(118, 0, 30), foot_R=(30, 0, 0),
                          upperarm_L=(-26, -26, 0), forearm_L=(-52, 0, 34), hand_L=(-30, 0, 0), upperarm_R=(-26, 26, 0), forearm_R=(-52, 0, -34), hand_R=(90, 0, 0))
     C['meditate'] = ([(0, med(0)), (30, med(1)), (60, med(0))], None)
+    # [ref 51.6 s] The spirit is out: the body hangs in the air where it was left, arms low and a little spread, legs loose.
+    fl = lambda k: dict(loc=(0, 0, .03 * k), hips=(6, 0, -12), spine=(-5 - k, 0, 3), chest=(-9 - 2 * k, 0, 5), neck=(6, 0, 0), head=(15 + 2 * k, 0, 6),
+                        thigh_L=(-16 - k, -4, 0), shin_L=(30 + 3 * k, 0, 0), foot_L=(36, 0, 0), thigh_R=(3, 4, 0), shin_R=(15 + 2 * k, 0, 0), foot_R=(42, 0, 0),
+                        upperarm_R=(12, 32 + 3 * k, 0), forearm_R=(-14, 0, 0), hand_R=(58, 0, 0), upperarm_L=(4, -36 - 3 * k, 0), forearm_L=(-20, 0, 0), hand_L=(-12, 0, 0))
+    C['sense'] = ([(0, fl(0)), (36, fl(1)), (72, fl(0))], None)
     # Enemies: long readable wind-ups, then a fast strike.
     g = lambda k: M(GUARD, loc=(0, 0, -.06 - .01 * k), chest=(6 + 2 * k, 0, 6))
     C['e_idle'] = ([(0, g(0)), (28, g(1)), (56, g(0))], None)

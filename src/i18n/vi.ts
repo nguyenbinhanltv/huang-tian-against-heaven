@@ -29,6 +29,7 @@ export const vi: Words = {
     weave: ['1 2 3 4', 'Kết một ấn'],
     release: ['E', 'Tung chuỗi ấn'],
     act: ['F', 'Đột phá khi thanh đã đầy, mở nạp giới, hoặc trò chuyện'],
+    sense: ['V', 'Xuất thần: hồn rời xác, thấy linh thảo và sơ hở của địch'],
     other: ['T · P · C · M · `', 'Lò rèn, tạm dừng, góc nhìn tự do, tắt tiếng, gỡ lỗi'],
   },
   touches: {
@@ -39,6 +40,7 @@ export const vi: Words = {
     weave: ['Bốn hệ', 'Kết một ấn'],
     release: ['Tung', 'Thả cả chuỗi ấn'],
     swap: ['Chuôi vũ khí', 'Đổi vũ khí'],
+    sense: ['Thần', 'Hồn rời xác, thấy linh thảo và sơ hở của địch'],
   },
   settings: {
     language: 'Ngôn ngữ',
@@ -79,7 +81,7 @@ export const vi: Words = {
     all: 'Vạn Pháp Quy Nhất',
     borrowed: 'Mượn Lôi',
   },
-  pad: { attack: 'Chém', dash: 'Lướt', parry: 'Đỡ', release: 'Tung', labels: true, weave: (el) => `Kết ${el} ấn`, swap: 'Đổi vũ khí', pause: 'Tạm dừng', turn: 'Xoay ngang màn hình để chơi' },
+  pad: { attack: 'Chém', dash: 'Lướt', parry: 'Đỡ', release: 'Tung', labels: true, weave: (el) => `Kết ${el} ấn`, swap: 'Đổi vũ khí', sense: 'Thần', pause: 'Tạm dừng', turn: 'Xoay ngang màn hình để chơi' },
   elements: { talisman: 'Phù', blade: 'Kiếm', thunder: 'Lôi', flame: 'Viêm' },
   fusions: {
     writ: 'Thiên Sắc',
@@ -114,6 +116,8 @@ export const vi: Words = {
     life: ['Tam Sinh Đạo Quyết', 'Ba mạng, nay đã mất một.'],
     part: ['Có khí phôi mới', 'Nhấn T để vào lò rèn lắp thử.'],
     partTouch: ['Có khí phôi mới', 'Tạm dừng rồi vào lò rèn để lắp.'],
+    sense: ['Quanh đây có linh thảo', 'Nhấn V để hồn rời xác mà tìm.'],
+    senseTouch: ['Quanh đây có linh thảo', 'Chạm nút Thần để hồn rời xác mà tìm.'],
   },
   notes: {
     seal: ['Phong ấn đã phá', 'Hồi sinh lực, linh châu đầy lại'],
@@ -122,6 +126,27 @@ export const vi: Words = {
     shards: (n) => `${n} mảnh ngộ tính`,
     stones: (n) => `${n} linh thạch`,
     kept: 'Mang theo từ kiếp trước',
+  },
+  sense: {
+    herbs: {
+      starwort: { name: 'Tinh Tiết Thảo', text: ['Đầu ngọn đọng bụi sao', 'Thêm một linh châu'] },
+      childfern: { name: 'Hoàng Anh Quyết', text: ['Búp non cuộn như nắm tay trẻ', 'Bồi linh khí cho thanh đột phá'] },
+      soulgrass: { name: 'Ngưng Hồn Thảo', text: ['Nụ sáng như đèn lồng dẫn hồn', 'Hồi 8% sinh lực'] },
+      swordcap: { name: 'Kiếm Chi', text: ['Linh chi mọc thẳng như lưỡi kiếm', 'Vũ khí gây thêm 3% sát thương'] },
+      skyleaf: { name: 'Hồi Thiên Diệp', text: ['Gân lá còn giữ nắng ban ngày', 'Hồi 20% sinh lực'] },
+      lotus: { name: 'Tàn Hà', text: ['Sen đã tàn, linh khí chưa tan', 'Phép gây thêm 4% sát thương'] },
+      vein: { name: 'Linh Mạch', text: ['Khí đất trào lên thành tinh thể', 'Đứng gần, linh châu tự đầy'] },
+    },
+    grade: (tier) => `Linh tài ${tier.toLowerCase()}`,
+    got: 'Đã thu',
+    marked: 'Đã đánh dấu',
+    stir: 'Linh khí',
+    stirs: ['yếu', 'vừa', 'mạnh', 'cực mạnh'],
+    spent: 'đã cạn',
+    foes: { spear: 'Thiên Binh', caster: 'Thiên Phù Sứ', captain: 'Thiên Tướng', elder: 'Ông lão áo trắng', beast: 'Thú Đuôi Gai' },
+    veiled: 'Không nhìn thấu',
+    steal: 'Đoạt khí',
+    rest: 'Thần thức chưa hồi',
   },
   draft: {
     title: 'Chọn một truyền thừa',
