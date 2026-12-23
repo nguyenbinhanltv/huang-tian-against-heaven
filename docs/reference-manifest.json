@@ -2024,6 +2024,7 @@
       "status": "ingested",
       "title": "Downfall of Yellowsky 黄天逆途 - Action Rogue-Like Gameplay",
       "file": "YTSave.to_YouTube_Media_UeINBNgiOGY_Downfall-Of-Yellowsky-黄天逆途-Action-Rogue-Like-game-Gameplay_001_2160p.mp4",
+      "bytes": 225434859,
       "video": {
         "width": 3840,
         "height": 2160,
@@ -2035,7 +2036,8 @@
         "hud": "Earlier build: minimap dial bottom left, thin red HP bar with a white gauge bottom centre, weapon seal bottom right, damage numbers on. Where it differs from the trailer, the trailer wins.",
         "tell": "Enemy blade glints with a tall gold star 0.30 s before contact; the star itself is gone after 0.13 s.",
         "slash": "Enemy cuts are flat crescents about 2.5 body heights across. They sweep open in about 0.1 s, hold, then tear into holes from the tail over about 0.45 s. Deep crimson body with a brighter outer edge; pale gold on the glinting cuts.",
-        "parry": "Poses hold for 0.12-0.13 s (measured at 60 fps on three parries) with a horizontal gold-white flash between the blades, then fire petals, a crimson cut and the damage number."
+        "parry": "Poses hold for 0.12-0.13 s (measured at 60 fps on three parries) with a horizontal gold-white flash between the blades, then fire petals, a crimson cut and the damage number.",
+        "groundMarks": "Two kinds. The hero's cuts leave three nested black strokes that start red hot and go black within a quarter of a second. A foe's crimson sweep leaves one thin molten groove that glows evenly for 1.5 s, then erupts from the end where the sweep began to the other, one burst after another, and goes out."
       },
       "measurements": {
         "playerHeightFrac": 0.09,
@@ -2047,7 +2049,27 @@
           "openSeconds": 0.2,
           "rim": "violet spikes, gold flares inside"
         },
-        "tellGlintSeconds": 0.13
+        "tellGlintSeconds": 0.13,
+        "inkStroke": {
+          "strokes": 3,
+          "hotSeconds": 0.25,
+          "solidUntilSeconds": 1.6,
+          "goneAfterSeconds": 1.8
+        },
+        "moltenGroove": {
+          "cutSeconds": 0.3,
+          "eruptAfterSeconds": 1.5,
+          "bursts": 6,
+          "burstStepSeconds": 0.12,
+          "glowSeconds": 2.4,
+          "dieSeconds": 0.2,
+          "burstRadiusHeroHeights": 0.58,
+          "flameHeroHeights": 1.6,
+          "glow": [
+            "#ffd090",
+            "#fa7a3c"
+          ]
+        }
       },
       "sceneCuts": [
         13.53,
@@ -2062,14 +2084,14 @@
         {
           "id": "wire-hold",
           "t": 3.6,
-          "beat": "elite pressure",
+          "beat": "trap left by a sweep",
           "camera": "static high 3/4",
           "lighting": "brown dusk, blue spirit pool",
           "vfx": [
-            "molten arc left hanging in the air",
+            "thin molten groove in the ground where the sweep passed",
             "fading crimson crescent"
           ],
-          "use": "lingering hazard, elite tell",
+          "use": "ground trap: glows evenly, then erupts along its length",
           "timecode": "00:03.60",
           "frame": "refs/huang-tian/UeINBNgiOGY/frames/wire-hold.jpg",
           "palette": {
@@ -2098,6 +2120,50 @@
               {
                 "hex": "#1f1c1d",
                 "share": 0.05
+              }
+            ]
+          }
+        },
+        {
+          "id": "groove-erupt",
+          "t": 4.75,
+          "beat": "the trap goes off",
+          "camera": "static high 3/4",
+          "lighting": "brown dusk, pale gold from the flames",
+          "vfx": [
+            "pale scalloped ring on the ground",
+            "twisted ribbons of gold-white flame",
+            "soft upright shafts"
+          ],
+          "use": "eruption that runs along the groove",
+          "timecode": "00:04.75",
+          "frame": "refs/huang-tian/UeINBNgiOGY/frames/groove-erupt.jpg",
+          "palette": {
+            "meanLuma": 0.233,
+            "colors": [
+              {
+                "hex": "#4b3c34",
+                "share": 0.32
+              },
+              {
+                "hex": "#39312e",
+                "share": 0.3
+              },
+              {
+                "hex": "#624c3f",
+                "share": 0.19
+              },
+              {
+                "hex": "#282322",
+                "share": 0.14
+              },
+              {
+                "hex": "#3d3f4a",
+                "share": 0.04
+              },
+              {
+                "hex": "#aa9381",
+                "share": 0.01
               }
             ]
           }
@@ -2226,6 +2292,49 @@
               {
                 "hex": "#3e393a",
                 "share": 0.09
+              }
+            ]
+          }
+        },
+        {
+          "id": "ink-stroke",
+          "t": 25.15,
+          "beat": "the hero's cut",
+          "camera": "static high 3/4",
+          "lighting": "brown dusk",
+          "vfx": [
+            "three nested black strokes with a soft dark halo",
+            "white flecks left of the crescent"
+          ],
+          "use": "mark left by the hero's own cuts",
+          "timecode": "00:25.15",
+          "frame": "refs/huang-tian/UeINBNgiOGY/frames/ink-stroke.jpg",
+          "palette": {
+            "meanLuma": 0.211,
+            "colors": [
+              {
+                "hex": "#3a322f",
+                "share": 0.32
+              },
+              {
+                "hex": "#493c33",
+                "share": 0.26
+              },
+              {
+                "hex": "#2e2929",
+                "share": 0.18
+              },
+              {
+                "hex": "#5d4839",
+                "share": 0.11
+              },
+              {
+                "hex": "#1f1c1e",
+                "share": 0.08
+              },
+              {
+                "hex": "#3d404c",
+                "share": 0.05
               }
             ]
           }
@@ -2401,6 +2510,801 @@
               {
                 "hex": "#ae9e7e",
                 "share": 0.07
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "c3yhmKDMYcw": {
+      "url": "https://www.youtube.com/watch?v=c3yhmKDMYcw",
+      "status": "ingested",
+      "title": "黄天逆途 - First combat PV (伽马聚集工作室, in-development footage)",
+      "file": "YTSave.to_YouTube_Media_c3yhmKDMYcw_中国首款动作肉鸽游戏-黄天逆途-战斗实机PV首曝-俯视角畅快拼刀-诛仙弑神-From-伽马聚集工作室_001_720p.mp4",
+      "bytes": 20683698,
+      "video": {
+        "width": 1280,
+        "height": 720,
+        "fps": "30/1",
+        "duration": 102.52
+      },
+      "summary": {
+        "camera": "A line in the picture says the view was raised on purpose to show the place, so framing and scale are not to be taken from here. Same three-quarter angle as the trailer.",
+        "hud": "An earlier build: minimap dial bottom left, damage numbers struck through in red. Where it differs from the trailer, the trailer wins.",
+        "place": "The top of a ruined city wall with skulls set in its battlements: a gold sandstorm lit from within on the left, a dark gulf on the right with a glowing teal root and a violet stream beside it. Later the same wall under a clear, low sun with hard shadows, and where the wall ends a plain of cracked rock under soft shafts of light.",
+        "groundScar": "Every wide cut leaves two or three tapered grooves with torn edges in the ground. They glow pale gold, cool through orange and red, go out, and stay as black ink strokes with a halo of grey ash. The hero's own cuts leave a single thin one.",
+        "crackWeb": "A slam leaves a round web: a double rim, six or seven spokes and irregular cells between them, hot first and black after, with red petals and pale dust over it.",
+        "skyColumn": "Gold dust turns round the caster, a tall gold glint stands on it, then a white-gold column falls on the hero and spreads into a disc. A hero who is struck is drawn in red, with red lines running up out of the frame and a red edge round the picture.",
+        "burst": "The parry burst again: white flash, violet star, filled violet disc, then a ring of violet spikes with gold flares inside, each about an eighth of a second.",
+        "sheathBolt": "After the scabbard card at 50 s, each parry that breaks the foe's guard also calls thin gold lightning down on it (62, 72 and 86 s)."
+      },
+      "measurements": {
+        "groundScar": {
+          "goldSeconds": 0.45,
+          "blackAfterSeconds": 0.9,
+          "inkUntilSeconds": 2.8,
+          "goneAfterSeconds": 3.15,
+          "glow": [
+            "#fff6c6",
+            "#fee1a0",
+            "#fdc975",
+            "#fa9755",
+            "#ce4428"
+          ],
+          "ringRatio": 0.65
+        },
+        "crackWeb": {
+          "glowSeconds": 0.45,
+          "blackAfterSeconds": 0.55,
+          "goneAfterSeconds": 1.5,
+          "spokes": 7,
+          "widthFrac": 0.14,
+          "ratio": 0.73
+        },
+        "skyColumn": {
+          "tellSeconds": 0.75,
+          "glintSeconds": 0.62,
+          "columnWidthFrac": 0.11,
+          "discWidthFrac": 0.27
+        },
+        "burst": {
+          "stepSeconds": 0.125,
+          "wholeSeconds": 0.5
+        }
+      },
+      "sceneCuts": [
+        68,
+        70.57
+      ],
+      "contactSheets": {
+        "dir": "refs/huang-tian/c3yhmKDMYcw/sheets",
+        "secondsPerTile": 3,
+        "layout": "4x6, left to right"
+      },
+      "shots": [
+        {
+          "id": "wall-flight",
+          "t": 14,
+          "beat": "arrival",
+          "camera": "letterboxed flight along the wall",
+          "lighting": "gold sandstorm lit from within, dark gulf on the right",
+          "vfx": [
+            "white-gold branching light in the cloud",
+            "violet stream over the gulf"
+          ],
+          "use": "new area, sandstorm palette",
+          "timecode": "00:14.00",
+          "frame": "refs/huang-tian/c3yhmKDMYcw/frames/wall-flight.jpg",
+          "palette": {
+            "meanLuma": 0.302,
+            "colors": [
+              {
+                "hex": "#b17b1b",
+                "share": 0.25
+              },
+              {
+                "hex": "#3d2501",
+                "share": 0.21
+              },
+              {
+                "hex": "#5d3707",
+                "share": 0.18
+              },
+              {
+                "hex": "#794706",
+                "share": 0.17
+              },
+              {
+                "hex": "#9d670d",
+                "share": 0.13
+              },
+              {
+                "hex": "#010001",
+                "share": 0.07
+              }
+            ]
+          }
+        },
+        {
+          "id": "wall-storm",
+          "t": 20.2,
+          "beat": "duel on the wall",
+          "camera": "high 3/4, raised to show the place",
+          "lighting": "gold storm, brown stone, teal root",
+          "vfx": [
+            "glowing red rim of a wide sweep",
+            "chalk dust"
+          ],
+          "use": "new area, how foes read against gold",
+          "timecode": "00:20.20",
+          "frame": "refs/huang-tian/c3yhmKDMYcw/frames/wall-storm.jpg",
+          "palette": {
+            "meanLuma": 0.145,
+            "colors": [
+              {
+                "hex": "#1b0d01",
+                "share": 0.22
+              },
+              {
+                "hex": "#291507",
+                "share": 0.21
+              },
+              {
+                "hex": "#3d1f07",
+                "share": 0.2
+              },
+              {
+                "hex": "#512c07",
+                "share": 0.19
+              },
+              {
+                "hex": "#6b3f04",
+                "share": 0.12
+              },
+              {
+                "hex": "#494139",
+                "share": 0.05
+              }
+            ]
+          }
+        },
+        {
+          "id": "wall-sweep",
+          "t": 22,
+          "beat": "parry of a great sweep",
+          "camera": "high 3/4, raised",
+          "lighting": "gold storm, flash at the contact",
+          "vfx": [
+            "pale torn crescent",
+            "red wedge",
+            "gold contact flash"
+          ],
+          "use": "width of a boss sweep",
+          "timecode": "00:22.00",
+          "frame": "refs/huang-tian/c3yhmKDMYcw/frames/wall-sweep.jpg",
+          "palette": {
+            "meanLuma": 0.19,
+            "colors": [
+              {
+                "hex": "#1e0f02",
+                "share": 0.27
+              },
+              {
+                "hex": "#542f08",
+                "share": 0.24
+              },
+              {
+                "hex": "#321b07",
+                "share": 0.2
+              },
+              {
+                "hex": "#7f4e0e",
+                "share": 0.17
+              },
+              {
+                "hex": "#473a36",
+                "share": 0.08
+              },
+              {
+                "hex": "#be9576",
+                "share": 0.04
+              }
+            ]
+          }
+        },
+        {
+          "id": "groove-hot",
+          "t": 25.3,
+          "beat": "the ground after a sweep",
+          "camera": "high 3/4, raised",
+          "lighting": "gold storm",
+          "vfx": [
+            "twin grooves glowing gold to orange",
+            "ember flecks"
+          ],
+          "use": "ground scars while hot",
+          "timecode": "00:25.30",
+          "frame": "refs/huang-tian/c3yhmKDMYcw/frames/groove-hot.jpg",
+          "palette": {
+            "meanLuma": 0.181,
+            "colors": [
+              {
+                "hex": "#4b2703",
+                "share": 0.29
+              },
+              {
+                "hex": "#613704",
+                "share": 0.21
+              },
+              {
+                "hex": "#331b03",
+                "share": 0.17
+              },
+              {
+                "hex": "#734407",
+                "share": 0.16
+              },
+              {
+                "hex": "#150a04",
+                "share": 0.12
+              },
+              {
+                "hex": "#373231",
+                "share": 0.05
+              }
+            ]
+          }
+        },
+        {
+          "id": "groove-cold",
+          "t": 26.4,
+          "beat": "the same ground a second later",
+          "camera": "high 3/4, raised",
+          "lighting": "gold storm",
+          "vfx": [
+            "black ink strokes with an ash halo"
+          ],
+          "use": "ground scars once cold",
+          "timecode": "00:26.40",
+          "frame": "refs/huang-tian/c3yhmKDMYcw/frames/groove-cold.jpg",
+          "palette": {
+            "meanLuma": 0.209,
+            "colors": [
+              {
+                "hex": "#522d04",
+                "share": 0.26
+              },
+              {
+                "hex": "#7b4a02",
+                "share": 0.23
+              },
+              {
+                "hex": "#391e03",
+                "share": 0.17
+              },
+              {
+                "hex": "#663b05",
+                "share": 0.16
+              },
+              {
+                "hex": "#221205",
+                "share": 0.11
+              },
+              {
+                "hex": "#433b38",
+                "share": 0.06
+              }
+            ]
+          }
+        },
+        {
+          "id": "crack-hot",
+          "t": 28.17,
+          "beat": "slam",
+          "camera": "high 3/4, raised",
+          "lighting": "gold storm, pale dust",
+          "vfx": [
+            "round web of cracks glowing gold",
+            "red petals",
+            "violet arc"
+          ],
+          "use": "slam scar while hot",
+          "timecode": "00:28.17",
+          "frame": "refs/huang-tian/c3yhmKDMYcw/frames/crack-hot.jpg",
+          "palette": {
+            "meanLuma": 0.221,
+            "colors": [
+              {
+                "hex": "#623704",
+                "share": 0.31
+              },
+              {
+                "hex": "#241404",
+                "share": 0.2
+              },
+              {
+                "hex": "#432302",
+                "share": 0.2
+              },
+              {
+                "hex": "#784a10",
+                "share": 0.18
+              },
+              {
+                "hex": "#3f3733",
+                "share": 0.06
+              },
+              {
+                "hex": "#ac8367",
+                "share": 0.06
+              }
+            ]
+          }
+        },
+        {
+          "id": "crack-cold",
+          "t": 28.45,
+          "beat": "after the slam",
+          "camera": "high 3/4, raised",
+          "lighting": "gold storm, pale dust",
+          "vfx": [
+            "black web of cracks"
+          ],
+          "use": "shape of the slam scar",
+          "timecode": "00:28.45",
+          "frame": "refs/huang-tian/c3yhmKDMYcw/frames/crack-cold.jpg",
+          "palette": {
+            "meanLuma": 0.216,
+            "colors": [
+              {
+                "hex": "#6d4006",
+                "share": 0.39
+              },
+              {
+                "hex": "#4a2802",
+                "share": 0.25
+              },
+              {
+                "hex": "#251402",
+                "share": 0.19
+              },
+              {
+                "hex": "#82603b",
+                "share": 0.08
+              },
+              {
+                "hex": "#32281f",
+                "share": 0.05
+              },
+              {
+                "hex": "#4a423e",
+                "share": 0.03
+              }
+            ]
+          }
+        },
+        {
+          "id": "wall-clear",
+          "t": 32.2,
+          "beat": "the storm is over",
+          "camera": "high 3/4, raised",
+          "lighting": "low clear sun, hard shadows, pale sky, violet gulf",
+          "vfx": [
+            "thin ink arc on the ground"
+          ],
+          "use": "same area in clear weather",
+          "timecode": "00:32.20",
+          "frame": "refs/huang-tian/c3yhmKDMYcw/frames/wall-clear.jpg",
+          "palette": {
+            "meanLuma": 0.373,
+            "colors": [
+              {
+                "hex": "#76615b",
+                "share": 0.25
+              },
+              {
+                "hex": "#484048",
+                "share": 0.24
+              },
+              {
+                "hex": "#534d5a",
+                "share": 0.21
+              },
+              {
+                "hex": "#907669",
+                "share": 0.14
+              },
+              {
+                "hex": "#cebfb1",
+                "share": 0.09
+              },
+              {
+                "hex": "#332b2d",
+                "share": 0.07
+              }
+            ]
+          }
+        },
+        {
+          "id": "wall-thrust",
+          "t": 37.48,
+          "beat": "thrust across the wall",
+          "camera": "high 3/4, raised",
+          "lighting": "clear sun",
+          "vfx": [
+            "long white line",
+            "gold loops along it",
+            "dust streaks"
+          ],
+          "use": "reach of a thrust",
+          "timecode": "00:37.48",
+          "frame": "refs/huang-tian/c3yhmKDMYcw/frames/wall-thrust.jpg",
+          "palette": {
+            "meanLuma": 0.405,
+            "colors": [
+              {
+                "hex": "#66514b",
+                "share": 0.24
+              },
+              {
+                "hex": "#332e35",
+                "share": 0.19
+              },
+              {
+                "hex": "#4c4043",
+                "share": 0.17
+              },
+              {
+                "hex": "#cebdad",
+                "share": 0.17
+              },
+              {
+                "hex": "#7f655a",
+                "share": 0.12
+              },
+              {
+                "hex": "#b9a18f",
+                "share": 0.1
+              }
+            ]
+          }
+        },
+        {
+          "id": "burst-disc",
+          "t": 49.33,
+          "beat": "parry burst",
+          "camera": "high 3/4, raised",
+          "lighting": "the burst lights the stone",
+          "vfx": [
+            "filled violet disc",
+            "white cross"
+          ],
+          "use": "second step of the burst",
+          "timecode": "00:49.33",
+          "frame": "refs/huang-tian/c3yhmKDMYcw/frames/burst-disc.jpg",
+          "palette": {
+            "meanLuma": 0.381,
+            "colors": [
+              {
+                "hex": "#7d635c",
+                "share": 0.21
+              },
+              {
+                "hex": "#c1b1a4",
+                "share": 0.2
+              },
+              {
+                "hex": "#2c282f",
+                "share": 0.19
+              },
+              {
+                "hex": "#604e4e",
+                "share": 0.19
+              },
+              {
+                "hex": "#433c42",
+                "share": 0.16
+              },
+              {
+                "hex": "#8a7593",
+                "share": 0.05
+              }
+            ]
+          }
+        },
+        {
+          "id": "scabbard-card",
+          "t": 50.8,
+          "beat": "item card",
+          "camera": "full-screen card on black",
+          "lighting": "single object lit from above",
+          "vfx": [
+            "gold threads running down the middle"
+          ],
+          "use": "one item, its rule and its story on a screen of its own",
+          "timecode": "00:50.80",
+          "frame": "refs/huang-tian/c3yhmKDMYcw/frames/scabbard-card.jpg",
+          "palette": {
+            "meanLuma": 0.014,
+            "colors": [
+              {
+                "hex": "#000001",
+                "share": 0.46
+              },
+              {
+                "hex": "#020001",
+                "share": 0.21
+              },
+              {
+                "hex": "#050305",
+                "share": 0.15
+              },
+              {
+                "hex": "#0c090b",
+                "share": 0.11
+              },
+              {
+                "hex": "#151113",
+                "share": 0.06
+              },
+              {
+                "hex": "#322c2c",
+                "share": 0.01
+              }
+            ]
+          }
+        },
+        {
+          "id": "plain-duel",
+          "t": 54,
+          "beat": "second duel",
+          "camera": "high 3/4, raised",
+          "lighting": "overcast brown, teal and blue glow along the roots",
+          "vfx": [
+            "net of pale cracks in the rock"
+          ],
+          "use": "rock plain at the end of the wall",
+          "timecode": "00:54.00",
+          "frame": "refs/huang-tian/c3yhmKDMYcw/frames/plain-duel.jpg",
+          "palette": {
+            "meanLuma": 0.224,
+            "colors": [
+              {
+                "hex": "#463a33",
+                "share": 0.34
+              },
+              {
+                "hex": "#332d2b",
+                "share": 0.28
+              },
+              {
+                "hex": "#211e20",
+                "share": 0.15
+              },
+              {
+                "hex": "#634f41",
+                "share": 0.15
+              },
+              {
+                "hex": "#3e424d",
+                "share": 0.06
+              },
+              {
+                "hex": "#968c7a",
+                "share": 0.02
+              }
+            ]
+          }
+        },
+        {
+          "id": "sheath-bolt",
+          "t": 62,
+          "beat": "the scabbard's lightning",
+          "camera": "high 3/4, raised",
+          "lighting": "overcast brown, white-gold flash",
+          "vfx": [
+            "thin gold lightning from the top of the frame",
+            "twin crimson crescents",
+            "contact star"
+          ],
+          "use": "item effect: guard break calls lightning",
+          "timecode": "01:02.00",
+          "frame": "refs/huang-tian/c3yhmKDMYcw/frames/sheath-bolt.jpg",
+          "palette": {
+            "meanLuma": 0.329,
+            "colors": [
+              {
+                "hex": "#5b483a",
+                "share": 0.22
+              },
+              {
+                "hex": "#443932",
+                "share": 0.21
+              },
+              {
+                "hex": "#6f5747",
+                "share": 0.19
+              },
+              {
+                "hex": "#2c2623",
+                "share": 0.13
+              },
+              {
+                "hex": "#866e58",
+                "share": 0.12
+              },
+              {
+                "hex": "#a4957c",
+                "share": 0.12
+              }
+            ]
+          }
+        },
+        {
+          "id": "plain-shafts",
+          "t": 65.35,
+          "beat": "great gold cut",
+          "camera": "high 3/4, raised",
+          "lighting": "soft shafts of light from the upper right",
+          "vfx": [
+            "gold crescent taller than the wall",
+            "ink strokes on the ground"
+          ],
+          "use": "shafts of light, scale of a heavy cut",
+          "timecode": "01:05.35",
+          "frame": "refs/huang-tian/c3yhmKDMYcw/frames/plain-shafts.jpg",
+          "palette": {
+            "meanLuma": 0.335,
+            "colors": [
+              {
+                "hex": "#56483c",
+                "share": 0.24
+              },
+              {
+                "hex": "#473d36",
+                "share": 0.2
+              },
+              {
+                "hex": "#6a5644",
+                "share": 0.19
+              },
+              {
+                "hex": "#a19980",
+                "share": 0.14
+              },
+              {
+                "hex": "#352f2a",
+                "share": 0.13
+              },
+              {
+                "hex": "#806b57",
+                "share": 0.1
+              }
+            ]
+          }
+        },
+        {
+          "id": "sky-column",
+          "t": 75.15,
+          "beat": "column of light from the sky",
+          "camera": "high 3/4, raised",
+          "lighting": "white-gold column",
+          "vfx": [
+            "column",
+            "spreading disc"
+          ],
+          "use": "elite spell with a tell of three quarters of a second",
+          "timecode": "01:15.15",
+          "frame": "refs/huang-tian/c3yhmKDMYcw/frames/sky-column.jpg",
+          "palette": {
+            "meanLuma": 0.402,
+            "colors": [
+              {
+                "hex": "#493e34",
+                "share": 0.29
+              },
+              {
+                "hex": "#332d27",
+                "share": 0.2
+              },
+              {
+                "hex": "#66503e",
+                "share": 0.18
+              },
+              {
+                "hex": "#ada087",
+                "share": 0.13
+              },
+              {
+                "hex": "#f5ede1",
+                "share": 0.12
+              },
+              {
+                "hex": "#8c785e",
+                "share": 0.08
+              }
+            ]
+          }
+        },
+        {
+          "id": "struck-red",
+          "t": 75.28,
+          "beat": "the hero is struck",
+          "camera": "high 3/4, raised",
+          "lighting": "red edge round the picture",
+          "vfx": [
+            "red lines running up out of the frame",
+            "embers"
+          ],
+          "use": "how a heavy hit on the hero reads",
+          "timecode": "01:15.28",
+          "frame": "refs/huang-tian/c3yhmKDMYcw/frames/struck-red.jpg",
+          "palette": {
+            "meanLuma": 0.29,
+            "colors": [
+              {
+                "hex": "#4b3d33",
+                "share": 0.29
+              },
+              {
+                "hex": "#604a39",
+                "share": 0.23
+              },
+              {
+                "hex": "#362f2a",
+                "share": 0.19
+              },
+              {
+                "hex": "#9c866d",
+                "share": 0.12
+              },
+              {
+                "hex": "#7c5d47",
+                "share": 0.09
+              },
+              {
+                "hex": "#43251e",
+                "share": 0.08
+              }
+            ]
+          }
+        },
+        {
+          "id": "key-art",
+          "t": 97,
+          "beat": "key art",
+          "camera": "still picture, the hero from behind",
+          "lighting": "dusty shafts over a flat plain",
+          "vfx": [],
+          "use": "hair, collar and the way the great blade is carried",
+          "timecode": "01:37.00",
+          "frame": "refs/huang-tian/c3yhmKDMYcw/frames/key-art.jpg",
+          "palette": {
+            "meanLuma": 0.44,
+            "colors": [
+              {
+                "hex": "#756959",
+                "share": 0.23
+              },
+              {
+                "hex": "#877a6c",
+                "share": 0.23
+              },
+              {
+                "hex": "#998a7d",
+                "share": 0.22
+              },
+              {
+                "hex": "#5b4d42",
+                "share": 0.15
+              },
+              {
+                "hex": "#2f2725",
+                "share": 0.09
+              },
+              {
+                "hex": "#af9f95",
+                "share": 0.08
               }
             ]
           }

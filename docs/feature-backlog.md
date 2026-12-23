@@ -11,11 +11,15 @@ Mỗi vòng thêm 1 đến 2 đề xuất, chọn việc cao điểm nhất đ�
 
 | Mã | Tính năng | Vì sao | Tác động | Giá | Điểm | Trạng thái |
 | --- | --- | --- | --- | --- | --- | --- |
+| FRACT | Dấu chém trên đất: rãnh đỏ rực nguội thành vệt mực, rãnh lửa của địch phụt dọc sau 1,5 giây, mạng nứt sau cú nện | Có trong cả ba video. Game hiện chưa để lại gì sau nhát chém; cú nện chỉ để một vết cháy mờ | 5 | 3 | 7 | Làm ở vòng tới |
+| STRUCK | Trúng đòn nặng: người đỏ lên, vệt đỏ kéo thẳng lên khỏi khung hình | PV 75,3 s; game mới có viền đỏ quanh khung | 3 | 1 | 5 | Đề xuất |
 | FORM | Trận pháp có mắt trận: đánh trúng mắt sáu lần thì vỡ | Trailer 53 s, 落霞阵; mắt trận chỉ thấy bằng thần thức | 4 | 3 | 5 | Đề xuất |
 | TELL | Thiên binh báo đòn theo đội hình, boss thêm một pha | Trận đánh dễ đọc hơn, boss dài hơi hơn | 4 | 3 | 5 | Đề xuất |
 | SWORDS | Kiếm trận nhiều nhịp, chọn sẵn vài thế | Trailer 72 đến 76 s có mưa kiếm trên đầm | 4 | 3 | 5 | Đề xuất |
-| FRACT | Mặt đất nứt và mòn sau đòn nặng, viền mực quanh nhân vật | Đòn nặng để lại dấu; shader đất đã có sẵn chỗ gắn | 3 | 2 | 4 | Đề xuất |
+| WALL | Khu mới: mặt thành đổ trong bão cát vàng, rồi trời quang | Nửa đầu PV, và trailer 29 s nhìn từ xa | 4 | 4 | 4 | Đề xuất |
+| PILLAR | Trụ sáng trời giáng: bụi vàng 0,75 s báo trước, rồi cột sáng và đĩa sáng | PV 65 s và 75 s; chiêu cho thiên binh cầm phép | 3 | 2 | 4 | Đề xuất |
 | STORM | Kiếp vân đổi thời tiết, tia sét nối giữa các vật | Độ kiếp hiện chỉ có sét đánh xuống | 3 | 2 | 4 | Đề xuất |
+| SHEATH | Vỏ kiếm Lôi Ngân: phá thế địch thì sét giáng xuống | PV 50 s có thẻ vật phẩm 雷痕剑鞘 ghi đúng luật này; sau đó sét giáng thật ở 62 s, 72 s, 86 s | 2 | 1 | 3 | Đề xuất |
 | ECHO | Bóng lưu lại theo chuỗi chiêu, không chỉ khi lướt | Đã có `Ghosts`, chỉ thêm chỗ gọi | 2 | 1 | 3 | Đề xuất |
 | TREE | Cây ghép phù và chuỗi ấn, người chơi tự kết công thức | Chuỗi ấn đang có 9 công thức cố định | 3 | 4 | 2 | Đề xuất |
 | REPLAY | Xem lại trận đánh, tua chậm để soi khung hình | Tiện cho việc đối chiếu trailer hơn là cho người chơi | 2 | 4 | 0 | Đề xuất |
@@ -30,6 +34,23 @@ Mỗi vòng thêm 1 đến 2 đề xuất, chọn việc cao điểm nhất đ�
 | 129 đến 130 | Vòng khảm vàng, xích vây quanh | |
 | 174,5 đến 178,6 | Rừng trúc, lối vào thung lũng ẩn | Chấm "空间波动" chỉ thấy bằng thần thức |
 | 219 đến 224 | Đình trước hành tinh lớn | |
+
+## Phần của PV còn thiếu
+
+PV chiến đấu đầu tiên (`c3yhmKDMYcw`) là bản đang phát triển: khung hình ghi rõ máy quay được kéo cao để khoe cảnh và HUD là bản cũ. Vì vậy PV chỉ dùng cho hiệu ứng và địa điểm. Khung hình, tỉ lệ nhân vật và HUD vẫn theo trailer chính.
+
+| Giây | Cảnh | Ghi chú |
+| --- | --- | --- |
+| 5 đến 16 | Bay dọc mặt thành đổ trong bão cát | WALL |
+| 17 đến 29 | Đấu tay đôi trên mặt thành, trời vàng | WALL |
+| 24,7 đến 29,5 | Rãnh chém đỏ rực nguội thành mực, mạng nứt sau cú nện | FRACT |
+| 30 đến 49 | Vẫn mặt thành đó, trời quang, nắng thấp | WALL |
+| 37,5 | Cú đâm: một vệt trắng dài, vòng vàng xoắn quanh | |
+| 50 đến 51 | Thẻ vật phẩm trên nền đen, có luật và chuyện kể | Game đã có bảng đồ trong nhẫn, chưa có thẻ riêng; SHEATH |
+| 52 đến 86 | Bãi đá nứt cuối bức thành, rễ xanh phát sáng, nắng xiên | |
+| 62, 72, 86 | Đỡ đúng nhịp phá thế địch, sét mảnh giáng xuống địch | SHEATH |
+| 65, 75 | Trụ sáng trời giáng xuống nhân vật chính | PILLAR |
+| 75,3 | Trúng đòn: vệt đỏ kéo lên trời | STRUCK |
 
 Trailer thứ hai (`_aq-Wb1Dlec`) chưa đối chiếu được: chưa có tệp video. Lưu video về máy rồi chạy `pnpm refs:ingest <tệp mp4> --id _aq-Wb1Dlec`.
 
