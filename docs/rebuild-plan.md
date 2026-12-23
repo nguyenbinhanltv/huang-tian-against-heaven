@@ -1,6 +1,6 @@
 # Kế hoạch dựng lại nhân vật
 
-Viết ngày 24/12/2026, đo trên commit `2c9c98a`. Chặng 0 xong, kế hoạch được duyệt ngày 24/12/2026. Chưa vẽ, chưa dựng, chưa tốn credit.
+Viết ngày 24/12/2026, đo trên commit `2c9c98a`. Kế hoạch được duyệt ngày 24/12/2026. Chặng 1 đã vẽ xong hai phương án, đang chờ chọn ở cổng 1. Chưa dựng, chưa tốn credit.
 
 Nhân vật chính được dựng lại bằng [AAA Studio](https://github.com/nguyenbinhanltv/aaa-studio), theo cách đang làm với lãng khách của Hồn Kiếm. Luật chơi giữ nguyên, chỉ thay phần nhìn thấy.
 
@@ -114,7 +114,9 @@ Thời lượng và thời điểm trúng đòn tính bằng giây ở tốc đ�
 | `o_draw` | 1,000 | | Ông lão |
 | `o_salute` | 1,333 | | Không ai |
 
-Vậy hero mới cần **25 clip** trên xương mới, còn **20 clip** (7 + 13) phải giữ trên xương cũ cho bốn nhân vật kia. Tính năng thần thức đang làm dở thêm clip `sense` cho hero; khi nó vào `main` thì hero cần 26. Đếm lại ngay trước chặng 7.
+Vậy hero mới cần 25 clip trên xương mới, còn **20 clip** (7 + 13) phải giữ trên xương cũ cho bốn nhân vật kia.
+
+Sau lần đếm này `main` có thêm tính năng thần thức với clip `sense`, riêng của hero: 2,400 giây, lặp, người lơ lửng, hai chân buông. Vậy hero cần **26 clip**. Đếm lại ngay trước chặng 7.
 
 ## Mốc để so về sau
 
@@ -197,6 +199,29 @@ Các chặng còn lại chạy trên máy, không tốn credit. Trong cài đặ
 - Màu phát sáng giữ nguyên để người chơi còn nhận ra: hero `#7a4dff`, boss `#ff2a1a`, đội trưởng `#ffc65a`, lính `#7df5d8`, ông lão `#dfe6ff`.
 - **Trước chặng 7**, việc đang làm dở ở `main` phải commit xong, rồi nhánh này kéo `main` mới nhất về.
 - Số credit bạn đồng ý là mức trần: chạm trần thì dừng và hỏi.
+
+## Bản vẽ
+
+Vẽ bằng Codex ngày 24/12/2026. Lời giao nằm trong [concepts/prompts](concepts/prompts): `common.txt` dùng cho mọi nhân vật của game, `hero-common.txt` cho cả hai phương án của hero, các tệp `-fix` là lượt sửa. Ảnh nguồn chỉ là ảnh render `hero.glb`.
+
+| Ảnh | Cho thấy |
+| --- | --- |
+| [hero-today](concepts/hero-today.jpg) | Hero hiện tại, sáu góc, ánh sáng trung tính |
+| [hero-a](concepts/hero-a.jpg), [hero-b](concepts/hero-b.jpg) | Hai phương án: chéo trước và sau lưng |
+| [hero-compare](concepts/hero-compare.jpg) | Hero hiện tại, A, B cạnh nhau |
+| [hero-game-camera](concepts/hero-game-camera.jpg) | Cả ba ở đúng góc và đúng cỡ của game. A và B là ảnh vẽ ghép vào cảnh game trên máy, ánh sáng chỉ gần đúng |
+
+Ngôn ngữ hình chung cho mọi nhân vật: phe trời là trật tự (vòng khép kín, vạch thẳng, hai bên đều nhau), người chống trời là trật tự vỡ (vòng khuyết, hai bên lệch, gấu rách, vết nứt như sét đánh). Không chữ, không rồng, không âm dương.
+
+| | A: sát hiện tại | B: người bước ra từ mộ |
+| --- | --- | --- |
+| Vai | Cổ lông bạc chữ V, giáp vai ba lớp, sừng lưỡi liềm và kim dài | Vải liệm trắng xương quấn dày, mảnh hào quang vỡ có vết nứt tím |
+| Lưng | Áo hoàng thổ liền tấm, dải bện đỏ vàng | Áo xẻ giữa lộ lót chàm, dây đỏ vàng ba nút |
+| Tay phải | Tay áo rộng, lộ từ khuỷu | Để trần từ vai |
+| Chân | Váy bốn tấm phủ tới bắp chân, quần, ủng | Vạt ngắn tới giữa đùi, quần, xà cạp trắng |
+| Nguyên bản | Trang phục gốc được dựng theo nhân vật trong trailer *Huang Tian*, nên A vẫn gần nhân vật đó | Trang phục mới, chỉ giữ bảng màu và bóng dáng |
+| Lợi | Người chơi thấy ngay là nhân vật cũ | Riêng của game này; ít vải dài đè lên chân nên `take` và `meditate` dễ hơn; vải quấn dễ dựng bằng script hơn lông |
+| Khó | Hai lớp vải dài chồng nhau, đúng chỗ hỏng nhiều nhất ở lãng khách; lông tốn tam giác | Đường xẻ nằm đúng chuỗi `cape_b`, phải chia lại trọng số để hai tà tách nhau; cánh tay trần lộ hết nên mesh và texture của Tripo phải tốt |
 
 ## Thứ tự chạy lại
 
