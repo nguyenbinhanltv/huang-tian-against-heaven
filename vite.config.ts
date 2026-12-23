@@ -23,6 +23,7 @@ const stampAssets = (): Plugin => ({
 export default defineConfig({
   plugins: [react(), stampAssets()],
   base: './',
-  server: { strictPort: true },
+  // Work trees kept inside the project are other people's copies: a change there must not reload this page. (Relative to the root, so a server started in one of them still watches its own files.)
+  server: { strictPort: true, watch: { ignored: [join(import.meta.dirname, '.claude') + '/**'] } },
   build: { target: 'es2022', chunkSizeWarningLimit: 900 },
 });

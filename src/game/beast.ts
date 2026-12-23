@@ -4,7 +4,7 @@ import type { Game } from './Game';
 import type { Decal } from './vfx/decals';
 import { PAL } from './fx';
 import { Humanoid } from './humanoid';
-import { BEAST, HIT, TELL } from './tuning';
+import { BEAST, HIT, SENSE, TELL } from './tuning';
 import { clamp, damp, dampAngle, rng, wrapAngle } from './util';
 
 const V = new THREE.Vector3(), W = new THREE.Vector3(), F = new THREE.Vector3();
@@ -14,12 +14,12 @@ type Move = 'q_sweep' | 'q_slam' | 'q_curl';
 /** [ref 130.5 to 136.5 s] The scaled beast of the broken ledge. It fights with its tails: a coil, one whip right round, and a crimson crescent that hangs in the air.
  *  The trailer shows only the sweep. The slam in front and the rolling charge are ours, so that neither its nose nor the far side of the ledge is a safe place to stand. */
 export class Beast implements Target {
-  readonly kind = 'beast'; h: Humanoid; pos = new THREE.Vector3(); radius: number = BEAST.radius; height: number = BEAST.height; alive = true; hp = 1; max = 1; elite = true; markT = 0; burnT = 0; flareT = 0; stunT = 0; st: St = 'gone'; vel = new THREE.Vector3(); yaw = 0; token = false; move: Move = 'q_sweep'; strikeAt = 0; t = 0;
+  readonly kind = 'beast'; h: Humanoid; pos = new THREE.Vector3(); radius: number = BEAST.radius; height: number = BEAST.height; alive = true; hp = 1; max = 1; elite = true; markT = 0; burnT = 0; flareT = 0; stunT = 0; openT = 0; robbed = false; st: St = 'gone'; vel = new THREE.Vector3(); yaw = 0; token = false; move: Move = 'q_sweep'; strikeAt = 0; t = 0;
   /** 0 to 1: how close it is to losing its footing. */ posture = 0;
   private struck = false; private cd = 1; private dmg = 1; private lock = 0; private again = 0; private last: Move | '' = ''; private burnTick = 0; private flinch = 0; private dustT = 0; private spd = 1; private told = false; private mark: Decal | null = null;
   constructor(private g: Game) { this.h = new Humanoid(g.kit, 'beast', null, g.shared, g.res, { scale: BEAST.scale, rim: '#8f9db0', rimK: 0.22, tint: '#8d868b', trail: '#ff4a2a', outline: true }); this.h.root.visible = false; g.scene.add(this.h.root, this.h.trail.mesh); }
   spawn(x: number, z: number, scale: number) {
-    this.pos.set(x, 0, z); this.alive = true; this.max = this.hp = BEAST.hp * scale; this.dmg = BEAST.dmg * (0.85 + 0.15 * scale); this.markT = this.burnT = this.flareT = this.stunT = this.posture = this.flinch = this.again = 0; this.last = ''; this.vel.set(0, 0, 0); this.cd = 0.7; this.told = false; this.yaw = Math.atan2(this.g.player.pos.x - x, this.g.player.pos.z - z); this.h.root.rotation.y = this.yaw; this.h.root.position.copy(this.pos); this.h.reset(); this.h.uniforms.uDissolve.value = 1; this.h.root.visible = true; this.go('enter'); this.h.play('q_roar', { fade: 0 });
+    this.pos.set(x, 0, z); this.alive = true; this.max = this.hp = BEAST.hp * scale; this.dmg = BEAST.dmg * (0.85 + 0.15 * scale); this.robbed = false; this.markT = this.burnT = this.flareT = this.stunT = this.openT = this.posture = this.flinch = this.again = 0; this.last = ''; this.vel.set(0, 0, 0); this.cd = 0.7; this.told = false; this.yaw = Math.atan2(this.g.player.pos.x - x, this.g.player.pos.z - z); this.h.root.rotation.y = this.yaw; this.h.root.position.copy(this.pos); this.h.reset(); this.h.uniforms.uDissolve.value = 1; this.h.root.visible = true; this.go('enter'); this.h.play('q_roar', { fade: 0 });
   }
   get committed() { return this.st === 'roll' || (this.st === 'wind' && !this.struck); }
   /** Seconds until its blow lands on somebody at `p`, or 99. A rolling beast lands whenever it arrives. */
@@ -30,7 +30,7 @@ export class Beast implements Target {
   private go(s: St) { this.st = s; this.t = 0; this.struck = false; }
   takeHit(h: Hit) {
     if (!this.alive || this.st === 'enter' || this.st === 'gone') return; const g = this.g, marked = this.markT > 0 && h.kind === 'spell' && h.el !== 'talisman', rolled = this.st === 'roll' && h.kind !== 'counter'; // a rolled-up beast is all scales
-    this.hp -= h.dmg * (marked ? 1.3 : 1) * (this.st === 'stun' ? BEAST.open : 1) * (rolled ? 0.3 : 1); this.flareT = HIT.flare; this.h.flash(PAL.crimson, h.quiet ? 0.35 : 0.92, h.quiet ? 6 : 3.4); W.copy(this.pos).setY(0.95); W.addScaledVector(h.dir, -0.5);
+    this.hp -= h.dmg * (marked ? 1.3 : 1) * (this.st === 'stun' ? BEAST.open : 1) * (rolled ? 0.3 : 1) * (this.openT > 0 ? SENSE.openK : 1); this.flareT = HIT.flare; this.h.flash(PAL.crimson, h.quiet ? 0.35 : 0.92, h.quiet ? 6 : 3.4); W.copy(this.pos).setY(0.95); W.addScaledVector(h.dir, -0.5);
     if (!h.quiet && this.hp > 0) { g.fx.hit(W, h.dir, h.ang ?? 0.3, !!h.heavy, h.el === 'flame' ? PAL.ember : h.el === 'talisman' ? PAL.gold : (h.tint ?? PAL.violet), h.kind === 'counter'); if (h.heavy) g.fx.streaks.cut(W, 1.5, 3.4, PAL.ember, 0.22); } // [ref 133.4 s] an upright orange line through the body
     if (this.hp <= 0) return this.die(h); if (this.st === 'stun') return; this.posture += (h.posture ?? 0) / BEAST.posture + h.dmg / (BEAST.hp * 1.5); this.flinch += h.dmg;
     if (this.posture >= 1 || (this.st === 'roll' && h.kind === 'counter')) { this.posture = 0; this.flinch = 0; this.again = 0; this.go('stun'); this.stunT = BEAST.stagger; this.vel.copy(h.dir).multiplyScalar(4); this.h.play('q_down', { fade: 0.06 }); g.slow(0.3, 0.45); g.hud.toast((W) => W.hud.broken, '#ffd58a'); g.fx.decals.add('shock', this.pos.x, this.pos.z, 5.5, PAL.gold, 0.7); g.fx.dust(this.pos, 16, 2.2); g.sound.play('heavy'); g.rig.shake(0.4); return; }
@@ -55,7 +55,7 @@ export class Beast implements Target {
     const g = this.g, S = BEAST.sweep; g.sound.play('swing'); g.rig.shake(0.22); g.fx.dust(this.pos, 10, 2.4); if (d < S.reach + 0.35 && Math.abs(wrapAngle(face - this.lock)) < S.arc / 2 + 0.1) g.player.hurt(this.dmg, this.pos, true, this);
   }
   update(dt: number) {
-    if (this.st === 'gone') return; const g = this.g, p = g.player, B = BEAST; this.t += dt; this.markT -= dt; this.flareT -= dt; this.flinch = Math.max(0, this.flinch - dt * 40); if (this.st !== 'stun') this.posture = Math.max(0, this.posture - dt * 0.012);
+    if (this.st === 'gone') return; const g = this.g, p = g.player, B = BEAST; this.t += dt; this.markT -= dt; this.openT -= dt; this.flareT -= dt; this.flinch = Math.max(0, this.flinch - dt * 40); if (this.st !== 'stun') this.posture = Math.max(0, this.posture - dt * 0.012);
     if (this.burnT > 0 && this.alive) { this.burnT -= dt; g.fx.parts.emit({ n: 1, at: W.copy(this.pos).setY(1.4), spread: 0.8, speed: [0.2, 0.8], up: 1.6, size: [0.14, 0.34], life: [0.25, 0.5], color: PAL.ember, color2: PAL.emberDeep, shape: 'petal', stretch: 1 }); if ((this.burnTick -= dt) <= 0) { this.burnTick = 0.4; this.hp = Math.max(1, this.hp - 7 * g.mods.spell); this.flareT = 0.1; } }
     const dx = p.pos.x - this.pos.x, dz = p.pos.z - this.pos.z, d = Math.hypot(dx, dz), face = Math.atan2(dx, dz), off = Math.abs(wrapAngle(face - this.yaw)), u = this.h.uniforms.uDissolve;
     switch (this.st) {

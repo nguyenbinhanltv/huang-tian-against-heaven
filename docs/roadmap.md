@@ -21,8 +21,6 @@ Còn lại cho phần này:
 - **Đọc lại bằng mắt người.** Bản tiếng Trung cần một người đọc thạo tiếng Trung xem lại câu chữ.
 - **Phông trên Windows và Android.** Bố cục mới thử với phông của macOS; máy khác sẽ dùng phông thay thế cùng loại, độ rộng chữ có thể lệch đôi chút.
 
-## Sau đó: các phần còn thiếu so với trailer
+## Tiếp theo
 
-- Các khu 53–57 s (đồng cỏ đêm xanh), 68–70 s (bãi nước sương), 72 s (gờ đá nhạt), 74–76 s (đầm sương), 130 s (vòng khảm vàng), 176–178 s (rừng trúc).
-- Tầm nhìn thần thức 203–204,5 s và cảnh đình giữa trời sao 220–224 s.
-- Trailer thứ hai (`_aq-Wb1Dlec`) chưa đối chiếu được vì chưa có tệp video.
+Danh sách tính năng, điểm số, phần trailer còn thiếu và kết quả từng vòng nằm trong [`docs/feature-backlog.md`](feature-backlog.md).

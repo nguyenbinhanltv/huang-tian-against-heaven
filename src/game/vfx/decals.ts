@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import { rng, type Disposer } from '../util';
 import type { Shared } from '../world/surface';
 
-export type DecalKind = 'ring' | 'shock' | 'warn' | 'scorch' | 'rune' | 'splat' | 'lane' | 'pool' | 'ward';
-const KIND: Record<DecalKind, number> = { ring: 0, shock: 1, warn: 2, scorch: 3, rune: 4, splat: 5, lane: 6, pool: 7, ward: 8 };
+export type DecalKind = 'ring' | 'shock' | 'warn' | 'scorch' | 'rune' | 'splat' | 'lane' | 'pool' | 'ward' | 'burst';
+const KIND: Record<DecalKind, number> = { ring: 0, shock: 1, warn: 2, scorch: 3, rune: 4, splat: 5, lane: 6, pool: 7, ward: 8, burst: 9 };
 export interface Decal { alive: boolean; x: number; y: number; z: number; sx: number; sz: number; rot: number; color: THREE.Color; kind: number; t: number; life: number; alpha: number; seed: number; spin: number; grow: number; hold: boolean }
 const MAX = 110;
 
@@ -30,6 +30,8 @@ export class Decals {
         else if(k<5.5){ float n=texture2D(tNoise,vU*.30+sd).r, n2=texture2D(tNoise,vU*.9+sd).a; float m=smoothstep(.40,.33,r*.52+(n-.5)*1.15+(n2-.5)*.42)*smoothstep(1.,.8,r); o=m*(.55+.4*n2); col=c*o*(.6+.8*n2); add=0.; }
         else if(k<6.5){ float x=abs(vU.x), z=vU.y*.5+.5; col=c*((smoothstep(.9,1.,x)*.9+.10+.55*step(z,p)*smoothstep(p-.25,p,z))*smoothstep(1.,.98,x)); o=.18; }
         else if(k<7.5){ float n=texture2D(tNoise,vU*.22+uTime*.05+sd).r; col=c*pow(max(1.-r,0.),1.6)*(.45+n); o=pow(max(1.-r,0.),1.4)*.25; }
+        else if(k>8.5){ // [ref 51.6 s] smoke and light lying on the ground in a fan of rays, longest toward the lens
+          vec2 q=vU/max(r,1e-3); float n=texture2D(tNoise,q*.42+sd).r, m=texture2D(tNoise,q*1.15+sd*3.+uTime*.012).a, w=texture2D(tNoise,vU*.55-q*uTime*.05).r; float L=.30+.42*n+.62*pow(m,2.5)+.10*q.y; float x=smoothstep(L,L*.12,r)*(.30+1.5*pow(m,2.))*(.55+.8*w)+exp(-r*r*26.)*.9; col=c*x*edge; }
         else { float n=texture2D(tNoise,vec2(a*.8,r*.4-uTime*.3)+sd).r; col=c*(pow(ln(r-.9,.012),1.4)+smoothstep(.55,.9,r)*step(r,.9)*n*.5)*edge; }
         gl_FragColor=vec4(col*al,o*al); }`,
     }));

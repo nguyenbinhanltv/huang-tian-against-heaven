@@ -23,11 +23,12 @@ export async function loadKit(res: Disposer, onProgress: (p: number) => void): P
 }
 
 /** Flatten a node into one float geometry (undoing mesh quantisation) for instancing. */
-export function bakeGeometry(root: THREE.Object3D, res: Disposer): THREE.BufferGeometry {
+export function bakeGeometry(root: THREE.Object3D, res: Disposer, uv = false): THREE.BufferGeometry {
   root.updateWorldMatrix(true, true); const inv = root.matrixWorld.clone().invert(), out: THREE.BufferGeometry[] = [];
   root.traverse((o) => {
     const m = o as THREE.Mesh; if (!m.isMesh) return; const g = new THREE.BufferGeometry(); const n = m.geometry.getAttribute('position').count;
     for (const [k, s] of [['position', 3], ['normal', 3], ['color', 3]] as const) { const a = m.geometry.getAttribute(k), f = new Float32Array(n * s); for (let i = 0; i < n; i++) { f[i * s] = a ? a.getX(i) : 1; f[i * s + 1] = a ? a.getY(i) : 1; f[i * s + 2] = a ? a.getZ(i) : 1; } g.setAttribute(k, new THREE.BufferAttribute(f, s)); }
+    if (uv) { const a = m.geometry.getAttribute('uv'), f = new Float32Array(n * 2); for (let i = 0; i < n; i++) { f[i * 2] = a ? a.getX(i) : 0; f[i * 2 + 1] = a ? a.getY(i) : 0; } g.setAttribute('uv', new THREE.BufferAttribute(f, 2)); }
     g.setIndex(m.geometry.index ? Array.from(m.geometry.index.array) : null); g.applyMatrix4(inv.clone().multiply(m.matrixWorld)); out.push(g);
   });
   const g = mergeGeometries(out)!; out.forEach((x) => x.dispose()); return res.add(g);

@@ -1,5 +1,5 @@
-export type Action = 'attack' | 'parry' | 'dash' | 'release' | 'break' | 'swap' | 'n1' | 'n2' | 'n3' | 'n4';
-const KEYS: Record<string, Action> = { KeyJ: 'attack', KeyK: 'parry', Space: 'dash', ShiftLeft: 'dash', KeyE: 'release', KeyL: 'release', KeyF: 'break', KeyQ: 'swap', Digit1: 'n1', Digit2: 'n2', Digit3: 'n3', Digit4: 'n4' };
+export type Action = 'attack' | 'parry' | 'dash' | 'release' | 'break' | 'swap' | 'sense' | 'n1' | 'n2' | 'n3' | 'n4';
+const KEYS: Record<string, Action> = { KeyJ: 'attack', KeyK: 'parry', Space: 'dash', ShiftLeft: 'dash', KeyE: 'release', KeyL: 'release', KeyF: 'break', KeyQ: 'swap', KeyV: 'sense', Digit1: 'n1', Digit2: 'n2', Digit3: 'n3', Digit4: 'n4' };
 
 /** Buffered input. Presses stay valid for a short window so combos and parries feel responsive. */
 export class Input {
@@ -34,7 +34,7 @@ export class Input {
     on(window, 'blur', () => this.clear());
     on<PointerEvent>(el, 'pointermove', (e) => { if (e.pointerType !== 'mouse') return; const r = el.getBoundingClientRect(); this.mx = ((e.clientX - r.left) / r.width) * 2 - 1; this.my = 1 - ((e.clientY - r.top) / r.height) * 2; this.aimWithMouse = true; });
     on<PointerEvent>(el, 'pointerdown', (e) => { if (e.pointerType !== 'mouse' || !this.enabled()) return; // fingers go through touch.ts
-      if (e.button === 0) { this.press('attack'); this.attackHeld = true; } if (e.button === 2) this.press('parry'); });
+      if (e.button === 0) { this.press('attack'); this.attackHeld = true; } if (e.button === 1) { e.preventDefault(); this.press('sense'); } if (e.button === 2) this.press('parry'); });
     on<PointerEvent>(window, 'pointerup', (e) => { if (e.pointerType === 'mouse' && e.button === 0) this.attackHeld = false; });
     on<WheelEvent>(el, 'wheel', (e) => { if (Math.abs(e.deltaY) > 8 && e.timeStamp - this.wheelAt > 260 && this.enabled()) { this.wheelAt = e.timeStamp; this.press('swap'); } }, { passive: true }); // a trackpad sends dozens of these per flick
     on(el, 'contextmenu', (e) => e.preventDefault());

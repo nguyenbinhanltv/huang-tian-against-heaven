@@ -476,6 +476,46 @@
           "one long brush bar, red ink marbled through its right half"
         ],
         "use": "hostile answer"
+      },
+      {
+        "id": "sense-leave",
+        "t": 51.95,
+        "beat": "spirit sense",
+        "camera": "field framing, the light at the middle of the frame",
+        "lighting": "half dark within 0.3 s, mid tones to a third, deeper and bluer",
+        "vfx": [
+          "blue-white star behind the shoulder",
+          "torn violet ring widening to 3.5 m",
+          "white-blue fan of smoky rays under the hanging body",
+          "wisp with torn spikes and a smoky tail"
+        ],
+        "use": "spirit leaving the body"
+      },
+      {
+        "id": "sense-foe",
+        "t": 56.2,
+        "beat": "spirit sense",
+        "camera": "same",
+        "lighting": "same",
+        "vfx": [
+          "realm and name between silver clouds over each foe",
+          "pulse line with two beats under the name",
+          "red outline round the foe that is touched"
+        ],
+        "use": "reading and robbing a foe"
+      },
+      {
+        "id": "sense-herb",
+        "t": 202.8,
+        "beat": "spirit sense",
+        "camera": "same",
+        "lighting": "dark garden, plants keep their colour",
+        "vfx": [
+          "dim grey plates over white dots",
+          "gathered: violet-blue star and a dark blue flag",
+          "the one in hand unrolls into a silver plate with its grade, its story and how its qi stirs"
+        ],
+        "use": "gathering herbs"
       }
     ],
     "measurements": {
@@ -638,6 +678,28 @@
           34,
           44
         ]
+      },
+      "sense": {
+        "_": "51.2 to 58.4 s and 199.6 to 205 s, frames of 1920 x 1080; places are shares of the frame, y from the top",
+        "darkSeconds": 0.3,
+        "spiritX": 0.5,
+        "spiritY": 0.495,
+        "cruisePerSecond": 0.6,
+        "medianLuma": 0.153,
+        "blueOverRed": 1.51,
+        "plateWidth": 0.0688,
+        "plateHeight": 0.0278,
+        "plateUp": 0.0491,
+        "openWidth": 0.0792,
+        "openHeight": 0.0343,
+        "gradeUp": 0.0861,
+        "flagUp": 0.1148,
+        "stirRight": 0.0594,
+        "foeWave": 0.1146,
+        "foeWaveUp": 0.0278,
+        "foeNameUp": 0.0556,
+        "foeRealmUp": 0.0833,
+        "returnSeconds": 0.33
       }
     }
   },
@@ -648,7 +710,8 @@
       "hud": "Earlier build: minimap dial bottom left, thin red HP bar with a white gauge bottom centre, weapon seal bottom right, damage numbers on. Where it differs from the trailer, the trailer wins.",
       "tell": "Enemy blade glints with a tall gold star 0.30 s before contact; the star itself is gone after 0.13 s.",
       "slash": "Enemy cuts are flat crescents about 2.5 body heights across. They sweep open in about 0.1 s, hold, then tear into holes from the tail over about 0.45 s. Deep crimson body with a brighter outer edge; pale gold on the glinting cuts.",
-      "parry": "Poses hold for 0.12-0.13 s (measured at 60 fps on three parries) with a horizontal gold-white flash between the blades, then fire petals, a crimson cut and the damage number."
+      "parry": "Poses hold for 0.12-0.13 s (measured at 60 fps on three parries) with a horizontal gold-white flash between the blades, then fire petals, a crimson cut and the damage number.",
+      "groundMarks": "Two kinds. The hero's cuts leave three nested black strokes that start red hot and go black within a quarter of a second. A foe's crimson sweep leaves one thin molten groove that glows evenly for 1.5 s, then erupts from the end where the sweep began to the other, one burst after another, and goes out."
     },
     "measurements": {
       "playerHeightFrac": 0.09,
@@ -660,20 +723,53 @@
         "openSeconds": 0.2,
         "rim": "violet spikes, gold flares inside"
       },
-      "tellGlintSeconds": 0.13
+      "tellGlintSeconds": 0.13,
+      "inkStroke": {
+        "strokes": 3,
+        "hotSeconds": 0.25,
+        "solidUntilSeconds": 1.6,
+        "goneAfterSeconds": 1.8
+      },
+      "moltenGroove": {
+        "cutSeconds": 0.3,
+        "eruptAfterSeconds": 1.5,
+        "bursts": 6,
+        "burstStepSeconds": 0.12,
+        "glowSeconds": 2.4,
+        "dieSeconds": 0.2,
+        "burstRadiusHeroHeights": 0.58,
+        "flameHeroHeights": 1.6,
+        "glow": [
+          "#ffd090",
+          "#fa7a3c"
+        ]
+      }
     },
     "shots": [
       {
         "id": "wire-hold",
         "t": 3.6,
-        "beat": "elite pressure",
+        "beat": "trap left by a sweep",
         "camera": "static high 3/4",
         "lighting": "brown dusk, blue spirit pool",
         "vfx": [
-          "molten arc left hanging in the air",
+          "thin molten groove in the ground where the sweep passed",
           "fading crimson crescent"
         ],
-        "use": "lingering hazard, elite tell"
+        "use": "ground trap: glows evenly, then erupts along its length"
+      },
+      {
+        "id": "groove-erupt",
+        "t": 4.75,
+        "beat": "the trap goes off",
+        "camera": "static high 3/4",
+        "lighting": "brown dusk, pale gold from the flames",
+        "vfx": [
+          "pale scalloped ring on the ground",
+          "twisted ribbons of gold-white flame",
+          "soft upright shafts"
+        ],
+        "use": "eruption that runs along the groove"
       },
       {
         "id": "tell-glint",
@@ -709,6 +805,18 @@
           "crimson crescent with bright edge"
         ],
         "use": "enemy slash shape"
+      },
+      {
+        "id": "ink-stroke",
+        "t": 25.15,
+        "beat": "the hero's cut",
+        "camera": "static high 3/4",
+        "lighting": "brown dusk",
+        "vfx": [
+          "three nested black strokes with a soft dark halo",
+          "white flecks left of the crescent"
+        ],
+        "use": "mark left by the hero's own cuts"
       },
       {
         "id": "exchange",
@@ -760,6 +868,255 @@
           "molten arc"
         ],
         "use": "slash decay"
+      }
+    ]
+  },
+  "c3yhmKDMYcw": {
+    "title": "黄天逆途 - First combat PV (伽马聚集工作室, in-development footage)",
+    "summary": {
+      "camera": "A line in the picture says the view was raised on purpose to show the place, so framing and scale are not to be taken from here. Same three-quarter angle as the trailer.",
+      "hud": "An earlier build: minimap dial bottom left, damage numbers struck through in red. Where it differs from the trailer, the trailer wins.",
+      "place": "The top of a ruined city wall with skulls set in its battlements: a gold sandstorm lit from within on the left, a dark gulf on the right with a glowing teal root and a violet stream beside it. Later the same wall under a clear, low sun with hard shadows, and where the wall ends a plain of cracked rock under soft shafts of light.",
+      "groundScar": "Every wide cut leaves two or three tapered grooves with torn edges in the ground. They glow pale gold, cool through orange and red, go out, and stay as black ink strokes with a halo of grey ash. The hero's own cuts leave a single thin one.",
+      "crackWeb": "A slam leaves a round web: a double rim, six or seven spokes and irregular cells between them, hot first and black after, with red petals and pale dust over it.",
+      "skyColumn": "Gold dust turns round the caster, a tall gold glint stands on it, then a white-gold column falls on the hero and spreads into a disc. A hero who is struck is drawn in red, with red lines running up out of the frame and a red edge round the picture.",
+      "burst": "The parry burst again: white flash, violet star, filled violet disc, then a ring of violet spikes with gold flares inside, each about an eighth of a second.",
+      "sheathBolt": "After the scabbard card at 50 s, each parry that breaks the foe's guard also calls thin gold lightning down on it (62, 72 and 86 s)."
+    },
+    "measurements": {
+      "groundScar": {
+        "goldSeconds": 0.45,
+        "blackAfterSeconds": 0.9,
+        "inkUntilSeconds": 2.8,
+        "goneAfterSeconds": 3.15,
+        "glow": [
+          "#fff6c6",
+          "#fee1a0",
+          "#fdc975",
+          "#fa9755",
+          "#ce4428"
+        ],
+        "ringRatio": 0.65
+      },
+      "crackWeb": {
+        "glowSeconds": 0.45,
+        "blackAfterSeconds": 0.55,
+        "goneAfterSeconds": 1.5,
+        "spokes": 7,
+        "widthFrac": 0.14,
+        "ratio": 0.73
+      },
+      "skyColumn": {
+        "tellSeconds": 0.75,
+        "glintSeconds": 0.62,
+        "columnWidthFrac": 0.11,
+        "discWidthFrac": 0.27
+      },
+      "burst": {
+        "stepSeconds": 0.125,
+        "wholeSeconds": 0.5
+      }
+    },
+    "shots": [
+      {
+        "id": "wall-flight",
+        "t": 14.0,
+        "beat": "arrival",
+        "camera": "letterboxed flight along the wall",
+        "lighting": "gold sandstorm lit from within, dark gulf on the right",
+        "vfx": [
+          "white-gold branching light in the cloud",
+          "violet stream over the gulf"
+        ],
+        "use": "new area, sandstorm palette"
+      },
+      {
+        "id": "wall-storm",
+        "t": 20.2,
+        "beat": "duel on the wall",
+        "camera": "high 3/4, raised to show the place",
+        "lighting": "gold storm, brown stone, teal root",
+        "vfx": [
+          "glowing red rim of a wide sweep",
+          "chalk dust"
+        ],
+        "use": "new area, how foes read against gold"
+      },
+      {
+        "id": "wall-sweep",
+        "t": 22.0,
+        "beat": "parry of a great sweep",
+        "camera": "high 3/4, raised",
+        "lighting": "gold storm, flash at the contact",
+        "vfx": [
+          "pale torn crescent",
+          "red wedge",
+          "gold contact flash"
+        ],
+        "use": "width of a boss sweep"
+      },
+      {
+        "id": "groove-hot",
+        "t": 25.3,
+        "beat": "the ground after a sweep",
+        "camera": "high 3/4, raised",
+        "lighting": "gold storm",
+        "vfx": [
+          "twin grooves glowing gold to orange",
+          "ember flecks"
+        ],
+        "use": "ground scars while hot"
+      },
+      {
+        "id": "groove-cold",
+        "t": 26.4,
+        "beat": "the same ground a second later",
+        "camera": "high 3/4, raised",
+        "lighting": "gold storm",
+        "vfx": [
+          "black ink strokes with an ash halo"
+        ],
+        "use": "ground scars once cold"
+      },
+      {
+        "id": "crack-hot",
+        "t": 28.17,
+        "beat": "slam",
+        "camera": "high 3/4, raised",
+        "lighting": "gold storm, pale dust",
+        "vfx": [
+          "round web of cracks glowing gold",
+          "red petals",
+          "violet arc"
+        ],
+        "use": "slam scar while hot"
+      },
+      {
+        "id": "crack-cold",
+        "t": 28.45,
+        "beat": "after the slam",
+        "camera": "high 3/4, raised",
+        "lighting": "gold storm, pale dust",
+        "vfx": [
+          "black web of cracks"
+        ],
+        "use": "shape of the slam scar"
+      },
+      {
+        "id": "wall-clear",
+        "t": 32.2,
+        "beat": "the storm is over",
+        "camera": "high 3/4, raised",
+        "lighting": "low clear sun, hard shadows, pale sky, violet gulf",
+        "vfx": [
+          "thin ink arc on the ground"
+        ],
+        "use": "same area in clear weather"
+      },
+      {
+        "id": "wall-thrust",
+        "t": 37.48,
+        "beat": "thrust across the wall",
+        "camera": "high 3/4, raised",
+        "lighting": "clear sun",
+        "vfx": [
+          "long white line",
+          "gold loops along it",
+          "dust streaks"
+        ],
+        "use": "reach of a thrust"
+      },
+      {
+        "id": "burst-disc",
+        "t": 49.33,
+        "beat": "parry burst",
+        "camera": "high 3/4, raised",
+        "lighting": "the burst lights the stone",
+        "vfx": [
+          "filled violet disc",
+          "white cross"
+        ],
+        "use": "second step of the burst"
+      },
+      {
+        "id": "scabbard-card",
+        "t": 50.8,
+        "beat": "item card",
+        "camera": "full-screen card on black",
+        "lighting": "single object lit from above",
+        "vfx": [
+          "gold threads running down the middle"
+        ],
+        "use": "one item, its rule and its story on a screen of its own"
+      },
+      {
+        "id": "plain-duel",
+        "t": 54.0,
+        "beat": "second duel",
+        "camera": "high 3/4, raised",
+        "lighting": "overcast brown, teal and blue glow along the roots",
+        "vfx": [
+          "net of pale cracks in the rock"
+        ],
+        "use": "rock plain at the end of the wall"
+      },
+      {
+        "id": "sheath-bolt",
+        "t": 62.0,
+        "beat": "the scabbard's lightning",
+        "camera": "high 3/4, raised",
+        "lighting": "overcast brown, white-gold flash",
+        "vfx": [
+          "thin gold lightning from the top of the frame",
+          "twin crimson crescents",
+          "contact star"
+        ],
+        "use": "item effect: guard break calls lightning"
+      },
+      {
+        "id": "plain-shafts",
+        "t": 65.35,
+        "beat": "great gold cut",
+        "camera": "high 3/4, raised",
+        "lighting": "soft shafts of light from the upper right",
+        "vfx": [
+          "gold crescent taller than the wall",
+          "ink strokes on the ground"
+        ],
+        "use": "shafts of light, scale of a heavy cut"
+      },
+      {
+        "id": "sky-column",
+        "t": 75.15,
+        "beat": "column of light from the sky",
+        "camera": "high 3/4, raised",
+        "lighting": "white-gold column",
+        "vfx": [
+          "column",
+          "spreading disc"
+        ],
+        "use": "elite spell with a tell of three quarters of a second"
+      },
+      {
+        "id": "struck-red",
+        "t": 75.28,
+        "beat": "the hero is struck",
+        "camera": "high 3/4, raised",
+        "lighting": "red edge round the picture",
+        "vfx": [
+          "red lines running up out of the frame",
+          "embers"
+        ],
+        "use": "how a heavy hit on the hero reads"
+      },
+      {
+        "id": "key-art",
+        "t": 97.0,
+        "beat": "key art",
+        "camera": "still picture, the hero from behind",
+        "lighting": "dusty shafts over a flat plain",
+        "vfx": [],
+        "use": "hair, collar and the way the great blade is carried"
       }
     ]
   }

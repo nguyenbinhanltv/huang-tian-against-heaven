@@ -11,11 +11,11 @@ const FIRES: [number, number, number][] = [[-8.4, 6.6, 1], [-7.3, 7.8, 0.7], [-1
 
 /** [ref 130.5 to 136.5 s] The broken ledge: sandstone in thin worn beds, dark scrub, dead roots, and on the right nothing but fog. */
 export class Ledge {
-  group = new THREE.Group(); /** Obstacles, x z r. */ colliders: number[][];
+  group = new THREE.Group(); /** Obstacles, x z r. */ colliders: number[][]; /** Where the ground ends, by z. */ edge: (z: number) => number;
   constructor(kit: Kit, shared: Shared, grass: Grass, res: Disposer, quality: number) {
     const root = kit.gltf.ledge!.scene, a = kit.ledge; this.colliders = a.colliders ?? []; this.group.add(root);
     root.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; const mt = m.material as THREE.MeshStandardMaterial, n = mt.name; m.receiveShadow = true; m.castShadow = n !== 'rockbed'; if (n === 'rockbed') this.bed(mt, shared, kit.relief.strata, a.span ?? 40); else patchDiorama(mt, shared, n === 'root' ? 'bark' : 'stone'); });
-    this.sow(kit, shared, grass, res, quality, a.brink ?? []); this.group.add(this.mist(shared, res), this.fires(shared, res));
+    const brink = a.brink ?? []; this.edge = (z) => brink[Math.max(0, Math.min(brink.length - 1, Math.round(z + 20)))] ?? 14; this.sow(kit, shared, grass, res, quality); this.group.add(this.mist(shared, res), this.fires(shared, res));
   }
   /** Red in the vertex colour is sand, green is shade, blue is where the beds show. The relief map carries the beds themselves. */
   private bed(mat: THREE.MeshStandardMaterial, shared: Shared, relief: THREE.Texture, span: number) {
@@ -35,8 +35,8 @@ export class Ledge {
     };
     mat.customProgramCacheKey = () => 'ledge-bed';
   }
-  private sow(kit: Kit, shared: Shared, grass: Grass, res: Disposer, quality: number, brink: number[]) {
-    const rnd = new Rng(71), spots: Spot[] = [], blocked = (x: number, z: number) => this.colliders.some((c) => Math.hypot(x - c[0]!, z - c[1]!) < c[2]! * 1.05), patch = (x: number, z: number, s: number) => fbm(x * 0.2 + s, z * 0.2 + 3, 4096, s, 3), edge = (z: number) => brink[Math.max(0, Math.min(brink.length - 1, Math.round(z + 20)))] ?? 14, on = (x: number, z: number) => x < edge(z) - 0.7 && !blocked(x, z);
+  private sow(kit: Kit, shared: Shared, grass: Grass, res: Disposer, quality: number) {
+    const rnd = new Rng(71), spots: Spot[] = [], blocked = (x: number, z: number) => this.colliders.some((c) => Math.hypot(x - c[0]!, z - c[1]!) < c[2]! * 1.05), patch = (x: number, z: number, s: number) => fbm(x * 0.2 + s, z * 0.2 + 3, 4096, s, 3), edge = this.edge, on = (x: number, z: number) => x < edge(z) - 0.7 && !blocked(x, z);
     // The near left corner is a thicket; elsewhere the scrub keeps to its patches, thickest along the brink.
     const thick = (x: number, z: number) => smooth(0.50, 0.60, patch(x, z, 44)) * 0.9 + smooth(-3, -9, x - z * 0.55) * 0.55 * smooth(0.42, 0.55, patch(x, z, 19)) + smooth(2.6, 0.9, edge(z) - x) * 0.4 * smooth(0.45, 0.58, patch(x, z, 9));
     const sow = (kind: Kind, tries: number, lo: number, hi: number, k: number) => { for (let i = 0; i < tries * quality; i++) { const a = rnd.range(0, TAU), r = 20 * Math.sqrt(rnd.next()), x = Math.cos(a) * r, z = Math.sin(a) * r; if (Math.hypot(x - 0.6, z - 0.5) > 3.4 && rnd.next() < thick(x, z) * k && on(x, z)) spots.push({ kind, x, z, s: rnd.range(lo, hi) }); } };

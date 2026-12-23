@@ -23,6 +23,7 @@ const JOBS = [
   { id: 'arena', script: 'arena.py', args: [], deps: ['htlib.py'] },
   { id: 'peak', script: 'peak.py', args: [], deps: ['htlib.py'] },
   { id: 'flora', script: 'flora.py', args: [], deps: ['htlib.py'] },
+  { id: 'herbs', script: 'herbs.py', args: [], deps: ['htlib.py'] },
   { id: 'backdrop', script: 'backdrop.py', args: [], deps: ['htlib.py'] },
   { id: 'altar', script: 'altar.py', args: [], deps: ['htlib.py'] },
   { id: 'relics', script: 'relics.py', args: [], deps: ['htlib.py'], images: ['slips.webp', 'scroll.webp'] },

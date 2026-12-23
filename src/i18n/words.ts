@@ -2,12 +2,13 @@ import type { ArtId, Feat, Major, Point, SayKey, VesselId } from '../game/arts';
 import type { PlaceId, WaveId } from '../game/director';
 import type { PartId, Slot, Stat } from '../game/forge';
 import type { ItemId, RingId } from '../game/loot';
+import type { HerbId } from '../game/world/herbs';
 import type { LineId, ReplyId } from '../game/parley';
-import type { Element, Fusion, RealmId, WeaponId } from '../game/tuning';
+import type { Element, EnemyKind, Fusion, RealmId, WeaponId } from '../game/tuning';
 import type { CardId, Mods } from '../game/upgrades';
 
 /** Signs that are one or two characters in Chinese. The other languages draw them instead: see `.glyph` in styles.css. */
-export type Glyph = Element | RealmId | 'attack' | 'dash' | 'parry' | 'release' | 'collect' | 'talk' | 'break';
+export type Glyph = Element | RealmId | 'attack' | 'dash' | 'parry' | 'release' | 'collect' | 'talk' | 'break' | 'sense' | 'steal';
 /** A heading and what is written smaller under it. */
 export type Two = readonly [string, string];
 
@@ -29,8 +30,8 @@ export interface Words {
   load: { loading: (percent: number) => string; lost: string; failed: string; advice: string };
   menu: { pitch: string; begin: string; sit: string; spare: (shards: number) => string };
   /** What to press, and what it does. */
-  keys: Record<'move' | 'cut' | 'parry' | 'dash' | 'swap' | 'weave' | 'release' | 'act' | 'other', Two>;
-  touches: Record<'stick' | 'cut' | 'parry' | 'dash' | 'weave' | 'release' | 'swap', Two>;
+  keys: Record<'move' | 'cut' | 'parry' | 'dash' | 'swap' | 'weave' | 'release' | 'act' | 'sense' | 'other', Two>;
+  touches: Record<'stick' | 'cut' | 'parry' | 'dash' | 'weave' | 'release' | 'swap' | 'sense', Two>;
   settings: { language: string; graphics: string; /** With the level it came to, once it is the one in use. */ auto: (level?: string) => string; level: Record<'high' | 'medium' | 'low', string>; screen: string; sound: (on: boolean) => string; full: string; grass: string };
   pause: { title: string; resume: string; forge: string; leave: string };
   end: { won: Two; lost: string; reached: (realm: string) => string; kills: string; parries: string; chains: string; time: string; higher: (cycle: number) => string; fresh: string; again: string; menu: string };
@@ -41,14 +42,23 @@ export interface Words {
     broken: string; wave: string; all: string; borrowed: string;
   };
   /** The buttons under the thumbs. A label may be empty where the sign says it. */
-  pad: { attack: string; dash: string; parry: string; release: string; labels: boolean; weave: (element: string) => string; swap: string; pause: string; turn: string };
+  pad: { attack: string; dash: string; parry: string; release: string; labels: boolean; weave: (element: string) => string; swap: string; /** Short: it stands under the sign. */ sense: string; pause: string; turn: string };
   elements: Record<Element, string>;
   fusions: Record<Fusion, string>;
   realms: Record<RealmId, string>;
   waves: Record<WaveId, string>;
   places: Record<PlaceId, Two>;
-  lines: Record<'storm' | 'seal' | 'beast' | 'demon' | 'why', string> & Record<'tide' | 'life' | 'part' | 'partTouch', Two>;
+  lines: Record<'storm' | 'seal' | 'beast' | 'demon' | 'why', string> & Record<'tide' | 'life' | 'part' | 'partTouch' | 'sense' | 'senseTouch', Two>;
   notes: { seal: Two; life: (from: number, to: number) => string; slots: (from: number, to: number) => string; shards: (n: number) => string; stones: (n: number) => string; kept: string };
+  /** What the spirit reads once it is out of the body. */
+  sense: {
+    /** Two short lines: what is told of it, then what it gives. At most 8 characters each in Chinese, where they are written downwards. */
+    herbs: Record<HerbId, { name: string; text: Two }>;
+    grade: (tier: string) => string; got: string; marked: string;
+    /** How strongly the qi of a herb stirs, from the lowest grade to the highest, and once it is gone. */
+    stir: string; stirs: readonly [string, string, string, string]; spent: string;
+    foes: Record<EnemyKind, string>; /** Instead of a realm, for one who does not let it be read. */ veiled: string; steal: string; /** Asked for again too soon. */ rest: string;
+  };
   draft: { title: string; /** Stamped in red before how often a slip may be taken. */ seal: string; held: (n: number, of: number) => string; stacks: (n: number) => string; once: string; redraw: string; carry: (stones: number) => string; how: (n: number) => string; tap: string };
   cards: Record<CardId, { name: string; /** Two lines, one to a slip: at most 28 letters each. */ verse: Two; text: string }>;
   /** What each number is called where a card or a treasure shows it before and after. */

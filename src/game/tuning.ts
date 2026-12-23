@@ -125,6 +125,11 @@ export const SPIRES = { wind: 1.0, radius: 6.5, count: 14, height: 6.4, dmg: 1.0
  *  `lane` is the half width that hurts; the line is fixed when the light breaks. `far`, `high`, `side` place him against the hero. */
 export const TIDE = { rise: 2.45, gather: 0.95, hold: 0.8, flash: 0.24, after: 1.3, cuts: 2, again: 0.3, lane: 1.9, dmg: 1.35, far: 15, high: 9.6, side: 12.5 };
 
+/** [ref 51.2 to 58.4 and 199.6 to 205 s] The spirit leaves the body. Seconds, metres and metres a second.
+ *  `dark` until the light is gone, `leave` until the spirit obeys, `back` until it is home. `tether` is how far it can go, `high` how high it flies, `hover` how high the body hangs. `read` unrolls a plate, `take` gathers, `reach` steals.
+ *  In a fight the world runs at `pace` for no longer than `hold`, and `cooldown` follows. Whoever was robbed stays `open` for blows worth `openK`. */
+export const SENSE = { dark: 0.28, leave: 0.34, back: 0.32, speed: 9.5, burst: 16, burstTime: 0.2, burstWait: 0.55, high: 1.15, hover: 0.55, tether: 17, ring: 2.15, fan: 2.3, read: 2.3, take: 0.85, reach: 1.3, pace: 0.35, hold: 3.5, cooldown: 6, open: 6, openK: 1.25, vein: 2.6, flow: 0.45 };
+
 export type Stage = 'field' | 'dell' | 'ledge' | 'court' | 'peak' | 'altar' | 'boss';
 export const ARENA = { radius: 23.5, peakRadius: 13, dellRadius: 14.5, ledgeRadius: 12.5, courtRadius: 11.5, altarRadius: 2.6, bossRadius: 30 };
 export const stageRadius = (s: Stage) => (s === 'boss' ? ARENA.bossRadius : s === 'peak' ? ARENA.peakRadius : s === 'dell' ? ARENA.dellRadius : s === 'ledge' ? ARENA.ledgeRadius : s === 'court' ? ARENA.courtRadius : s === 'altar' ? ARENA.altarRadius : ARENA.radius);

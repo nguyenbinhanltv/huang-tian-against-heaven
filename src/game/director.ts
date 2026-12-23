@@ -34,35 +34,35 @@ export class Director {
   hold() { this.steps = [{ enter() {}, update: () => false }]; this.i = 0; this.inTrial = false; }
   cardPicked() { this.picked = true; const f = this.then; this.then = null; f?.(); }
   /** Open the bamboo slips and carry on once one is taken. */
-  offer(then: () => void) { const g = this.g, cards = draft(rng, g.cardsTaken); if (!cards.length) { then(); return; } this.then = then; g.input.clear(); g.hud.hush(); ui.set({ phase: 'draft', cards }); }
+  offer(then: () => void) { this.g.sense.cut(); const g = this.g, cards = draft(rng, g.cardsTaken); if (!cards.length) { then(); return; } this.then = then; g.input.clear(); g.hud.hush(); ui.set({ phase: 'draft', cards }); }
   /** Turn down the slips on offer for three others. */
   redraw() { ui.set({ cards: draft(rng, this.g.cardsTaken, ui.get().cards) }); }
   /** A breakthrough can be forced in the middle of a wave, but not where the way back is cut off. */
   get mayBreak() { const g = this.g; return g.player.ascendant && !this.inTrial && g.inFight && (g.stage === 'field' || g.stage === 'dell'); }
   update(dt: number) {
-    const s = this.steps[this.i]; if (!s) return; this.t += dt; const g = this.g; if (g.cache.near && g.input.take('break')) g.cache.collect(); else if (g.parley.near && g.input.take('break')) g.parley.open(); else if (g.player.state !== 'take' && g.input.take('break') && this.mayBreak) this.trialBegin(); if (this.inTrial && !this.trialDone) return; if (this.inTrial && this.trialDone) { this.inTrial = false; }
+    const s = this.steps[this.i]; if (!s) return; this.t += dt; const g = this.g; /* a spirit has no hands: out there the same key steals */ if (!g.sense.on) { if (g.cache.near && g.input.take('break')) g.cache.collect(); else if (g.parley.near && g.input.take('break')) g.parley.open(); else if (g.player.state !== 'take' && g.input.take('break') && this.mayBreak) this.trialBegin(); } if (this.inTrial && !this.trialDone) return; if (this.inTrial && this.trialDone) { this.inTrial = false; }
     if (s.update(dt)) { this.i++; this.t = 0; this.steps[this.i]?.enter(); }
   }
   /** `more` keeps later fights as tight as they were before the hero carried treasures into them. */
   private ring(kinds: EnemyKind[], more = 1) { const p = this.g.player.pos, a0 = rng.range(0, 6.28); kinds.forEach((k, i) => { const a = a0 + (i / kinds.length) * 6.283 + rng.range(-0.3, 0.3), r = k === 'caster' ? 8.5 : 6.5; let x = p.x + Math.cos(a) * r, z = p.z + Math.sin(a) * r; const l = Math.hypot(x, z), R = stageRadius(this.g.stage) - 2.5; if (l > R) { x *= R / l; z *= R / l; } this.g.spells.after(i * 0.16, () => { if (ui.get().phase === 'run') this.g.spawn(k, x, z, this.scale * more); }); }); }
   private wave(w: (typeof WAVES)[number]): Step {
     let gi = 0, wait = 0, left = false; const g = this.g; return { at: w.at, enter: () => { gi = 0; wait = 1.1; left = false; g.inFight = true; if (g.mods.prime) g.player.addCharge(99); if (g.stage !== w.at) this.settle(w.at); g.setMood(w.at, 2); g.rig.setShot(w.groups[0]!.includes('captain') ? 'elite' : w.at, 1.4); g.hud.line((W) => W.waves[w.id]); ui.set({ wave: w.id }); }, update: (dt) => { wait -= dt; const alive = g.foes.filter((f) => f.alive).length; if (gi < w.groups.length && wait <= 0 && alive <= (gi ? 1 : 0)) { this.ring(w.groups[gi++]!, 1 + 0.1 * WAVES.indexOf(w)); wait = 1.4; } const last = gi >= w.groups.length && wait <= 0; if (last && !alive && !left) { left = true; g.cache.drop(g.foes[g.foes.length - 1]?.pos ?? g.player.pos, fill(w.ring, g.relics, g.forge.owned)); }
-      const over = last && !g.foes.length && !g.fx.souls.length; if (over) g.inFight = false; return over && !g.cache.waiting; } };
+      const over = last && !g.foes.length && !g.fx.souls.length; if (over) g.inFight = false; return over && !g.cache.waiting && !g.sense.on; } };
   }
   /** Set the hero down where the next fight is, with no fade: whoever calls this has already darkened the frame, or nothing is on screen yet. */
   private settle(s: 'field' | 'dell') { const g = this.g; if (s === 'dell') this.travel(s, 1.1, 5.4); else this.travel(s, 0, 5); g.setMood(s, 0); g.rig.setShot(s, 2, true); }
   /** [ref 178.5 to 182.4 s] Down on the sealed valley floor. Nothing stirs until the hero steps onto the burning seal; then the light goes up, and the host comes for whoever let it out. */
   private descend(now = false): Step {
-    const g = this.g; let st = 0, t = 0, told = false, hint = 7; return { at: 'dell', enter: () => { st = 0; t = 0; told = false; hint = 7; g.inFight = false; ui.set({ wave: 'valley' }); if (!now) g.fadeTo = 1; }, update: (dt) => {
+    const g = this.g; let st = 0, t = 0, told = false, taught = false, hint = 7; return { at: 'dell', enter: () => { st = 0; t = 0; told = taught = false; hint = 7; g.inFight = false; ui.set({ wave: 'valley' }); if (!now) g.fadeTo = 1; }, update: (dt) => {
       t += dt; if (st === 0 && (now || t > 0.7)) { this.settle('dell'); g.player.yaw = Math.PI; g.dell.wake(true); st = 1; t = 0; }
-      else if (st === 1) { if (!told && t > 0.35) { told = true; g.hud.place('grotto'); } if (t > hint) { hint = t + 9; g.hud.line((W) => W.lines.seal, 4); } if (Math.hypot(g.player.pos.x, g.player.pos.z) < 0.95) { this.unseal(); st = 2; t = 0; } }
+      else if (st === 1) { if (!told && t > 0.35) { told = true; g.hud.place('grotto'); } if (!taught && t > 2.4) { taught = true; if (!g.sense.used) { hint = 9; g.hud.line((W) => (ui.get().touch ? W.lines.senseTouch : W.lines.sense), 5); } } if (t > hint && !g.sense.on) { hint = t + 9; g.hud.line((W) => W.lines.seal, 4); } if (Math.hypot(g.player.pos.x, g.player.pos.z) < 0.95) { this.unseal(); st = 2; t = 0; } }
       return st === 2 && t > 1.9; } };
   }
   /** [ref 130.5 to 136.5 s] The broken ledge, and the beast that dens there. */
   private hunt(): Step {
     const g = this.g; let st = 0, t = 0; return { at: 'ledge', enter: () => { st = 0; t = 0; g.fadeTo = 1; g.inFight = false; ui.set({ wave: 'ledge' }); }, update: (dt) => {
       t += dt; if (st === 0 && t > 0.75) { this.lair(); st = 1; t = 0; } else if (st === 1 && t > 1.5) { this.rouse(); st = 2; } else if (st === 2 && !g.foes.some((f) => f.alive)) { st = 3; g.cache.drop(g.foes[0]?.pos ?? g.player.pos, fill(2, g.relics, g.forge.owned)); }
-      const over = st === 3 && !g.foes.length && !g.fx.souls.length; if (over) g.inFight = false; return over && !g.cache.waiting; } };
+      const over = st === 3 && !g.foes.length && !g.fx.souls.length; if (over) g.inFight = false; return over && !g.cache.waiting && !g.sense.on; } };
   }
   lair() { const g = this.g; this.travel('ledge', 2.6, 5.2); g.setMood('ledge', 0); g.rig.setShot('ledge', 2, true); g.hud.place('ledge'); }
   rouse() { const g = this.g; g.inFight = true; if (g.mods.prime) g.player.addCharge(99); g.hud.line((W) => W.lines.beast, 3); return g.spawn('beast', 6.4, -3.4, this.scale); }
@@ -71,7 +71,7 @@ export class Director {
     const g = this.g; let st = 0, t = 0, more = false; return { at: 'court', enter: () => { st = 0; t = 0; more = false; g.fadeTo = 1; g.inFight = false; ui.set({ wave: 'court' }); }, update: (dt) => {
       t += dt; const h = g.parley.host; if (st === 0 && t > 0.75) { this.court(); st = 1; } else if (st === 1 && h && g.parley.verdict) { st = g.parley.verdict === 'fight' ? 2 : 3; if (st === 2) this.defy(h); else { h.depart(); g.cache.drop(A.copy(h.pos).add(B.set(-0.5, 0, 0.75)), fill(1, g.relics, g.forge.owned)); } }
       else if (st === 2) { if (!more && h && h.hp < h.max * 0.55) { more = true; this.ring(['spear', 'spear']); t = 0; } if (!g.foes.some((f) => f.alive) && (!more || t > 1)) { st = 3; g.cache.drop(h?.pos ?? g.player.pos, fill(2, g.relics, g.forge.owned)); } }
-      const over = st === 3 && !g.foes.length && !g.fx.souls.length; if (over) g.inFight = false; return over && !g.cache.waiting; } };
+      const over = st === 3 && !g.foes.length && !g.fx.souls.length; if (over) g.inFight = false; return over && !g.cache.waiting && !g.sense.on; } };
   }
   court() { const g = this.g, [x, z] = PARLEY_AT.host; this.travel('court', 0.6, 2.6); g.player.yaw = Math.PI; g.setMood('court', 0); g.rig.setShot('court', 2, true); g.hud.place('court'); return (g.parley.host = g.invite('elder', x, z, -0.45, this.scale)); }
   defy(h: Foe) { const g = this.g; g.inFight = true; if (g.mods.prime) g.player.addCharge(99); g.rig.shake(0.35); h.provoke(); }
