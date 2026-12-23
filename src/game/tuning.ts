@@ -25,7 +25,7 @@ export const PLAYER = {
 
 export type WeaponId = 'jian' | 'cleaver' | 'thorn';
 /** `k` scales the weapon's own damage. `blast` also hurts everything near the point of impact. */
-export interface Attack { clip: string; speed: number; k: number; reach: number; arc: number; lunge: number; roll: number; heavy?: boolean; big?: boolean; blast?: number }
+export interface Attack { clip: string; speed: number; k: number; reach: number; arc: number; lunge: number; roll: number; heavy?: boolean; big?: boolean; blast?: number; /** What it leaves on the ground: 0.3 a single thin arc of ink, 1 three of them side by side, 2 what the great blade tears up. */ mark?: number }
 export interface Weapon {
   idle: string; run: string; pace: number; trail: string; tint: string; armor: boolean;
   /** Shown on the weapon table and used as they stand: length in cm, `guard` turns away a share of each blow, `flow` scales the chain charge won per hit. */
@@ -42,7 +42,7 @@ export const WEAPONS: Record<WeaponId, Weapon> = { // [ref 163 to 166 s] the sam
     idle: 'idle', run: 'run', pace: 1, trail: '#8d84ff', tint: '#7f6bff', armor: false,
     stat: { dmg: 1.6, length: 131, weight: 96, guard: 20, flow: 1, crit: 0.1, critDmg: 1.5 },
     attacks: [
-      { clip: 'atk1', speed: 1.3, k: 1, reach: 2.7, arc: 2.2, lunge: 5.5, roll: 0.35 }, { clip: 'atk2', speed: 1.3, k: 1.08, reach: 2.7, arc: 2.2, lunge: 5.0, roll: -0.5 },
+      { clip: 'atk1', speed: 1.3, k: 1, reach: 2.7, arc: 2.2, lunge: 5.5, roll: 0.35, mark: 0.3 }, { clip: 'atk2', speed: 1.3, k: 1.08, reach: 2.7, arc: 2.2, lunge: 5.0, roll: -0.5, mark: 1 },
       { clip: 'atk3', speed: 1.35, k: 1.46, reach: 2.9, arc: 1.7, lunge: 6.5, roll: 1.25, big: true }, { clip: 'atk4', speed: 1.25, k: 2.23, reach: 3.7, arc: 1.2, lunge: 11, roll: 0.15, heavy: true, big: true },
     ],
   },
@@ -50,7 +50,7 @@ export const WEAPONS: Record<WeaponId, Weapon> = { // [ref 163 to 166 s] the sam
     idle: 'h_idle', run: 'h_run', pace: 0.88, trail: '#ffa23c', tint: '#ffb04e', armor: true,
     stat: { dmg: 2.8, length: 241, weight: 304, guard: 77, flow: 0.8, crit: 0, critDmg: 1.35 },
     attacks: [
-      { clip: 'h_atk1', speed: 1.25, k: 1.05, reach: 3.5, arc: 3.0, lunge: 4.5, roll: 0.2, big: true }, { clip: 'h_atk2', speed: 1.2, k: 1.15, reach: 3.5, arc: 6.3, lunge: 3.5, roll: -0.15, big: true },
+      { clip: 'h_atk1', speed: 1.25, k: 1.05, reach: 3.5, arc: 3.0, lunge: 4.5, roll: 0.2, big: true, mark: 2 }, { clip: 'h_atk2', speed: 1.2, k: 1.15, reach: 3.5, arc: 6.3, lunge: 3.5, roll: -0.15, big: true, mark: 2 },
       { clip: 'h_atk3', speed: 1.3, k: 2.5, reach: 3.9, arc: 1.0, lunge: 6, roll: 1.4, heavy: true, big: true, blast: 2.3 },
     ],
   },
@@ -59,7 +59,7 @@ export const WEAPONS: Record<WeaponId, Weapon> = { // [ref 163 to 166 s] the sam
     stat: { dmg: 1.25, length: 258, weight: 175, guard: -22, flow: 0.78, crit: 0.34, critDmg: 2.2 },
     attacks: [
       { clip: 'p_atk1', speed: 1.3, k: 1, reach: 3.8, arc: 0.75, lunge: 4.5, roll: 0.1 }, { clip: 'p_atk2', speed: 1.35, k: 1.05, reach: 3.8, arc: 0.75, lunge: 4.5, roll: -0.12 },
-      { clip: 'p_atk3', speed: 1.3, k: 1.2, reach: 3.5, arc: 2.8, lunge: 3.5, roll: 0.3, big: true }, { clip: 'p_atk4', speed: 1.25, k: 2.3, reach: 4.6, arc: 0.8, lunge: 13, roll: 0.05, heavy: true, big: true },
+      { clip: 'p_atk3', speed: 1.3, k: 1.2, reach: 3.5, arc: 2.8, lunge: 3.5, roll: 0.3, big: true, mark: 1 }, { clip: 'p_atk4', speed: 1.25, k: 2.3, reach: 4.6, arc: 0.8, lunge: 13, roll: 0.05, heavy: true, big: true },
     ],
   },
 };
@@ -93,6 +93,17 @@ export const TRIBULATION = { rate: 2.6, telegraph: 0.85, heavyTelegraph: 1.15, r
 
 export const HIT = { streak: 0.2, flare: 0.28 }; // [ref]
 export const TELL = { lead: 0.3, glint: 0.15 }; // [ref UeINBNgiOGY] the blade glints this long before it lands
+
+/** [ref c3yhmKDMYcw 25.3 to 28.2 s] What a foe's wide cut leaves in the ground, in seconds after it: gold until `hot`, black by `cold`, ink under ash until `fade`, nothing from `gone` on. */
+export const GOUGE = { hot: 0.45, cold: 0.9, fade: 2.8, gone: 3.15 };
+/** [ref UeINBNgiOGY 25 to 26.8 s] The hero's own are ink from the start. `hot` is how long the two red lines in them last. */
+export const STROKE = { hot: 0.25, fade: 1.6, gone: 1.8 };
+/** [ref 129.0 to 130.0 s] The great blade tears the ground up instead: a rope of scorched fibres that is gone by `rope`, pale dust along the way it went until `dust`, and here and there a splinter still red until `gone`. */
+export const TORN = { rope: 0.4, dust: 0.75, gone: 1.15 };
+/** [ref c3yhmKDMYcw 28.1 to 29.6 s] The cracks round a slam; `radius` in metres. */
+export const WEB = { hot: 0.45, cold: 0.55, gone: 1.5, radius: 1.45 };
+/** [ref UeINBNgiOGY 2.9 to 5.9 s] The molten groove of a captain's sweep. It is drawn in `cut`, spans `arc`, and after `wait` goes off in `bursts`, one `every` so often, each announced by a spark. The glow lasts `glow`, the last `die` of it going out. `radius` is that of the ring of links, which lies there for `ring`; the flames stand `high`. */
+export const GROOVE = { cut: 0.3, arc: 1.75, wait: 1.5, bursts: 6, every: 0.12, spark: 0.1, glow: 2.4, die: 0.2, radius: 0.83, ring: 0.36, high: 3.1, dmg: 0.6 };
 
 export const BLOOD = { gather: 0.6, flow: 0.3, thrust: 1.6, near: 2.6, far: 10, cooldown: 7.5, dmg: 1.2 }; // [ref 77.4 to 78.7 s] needles close in 0.6 s, contact 1.3 s after they appear
 

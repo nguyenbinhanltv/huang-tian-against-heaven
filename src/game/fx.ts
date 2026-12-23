@@ -1,10 +1,11 @@
 import * as THREE from 'three';
-import { HIT, TELL } from './tuning';
+import { GROOVE, HIT, TELL, WEB } from './tuning';
 import { col, rng, type Disposer } from './util';
 import { Particles } from './vfx/particles';
 import { Blood } from './vfx/blood';
 import { Decals } from './vfx/decals';
 import { Ink } from './vfx/ink';
+import { Scars } from './vfx/scars';
 import { Slashes } from './vfx/slashes';
 import { Thorns } from './vfx/thorns';
 import { Streaks } from './vfx/streaks';
@@ -13,17 +14,17 @@ import type { Shared } from './world/surface';
 
 export const PAL = {
   violet: col('#7f6bff', 1.9), violetSoft: col('#8d86ff', 0.9), white: col('#e8e6ff', 1.8), blood: col('#6a0a0e', 0.55), bloodHot: col('#d3121c', 1.5), red: col('#ff1f1a', 2.2), redSoft: col('#c4141a', 0.9), gold: col('#ffc45c', 1.7), goldSoft: col('#e8a648', 0.8),
-  ember: col('#ff6a1e', 2.4), emberDeep: col('#d92f08', 1.6), blue: col('#5f8bff', 1.9), smoke: col('#57535f', 0.35), dust: col('#8d7f70', 0.3), grit: col('#cfc8bd', 0.62), spray: col('#c9c6c1', 0.55), jade: col('#7ef0c6', 1.4), blueSoft: col('#6f8cff', 0.8), bolt: col('#7d97ff', 1.7), crimson: col('#c4232c', 1.05), paleGold: col('#efc67a', 1.15), glint: col('#ffdca0', 1.15), wisp: col('#b9b2ff', 0.8), glass: col('#cfcbe4', 0.95), mote: col('#ff5a58', 1.7), sear: col('#ff3a1c', 2.6),
+  ember: col('#ff6a1e', 2.4), emberDeep: col('#d92f08', 1.6), blue: col('#5f8bff', 1.9), smoke: col('#57535f', 0.35), dust: col('#8d7f70', 0.3), grit: col('#cfc8bd', 0.62), spray: col('#c9c6c1', 0.55), jade: col('#7ef0c6', 1.4), blueSoft: col('#6f8cff', 0.8), bolt: col('#7d97ff', 1.7), crimson: col('#c4232c', 1.05), paleGold: col('#efc67a', 1.15), glint: col('#ffdca0', 1.15), wisp: col('#b9b2ff', 0.8), glass: col('#cfcbe4', 0.95), mote: col('#ff5a58', 1.7), sear: col('#ff3a1c', 2.6), flare: new THREE.Color(1.35, 0.9, 0.4),
 };
 const U = new THREE.Vector3(0, 1, 0), A = new THREE.Vector3(), B = new THREE.Vector3();
 interface Soul { p: THREE.Vector3; v: THREE.Vector3; t: number; val: number }
 
 /** Composite effects built from the pooled primitives. */
 export class Fx {
-  group = new THREE.Group(); parts: Particles; decals: Decals; streaks: Streaks; slashes: Slashes; blood: Blood; ink: Ink; bolts: Lightning; thorns: Thorns; souls: Soul[] = []; wet = false; onRipple: (x: number, z: number, k: number) => void = () => {}; onLight: (k: number) => void = () => {};
+  group = new THREE.Group(); parts: Particles; decals: Decals; scars: Scars; streaks: Streaks; slashes: Slashes; blood: Blood; ink: Ink; bolts: Lightning; thorns: Thorns; souls: Soul[] = []; wet = false; onRipple: (x: number, z: number, k: number) => void = () => {}; onLight: (k: number) => void = () => {};
   private lights: { l: THREE.PointLight; k: number; t: number; life: number }[] = [];
   constructor(res: Disposer, shared: Shared) {
-    this.parts = new Particles(res, shared.tNoise.value); this.decals = new Decals(res, shared); this.streaks = new Streaks(res); this.bolts = new Lightning(res); this.slashes = new Slashes(res, shared.tNoise.value); this.blood = new Blood(res, shared.tNoise.value); this.ink = new Ink(res, shared); this.thorns = new Thorns(res); this.group.add(this.thorns.mesh, this.ink.mesh, this.slashes.mesh, this.blood.group, this.parts.mesh, this.decals.mesh, this.streaks.mesh, this.bolts.mesh);
+    this.parts = new Particles(res, shared.tNoise.value); this.decals = new Decals(res, shared); this.scars = new Scars(res, shared); this.streaks = new Streaks(res); this.bolts = new Lightning(res); this.slashes = new Slashes(res, shared.tNoise.value); this.blood = new Blood(res, shared.tNoise.value); this.ink = new Ink(res, shared); this.thorns = new Thorns(res); this.group.add(this.thorns.mesh, this.ink.mesh, this.slashes.mesh, this.blood.group, this.parts.mesh, this.scars.mesh, this.decals.mesh, this.streaks.mesh, this.bolts.mesh);
     for (let i = 0; i < 3; i++) { const l = new THREE.PointLight('#fff', 0, 16, 1.7); this.group.add(l); this.lights.push({ l, k: 0, t: 1, life: 1 }); }
   }
   light(p: THREE.Vector3, c: THREE.Color, k: number, life: number) { const q = this.lights.reduce((a, b) => (a.t / a.life > b.t / b.life ? a : b)); q.l.position.copy(p); q.l.position.y += 1.3; q.l.color.copy(c); q.k = k * 0.2; q.t = 0; q.life = life; }
@@ -64,7 +65,21 @@ export class Fx {
     const lean = new THREE.Vector3(-d.x * 0.42, 1, -d.z * 0.42).normalize(), grit = this.wet ? PAL.spray : PAL.grit;
     this.parts.emit({ n: 8, at: p, spread: 0.7, speed: [0.6, 2.4], size: [0.6, 1.3], life: [0.4, 0.9], color: grit, shape: 'smoke', add: 0.2, grow: 1.5, drag: 3 }); // first, so the bright grit draws over it
     for (let i = 0; i < 10; i++) { const k = i / 9; A.copy(at).addScaledVector(d, -0.9 + k * 1.5).setY(0.15); if (this.wet) this.onRipple(A.x, A.z, 1.6); this.parts.emit({ n: 20, at: A, spread: 0.12, dir: lean, cone: 0.06, speed: [3, 28], size: [0.035, 0.085], life: [0.5, 1.2], color: grit, shape: 'spark', add: 0.3, stretch: 1.6, drag: 2.2, grav: 5 }); this.parts.emit({ n: 2, at: A, spread: 0.08, dir: lean, cone: 0.03, speed: [2, 20], size: [0.26, 0.55], life: [0.45, 1.1], color: grit, shape: 'smoke', add: 0.15, grow: 0.8, drag: 1.9 }); }
-    this.parts.emit({ n: 34, at: p, spread: 0.2, dir: A.copy(d).add(U), cone: 0.9, speed: [5, 17], size: [0.035, 0.09], life: [0.25, 0.8], color: PAL.gold, color2: PAL.ember, shape: 'spark', stretch: 3.2, drag: 2, grav: 12 }); this.decals.add('shock', at.x, at.z, 3.6, PAL.goldSoft, 0.45); if (this.wet) this.onRipple(at.x, at.z, 3); else this.decals.add('scorch', at.x, at.z, 1.7, PAL.ember, 5); this.light(p, PAL.ember, 90, 0.95);
+    this.parts.emit({ n: 34, at: p, spread: 0.2, dir: A.copy(d).add(U), cone: 0.9, speed: [5, 17], size: [0.035, 0.09], life: [0.25, 0.8], color: PAL.gold, color2: PAL.ember, shape: 'spark', stretch: 3.2, drag: 2, grav: 12 }); this.decals.add('shock', at.x, at.z, 3.6, PAL.goldSoft, 0.45); if (this.wet) this.onRipple(at.x, at.z, 3); else this.crack(at); this.light(p, PAL.ember, 90, 0.95);
+  }
+  /** A wide cut close to the ground. Water keeps no mark of it. */
+  gouge(at: THREE.Vector3, yaw: number, r: number, span: number) { if (!this.wet) this.scars.arc('gouge', at, yaw, r, span); }
+  stroke(at: THREE.Vector3, yaw: number, r: number, span: number, force: number) { if (!this.wet) this.scars.arc(force > 1.5 ? 'torn' : 'stroke', at, yaw, r, span, force); }
+  /** [ref c3yhmKDMYcw 28.1 to 28.5 s] The ground cracks like a web round the blow, red hot, under flakes of red. */
+  crack(at: THREE.Vector3, r = WEB.radius) {
+    this.scars.disc('web', at, r); this.parts.emit({ n: 15, at: A.copy(at).setY(0.25), spread: r * 0.6, speed: [0.8, 4.2], up: 1.3, size: [0.13, 0.34], life: [0.2, 0.5], color: PAL.redSoft, color2: PAL.crimson, shape: 'petal', stretch: 1.2, drag: 4 });
+  }
+  /** An ember that drifts up off a molten groove, so that the line can be read through tall grass. */
+  cinder(p: THREE.Vector3) { this.parts.emit({ n: 1, at: A.copy(p).setY(0.12), spread: 0.08, dir: U, cone: 0.35, speed: [0.5, 1.7], size: [0.035, 0.08], life: [0.35, 0.8], color: PAL.ember, color2: PAL.gold, shape: 'dot', drag: 0.8 }); }
+  /** [ref UeINBNgiOGY 4.6 to 5.4 s] One burst out of a molten groove: pale links laid round on the ground, two ribbons of flame wound about each other, and a shaft of light that outlasts them. */
+  erupt(p: THREE.Vector3, lit: boolean) {
+    this.scars.disc('chain', p, GROOVE.radius / 0.86); this.streaks.twist(A.copy(p).setY(0.05), GROOVE.high * 1.8, GROOVE.radius * 1.4, PAL.flare, 0.5); if (lit) this.light(p, PAL.paleGold, 56, 0.42);
+    this.parts.emit({ n: 10, at: A.copy(p).setY(0.5), spread: 0.95, dir: U, cone: 0.1, speed: [2.2, 7], size: [0.024, 0.045], life: [0.35, 0.8], color: PAL.white, color2: PAL.flare, shape: 'spark', stretch: 1.4, drag: 1.4 });
   }
   /** [ref] A single thin lens streak through the target, crimson spray, red flare. ang is in screen space. */
   hit(at: THREE.Vector3, dir: THREE.Vector3, ang: number, heavy: boolean, tint = PAL.violet, counter = false) {
@@ -115,6 +130,6 @@ export class Fx {
       s.p.addScaledVector(s.v, dt); this.parts.emit({ n: 1, at: s.p, speed: [0, 0.2], size: [0.09, 0.15], life: [0.18, 0.34], color: PAL.wisp, color2: PAL.violet, shape: 'dot' });
     }
   }
-  update(dt: number) { this.parts.update(dt); this.decals.update(dt); this.streaks.update(dt); this.slashes.update(dt); this.blood.update(dt); this.ink.update(dt); this.bolts.update(dt); this.thorns.update(dt); for (const q of this.lights) { q.t += dt; q.l.intensity = q.t < q.life ? q.k * Math.pow(1 - q.t / q.life, 1.6) : 0; } }
-  clear() { this.parts.clear(); this.decals.clear(); this.streaks.clear(); this.slashes.clear(); this.blood.clear(); this.ink.clear(); this.bolts.clear(); this.thorns.clear(); this.souls = []; for (const l of this.lights) l.t = l.life; }
+  update(dt: number) { this.parts.update(dt); this.scars.update(dt); this.decals.update(dt); this.streaks.update(dt); this.slashes.update(dt); this.blood.update(dt); this.ink.update(dt); this.bolts.update(dt); this.thorns.update(dt); for (const q of this.lights) { q.t += dt; q.l.intensity = q.t < q.life ? q.k * Math.pow(1 - q.t / q.life, 1.6) : 0; } }
+  clear() { this.parts.clear(); this.scars.clear(); this.decals.clear(); this.streaks.clear(); this.slashes.clear(); this.blood.clear(); this.ink.clear(); this.bolts.clear(); this.thorns.clear(); this.souls = []; for (const l of this.lights) l.t = l.life; }
 }
