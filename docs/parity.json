@@ -1,5 +1,5 @@
 {
-  "when": "2026-12-23T15:17:49.419Z",
+  "when": "2026-12-23T16:19:03.141Z",
   "measurements": [
     {
       "what": "Field: player height, share of frame",
@@ -345,6 +345,118 @@
       "tolerance": 0.015
     },
     {
+      "what": "Meridians: opening, share of width",
+      "target": 0.109,
+      "got": 0.106,
+      "within": true,
+      "tolerance": 0.01
+    },
+    {
+      "what": "Meridians: vessels, distance from the middle",
+      "target": 0.282,
+      "got": 0.28,
+      "within": true,
+      "tolerance": 0.015
+    },
+    {
+      "what": "Meridians: closer view, times",
+      "target": 2.6,
+      "got": 2.568,
+      "within": true,
+      "tolerance": 0.1
+    },
+    {
+      "what": "Meridians: slip, height",
+      "target": 0.2407,
+      "got": 0.241,
+      "within": true,
+      "tolerance": 0.01
+    },
+    {
+      "what": "Meridians: spacing of a circuit",
+      "target": 0.0323,
+      "got": 0.032,
+      "within": true,
+      "tolerance": 0.002
+    },
+    {
+      "what": "Meridians: arcs round the point",
+      "target": 0.0313,
+      "got": 0.031,
+      "within": true,
+      "tolerance": 0.003
+    },
+    {
+      "what": "Meridians: card, from the point",
+      "target": 0.0417,
+      "got": 0.042,
+      "within": true,
+      "tolerance": 0.015
+    },
+    {
+      "what": "Meridians: count, from the left",
+      "target": 0.1047,
+      "got": 0.087,
+      "within": true,
+      "tolerance": 0.03
+    },
+    {
+      "what": "Meridians: count, from top",
+      "target": 0.639,
+      "got": 0.64,
+      "within": true,
+      "tolerance": 0.012
+    },
+    {
+      "what": "Meridians: keys, from the left",
+      "target": 0.0443,
+      "got": 0.047,
+      "within": true,
+      "tolerance": 0.006
+    },
+    {
+      "what": "Meridians: words, from the left",
+      "target": 0.0625,
+      "got": 0.063,
+      "within": true,
+      "tolerance": 0.006
+    },
+    {
+      "what": "Meridians: Q, from top",
+      "target": 0.7315,
+      "got": 0.734,
+      "within": true,
+      "tolerance": 0.012
+    },
+    {
+      "what": "Meridians: W, from top",
+      "target": 0.7778,
+      "got": 0.781,
+      "within": true,
+      "tolerance": 0.012
+    },
+    {
+      "what": "Meridians: E, from top",
+      "target": 0.8241,
+      "got": 0.828,
+      "within": true,
+      "tolerance": 0.012
+    },
+    {
+      "what": "Meridians: Esc, from top",
+      "target": 0.9167,
+      "got": 0.917,
+      "within": true,
+      "tolerance": 0.012
+    },
+    {
+      "what": "Meridians: hold to open, seconds",
+      "target": 0.5,
+      "got": 0.5,
+      "within": true,
+      "tolerance": 0.06
+    },
+    {
       "what": "Breakthrough: player height at first",
       "target": 0.173,
       "got": 0.178,
@@ -423,12 +535,12 @@
         ]
       },
       "game": {
-        "luma": 0.345,
+        "luma": 0.343,
         "sat": 0.062,
         "rgb": [
           90,
           87,
-          86
+          85
         ]
       }
     },
@@ -446,11 +558,11 @@
       },
       "game": {
         "luma": 0.24,
-        "sat": 0.272,
+        "sat": 0.271,
         "rgb": [
           62,
           60,
-          74
+          73
         ]
       }
     },
@@ -468,7 +580,7 @@
       },
       "game": {
         "luma": 0.636,
-        "sat": 0.054,
+        "sat": 0.055,
         "rgb": [
           166,
           161,
@@ -489,12 +601,12 @@
         ]
       },
       "game": {
-        "luma": 0.445,
+        "luma": 0.444,
         "sat": 0.172,
         "rgb": [
           123,
           110,
-          122
+          121
         ]
       }
     },
@@ -511,8 +623,8 @@
         ]
       },
       "game": {
-        "luma": 0.521,
-        "sat": 0.211,
+        "luma": 0.522,
+        "sat": 0.21,
         "rgb": [
           146,
           131,
@@ -555,8 +667,8 @@
         ]
       },
       "game": {
-        "luma": 0.201,
-        "sat": 0.443,
+        "luma": 0.202,
+        "sat": 0.442,
         "rgb": [
           57,
           48,
@@ -599,8 +711,8 @@
         ]
       },
       "game": {
-        "luma": 0.179,
-        "sat": 0.275,
+        "luma": 0.178,
+        "sat": 0.276,
         "rgb": [
           49,
           44,
@@ -622,7 +734,7 @@
       },
       "game": {
         "luma": 0.377,
-        "sat": 0.209,
+        "sat": 0.208,
         "rgb": [
           107,
           92,
@@ -643,8 +755,8 @@
         ]
       },
       "game": {
-        "luma": 0.283,
-        "sat": 0.473,
+        "luma": 0.282,
+        "sat": 0.474,
         "rgb": [
           80,
           72,
@@ -670,7 +782,51 @@
         "rgb": [
           129,
           123,
-          108
+          107
+        ]
+      }
+    },
+    {
+      "trailer": "well-whole",
+      "scene": "well",
+      "ref": {
+        "luma": 0.1,
+        "sat": 0.379,
+        "rgb": [
+          23,
+          26,
+          32
+        ]
+      },
+      "game": {
+        "luma": 0.117,
+        "sat": 0.439,
+        "rgb": [
+          28,
+          29,
+          42
+        ]
+      }
+    },
+    {
+      "trailer": "meridian-tree",
+      "scene": "meridians",
+      "ref": {
+        "luma": 0.098,
+        "sat": 0.364,
+        "rgb": [
+          22,
+          25,
+          33
+        ]
+      },
+      "game": {
+        "luma": 0.144,
+        "sat": 0.397,
+        "rgb": [
+          35,
+          36,
+          50
         ]
       }
     }

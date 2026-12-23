@@ -17,7 +17,7 @@ pnpm dev            # http://127.0.0.1:5173
 | Space or Shift | Dash with afterimages |
 | Q or the mouse wheel | Trade weapons: iron sword, great blade, thorned spear. It works between blows, keeps the combo going, and the next cut lands 35% harder |
 | 1 2 3 4 | Weave a talisman, blade, thunder or flame node. Each costs one charge |
-| E or L | Release the woven chain. Neighbouring nodes fuse |
+| E or L | Release the woven chain. Neighbouring nodes fuse. Before a run, and after one, E opens the meridian tree |
 | F | Kneel and open a storage ring that lies within reach; break through once the lightning gauge is full |
 | T | Weapon table: compare and choose what you carry, with time stopped |
 | Esc, C, `, M | Pause, free camera, debug overlay, mute |
@@ -30,7 +30,9 @@ The last soldier of a wave leaves a storage ring, a blue point under a sliver of
 
 Each of the three weapons is put together from a blade, a guard, a grip and a pommel, with room for a core and an intent. T opens the forge at any time and stops the fight: A and D choose the place, W and S fit another part, 1 to 3 or Q change the weapon, R lists every part you own, F finishes and asks for a name. Guards, grips, pommels, cores and intents fit any weapon, blades only their own. Parts last for the run.
 
-URL options: `?ref=1` compares trailer frames with the matching staged scene (dev server only), `?scene=<name>` stages one moment (`stance combo dash parry chain bladerain tribulation breakthrough reveal boss tidal sunder sever spires elite needles bloodstep inheritance greatblade spear armoury forging ring loot dell unseal`), `?bot=1` plays by itself, and `?debug=1`, `?q=low`, `?seed=<n>`, `?speed=<n>` do what they say.
+The meridian tree is what stays between runs. Four vessels grow round the mouth of a well with 157 points on them, and 15 bamboo slips lead to techniques with circuits of their own: a dash that cuts, a full chain at every wave, a second life. Three insight shards are there to start with, two more come with every breakthrough and four with the duel. Point beside an open spot and hold the mouse button, or walk there with the arrows and hold Enter; dragging and the wheel move the view. Q keeps up to three sets, W gives every shard back, E lists what is in effect. The tree is saved in the browser. With nothing open a run plays as it did before.
+
+URL options: `?ref=1` compares trailer frames with the matching staged scene (dev server only), `?scene=<name>` stages one moment (`stance combo dash parry chain bladerain tribulation breakthrough reveal boss tidal sunder sever spires elite needles bloodstep inheritance greatblade spear armoury forging ring loot dell unseal well meridians knot`), `?bot=1` plays by itself, and `?debug=1`, `?q=low`, `?seed=<n>`, `?speed=<n>` do what they say.
 
 ## Commands
 
@@ -38,13 +40,13 @@ URL options: `?ref=1` compares trailer frames with the matching staged scene (de
 | --- | --- |
 | `pnpm setup` | Checks and installs tools; safe to repeat. `bash scripts/setup.sh --check` only reports. Logs to `docs/setup-log.txt` |
 | `pnpm refs:ingest <video.mp4>` | Extracts keyframes and contact sheets to `refs/` and writes `docs/reference-manifest.json`. With no file it only refreshes the notes from `scripts/refs/annotations.json` |
-| `pnpm assets:build` | Runs the Blender scripts and writes `public/assets/*.glb`, six rendered interface pictures and two carved relief maps (`*.webp`) and `manifest.json`. `--force` rebuilds, `--only hero,boss` limits |
+| `pnpm assets:build` | Runs the Blender scripts and writes `public/assets/*.glb`, six rendered interface pictures, two carved relief maps and three pictures of the meridian well (`*.webp`) and `manifest.json`. `--force` rebuilds, `--only hero,boss` limits |
 | `pnpm typecheck`, `pnpm build` | Type check; type check and bundle to `dist/` |
 | `pnpm verify` | Tests `dist/` in headless Chromium: staged scenes, real input, full bot runs, leaks, React idleness, frame rate. Writes `artifacts/` |
 | `node scripts/verify/parity.mjs` | Measures framing, cadence and palette against the trailer; writes `docs/parity.json` (needs `pnpm dev`) |
 | `pnpm deploy` | See below. Use `pnpm run deploy`, because pnpm has its own `deploy` command |
 
-The build renames every model and relief map in `dist/` after its content (`arena-3db84670.bin`), so browsers and Cloudflare keep them for good. The loader asks again when a download hangs for five seconds and races a second request after twelve.
+The build renames every model, relief map and well picture in `dist/` after its content (`arena-3db84670.bin`), so browsers and Cloudflare keep them for good. The loader asks again when a download hangs for five seconds and races a second request after twelve.
 
 ## Deploy
 
@@ -78,7 +80,7 @@ To roll back, revert the commit on `main`, or revert the last commit on `deploy`
 
 ## Layout
 
-- `scripts/blender/` rig, poses, costumes (`costume.py`: hero, soldier, captain, boss), weapons (`armoury.py`: the parts the hero forges with; `arms.py`: their pictures, cold and red hot; `forge.py`: the slab they lie on), what storage rings hold (`trove.py`), arena, meadow plants, tribulation summit, breakthrough mound (`altar.py`) and backdrop generators
-- `src/game/` engine: `Game.ts` (loop), `tuning.ts` (all trailer-derived numbers, marked `[ref]`), `director.ts` (encounters), `vfx/`, `world/`
+- `scripts/blender/` rig, poses, costumes (`costume.py`: hero, soldier, captain, boss), weapons (`armoury.py`: the parts the hero forges with; `arms.py`: their pictures, cold and red hot; `forge.py`: the slab they lie on), what storage rings hold (`trove.py`), the wall of the meridian tree (`well.py`), arena, meadow plants, tribulation summit, breakthrough mound (`altar.py`) and backdrop generators
+- `src/game/` engine: `Game.ts` (loop), `tuning.ts` (all trailer-derived numbers, marked `[ref]`), `director.ts` (encounters), `arts.ts` and `well.ts` (the meridian tree and the well it grows in), `vfx/`, `world/`
 - `src/ui/` React shell. The HUD mounts once; `hud.ts` writes to it directly, so combat causes no React renders
 - `refs/` local reference frames. Git-ignored and left out of builds and images

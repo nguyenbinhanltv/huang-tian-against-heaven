@@ -376,6 +376,45 @@
           "red ground pool"
         ],
         "use": "heavy bolt"
+      },
+      {
+        "id": "well-whole",
+        "t": 211.2,
+        "beat": "cultivation",
+        "camera": "straight up a well, 77 units across, still",
+        "lighting": "white sky in an eight-sided opening, one spot of sun, the rest near black and blue",
+        "vfx": [
+          "rings of timber, dragons, inscription and slabs round the opening",
+          "four vessels of white veins with blue and orange points",
+          "flecks of blue ink"
+        ],
+        "use": "meridian tree, whole"
+      },
+      {
+        "id": "meridian-tree",
+        "t": 212.5,
+        "beat": "cultivation",
+        "camera": "same, 2.6 times closer",
+        "lighting": "same",
+        "vfx": [
+          "open vessels white and wiry, closed ones dim violet",
+          "bamboo slips with a technique's name, each with a circuit of points",
+          "four thin arcs and a black ink card at the point in hand"
+        ],
+        "use": "meridian tree, close"
+      },
+      {
+        "id": "knot-open",
+        "t": 214.8,
+        "beat": "cultivation",
+        "camera": "same",
+        "lighting": "same",
+        "vfx": [
+          "blue bar filling from the left while the button is held",
+          "point flaring orange as it opens",
+          "count of crystals dropping"
+        ],
+        "use": "opening a point"
       }
     ],
     "measurements": {
@@ -456,7 +495,11 @@
         "slabBottom": 0.694,
         "numbersX": 0.156,
         "nodesY": 0.12,
-        "weaponY": 0.465
+        "weaponY": 0.465,
+        "firstX": 0.377,
+        "nodePitch": 0.0563,
+        "finishY": 0.685,
+        "cardTop": 0.727
       },
       "storageRing": {
         "columnLeft": 0.417,
@@ -479,6 +522,26 @@
         "titleTop": 0.132,
         "titleBottom": 0.354,
         "columnSeconds": 0.6
+      },
+      "meridians": {
+        "openingWidth": 0.109,
+        "ringRadius": 0.282,
+        "zoom": 2.6,
+        "slipHeight": 0.2407,
+        "slipWidth": 0.0172,
+        "cordTop": 0.23,
+        "circuitPitch": 0.0323,
+        "arcRadius": 0.0313,
+        "cardOffset": 0.0417,
+        "countX": 0.1047,
+        "countY": 0.639,
+        "keyX": 0.0443,
+        "labelX": 0.0625,
+        "presetsY": 0.7315,
+        "resetY": 0.7778,
+        "effectsY": 0.8241,
+        "leaveY": 0.9167,
+        "holdSeconds": 0.5
       }
     }
   },
