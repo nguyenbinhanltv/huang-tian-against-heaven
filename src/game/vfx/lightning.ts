@@ -13,7 +13,7 @@ export class Lightning {
     const m = res.add(new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
       vertexShader: 'attribute vec4 aT,aC; varying float vS; varying vec4 vC; void main(){ vC=aC; vS=sign(aT.w); vec4 p=modelViewMatrix*vec4(position,1.); vec3 t=mat3(modelViewMatrix)*aT.xyz; vec2 n=normalize(vec2(-t.y,t.x)+1e-5); p.xy+=n*aT.w; gl_Position=projectionMatrix*p; }',
-      fragmentShader: 'varying float vS; varying vec4 vC; void main(){ float d=abs(vS); float core=smoothstep(.30,.08,d), halo=pow(max(1.-d,0.),2.4); gl_FragColor=vec4((vec3(1.25)*core*1.5+vC.rgb*halo*1.5)*vC.a,1.); }',
+      fragmentShader: 'varying float vS; varying vec4 vC; void main(){ float d=abs(vS); float core=smoothstep(.30,.08,d), halo=pow(max(1.-d,0.),2.4); float red=smoothstep(3.,9.,vC.r/(vC.b+.02)); vec3 hot=mix(vec3(1.25),vec3(2.1,1.05,.34),red); core=mix(core,smoothstep(.17,.05,d),red); halo*=1.+1.1*red; /* red bolts burn yellow inside */ gl_FragColor=vec4((hot*core*1.5+vC.rgb*halo*1.5)*vC.a,1.); }',
     }));
     this.mesh = new THREE.Mesh(g, m); this.mesh.frustumCulled = false; this.mesh.renderOrder = 25; this.mesh.name = 'lightning';
   }

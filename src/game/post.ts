@@ -9,7 +9,7 @@ import type { Mood } from './world/moods';
 /** Bloom plus a single grade pass: radial smear with RGB split, flash, tone map, tint, vignette, grain. */
 export class Post {
   composer: EffectComposer; private bloom: UnrealBloomPass; private grade: ShaderPass; private rt: THREE.WebGLRenderTarget;
-  smear = 0; private smearRate = 3; center = new THREE.Vector2(0.5, 0.5); flash = 0; flashCol = new THREE.Color('#e9e4ff'); hurt = 0; fade = 0; letter = 0; /** Lens flare: screen x, y (0-1, y up) and strength. */ flare = new THREE.Vector3();
+  smear = 0; private smearRate = 3; center = new THREE.Vector2(0.5, 0.5); flash = 0; flashCol = new THREE.Color('#e9e4ff'); hurt = 0; fade = 0; letter = 0; /** 0 to 1: how far the frame darkens round a hot effect. Set every frame, it clears itself. */ dim = 0; /** Lens flare: screen x, y (0-1, y up) and strength. */ flare = new THREE.Vector3();
   constructor(private r: THREE.WebGLRenderer, scene: THREE.Scene, cam: THREE.Camera, samples: number) {
     const s = r.getDrawingBufferSize(new THREE.Vector2()); this.rt = new THREE.WebGLRenderTarget(s.x, s.y, { type: THREE.HalfFloatType, samples }); this.composer = new EffectComposer(r, this.rt);
     this.composer.addPass(new RenderPass(scene, cam)); this.bloom = new UnrealBloomPass(new THREE.Vector2(s.x / 2, s.y / 2), 0.6, 0.5, 1.0);
@@ -37,7 +37,7 @@ export class Post {
   kick(k: number, secs: number) { this.smear = Math.max(this.smear, k); this.smearRate = k / secs; }
   apply(m: Mood, t: number, rdt: number) {
     this.smear = Math.max(0, this.smear - this.smearRate * rdt); this.flash = Math.max(0, this.flash - rdt * 5); this.hurt = damp(this.hurt, 0, 3.2, rdt); const u = this.grade.uniforms;
-    u.uSmear!.value = this.smear; u.uCen!.value.copy(this.center); u.uFlash!.value.set(this.flashCol.r, this.flashCol.g, this.flashCol.b, this.flash); u.uExp!.value = m.exposure; u.uTint!.value.copy(m.tint); u.uSat!.value = m.sat; u.uCon!.value = m.contrast; u.uVig!.value = m.vignette; u.uTime!.value = t % 10; u.uHurt!.value = this.hurt; u.uFade!.value = this.fade; u.uLet!.value = this.letter; this.bloom.strength = m.bloom;
+    u.uSmear!.value = this.smear; u.uCen!.value.copy(this.center); u.uFlash!.value.set(this.flashCol.r, this.flashCol.g, this.flashCol.b, this.flash); u.uExp!.value = m.exposure * (1 - 0.76 * this.dim); this.dim = 0; u.uTint!.value.copy(m.tint); u.uSat!.value = m.sat; u.uCon!.value = m.contrast; u.uVig!.value = m.vignette; u.uTime!.value = t % 10; u.uHurt!.value = this.hurt; u.uFade!.value = this.fade; u.uLet!.value = this.letter; this.bloom.strength = m.bloom;
   }
   resize(w: number, h: number, dpr: number) { this.composer.setPixelRatio(dpr); this.composer.setSize(w, h); this.bloom.setSize((w * dpr) / 2, (h * dpr) / 2); this.grade.uniforms.uAsp!.value = w / h; }
   render() { this.composer.render(); }

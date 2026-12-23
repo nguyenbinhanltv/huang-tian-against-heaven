@@ -12,7 +12,7 @@ import type { Shared } from './world/surface';
 
 export const PAL = {
   violet: col('#7f6bff', 1.9), violetSoft: col('#8d86ff', 0.9), white: col('#e8e6ff', 1.8), blood: col('#6a0a0e', 0.55), bloodHot: col('#d3121c', 1.5), red: col('#ff1f1a', 2.2), redSoft: col('#c4141a', 0.9), gold: col('#ffc45c', 1.7), goldSoft: col('#e8a648', 0.8),
-  ember: col('#ff6a1e', 2.4), emberDeep: col('#d92f08', 1.6), blue: col('#5f8bff', 1.9), smoke: col('#57535f', 0.35), dust: col('#8d7f70', 0.3), spray: col('#c9c6c1', 0.55), jade: col('#7ef0c6', 1.4), blueSoft: col('#6f8cff', 0.8), bolt: col('#7d97ff', 1.7), crimson: col('#c4232c', 1.05), paleGold: col('#efc67a', 1.15), glint: col('#ffdca0', 1.15), wisp: col('#b9b2ff', 0.8), glass: col('#cfcbe4', 0.95), mote: col('#ff5a58', 1.7),
+  ember: col('#ff6a1e', 2.4), emberDeep: col('#d92f08', 1.6), blue: col('#5f8bff', 1.9), smoke: col('#57535f', 0.35), dust: col('#8d7f70', 0.3), spray: col('#c9c6c1', 0.55), jade: col('#7ef0c6', 1.4), blueSoft: col('#6f8cff', 0.8), bolt: col('#7d97ff', 1.7), crimson: col('#c4232c', 1.05), paleGold: col('#efc67a', 1.15), glint: col('#ffdca0', 1.15), wisp: col('#b9b2ff', 0.8), glass: col('#cfcbe4', 0.95), mote: col('#ff5a58', 1.7), sear: col('#ff3a1c', 2.6),
 };
 const U = new THREE.Vector3(0, 1, 0), A = new THREE.Vector3(), B = new THREE.Vector3();
 interface Soul { p: THREE.Vector3; v: THREE.Vector3; t: number; val: number }
@@ -33,6 +33,15 @@ export class Fx {
   /** [ref 105.05 s] The boss's own tell: white rays burst off the blade and break into splinters. */
   fan(at: THREE.Vector3) {
     this.streaks.fan(at, 3.7, PAL.redSoft, 0.2); this.streaks.star(at, 1.1, PAL.white, 0.12); this.parts.emit({ n: 34, at, spread: 0.3, dir: A.set(0, 0.45, 0), cone: 1, speed: [7, 17], size: [0.03, 0.07], life: [0.12, 0.34], color: PAL.white, color2: PAL.spray, shape: 'spark', stretch: 4.5, drag: 5 }); this.light(at, PAL.white, 60, 0.2);
+  }
+  /** [ref 115.05 s] The charge goes off at the blade: a wide ring of torn orange petals and one flat line of light. */
+  ring(p: THREE.Vector3, r: number) {
+    this.streaks.petals(p, r, PAL.ember, 0.5); this.streaks.star(p, r * 0.8, PAL.ember, 0.6); this.streaks.line(p, r * 2.8, 1.5, PAL.goldSoft, 0.6); this.light(p, PAL.ember, 200, 0.5);
+    this.parts.emit({ n: 60, at: p, spread: 1, speed: [10, 26], size: [0.12, 0.3], life: [0.3, 0.7], color: PAL.ember, color2: PAL.emberDeep, shape: 'spark', stretch: 2.4, drag: 2.5 });
+  }
+  /** [ref 116.1 s] The sea opened from `a` to `b`: rows of torn spray leaning along the cut, then a bank of mist behind them. Hot sparks fly where the hero stands. */
+  sunder(a: THREE.Vector3, b: THREE.Vector3, at: THREE.Vector3) {
+    this.ink.sunder(a, b); this.foam(a, b, 22); A.copy(at).setY(1.2); this.parts.emit({ n: 46, at: A, spread: 3.2, speed: [8, 24], size: [0.16, 0.42], life: [0.15, 0.4], color: PAL.sear, color2: PAL.ember, shape: 'spark', stretch: 3.2, drag: 3 });
   }
   /** [ref 107.1 s] A pink spark that jumps about near `p`. */
   mote(p: THREE.Vector3, r: number) {

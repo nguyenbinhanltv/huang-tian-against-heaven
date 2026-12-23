@@ -20,6 +20,9 @@ export class Streaks {
         else if(vK.y<1.5){ float r=length(vU); float s=pow(max(1.-abs(vU.x),0.),3.)*exp(-abs(vU.y)*34.)+pow(max(1.-abs(vU.y),0.),3.)*exp(-abs(vU.x)*34.); vec2 q=vec2(vU.x+vU.y,vU.x-vU.y)*.7071; s+=.5*(pow(max(1.-abs(q.x)*1.7,0.),3.)*exp(-abs(q.y)*40.)+pow(max(1.-abs(q.y)*1.7,0.),3.)*exp(-abs(q.x)*40.)); c=(vC*(s*2.2+pow(max(1.-r,0.),5.)*1.1)+vec3(1.)*pow(max(1.-r*2.4,0.),3.)*1.6)*pow(1.-t,1.3); }
         else if(vK.y<2.5){ float x=abs(vU.x), y=vU.y*.5+.5; c=vC*exp(-x*x*9.)*smoothstep(1.,.75,x)*pow(1.-y,.8)*pow(1.-t,1.5)*.8; }
         else if(vK.y<3.5){ float r=length(vU); c=vC*pow(max(1.-r,0.),2.6)*pow(1.-t,1.2); }
+        else if(vK.y>6.5){ // [ref 115.1 s] a ring of torn orange petals, thrown outward and thinning to embers
+          float r=length(vU), a=atan(vU.y,vU.x), R=.30+.55*(1.-pow(1.-t,2.2)), q=0.; for(int i=0;i<3;i++){ float f=float(i), n=13.+f*8., x=a*n/6.2832+vK.z+f*.37, id=floor(x), h=fract(sin(id*12.9898+f*37.7+vK.z*9.)*43758.5453); float u=abs(fract(x)-.5)*2., rr=R*(.80+.34*h), l=.05+.09*fract(h*31.7); float dr=(r-rr)/l; q+=smoothstep(1.,.2,abs(dr))*smoothstep(.75*(1.-abs(dr)*.5),.1,u)*step(.18,h)*(.5+.5*h); }
+          c=(vC*q*.62+vec3(1.1,.8,.45)*q*q*.12)*pow(1.-t,1.1)+vC*exp(-pow((r-R)*5.,2.))*.06*(1.-t)+vC*pow(max(1.-r*1.5,0.),3.)*.35*(1.-t); }
         else if(vK.y>5.5){ // [ref 105.05 s] the boss's tell: a shuttlecock of white rays off the blade, thrown outward as it dies
           float r=length(vU); vec2 q=vU; c=vec3(0.); for(int i=0;i<9;i++){ float f=float(i), h=fract(sin(f*12.9898+vK.z*78.233)*43758.5453), k=fract(h*57.31); float b=mix(.42,2.72,(f+h)/9.)+(i==8?3.3:0.); float l=(i==8?.35:.46+.54*k*k), s=dot(q,vec2(cos(b),sin(b))), o=abs(q.x*sin(b)-q.y*cos(b)); float w=(.004+.030*k)*pow(clamp(s/l,0.,1.),.7)+.005; float fe=.55+.45*sin(o*420.+s*30.);
           c+=vec3(1.25,1.18,1.2)*smoothstep(w,w*.25,o)*mix(1.,fe,smoothstep(.3,.9,s/l))*smoothstep(l,l*.6,s)*smoothstep(t*l*1.15-.10,t*l*1.15+.04,s)*(.5+k); }
@@ -41,6 +44,8 @@ export class Streaks {
   column(p: THREE.Vector3, h: number, w: number, c: THREE.Color, life = 0.6) { this.put(2, p, 0, h, w, c, life); }
   glow(p: THREE.Vector3, size: number, c: THREE.Color, life = 0.3) { this.put(3, p, 0, size, size, c, life); }
   fan(p: THREE.Vector3, size: number, c: THREE.Color, life = 0.2) { this.put(6, p, Math.random() * 6, size, size, c, life); }
+  line(p: THREE.Vector3, len: number, wid: number, c: THREE.Color, life = 0.5) { this.put(0, p, 0, len, wid, c, life); }
+  petals(p: THREE.Vector3, size: number, c: THREE.Color, life = 0.5) { this.put(7, p, Math.random() * 6, size, size, c, life); }
   arc(p: THREE.Vector3, ang: number, size: number, c: THREE.Color, life = 0.3) { this.put(4, p, ang, size, size, c, life); }
   update(dt: number) {
     let n = 0; const [P, S, C] = this.a.map((q) => q.array as Float32Array) as [Float32Array, Float32Array, Float32Array];

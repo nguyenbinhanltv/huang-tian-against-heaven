@@ -1,5 +1,5 @@
 {
-  "when": "2026-12-23T11:21:58.125Z",
+  "when": "2026-12-23T11:50:59.281Z",
   "measurements": [
     {
       "what": "Field: player height, share of frame",
@@ -65,6 +65,27 @@
       "tolerance": 0.04
     },
     {
+      "what": "Great cut: red lightning to contact, seconds",
+      "target": 1.99,
+      "got": 1.992,
+      "within": true,
+      "tolerance": 0.08
+    },
+    {
+      "what": "Great cut: player height, share of frame",
+      "target": 0.06,
+      "got": 0.064,
+      "within": true,
+      "tolerance": 0.012
+    },
+    {
+      "what": "Great cut: player centre, from top",
+      "target": 0.66,
+      "got": 0.664,
+      "within": true,
+      "tolerance": 0.04
+    },
+    {
       "what": "Blade glint to contact, seconds",
       "target": 0.3,
       "got": 0.304,
@@ -115,12 +136,12 @@
         ]
       },
       "game": {
-        "luma": 0.348,
-        "sat": 0.061,
+        "luma": 0.345,
+        "sat": 0.062,
         "rgb": [
-          91,
-          88,
-          87
+          90,
+          87,
+          86
         ]
       }
     },
@@ -203,12 +224,12 @@
         ]
       },
       "game": {
-        "luma": 0.449,
-        "sat": 0.176,
+        "luma": 0.522,
+        "sat": 0.21,
         "rgb": [
-          123,
-          113,
-          104
+          146,
+          131,
+          120
         ]
       }
     },

@@ -8,7 +8,11 @@ export class Backdrop {
   field = new THREE.Group(); peak = new THREE.Group(); flood = new THREE.Group(); private haze = { value: new THREE.Color() }; private lit = { value: new THREE.Color() }; private movers: { o: THREE.Object3D; x: number; y: number; k: number }[] = []; private mats = new Map<string, THREE.Material>();
   /** The great pagoda. It stands full height behind the boss in the reveal and sits further off during the fight. */
   tower: THREE.Object3D;
-  set near(on: boolean) { this.tower.position.set(on ? 1 : 20, on ? 13.6 : 6.4, on ? -74 : -112); if (on) this.tower.scale.set(1.12, 1.42, 1.12); else this.tower.scale.setScalar(0.8); }
+  place(shot: string) {
+    if (shot === 'reveal') { this.tower.position.set(1, 13.6, -74); this.tower.scale.set(1.12, 1.42, 1.12); } else if (shot === 'tidal') { this.tower.position.set(13, 4.6, -56); this.tower.scale.setScalar(0.56); } else { this.tower.position.set(20, 6.4, -112); this.tower.scale.setScalar(0.8); }
+    for (const t of this.trees) t.visible = shot !== 'tidal'; this.stump.visible = shot === 'tidal'; this.far.visible = shot !== 'tidal';
+  }
+  private trees: THREE.Object3D[] = []; private stump: THREE.Object3D; private far: THREE.Object3D;
   constructor(private kit: Kit, private shared: Shared, private res: Disposer) {
     rng.seed(99);
     for (let i = 0; i < 15; i++) { const a = -Math.PI * 0.98 + (i / 14) * Math.PI * 1.12, r = rng.range(52, 118), s = rng.range(0.6, 1.25); this.put(this.field, 'karst_' + (1 + (i % 3)), Math.cos(a) * r, -30 * s + rng.range(-8, 4), Math.sin(a) * r, s, rng.range(0, 6), 0.42 + (r - 52) / 150); }
@@ -17,7 +21,7 @@ export class Backdrop {
     // [ref] Dark stacks close behind the summit, paler ones further out, open cloud to the right.
     for (const [n, x, y, z, s, ry, k] of [[2, -8, -17, -38, 0.95, 0.4, 0.22], [1, 5, -21, -44, 0.9, 2.1, 0.30], [3, -21, -22, -48, 1.0, 1.2, 0.34], [1, -42, -20, -60, 1.3, 3.3, 0.46], [3, 17, -27, -78, 1.0, 0.9, 0.56], [2, 40, -26, -92, 1.3, 2.7, 0.68], [2, -70, -22, -104, 1.7, 4.0, 0.68], [3, 25, -19, -16, 0.42, 1.0, 0.10], [1, 32, -20, -29, 0.5, 3.0, 0.20], [2, -31, -19, -6, 0.75, 2.0, 0.10]] as const) this.put(this.peak, 'stack_' + n, x, y, z, s, ry, k, false, 'peak');
     for (const [x, y, z, ry, s] of [[-52, 30, -128, 0.9, 1.3], [60, 38, -140, -0.7, 1.5]] as const) this.put(this.peak, 'army_ship', x, y, z, s, ry, 0.8, true);
-    this.tower = this.put(this.flood, 'pagoda', 1, 0, -74, 1.42, 0.35, 0.80, false, 'backdrop', 0.36); this.put(this.flood, 'drowned_tree', -13, -1, -52, 1.25, 1.1, 0.80); this.put(this.flood, 'drowned_tree', -27, -1, -42, 1.7, 0.6, 0.66); this.put(this.flood, 'drowned_tree', 38, -1, -36, 1.2, 2.4, 0.62); this.put(this.flood, 'drowned_tree', -44, -1, -70, 2.2, 4.1, 0.78); this.put(this.flood, 'pagoda', -70, -9, -110, 1.3, 1.1, 0.86);
+    this.tower = this.put(this.flood, 'pagoda', 1, 0, -74, 1.42, 0.35, 0.80, false, 'backdrop', 0.36); for (const [x, z, k, ry, h] of [[-13, -52, 1.25, 1.1, 0.80], [-27, -42, 1.7, 0.6, 0.66], [38, -36, 1.2, 2.4, 0.62], [-44, -70, 2.2, 4.1, 0.78]] as const) this.trees.push(this.put(this.flood, 'drowned_tree', x, -1, z, k, ry, h)); this.stump = this.put(this.flood, 'drowned_tree', 26, -0.6, -27, 0.55, 2.0, 0.42); this.stump.rotation.z = -0.5; this.far = this.put(this.flood, 'pagoda', -70, -9, -110, 1.3, 1.1, 0.86);
   }
   /** `up` is how much of the haze a tall shape sheds toward its top, so it stands out against a bright sky. */
   private mat(k: number, glow: boolean, up: number) {

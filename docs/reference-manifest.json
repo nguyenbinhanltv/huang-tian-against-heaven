@@ -21,7 +21,8 @@
       "measurements": {
         "playerHeightFrac": {
           "field": 0.17,
-          "boss": 0.11
+          "boss": 0.11,
+          "tidal": 0.06
         },
         "playerScreenY": 0.6,
         "tribulation": {
@@ -58,6 +59,7 @@
           "boltsPerSecond": 2.6
         },
         "bossFanSeconds": 0.35,
+        "bossSunderSeconds": 1.99,
         "bloodArtSeconds": 1.31,
         "hitStreakSeconds": 0.2,
         "burstSmearSeconds": 0.35,

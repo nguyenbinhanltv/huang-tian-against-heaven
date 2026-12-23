@@ -7,9 +7,9 @@ export class Sky {
   private sky: THREE.ShaderMaterial; private rain: THREE.ShaderMaterial; private mote: THREE.ShaderMaterial;
   constructor(shared: Shared, res: Disposer) {
     this.sky = res.add(new THREE.ShaderMaterial({
-      side: THREE.BackSide, depthWrite: false, depthTest: false, uniforms: { ...shared, uTop: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uEmber: { value: new THREE.Color() }, uSun: { value: new THREE.Vector3(0, 0.2, -1) }, uStorm: { value: 0 }, uFlash: { value: 0 }, uBank: { value: 0 } },
+      side: THREE.BackSide, depthWrite: false, depthTest: false, uniforms: { ...shared, uTop: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uEmber: { value: new THREE.Color() }, uSun: { value: new THREE.Vector3(0, 0.2, -1) }, uStorm: { value: 0 }, uFlash: { value: 0 }, uBank: { value: 0 }, uGale: { value: 0 } },
       vertexShader: 'varying vec3 vD; void main(){ vD=position; vec4 p=projectionMatrix*vec4(mat3(viewMatrix)*position,1.); gl_Position=p.xyww; }',
-      fragmentShader: `uniform sampler2D tNoise; uniform float uTime,uStorm,uFlash,uBank; uniform vec3 uTop,uHor,uEmber,uSun; varying vec3 vD;
+      fragmentShader: `uniform sampler2D tNoise; uniform float uTime,uStorm,uFlash,uBank,uGale; uniform vec3 uTop,uHor,uEmber,uSun; varying vec3 vD;
         void main(){ vec3 d=normalize(vD); float h=max(d.y,0.); vec2 p=d.xz/(h+.22); float t=uTime*.004; vec2 w=texture2D(tNoise,p*.05+t).rg-.5;
         float a=texture2D(tNoise,p*.09+w*.12+vec2(t*1.5,0.)).r, b=texture2D(tNoise,p*.24-w*.1+vec2(0.,t*2.)).r; float c=a*.68+b*.32;
         vec3 col=mix(uHor,uTop,smoothstep(.0,.55,h)); col*=mix(1.,.45+1.1*smoothstep(.28,.72,c),smoothstep(.02,.25,h)*(.55+.45*uStorm));
@@ -21,6 +21,8 @@ export class Sky {
           float cover=smoothstep(.36,.54,f0), edge=clamp((f0-f1)*5.+.35,0.,1.), g=exp(-pow((az+.21)/.30,2.)-pow((d.y-.30)/.13,2.)), wide=exp(-pow((az+.25)/.75,2.)-pow((d.y-.42)/.30,2.));
           vec3 open=mix(uHor*1.12,vec3(.64,.60,.55),wide*.7); open=mix(open,vec3(1.36,.44,.02),g*.66); vec3 cloud=uHor*mix(.72,1.0,edge)+vec3(1.15,.26,-.06)*edge*g*.75; vec3 bank=mix(open,cloud,cover*.92); bank+=vec3(1.15,.26,-.06)*cover*(1.-cover)*4.*g*.42;
           col=mix(col,mix(uHor*.86,bank,smoothstep(.045,.20,d.y)),uBank); }
+        if(uGale>.001){ // [ref 113 s] haze to the water line, and just above it a broken bank of cloud burning from behind
+          float az=atan(d.x,-d.z); vec2 q=vec2(az*1.15+uTime*.002,d.y*7.), w3=texture2D(tNoise,q*.8).rg-.5; q+=w3*vec2(.12,.10); float n=texture2D(tNoise,q*.9+.4).r*.62+texture2D(tNoise,q*vec2(2.6,3.4)).r*.38; vec3 cl=mix(uHor*.80,vec3(1.75,1.25,.84)*mix(1.,.55,smoothstep(.1,.9,abs(az+.05))),smoothstep(.40,.62,n)); col=mix(col,mix(uHor*.98,cl,smoothstep(.006,.026,d.y)),uGale); }
         col+=vec3(.55,.5,1.)*uFlash*(.25+smoothstep(.45,.8,c)); gl_FragColor=vec4(col,1.); }`,
     }));
     const dome = new THREE.Mesh(res.add(new THREE.SphereGeometry(10, 32, 20)), this.sky); dome.frustumCulled = false; dome.renderOrder = -100; dome.name = 'sky'; this.group.add(dome);
@@ -43,6 +45,7 @@ export class Sky {
     const motes = new THREE.Points(mg, this.mote); motes.frustumCulled = false; motes.name = 'motes'; this.group.add(motes);
   }
   /** 0 to 1: how much of the flood stage's cloud bank replaces the plain sky. */
+  set gale(k: number) { this.sky.uniforms.uGale!.value = k; }
   set bank(k: number) { this.sky.uniforms.uBank!.value = k; }
   set(top: THREE.Color, hor: THREE.Color, ember: THREE.Color, sun: THREE.Vector3, storm: number, flash: number) { const u = this.sky.uniforms; u.uTop!.value.copy(top); u.uHor!.value.copy(hor); u.uEmber!.value.copy(ember); u.uSun!.value.copy(sun); u.uStorm!.value = storm; u.uFlash!.value = flash; }
   weather(c: THREE.Vector3, rain: number, motes: number, moteCol: THREE.Color, h: number) { this.rain.uniforms.uC!.value.copy(c); this.rain.uniforms.uAmt!.value = rain; this.mote.uniforms.uC!.value.copy(c); this.mote.uniforms.uAmt!.value = motes; this.mote.uniforms.uCol!.value.copy(moteCol); this.mote.uniforms.uPx!.value = h; }

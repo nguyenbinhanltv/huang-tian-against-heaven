@@ -6,7 +6,7 @@ export const CAMERA = {
   tribulation: { dist: 20.5, pitch: 28.5, lift: 0.7, lead: 4.8 }, // [ref] far crags, the rim and the cloud sea all in frame
   rite: { dist: 17, pitch: 22, lift: 1.2, lead: 2.4 }, // [ref] breakthrough between the petrified stumps
   boss: { dist: 20.6, pitch: 47, lift: 0.8, lead: 0.4 }, // [ref] player about 11% of frame height
-  tidal: { dist: 27, pitch: 15.5, lift: 1.4, lead: 7.5 }, // [ref] drops until the horizon sits near the top quarter
+  tidal: { dist: 55, pitch: 17.5, lift: 1.4, lead: 16 }, // [ref 113 s] hero 6% of frame height at 66% down, horizon right under the top edge
   omen: { dist: 17, pitch: 6, lift: 3.4, lead: 14 }, // looks up at the heavenly host before a tribulation
   reveal: { dist: 11.5, pitch: -9.5, lift: 2.75, lead: 0 }, // [ref] water-level, tilted up; boss about 35% of frame height under the pagoda
   menu: { dist: 7.2, pitch: 7, lift: 1.7, lead: 3 },
@@ -73,6 +73,10 @@ export const BOSS = { hp: 5600, dmg: 58, scale: 1.24, speed: 4.4, posture: 4, st
 export const SEVER = { lead: 0.35, wind: 0.62, step: 0.19, stand: 3.6, reach: 5.2, dmg: 0.95, rest: 0.42 };
 /** [ref 107.05 to 107.4 s] Sparks gather on him, then the sea stands up round the hero. */
 export const SPIRES = { wind: 1.0, radius: 6.5, count: 14, height: 6.4, dmg: 1.05, rest: 0.95 };
+
+/** [ref 111.6 to 116.1 s] The great cut: he rises while the sea heaps up, red lightning runs into the blade, he holds it, the light breaks and the sea opens along a line through the hero.
+ *  `lane` is the half width that hurts; the line is fixed when the light breaks. `far`, `high`, `side` place him against the hero. */
+export const TIDE = { rise: 2.45, gather: 0.95, hold: 0.8, flash: 0.24, after: 1.3, cuts: 2, again: 0.3, lane: 1.9, dmg: 1.35, far: 15, high: 9.6, side: 12.5 };
 
 export type Stage = 'field' | 'peak' | 'boss';
 export const ARENA = { radius: 23.5, peakRadius: 13, bossRadius: 30 };
