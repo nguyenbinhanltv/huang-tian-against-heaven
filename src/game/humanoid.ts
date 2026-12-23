@@ -60,6 +60,8 @@ export class Humanoid {
   }
   /** Which way a cut is about to travel: 1 when the blade waits on the left of `yaw`, -1 on the right. */
   swing(at: THREE.Vector3, yaw: number) { return wrapAngle(Math.atan2(this.tip.x - at.x, this.tip.z - at.z) - yaw) > 0 ? -1 : 1; }
+  /** The clip in hand has run to its end. */
+  get done() { return !this.cur || (this.cur.loop === THREE.LoopOnce && this.cur.time >= this.cur.getClip().duration - 1e-3); }
   /** Change the speed of the clip that is playing, to hold a wind-up and then let it go. */
   pace(speed: number) { if (this.cur) this.cur.timeScale = speed; }
   /** Seconds from the start of a clip to its strike frame at the given playback speed. */

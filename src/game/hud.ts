@@ -37,7 +37,10 @@ export class HudBridge {
     this.css(k, '--fill', (frac * 100).toFixed(1) + '%'); this.cls(k, 'elite', elite); this.cls(k, 'flare', flare); this.cls(k, 'stun', stun); this.cls(k, 'great', ring >= 0); if (ring >= 0) { this.css(k, '--ring', ring.toFixed(3)); this.css(k, '--f', frac.toFixed(4)); }
   }
   /** [ref 169.2 s] The plate under a storage ring within reach. */
-  collect(on: boolean, x = 0, y = 0) { this.cls('collect', 'on', on); if (on) this.css('collect', 'transform', `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) translate(-50%,0)`); }
+  collect(on: boolean, x = 0, y = 0) { this.plate('collect', on, x, y); }
+  /** The same plate over somebody who will talk. */
+  greet(on: boolean, x = 0, y = 0) { this.plate('greet', on, x, y); }
+  private plate(k: 'collect' | 'greet', on: boolean, x: number, y: number) { this.cls(k, 'on', on); if (on) this.css(k, 'transform', `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) translate(-50%,0)`); }
   boss(on: boolean, frac = 0, lag = 0, posture = 0, phase = 1) {
     this.cls('boss', 'on', on); if (!on) return;
     this.css('boss', '--fill', (frac * 100).toFixed(2) + '%'); this.css('boss', '--lag', (lag * 100).toFixed(2) + '%'); this.css('boss', '--posture', posture.toFixed(3)); this.cls('boss', 'p2', phase > 1);

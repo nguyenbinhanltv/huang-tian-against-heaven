@@ -6,16 +6,16 @@ import type { WeaponId } from './tuning';
 import type { Card } from './upgrades';
 
 /** Coarse UI state only. It changes on discrete events, never per frame; per-frame HUD writes go through HudBridge. */
-export type Phase = 'loading' | 'menu' | 'run' | 'paused' | 'arms' | 'tree' | 'loot' | 'draft' | 'dead' | 'victory' | 'error';
+export type Phase = 'loading' | 'menu' | 'run' | 'paused' | 'arms' | 'tree' | 'loot' | 'talk' | 'draft' | 'dead' | 'victory' | 'error';
 /** A line at the right edge naming something just gained. */
 export interface Note { id: number; zh: string; en: string; color: string; cell?: number; wait: number }
 let noteId = 0;
 export interface UiState {
-  phase: Phase; progress: number; realm: number; cards: Card[]; taken: Card[]; notes: Note[]; wave: string; cycle: number; weapon: WeaponId; forge: ForgeView | null; arts: ArtsView; /** The knot under the pointer on the meridian tree. */ mark: string; haul: Haul | null; stones: number; relics: Item[];
+  phase: Phase; progress: number; realm: number; cards: Card[]; taken: Card[]; notes: Note[]; wave: string; cycle: number; weapon: WeaponId; forge: ForgeView | null; arts: ArtsView; /** The knot under the pointer on the meridian tree. */ mark: string; haul: Haul | null; /** The line being said, by its name in `parley.ts`. */ talk: string; stones: number; relics: Item[];
   debug: boolean; freelook: boolean; muted: boolean; error: string; stats: { kills: number; parries: number; chains: number; time: number };
 }
 let state: UiState = {
-  phase: 'loading', progress: 0, realm: 0, cards: [], taken: [], notes: [], wave: '', cycle: 1, weapon: 'jian', forge: null, arts: { open: [], shards: 0, presets: [] }, mark: '', haul: null, stones: 0, relics: [], debug: false, freelook: false, muted: false, error: '',
+  phase: 'loading', progress: 0, realm: 0, cards: [], taken: [], notes: [], wave: '', cycle: 1, weapon: 'jian', forge: null, arts: { open: [], shards: 0, presets: [] }, mark: '', haul: null, talk: '', stones: 0, relics: [], debug: false, freelook: false, muted: false, error: '',
   stats: { kills: 0, parries: 0, chains: 0, time: 0 },
 };
 const subs = new Set<() => void>();

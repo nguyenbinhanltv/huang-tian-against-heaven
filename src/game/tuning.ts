@@ -5,6 +5,7 @@ export const CAMERA = {
   elite: { dist: 12.0, pitch: 41, lift: 0.9, lead: 0.6 },
   dell: { dist: 13.6, pitch: 38, lift: 0.7, lead: 0.4 }, // [ref 179 to 184 s] the seal reads as an ellipse 0.65 as tall as it is wide
   ledge: { dist: 13.8, pitch: 44, lift: 0.9, lead: 0.5 }, // [ref 130.9 s] the ring at the hero's feet is 0.72 as tall as it is wide
+  court: { dist: 15.1, pitch: 37.5, lift: 0.72, lead: 0 }, // [ref 205.6 s] the ring at the hero's feet is 0.63 as tall as it is wide
   tribulation: { dist: 20.5, pitch: 28.5, lift: 0.7, lead: 4.8 }, // [ref] far crags, the rim and the cloud sea all in frame
   rite: { dist: 16.3, pitch: 34, lift: 0.5, lead: 0 }, // [ref 186 s] breakthrough between the petrified stumps
   riteWide: { dist: 21.5, pitch: 34, lift: 1.7, lead: 0 }, // [ref 188.3 s] the slow pull back
@@ -103,7 +104,12 @@ export const ENEMY = {
   spear: { model: 'soldier', weapon: 'spear', scale: 1.0, hp: 110, speed: 3.1, dmg: 42, qi: 12, reach: 2.9, posture: 1 },
   caster: { model: 'soldier', weapon: 'jian', scale: 0.98, hp: 80, speed: 2.6, dmg: 34, qi: 12, reach: 11, posture: 1 },
   captain: { model: 'captain', weapon: 'glaive', scale: 1.16, hp: 680, speed: 3.4, dmg: 62, qi: 46, reach: 3.5, posture: 2 },
+  elder: { model: 'elder', weapon: 'branch', scale: 1.05, hp: 3900, speed: 3.3, dmg: 56, qi: 60, reach: 2.9, posture: 2 }, // [ref 205 to 208.6 s] the old man in white, once provoked
 } as const;
+/** The old man's leaves hang in the air behind him, turn to follow the hero, then come one after another. */
+export const VOLLEY = { count: 5, every: 0.13, speed: 17, dmg: 0.55, near: 3.4, far: 12, cooldown: 4.6 };
+/** Woken, or back on his feet, he slides away over the stones to make room for the leaves. */
+export const SLIP = { time: 0.36, speed: 15, cooldown: 3.6 };
 export type SoldierKind = keyof typeof ENEMY;
 export type EnemyKind = SoldierKind | 'beast';
 
@@ -123,6 +129,6 @@ export const SPIRES = { wind: 1.0, radius: 6.5, count: 14, height: 6.4, dmg: 1.0
  *  `lane` is the half width that hurts; the line is fixed when the light breaks. `far`, `high`, `side` place him against the hero. */
 export const TIDE = { rise: 2.45, gather: 0.95, hold: 0.8, flash: 0.24, after: 1.3, cuts: 2, again: 0.3, lane: 1.9, dmg: 1.35, far: 15, high: 9.6, side: 12.5 };
 
-export type Stage = 'field' | 'dell' | 'ledge' | 'peak' | 'altar' | 'boss';
-export const ARENA = { radius: 23.5, peakRadius: 13, dellRadius: 14.5, ledgeRadius: 12.5, altarRadius: 2.6, bossRadius: 30 };
-export const stageRadius = (s: Stage) => (s === 'boss' ? ARENA.bossRadius : s === 'peak' ? ARENA.peakRadius : s === 'dell' ? ARENA.dellRadius : s === 'ledge' ? ARENA.ledgeRadius : s === 'altar' ? ARENA.altarRadius : ARENA.radius);
+export type Stage = 'field' | 'dell' | 'ledge' | 'court' | 'peak' | 'altar' | 'boss';
+export const ARENA = { radius: 23.5, peakRadius: 13, dellRadius: 14.5, ledgeRadius: 12.5, courtRadius: 11.5, altarRadius: 2.6, bossRadius: 30 };
+export const stageRadius = (s: Stage) => (s === 'boss' ? ARENA.bossRadius : s === 'peak' ? ARENA.peakRadius : s === 'dell' ? ARENA.dellRadius : s === 'ledge' ? ARENA.ledgeRadius : s === 'court' ? ARENA.courtRadius : s === 'altar' ? ARENA.altarRadius : ARENA.radius);
