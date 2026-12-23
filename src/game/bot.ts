@@ -22,5 +22,5 @@ export class Bot {
   }
   /** Drafts, storage rings and talks are React overlays, so the bot answers them from outside the frame loop. It likes a fight. */
   private static busy = false;
-  static autopick(g: Game) { return ui.subscribe(() => { const s = ui.get(); if (s.phase === 'talk') setTimeout(() => { if (ui.get().phase === 'talk' && ui.get().talk === s.talk) g.parley.answer(LINES[s.talk]!.replies ? 0 : -1); }, 60); if (s.phase === 'loot' && !Bot.busy) { Bot.busy = true; setTimeout(() => { Bot.busy = false; g.takeAll(); g.closeLoot(); }, 60); } if (s.phase === 'draft' && s.cards.length) setTimeout(() => { if (ui.get().phase === 'draft') g.pickCard(ui.get().cards[0]!); }, 60); }); }
+  static autopick(g: Game) { return ui.subscribe(() => { const s = ui.get(); const at = s.talk; if (s.phase === 'talk' && at) setTimeout(() => { if (ui.get().phase === 'talk' && ui.get().talk === at) g.parley.answer(LINES[at].replies ? 0 : -1); }, 60); if (s.phase === 'loot' && !Bot.busy) { Bot.busy = true; setTimeout(() => { Bot.busy = false; g.takeAll(); g.closeLoot(); }, 60); } if (s.phase === 'draft' && s.cards.length) setTimeout(() => { if (ui.get().phase === 'draft') g.pickCard(ui.get().cards[0]!); }, 60); }); }
 }

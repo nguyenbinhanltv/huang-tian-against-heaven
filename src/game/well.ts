@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { ARTS, TREE, knot, type Arts, type Knot } from './arts';
 import type { Kit } from './assets';
 import type { Post } from './post';
+import { words } from './store';
 import type { Shared } from './world/surface';
 import { Rng, clamp, damp, type Disposer } from './util';
 
@@ -9,6 +10,8 @@ import { Rng, clamp, damp, type Disposer } from './util';
 export const WIDE = 77, NEAR = 29.6;
 const FOV = 32, SPAN = [80, 50] as const, DEEP = -0.6, NEVER = 1e6, HOLD = 0.5;
 const V = new THREE.Vector3();
+/** One slip on the sheet they share, in pixels. */
+const SHEET = { w: 96, h: 752 };
 const LIB = /* glsl */ `uniform sampler2D tNoise; uniform float uT,uGrow;`;
 
 /** What the screen hands over so the well can place things without React. */
@@ -112,9 +115,23 @@ export class Well {
   async load(kit: Kit, r: THREE.WebGLRenderer, dead: () => boolean) {
     const [wall, depth, slip] = await Promise.all(kit.well.files!.map(kit.picture)); if (dead() || !wall || !depth || !slip) { for (const b of [wall, depth, slip]) b?.close(); return; }
     const tex = (b: ImageBitmap | HTMLCanvasElement, srgb: boolean) => { const t = this.res.add(new THREE.Texture(b)); t.flipY = false; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 4; t.needsUpdate = true; r.initTexture(t); return t; };
-    const c = document.createElement('canvas'), x = c.getContext('2d')!, w = 96, h = 752; c.width = w * ARTS.length; c.height = h; const face = getComputedStyle(document.documentElement).getPropertyValue('--zh');
-    const tall = (this.slip.h / h / (this.slip.w / w)) ** -1; /* the picture is drawn wider than it is, so the writing is stretched to come out square */ x.font = `40px ${face}`; x.textAlign = 'center'; x.textBaseline = 'middle'; ARTS.forEach((t, i) => { const g = [...t.zh], s = g.length > 5 ? 54 : 62, at = i * w + w / 2, top = h / 2 - ((g.length - 1) * s) / 2; x.drawImage(slip, i * w, 0); g.forEach((ch, k) => { x.setTransform(1, 0, 0, tall, at, top + k * s); x.fillStyle = '#0c0f0b'; x.fillText(ch, 1.5, 1.5); x.fillStyle = '#e4e8da'; x.fillText(ch, 0, 0); }); x.resetTransform(); });
-    this.tWall.value = tex(wall, true); this.tDepth.value = tex(depth, false); this.tSlip.value = tex(c, true); slip.close(); this.ready = true;
+    this.blank = slip; this.res.add({ dispose: () => slip.close() }); const c = document.createElement('canvas'); c.width = SHEET.w * ARTS.length; c.height = SHEET.h; this.letter(c);
+    this.tWall.value = tex(wall, true); this.tDepth.value = tex(depth, false); this.tSlip.value = tex(c, true); this.ready = true;
+  }
+  private blank?: ImageBitmap;
+  /** The language changed. */
+  label() { const t = this.tSlip.value; if (!this.ready) return; this.letter(t.image as HTMLCanvasElement); t.needsUpdate = true; }
+  /** Every technique's name on its own slip, in the present language: one character under another in Chinese, a line turned on its side in the others. */
+  private letter(c: HTMLCanvasElement) {
+    const slip = this.blank!, x = c.getContext('2d')!, { w, h } = SHEET, W = words(), face = getComputedStyle(document.documentElement).getPropertyValue('--ti');
+    const tall = this.slip.w / w / (this.slip.h / h); /* the picture is drawn wider than it is, so the writing is stretched to come out square */ x.textAlign = 'center'; x.textBaseline = 'middle'; x.clearRect(0, 0, c.width, c.height); // the slips have soft edges, and the old names must not show through them
+    const ink = (s: string) => { x.fillStyle = '#0c0f0b'; x.fillText(s, 1.5, 1.5); x.fillStyle = '#e4e8da'; x.fillText(s, 0, 0); };
+    ARTS.forEach((t, i) => {
+      const name = W.arts[t.id].name, at = i * w + w / 2; x.drawImage(slip, i * w, 0); x.font = `40px ${face}`;
+      if (W.signs) { const g = [...name], s = g.length > 5 ? 54 : 62, top = h / 2 - ((g.length - 1) * s) / 2; g.forEach((ch, k) => { x.setTransform(1, 0, 0, tall, at, top + k * s); ink(ch); }); }
+      else { const room = 590 / tall, long = x.measureText(name).width; if (long > room) x.font = `${((40 * room) / long).toFixed(1)}px ${face}`; x.setTransform(0, tall, -1, 0, at, h / 2); ink(name); }
+      x.resetTransform();
+    });
   }
 
   /** Bring every colour in line with what is open. `now` skips the light running along the branches. */

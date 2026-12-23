@@ -1,5 +1,7 @@
-import type { Element } from './tuning';
-import { ELEMENTS } from './tuning';
+import type { Glyph } from '../i18n';
+import type { PlaceId } from './director';
+import { words, type Say } from './store';
+import { ELEMENTS, type Element } from './tuning';
 
 /** Imperative bridge: React mounts the nodes once, then the game loop writes to them directly and only when a value changes. */
 export class HudBridge {
@@ -25,7 +27,7 @@ export class HudBridge {
     for (let i = 0; i < 5; i++) {
       this.css('pip' + i, 'display', i < n ? 'block' : 'none');
       const e = woven[i]; this.cls('pip' + i, 'on', i < charged || !!e); this.cls('pip' + i, 'woven', !!e);
-      this.css('pip' + i, '--c', e ? ELEMENTS[e].color : '#8d92ff'); this.text('pipg' + i, e ? ELEMENTS[e].glyph : '');
+      this.css('pip' + i, '--c', e ? ELEMENTS[e].color : '#8d92ff'); this.glyph('pipg' + i, e ?? '');
     }
     const lastE = woven[woven.length - 1];
     this.cls('rune', 'ready', woven.length >= 2); this.cls('rune', 'lit', woven.length > 0 || charged > 0);
@@ -47,15 +49,23 @@ export class HudBridge {
     this.css('boss', '--fill', (frac * 100).toFixed(2) + '%'); this.css('boss', '--lag', (lag * 100).toFixed(2) + '%'); this.css('boss', '--posture', posture.toFixed(3)); this.cls('boss', 'p2', phase > 1);
   }
   trib(on: boolean, left = 0) { this.cls('trib', 'on', on); if (on) this.text('tribn', String(left)); }
-  private toastT = 0; private lineT = 0;
-  toast(glyph: string, name: string, color = '#cfd2ff') { this.text('toastg', glyph); this.text('toastn', name); this.css('toast', '--c', color); this.cls('toast', 'on', true); this.toastT = 1.1; }
-  line(zh: string, en: string, secs = 3.4) { this.text('linez', zh); this.text('linee', en); this.cls('line', 'on', true); this.lineT = secs; }
+  /** A sign in the present language: a character, or nothing for the style sheet to draw over. */
+  private glyph(k: string, g: Glyph | '') { this.signs.set(k, g); this.attr(k, 'data-g', g); this.text(k, g ? (words().glyph[g] ?? '') : ''); }
+  private toastT = 0; private lineT = 0; private placeT = 0; private said = new Map<'toast' | 'line' | 'place', Say>(); private signs = new Map<string, Glyph | ''>(); private doing: 'collect' | 'talk' | 'break' | '' = '';
+  private speak(k: 'toast' | 'line' | 'place', say: Say) { this.said.set(k, say); const s = say(words()), two = typeof s !== 'string'; this.text(k + 'a', two ? s[0] : s); this.text(k + 'b', two ? s[1] : ''); this.cls(k, 'on', true); }
+  /** The language changed: what is still on screen, or fading from it, is said again. A paused game writes nothing by itself. */
+  renew() {
+    const left = { toast: this.toastT, line: this.lineT, place: this.placeT }; for (const [k, say] of this.said) { this.speak(k, say); this.cls(k, 'on', left[k] > 0); }
+    for (const [k, g] of this.signs) this.glyph(k, g); this.act(this.doing);
+  }
+  toast(say: Say, color = '#cfd2ff') { this.speak('toast', say); this.css('toast', '--c', color); this.toastT = 1.1; }
+  line(say: Say, secs = 3.4) { this.speak('line', say); this.lineT = secs; }
   /** [ref 179.2 s] The name of a place, written down the upper left while the hero walks in. */
-  place(zh: string, sub: string, en: string, secs = 4.2) { this.text('placez', zh); this.text('places', sub); this.text('placee', en); this.cls('place', 'on', true); this.placeT = secs; } private placeT = 0;
+  place(id: PlaceId, secs = 4.2) { this.speak('place', (W) => W.places[id]); this.placeT = secs; }
   hush() { this.placeT = 0; this.cls('place', 'on', false); this.lineT = this.toastT = 0; this.cls('line', 'on', false); this.cls('toast', 'on', false); }
   /** The button that turns up when there is something to open, somebody to talk to, or a realm to break into. */
-  act(glyph: string, name: string) { if (glyph) { this.text('actg', glyph); this.text('actn', name); } this.cls('act', 'on', !!glyph); }
-  prompt(s: string) { this.text('prompt', s); this.cls('prompt', 'on', !!s); }
+  act(what: 'collect' | 'talk' | 'break' | '') { this.doing = what; if (what) { this.glyph('actg', what); this.text('actn', words().hud[what === 'break' ? 'rise' : what]); } this.cls('act', 'on', !!what); }
+  prompt(on: boolean) { this.cls('prompt', 'on', on); }
   tick(dt: number) {
     if (this.toastT > 0 && (this.toastT -= dt) <= 0) this.cls('toast', 'on', false);
     if (this.placeT > 0 && (this.placeT -= dt) <= 0) this.cls('place', 'on', false);

@@ -6,7 +6,7 @@ import { Bot } from './bot';
 import { CameraRig } from './camera';
 import type { Target } from './combat';
 import { Director } from './director';
-import { Cache, TIERS, grant, type Item } from './loot';
+import { Cache, TIERS, grant, tale, type Item } from './loot';
 import { Foe } from './enemies';
 import { Beast } from './beast';
 import { Forge } from './forge';
@@ -21,6 +21,7 @@ import { stageScene, type SceneName } from './scenes';
 import { Sound } from './audio';
 import { Spells } from './spells';
 import { sharpness, type Quality } from './device';
+import { dress, keep, type Lang } from '../i18n';
 import { ui } from './store';
 import { Tribulation } from './tribulation';
 import { ARMS, ELEMENTS, REALMS, stageRadius, type EnemyKind, type SoldierKind, type Stage } from './tuning';
@@ -103,6 +104,8 @@ export class Game {
     if (k === 'arms') { if (s.phase === 'arms') this.resume(); else if ((s.phase === 'run' && !s.freelook) || s.phase === 'paused') this.openArms(); }
     if (k === 'freelook' && s.phase !== 'tree') { const on = !s.freelook; this.rig.freelook(on); ui.set({ freelook: on }); } if (k === 'debug') ui.set({ debug: !s.debug }); if (k === 'mute') this.mute();
   }
+  /** What React draws follows the store. What the game wrote itself, on the HUD and on the bamboo slips of the tree, is written again. */
+  speak(l: Lang) { if (l === ui.get().lang) return; keep(l); dress(l); ui.set({ lang: l }); this.hud.renew(); this.well?.label(); this.sound.play('ui'); }
   mute() { const m = !ui.get().muted; this.sound.setMuted(m); ui.set({ muted: m }); }
   /** The weapon table stops the world, like the pause screen. */
   openArms() { this.input.clear(); ui.set({ phase: 'arms', weapon: this.player.arm }); this.sound.play('ui'); }
@@ -115,18 +118,18 @@ export class Game {
   /** `i` is a place in the grid; -1 is the loose stones in the round slot. */
   takeLoot(i: number, wait = 0) {
     const h = this.cache.haul; if (!h || ui.get().phase !== 'loot') return; const it = i < 0 ? null : h.items[i]; if (i < 0 ? !h.stones : !it) return;
-    if (it) { if (grant(it, this)) this.relics = [...this.relics, it]; if (it.part) this.found = true; this.forge.refresh(); ui.note(it.zh, it.en, TIERS[it.tier].color, it.cell, wait); } else { this.stones += h.stones; ui.note(h.stones < 700 ? '小堆灵石' : '海量灵石', `${h.stones} spirit stones`, TIERS[1].color, 0, wait); }
+    if (it) { if (grant(it, this)) this.relics = [...this.relics, it]; if (it.part) this.found = true; this.forge.refresh(); ui.note((W) => tale(it, W).name, TIERS[it.tier].color, it.cell, wait); } else { this.stones += h.stones; ui.note((W) => W.notes.stones(h.stones), TIERS[1].color, 0, wait); }
     this.cache.haul = { ...h, stones: it ? h.stones : 0, items: h.items.map((x, n) => (n === i ? null : x)) }; if (!wait) this.sound.play('soul'); ui.set({ haul: this.cache.haul, stones: this.stones, relics: this.relics });
   }
   takeAll() { const h = this.cache.haul; if (!h) return; let k = 0; for (let i = -1; i < h.items.length; i++) if (i < 0 ? h.stones : h.items[i]) this.takeLoot(i, k++ * 0.09); }
-  closeLoot() { if (ui.get().phase !== 'loot') return; this.cache.shut(); this.resume(); if (this.found) { this.found = false; this.hud.line('新得器胚', ui.get().touch ? 'You carry a new weapon part. Pause to fit it at the forge.' : 'You carry a new weapon part. Press T to fit it.', 4); } } private found = false;
+  closeLoot() { if (ui.get().phase !== 'loot') return; this.cache.shut(); this.resume(); if (this.found) { this.found = false; this.hud.line((W) => (ui.get().touch ? W.lines.partTouch : W.lines.part), 4); } } private found = false;
   get redrawCost() { return 300 * (this.redraws + 1); }
   redraw() { const c = this.redrawCost; if (ui.get().phase !== 'draft' || this.stones < c) return; this.stones -= c; this.redraws++; this.sound.play('draw'); ui.set({ stones: this.stones }); this.director.redraw(); }
   toMenu(show = true) { this.clearRun(); this.setStage('field'); this.setMood('field', 0); this.player.reset(); this.player.place(0, 3.5, Math.PI + 0.35); this.rig.setShot('menu', 2, true); this.rig.snapTo(V.set(-1.5, 0, 3.5)); ui.set(show ? { phase: 'menu', wave: '', notes: [] } : { notes: [] }); }
-  startRun(seed?: number) { this.closeTree(); this.sound.unlock(); this.clearRun(); rng.seed(seed ?? (performance.now() * 1000) >>> 0); this.mods = baseMods(); const kept = this.arts.begin(this.mods); this.cardsTaken = kept ? [kept] : []; this.stones = this.redraws = 0; this.relics = []; this.found = false; this.forge.reset(); for (const w of ARMS) this.player.refit(w); this.stats = { kills: 0, parries: 0, chains: 0, time: 0 }; this.setStage('field'); this.setMood('field', 0.5); this.player.reset(); this.player.place(0, 5); this.rig.setShot('field', 1.9); ui.set({ phase: 'run', realm: 0, taken: [...this.cardsTaken], notes: [], cycle: 1, stones: 0, relics: [], haul: null }); this.director.begin(1); if (kept) ui.note(kept.zh, `${kept.en}, kept from your last life`); }
+  startRun(seed?: number) { this.closeTree(); this.sound.unlock(); this.clearRun(); rng.seed(seed ?? (performance.now() * 1000) >>> 0); this.mods = baseMods(); const kept = this.arts.begin(this.mods); this.cardsTaken = kept ? [kept] : []; this.stones = this.redraws = 0; this.relics = []; this.found = false; this.forge.reset(); for (const w of ARMS) this.player.refit(w); this.stats = { kills: 0, parries: 0, chains: 0, time: 0 }; this.setStage('field'); this.setMood('field', 0.5); this.player.reset(); this.player.place(0, 5); this.rig.setShot('field', 1.9); ui.set({ phase: 'run', realm: 0, taken: [...this.cardsTaken], notes: [], cycle: 1, stones: 0, relics: [], haul: null }); this.director.begin(1); if (kept) ui.note((W) => [W.cards[kept.id].name, W.notes.kept]); }
   /** Next cycle keeps the build and scales the host. */
   continueRun() { const c = ui.get().cycle + 1; this.clearRun(); this.arts.join(this.mods); this.forge.refresh(); this.setStage('field'); this.setMood('field', 0.5); this.player.hp = this.player.maxHp; this.player.place(0, 5); this.rig.setShot('field', 1.9); ui.set({ phase: 'run', cycle: c }); this.director.begin(c); }
-  pickCard(c: Card) { applyCard(c.id, this.mods); this.arts.took(c.id); this.forge.refresh(); this.cardsTaken.push(c); if (c.id === 'body') this.player.hp = this.player.maxHp; this.sound.play('ui'); this.input.clear(); ui.set({ phase: 'run', taken: [...this.cardsTaken], cards: [] }); ui.note(c.zh, c.en, c.el ? ELEMENTS[c.el].color : undefined); this.director.cardPicked(); }
+  pickCard(c: Card) { applyCard(c.id, this.mods); this.arts.took(c.id); this.forge.refresh(); this.cardsTaken.push(c); if (c.id === 'body') this.player.hp = this.player.maxHp; this.sound.play('ui'); this.input.clear(); ui.set({ phase: 'run', taken: [...this.cardsTaken], cards: [] }); ui.note((W) => W.cards[c.id].name, c.el ? ELEMENTS[c.el].color : undefined); this.director.cardPicked(); }
   clearRun() { for (const f of this.foes) { f.park(); this.pool.push(f); } this.foes = []; this.tokens = 0; this.boss?.park(); this.shots?.clear(); this.spells?.clear(); this.tribulation?.clear(); this.fx?.clear(); this.cache?.clear(); this.parley?.clear(); if (this.ring) { this.ring.alive = true; this.ring.hold = true; } this.hud.hush(); this.freeze = 0; this.slowT = 0; this.inFight = false; this.focusBoss = false; this.fadeTo = 0; this.letterTo = 0; if (this.post) { this.post.fade = 0; this.post.letter = 0; } this.hud.boss(false); this.input.clear(); this.input.virtual = null; }
   onPlayerDeath() { this.inFight = false; this.spells.after(1.5, () => ui.set({ phase: 'dead', stats: { ...this.stats } })); }
 
@@ -185,15 +188,15 @@ export class Game {
     this.post.fade = damp(this.post.fade, this.fadeTo, 7, rdt); this.post.letter = damp(this.post.letter, this.letterTo, 4, rdt); this.post.apply(m, this.time, rdt);
   }
   private syncHud(rdt: number, phase: string) {
-    const h = this.hud, p = this.player; h.cls('root', 'cine', this.boss.st === 'intro'); h.tick(rdt); h.arm(p.arm); h.hp(p.hp / p.maxHp, p.lag / p.maxHp, p.segments); h.gauge(p.gaugeMax === Infinity ? 1 : p.gauge / p.gaugeMax, p.ascendant); h.ember(this.stage === 'boss' && this.boss.phase === 2 && this.boss.alive); h.pips(p.slots, Math.floor(p.charge + 1e-3) + p.woven.length, p.woven); const rise = phase === 'run' && this.director.mayBreak && !this.cache.near, touch = ui.get().touch; h.prompt(rise ? (touch ? 'Break through' : 'F  Break through') : '');
+    const h = this.hud, p = this.player; h.cls('root', 'cine', this.boss.st === 'intro'); h.tick(rdt); h.arm(p.arm); h.hp(p.hp / p.maxHp, p.lag / p.maxHp, p.segments); h.gauge(p.gaugeMax === Infinity ? 1 : p.gauge / p.gaugeMax, p.ascendant); h.ember(this.stage === 'boss' && this.boss.phase === 2 && this.boss.alive); h.pips(p.slots, Math.floor(p.charge + 1e-3) + p.woven.length, p.woven); const rise = phase === 'run' && this.director.mayBreak && !this.cache.near, touch = ui.get().touch; h.prompt(rise);
     let n = 0; if (phase === 'run') for (const f of this.foes) { if (!f.alive || f.st === 'enter' || n >= 10) continue; V.copy(f.pos).setY(f.height + 0.42).project(this.rig.cam); h.bar(n++, V.z < 1 && Math.abs(V.x) < 1.1, (V.x * 0.5 + 0.5) * this.w, (0.5 - V.y * 0.5) * this.h, Math.max(0, f.hp / f.max), f.elite, f.flareT > 0, f.stunT > 0, f.kind === 'beast' ? f.posture : -1); } for (; n < 10; n++) h.bar(n, false);
     const c = this.cache; if (phase === 'run' && c.near && p.state === 'free') { V.copy(c.pos).setY(0.05).project(this.rig.cam); h.collect(true, (V.x * 0.5 + 0.5) * this.w, (0.5 - V.y * 0.5) * this.h); } else h.collect(false);
     const o = phase === 'run' && this.parley.near && !c.near ? this.parley.host : null; if (o) { V.copy(o.pos).setY(0.05).project(this.rig.cam); h.greet(true, (V.x * 0.5 + 0.5) * this.w, (0.5 - V.y * 0.5) * this.h); } else h.greet(false);
-    if (touch) { if (phase === 'run' && c.near) h.act('收', 'Collect'); else if (o) h.act('谈', 'Talk'); else if (rise) h.act('破', 'Break through'); else h.act('', ''); }
+    if (touch) h.act(phase === 'run' && c.near ? 'collect' : o ? 'talk' : rise ? 'break' : '');
     const b = this.boss; h.boss(b.st !== 'gone' && b.st !== 'intro' && phase !== 'menu', b.hp / b.max, b.lag / b.max, b.posture / 4, b.phase); if ((this.dbgT -= rdt) < 0) { this.dbgT = 0.25; const i = this.renderer.info; if (ui.get().debug) h.text('dbg', `${this.fps.toFixed(0)} fps  ${this.avg.toFixed(1)} ms\n${i.render.calls} draws  ${(i.render.triangles / 1000).toFixed(0)}k tris\n${i.memory.geometries} geo  ${i.memory.textures} tex  ${i.programs?.length ?? 0} prog\ndpr ${this.dpr.toFixed(2)}  ${this.w}x${this.h}\nfoes ${this.foes.length}  fx ${this.fx.parts.count}  ${this.rig.shot}`); }
   }
   render() { this.renderer.info.reset(); this.post.render(); }
-  snapshot() { const i = this.renderer.info, p = this.player; return { phase: ui.get().phase, wave: ui.get().wave, realm: REALMS[p.realm]!.en, hp: p.hp, maxHp: p.maxHp, gauge: p.gauge, charge: p.charge, woven: [...p.woven], state: p.state, weapon: p.arm, fit: { ...this.forge.fit[p.arm] }, blade: { ...p.w.stat }, parts: this.forge.owned.length, stones: this.stones, relics: this.relics.length, ring: this.cache.on, stage: this.stage, foes: this.foes.filter((f) => f.alive).length, bossHp: this.boss.st === 'gone' ? 0 : this.boss.hp, bossState: this.boss.st, bossPhase: this.boss.phase, boltsLeft: this.tribulation.left, stats: { ...this.stats }, time: this.time, fps: this.fps, calls: i.render.calls, triangles: i.render.triangles, geometries: i.memory.geometries, textures: i.memory.textures, programs: i.programs?.length ?? 0, dpr: this.dpr }; }
+  snapshot() { const i = this.renderer.info, p = this.player; return { phase: ui.get().phase, wave: ui.get().wave, realm: REALMS[p.realm]!.id, hp: p.hp, maxHp: p.maxHp, gauge: p.gauge, charge: p.charge, woven: [...p.woven], state: p.state, weapon: p.arm, fit: { ...this.forge.fit[p.arm] }, blade: { ...p.w.stat }, parts: this.forge.owned.length, stones: this.stones, relics: this.relics.length, ring: this.cache.on, stage: this.stage, foes: this.foes.filter((f) => f.alive).length, bossHp: this.boss.st === 'gone' ? 0 : this.boss.hp, bossState: this.boss.st, bossPhase: this.boss.phase, boltsLeft: this.tribulation.left, stats: { ...this.stats }, time: this.time, fps: this.fps, calls: i.render.calls, triangles: i.render.triangles, geometries: i.memory.geometries, textures: i.memory.textures, programs: i.programs?.length ?? 0, dpr: this.dpr }; }
 
   dispose() {
     this.dead = true; cancelAnimationFrame(this.raf); document.removeEventListener('visibilitychange', this.away); this.canvas.removeEventListener('webglcontextlost', this.gone); this.canvas.removeEventListener('webglcontextrestored', this.back); this.ro?.disconnect(); this.input.detach(); this.sound.dispose(); this.rig?.dispose(); for (const f of [...this.foes, ...this.pool]) f.h.dispose(); this.foes = []; this.pool = []; this.player?.h.dispose(); this.boss?.h.dispose(); this.sun.shadow.dispose(); this.sun.dispose(); this.hemi.dispose(); this.post?.dispose(); this.res.dispose(); this.scene.clear(); if (this.renderer) { this.renderer.renderLists.dispose(); const left = { ...this.renderer.info.memory }; this.renderer.dispose(); return left; } return null;

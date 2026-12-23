@@ -4,7 +4,7 @@ import { automatic, quality } from './game/device';
 import { Game } from './game/Game';
 import { HudBridge } from './game/hud';
 import { SCENES, type SceneName } from './game/scenes';
-import { ui, useUi } from './game/store';
+import { ui, useUi, useWords } from './game/store';
 import { TouchPad } from './game/touch';
 import { Hud } from './ui/Hud';
 import { Overlays } from './ui/Overlays';
@@ -15,7 +15,7 @@ declare global { interface Window { __HT__?: { game: Game; ui: typeof ui; lastDi
 const q = new URLSearchParams(location.search);
 
 export function App() {
-  const canvas = useRef<HTMLCanvasElement>(null), stage = useRef<HTMLDivElement>(null), hud = useMemo(() => new HudBridge(), []), [game, setGame] = useState<Game | null>(null), { phase, freelook, touch } = useUi();
+  const canvas = useRef<HTMLCanvasElement>(null), stage = useRef<HTMLDivElement>(null), hud = useMemo(() => new HudBridge(), []), [game, setGame] = useState<Game | null>(null), { phase, freelook, touch } = useUi(), { view } = useWords();
   useEffect(() => {
     const c = canvas.current!; let off: (() => void) | undefined; const bot = q.get('bot') === '1', g = new Game(c, hud, { quality: quality(), auto: automatic(), bot, debug: q.get('debug') === '1', keep: !bot && !q.get('scene') });
     const pad = new TouchPad(g.input, stage.current!, { on: () => ui.get().touch, set: (on) => ui.set({ touch: on }) }), wake = () => { if (g.sound.awake && !document.hidden) g.sound.unlock(); }; window.addEventListener('pointerup', wake);
@@ -32,7 +32,7 @@ export function App() {
   const inspector = q.get('ref') === '1';
   return (
     <div className={`app phase-${phase}${inspector ? ' with-ref' : ''}${freelook ? ' freelook' : ''}${touch ? ' touch' : ''}`}>
-      <div className="stage" ref={stage}><canvas ref={canvas} aria-label="Game view" /><Hud hud={hud} />{touch && <Touch hud={hud} />}{game && <Overlays game={game} />}{!game && <Overlays game={null} />}<Turn /></div>
+      <div className="stage" ref={stage}><canvas ref={canvas} aria-label={view} /><Hud hud={hud} />{touch && <Touch hud={hud} />}{game && <Overlays game={game} />}{!game && <Overlays game={null} />}<Turn /></div>
       {inspector && game && <RefInspector game={game} />}
     </div>
   );

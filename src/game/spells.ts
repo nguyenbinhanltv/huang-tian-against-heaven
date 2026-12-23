@@ -28,9 +28,9 @@ export class Spells {
   }
   /** The rusted gourd: a felled foe looses a flying sword at whoever stands nearest. */
   hunt(p: THREE.Vector3, n: number) { const g = this.g, t = g.nearest(p, 14); if (!t) return; const d = t.pos.clone().sub(p).setY(0).normalize().setY(0.25); for (let i = 0; i < n; i++) g.shots.fire({ kind: 'blade', from: p.clone().setY(1.7 + i * 0.3), dir: d, target: t, speed: 31, turn: 10, dmg: 55 * g.mods.spell, delay: 0.22 + i * 0.06 }); }
-  private finisher() { const g = this.g, c = this.focus(); g.hud.toast('万法归一', 'All Laws Return to One', '#e8e6ff'); g.post.kick(0.55, 0.45); g.post.flash = 0.35; g.rig.kick(0.1); this.rain(c, 22, 4.2, 20 * this.power, () => { this.flame(c, 90 * this.power, 4.6); this.bolt(c, 60 * this.power, 3); }); }
+  private finisher() { const g = this.g, c = this.focus(); g.hud.toast((W) => W.hud.all, '#e8e6ff'); g.post.kick(0.55, 0.45); g.post.flash = 0.35; g.rig.kick(0.1); this.rain(c, 22, 4.2, 20 * this.power, () => { this.flame(c, 90 * this.power, 4.6); this.bolt(c, 60 * this.power, 3); }); }
   private cast(el: Element, prev: Element | null) {
-    const g = this.g, m = g.mods, p = g.player, k = this.power, fuse = prev ? FUSIONS[`${prev}>${el}`] : undefined, info = ELEMENTS[el]; g.hud.toast(fuse?.glyph ?? info.glyph, fuse?.name ?? info.name, info.color); if (fuse) { g.rig.kick(0.05); g.post.kick(0.22, 0.25); }
+    const g = this.g, m = g.mods, p = g.player, k = this.power, fuse = prev ? FUSIONS[`${prev}>${el}`] : undefined, info = ELEMENTS[el]; g.hud.toast((W) => (fuse ? W.fusions[fuse] : W.elements[el]), info.color); if (fuse) { g.rig.kick(0.05); g.post.kick(0.22, 0.25); }
     const hand = p.h.socket('talisman_L', new THREE.Vector3());
     if (el === 'talisman') { const ts = this.pick(m.talismans); for (let i = 0; i < m.talismans; i++) { const t = ts[i % Math.max(1, ts.length)] ?? null, d = p.forward(V.clone()).applyAxisAngle(THREE.Object3D.DEFAULT_UP, (i - (m.talismans - 1) / 2) * 0.5); g.shots.fire({ kind: 'talisman', from: hand, dir: d, target: t, speed: 21, turn: 7, dmg: 20 * k, delay: i * 0.04, hit: (x) => { if (x) { x.markT = 6; x.stunT = Math.max(x.stunT, x.elite ? 0.25 : 0.7); g.fx.decals.add('rune', x.pos.x, x.pos.z, 1.25, PAL.goldSoft, 1.6); } } }); } }
     if (el === 'blade') {

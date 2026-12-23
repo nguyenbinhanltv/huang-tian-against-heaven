@@ -1,0 +1,92 @@
+import type { ArtId, Feat, Major, Point, SayKey, VesselId } from '../game/arts';
+import type { PlaceId, WaveId } from '../game/director';
+import type { PartId, Slot, Stat } from '../game/forge';
+import type { ItemId, RingId } from '../game/loot';
+import type { LineId, ReplyId } from '../game/parley';
+import type { Element, Fusion, RealmId, WeaponId } from '../game/tuning';
+import type { CardId, Mods } from '../game/upgrades';
+
+/** Signs that are one or two characters in Chinese. The other languages draw them instead: see `.glyph` in styles.css. */
+export type Glyph = Element | RealmId | 'attack' | 'dash' | 'parry' | 'release' | 'collect' | 'talk' | 'break';
+/** A heading and what is written smaller under it. */
+export type Two = readonly [string, string];
+
+/**
+ * Everything the game says, in one language. `vi.ts`, `zh.ts` and `en.ts` each fill it in completely: a sentence missing from one of them does not compile.
+ * The game itself keeps ids and numbers only and asks for the words when it shows them, so the language can change at any moment. Nothing outside this folder is written in a language the player reads.
+ */
+export interface Words {
+  /** For the page's `lang`. */
+  code: string;
+  title: string;
+  about: string;
+  /** Decimal mark. */
+  point: '.' | ',';
+  /** One character can stand for a word: names are stamped with their first, and written from top to bottom. */
+  signs: boolean;
+  glyph: Partial<Record<Glyph, string>>;
+  view: string;
+  load: { loading: (percent: number) => string; lost: string; failed: string; advice: string };
+  menu: { pitch: string; begin: string; sit: string; spare: (shards: number) => string };
+  /** What to press, and what it does. */
+  keys: Record<'move' | 'cut' | 'parry' | 'dash' | 'swap' | 'weave' | 'release' | 'act' | 'other', Two>;
+  touches: Record<'stick' | 'cut' | 'parry' | 'dash' | 'weave' | 'release' | 'swap', Two>;
+  settings: { language: string; graphics: string; /** With the level it came to, once it is the one in use. */ auto: (level?: string) => string; level: Record<'high' | 'medium' | 'low', string>; screen: string; sound: (on: boolean) => string; full: string; grass: string };
+  pause: { title: string; resume: string; forge: string; leave: string };
+  end: { won: Two; lost: string; reached: (realm: string) => string; kills: string; parries: string; chains: string; time: string; higher: (cycle: number) => string; fresh: string; again: string; menu: string };
+  hud: {
+    boss: string; collect: string; talk: string; rise: string; /** With the key that does it. */ riseKey: string;
+    omen: string; /** Before and after the number of bolts to come. */ bolts: Two;
+    gained: string; attained: (realm: string) => string;
+    broken: string; wave: string; all: string; borrowed: string;
+  };
+  /** The buttons under the thumbs. A label may be empty where the sign says it. */
+  pad: { attack: string; dash: string; parry: string; release: string; labels: boolean; weave: (element: string) => string; swap: string; pause: string; turn: string };
+  elements: Record<Element, string>;
+  fusions: Record<Fusion, string>;
+  realms: Record<RealmId, string>;
+  waves: Record<WaveId, string>;
+  places: Record<PlaceId, Two>;
+  lines: Record<'storm' | 'seal' | 'beast' | 'demon' | 'why', string> & Record<'tide' | 'life' | 'part' | 'partTouch', Two>;
+  notes: { seal: Two; life: (from: number, to: number) => string; slots: (from: number, to: number) => string; shards: (n: number) => string; stones: (n: number) => string; kept: string };
+  draft: { title: string; /** Stamped in red before how often a slip may be taken. */ seal: string; held: (n: number, of: number) => string; stacks: (n: number) => string; once: string; redraw: string; carry: (stones: number) => string; how: (n: number) => string; tap: string };
+  cards: Record<CardId, { name: string; /** Two lines, one to a slip: at most 28 letters each. */ verse: Two; text: string }>;
+  /** What each number is called where a card or a treasure shows it before and after. */
+  stats: Record<keyof Mods, string> & Record<'life' | 'slots' | 'gauge', string>;
+  yes: string;
+  no: string;
+  /** Several things read out one after another, as a label for ears only. */
+  aloud: (...parts: string[]) => string;
+  ms: (n: number) => string;
+  tiers: readonly [string, string, string, string];
+  loot: { title: (ring: string) => string; ring: (tier: string) => string; stones: string; loose: (n: number) => string; take: string; all: string; leave: string; carry: (stones: number) => string };
+  rings: Record<RingId, string>;
+  items: Record<ItemId, { name: string; text: string; lore: string }>;
+  purse: { names: Two; text: (stones: number) => string; lore: string };
+  weapons: Record<WeaponId, { name: string; moves: string }>;
+  slots: Record<Slot, string>;
+  /** Which weapon a part is made for. */
+  fits: Record<WeaponId | 'any', string>;
+  parts: Record<PartId, { name: string; text: string }>;
+  facts: Record<keyof Stat, string>;
+  forge: {
+    title: string; heading: string; numbers: string; effect: string; grade: (tier: string) => string; nothing: string; vacant: string; vacantYet: string; law: (percent: number) => string;
+    done: string; doneName: string; every: (n: number) => string; close: string; leave: string; tray: (slot: string, weapon: string) => string; fit: (part: string) => string; reforged: (weapon: string) => string;
+    name: string; give: string; none: string;
+  };
+  tree: {
+    title: string; /** Stands before the cost, where one short word can. */ price: string; hold: string; poor: string; far: string; shards: (n: number) => string; sets: string; reset: string; sure: string; sureTouch: string; effects: string; leave: string;
+    open: (n: number, of: number) => string; nothing: string; keep: string; knots: (n: number) => string; empty: string; store: string; use: string;
+  };
+  vessels: Record<VesselId, string>;
+  points: Record<Point, string>;
+  majors: Record<Major, string>;
+  arts: Record<ArtId, { name: string; gate: string; end: string }>;
+  /** How a knot is named from what it belongs to. */
+  knot: { point: (vessel: string, point: string) => string; major: (name: string) => string; art: (art: string, name: string) => string; part: (art: string, n: number) => string };
+  /** What a knot does, when it only moves one number. */
+  say: Record<SayKey, (v: string) => string>;
+  /** What the others do. */
+  feats: Record<Feat, string>;
+  parley: { host: string; leave: string; /** Letters a second. */ pace: number; lines: Record<LineId, string>; replies: Record<ReplyId, string> };
+}

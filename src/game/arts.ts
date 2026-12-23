@@ -1,50 +1,61 @@
+import type { Words } from '../i18n';
 import { ui } from './store';
 import { Rng, clamp } from './util';
-import { applyCard, baseMods, cardOf, change, type Card, type Mods, type Row } from './upgrades';
+import { applyCard, baseMods, cardOf, change, dec, type Card, type Mods, type Row } from './upgrades';
 
 /** [ref 209 to 218 s] The meridian tree: what the hero keeps between lives. Four vessels grow round the dark channel of a well; techniques written on bamboo slips hang off them. This file holds the tree's shape and rules, `well.ts` draws it. */
-export interface Knot { id: string; x: number; y: number; major: boolean; /** Index into ARTS, or -1 on a vessel. */ art: number; /** Which of the four vessels it hangs on. */ arm: number; zh: string; en: string; text: string; cost: number; mods: Partial<Mods>; root: boolean; links: string[] }
+export interface Knot { id: string; x: number; y: number; major: boolean; /** Index into ARTS, or -1 on a vessel. */ art: number; /** Which of the four vessels it hangs on. */ arm: number; name: Name; /** Set when what it does takes a sentence of its own. */ feat?: Feat; cost: number; mods: Partial<Mods>; root: boolean; links: string[] }
 /** A line between two knots: a living vein, or a thin wire behind a slip. `w` is half its width at each end. */
 export interface Link { a: string; b: string; kind: 'vein' | 'wire'; w: [number, number]; bend: number }
-export interface Art { zh: string; en: string; x: number; y: number; /** +1 when the vessel lies to the right of the slip. */ side: 1 | -1; gate: string }
+export interface Art { id: ArtId; x: number; y: number; /** +1 when the vessel lies to the right of the slip. */ side: 1 | -1; gate: string }
 
-const pct = (v: number) => `${+(v * 100).toFixed(1)}%`;
-/** What a small knot says it does. */
-const SAY: Partial<Record<keyof Mods, (v: number) => string>> = {
-  melee: (v) => `Blade attacks deal ${pct(v)} more damage.`, spell: (v) => `Spells deal ${pct(v)} more damage.`, haste: (v) => `Attacks swing ${pct(v)} faster.`, mend: (v) => `Everything that heals you heals ${pct(v)} more.`, guard: (v) => `Take ${pct(v)} less damage.`, leech: (v) => `Each foe your blade strikes restores ${v} life.`, counter: (v) => `Counter bursts deal ${pct(v)} more damage.`,
-  charge: (v) => `Each hit charges ${pct(v)} more of a chain slot.`, qi: (v) => `Absorb ${pct(v)} more qi from fallen foes.`, move: (v) => `Move ${pct(v)} faster.`, parryWindow: (v) => `The parry window lasts ${Math.round(v * 1000)} ms longer.`, resist: (v) => `Tribulation bolts deal ${pct(v)} less damage.`, well: (v) => `Chain slots fill by ${v} each second.`, flame: (v) => `Flame bursts reach ${pct(v)} wider.`, burn: (v) => `Fire burns ${pct(v)} longer.`, sweep: (v) => `Cuts made by dashing deal ${pct(v)} more damage.`,
-};
-interface Vessel { zh: string; en: string; from: number; span: number; trunk: number; points: string; stats: Partial<Mods>[]; majors: [zh: string, en: string, text: string, mods: Partial<Mods>][] }
-/** The knots on a vessel are its real points, in order. */
+export type VesselId = 'ren' | 'du' | 'chong' | 'qiao';
+export type Major = 'source' | 'breath' | 'long' | 'unbroken' | 'edge' | 'rings' | 'force' | 'hosts' | 'tide' | 'flow' | 'light' | 'eyes';
+export type ArtId = 'herbs' | 'azure' | 'force' | 'void' | 'canon' | 'time' | 'space' | 'river' | 'spirit' | 'forms' | 'stars' | 'shadow' | 'artless' | 'limitless' | 'lives';
+export type Feat = 'breath' | 'keep' | 'echo' | 'load' | 'dash' | 'hp' | 'linger' | 'sweep' | 'gale' | 'wrath' | 'prime' | 'seal' | 'fire' | 'bolt' | 'blades' | 'hunt' | 'mirror' | 'revive';
+/** What a knot is called after; the dictionaries put it into words. */
+type Name = { point: Point; vessel: VesselId } | { major: Major } | { art: ArtId; at: 'gate' | 'end' | 1 | 2 | 3 | 4 };
+const pct = (v: number) => `${dec(v * 100)}%`, raw = (v: number) => dec(v, 2);
+/** Numbers a knot can move with a plain sentence, and how they are written in it. */
+const SAY = { melee: pct, spell: pct, haste: pct, mend: pct, guard: pct, leech: raw, counter: pct, charge: pct, qi: pct, move: pct, parryWindow: (v: number, W: Words) => W.ms(Math.round(v * 1000)), resist: pct, well: raw, flame: pct, burn: pct, sweep: pct } satisfies Partial<Record<keyof Mods, (v: number, W: Words) => string>>;
+export type SayKey = keyof typeof SAY;
+/** The points of the four vessels, in their real order. */
+const POINTS = {
+  ren: ['huiyin', 'qugu', 'zhongji', 'guanyuan', 'shimen', 'qihai', 'yinjiao', 'shenque', 'shuifen', 'xiawan', 'jianli', 'zhongwan', 'shangwan', 'juque', 'jiuwei', 'zhongting', 'danzhong', 'yutang', 'zigong', 'huagai', 'xuanji', 'tiantu'],
+  du: ['changqiang', 'yaoshu', 'mingmen', 'xuanshu', 'jizhong', 'zhongshu', 'jinsuo', 'zhiyang', 'lingtai', 'shendao', 'shenzhu', 'taodao', 'dazhui', 'yamen', 'fengfu', 'naohu', 'qiangjian', 'houding', 'baihui', 'qianding'],
+  chong: ['henggu', 'dahe', 'qixue', 'siman', 'zhongzhu', 'huangshu', 'shangqu', 'shiguan', 'yindu', 'tonggu', 'youmen'],
+  qiao: ['shenmai', 'pucan', 'fuyang', 'juliao', 'naoshu', 'jianyu', 'jugu', 'tianliao', 'dicang', 'chengqi', 'jingming', 'fengchi'],
+} as const;
+export type Point = (typeof POINTS)[VesselId][number];
+type Gift<I> = readonly [id: I, mods: Partial<Mods>, feat?: Feat];
+interface Vessel { id: VesselId; from: number; span: number; trunk: number; stats: Partial<Mods>[]; majors: Gift<Major>[] }
 const VESSELS: Vessel[] = [
-  { zh: '任脉', en: 'Conception vessel', from: 154, span: -110, trunk: 13, points: '会阴 Huiyin,曲骨 Qugu,中极 Zhongji,关元 Guanyuan,石门 Shimen,气海 Qihai,阴交 Yinjiao,神阙 Shenque,水分 Shuifen,下脘 Xiawan,建里 Jianli,中脘 Zhongwan,上脘 Shangwan,巨阙 Juque,鸠尾 Jiuwei,中庭 Zhongting,膻中 Danzhong,玉堂 Yutang,紫宫 Zigong,华盖 Huagai,璇玑 Xuanji,天突 Tiantu',
-    stats: [{ mend: 0.03 }, { guard: 0.005 }, { leech: 0.3 }, { qi: 0.03 }], majors: [['归元', 'Return to the Source', 'Everything that heals you heals 10% more.', { mend: 0.1 }], ['夺气引', 'Stolen Breath', 'A dash that slips a blow fills a whole chain slot.', { evade: 0.66 }], ['长生', 'Long Life', 'Each foe your blade strikes restores 1 life.', { leech: 1 }], ['不坏', 'Unbroken', 'Take 3% less damage.', { guard: 0.03 }]] },
-  { zh: '督脉', en: 'Governing vessel', from: 21, span: -97, trunk: 13, points: '长强 Changqiang,腰俞 Yaoshu,命门 Mingmen,悬枢 Xuanshu,脊中 Jizhong,中枢 Zhongshu,筋缩 Jinsuo,至阳 Zhiyang,灵台 Lingtai,神道 Shendao,身柱 Shenzhu,陶道 Taodao,大椎 Dazhui,哑门 Yamen,风府 Fengfu,脑户 Naohu,强间 Qiangjian,后顶 Houding,百会 Baihui,前顶 Qianding',
-    stats: [{ melee: 0.015 }, { haste: 0.01 }, { counter: 0.04 }, { melee: 0.015 }], majors: [['开锋', 'First Edge', 'Blade attacks deal 5% more damage.', { melee: 0.05 }], ['连环', 'Linked Rings', 'Attacks swing 4% faster.', { haste: 0.04 }], ['借势', 'Borrowed Force', 'Counter bursts deal 20% more damage.', { counter: 0.2 }], ['破军', 'Breaker of Hosts', 'Blade attacks deal 6% more damage.', { melee: 0.06 }]] },
-  { zh: '冲脉', en: 'Penetrating vessel', from: -87, span: -53, trunk: 7, points: '横骨 Henggu,大赫 Dahe,气穴 Qixue,四满 Siman,中注 Zhongzhu,肓俞 Huangshu,商曲 Shangqu,石关 Shiguan,阴都 Yindu,通谷 Tonggu,幽门 Youmen', stats: [{ spell: 0.015 }, { charge: 0.02 }, { qi: 0.03 }], majors: [['灵潮', 'Spirit Tide', 'Spells deal 5% more damage.', { spell: 0.05 }], ['周流', 'Endless Flow', 'Each hit charges 6% more of a chain slot.', { charge: 0.06 }]] },
-  { zh: '阳跷', en: 'Yang motility vessel', from: -148, span: -50, trunk: 7, points: '申脉 Shenmai,仆参 Pucan,跗阳 Fuyang,居髎 Juliao,臑俞 Naoshu,肩髃 Jianyu,巨骨 Jugu,天髎 Tianliao,地仓 Dicang,承泣 Chengqi,睛明 Jingming,风池 Fengchi', stats: [{ move: 0.01 }, { parryWindow: 0.004 }, { resist: 0.02 }], majors: [['轻身', 'Light Body', 'Move 4% faster.', { move: 0.04 }], ['明目', 'Clear Eyes', 'The parry window lasts 15 ms longer.', { parryWindow: 0.015 }]] },
+  { id: 'ren', from: 154, span: -110, trunk: 13, stats: [{ mend: 0.03 }, { guard: 0.005 }, { leech: 0.3 }, { qi: 0.03 }], majors: [['source', { mend: 0.1 }], ['breath', { evade: 0.66 }, 'breath'], ['long', { leech: 1 }], ['unbroken', { guard: 0.03 }]] },
+  { id: 'du', from: 21, span: -97, trunk: 13, stats: [{ melee: 0.015 }, { haste: 0.01 }, { counter: 0.04 }, { melee: 0.015 }], majors: [['edge', { melee: 0.05 }], ['rings', { haste: 0.04 }], ['force', { counter: 0.2 }], ['hosts', { melee: 0.06 }]] },
+  { id: 'chong', from: -87, span: -53, trunk: 7, stats: [{ spell: 0.015 }, { charge: 0.02 }, { qi: 0.03 }], majors: [['tide', { spell: 0.05 }], ['flow', { charge: 0.06 }]] },
+  { id: 'qiao', from: -148, span: -50, trunk: 7, stats: [{ move: 0.01 }, { parryWindow: 0.004 }, { resist: 0.02 }], majors: [['light', { move: 0.04 }], ['eyes', { parryWindow: 0.015 }]] },
 ];
 /** Names are the trailer's; where it does not show what a technique does, the effect is this game's own. `at` counts knots along the vessel. */
-interface Tech { zh: string; en: string; arm: number; at: number; out: boolean; shape: keyof typeof SHAPES; gate: [zh: string, en: string, text: string, mods: Partial<Mods>]; small: Partial<Mods>; end: [zh: string, en: string, text: string, mods: Partial<Mods>]; lift?: number }
+interface Tech { id: ArtId; arm: number; at: number; out: boolean; shape: keyof typeof SHAPES; gate: readonly [mods: Partial<Mods>, feat?: Feat]; small: Partial<Mods>; end: readonly [mods: Partial<Mods>, feat?: Feat]; lift?: number }
 const SHAPES: Record<'fork' | 'step' | 'hook' | 'line', readonly (readonly [col: number, row: number, from: number])[]> = { // column, row, the knot it grows from (-1: the slip)
   fork: [[0, 0, -1], [1, 0, 0], [2, 1, 1], [2, -1, 1], [3, -1, 3]], step: [[0, 0, -1], [1, 0, 0], [2, -1, 1], [3, -1, 2]], hook: [[0, 0, -1], [1, 1, 0], [1, -1, 0], [2, 1, 1]], line: [[0, 0, -1], [1, 0, 0], [2, 1, 1], [3, 1, 2], [4, 0, 3]],
 };
 const TECHS: Tech[] = [
-  { zh: '草木真鉴', en: 'True Mirror of Herbs', arm: 0, at: 1, out: true, shape: 'fork', gate: ['识百草', 'Know Every Herb', 'Everything that heals you heals 20% more.', { mend: 0.2 }], small: { mend: 0.05 }, end: ['化髓灰', 'Marrow Ash', 'The last bamboo slip you took in one life is still yours at the start of the next.', { keep: 1 }] },
-  { zh: '青冥引', en: 'Call of the Azure Dark', arm: 0, at: 3, out: false, shape: 'step', gate: ['借天威', 'Heaven’s Own Weight', 'Tribulation bolts deal 12% less damage.', { resist: 0.12 }], small: { resist: 0.03 }, end: ['引雷入窍', 'Thunder Through the Gate', 'Tribulation bolts you parry strike your foes.', { echo: 1 }] },
-  { zh: '力道', en: 'Way of Force', arm: 0, at: 3, out: true, shape: 'hook', gate: ['千钧', 'A Thousand Weights', 'Blade attacks deal 8% more damage.', { melee: 0.08 }], small: { melee: 0.02 }, end: ['举重若轻', 'Lift It Like Nothing', 'Heavy weapons slow you half as much.', { load: -0.5 }], lift: 1.3 },
-  { zh: '太虚步', en: 'Step of the Great Void', arm: 0, at: 5, out: false, shape: 'step', gate: ['御风', 'Ride the Wind', 'Move 6% faster.', { move: 0.06 }], small: { move: 0.01 }, end: ['一步一虚空', 'One Step, One Void', 'Gain another dash charge.', { dash: 1 }] },
-  { zh: '皇极经', en: 'Canon of the Sovereign', arm: 0, at: 10, out: false, shape: 'hook', gate: ['金身', 'Gilded Skin', 'Take 5% less damage.', { guard: 0.05 }], small: { guard: 0.01 }, end: ['帝座', 'The Emperor’s Seat', 'Gain one more life segment.', { hp: 1 }] },
-  { zh: '时间法则', en: 'Law of Time', arm: 0, at: 11, out: true, shape: 'line', gate: ['流光', 'Flowing Light', 'Attacks swing 6% faster.', { haste: 0.06 }], small: { haste: 0.01 }, end: ['刹那', 'The Instant', 'A dash that slips a blow slows the world for a moment.', { linger: 1 }], lift: -1.8 },
-  { zh: '空间法则', en: 'Law of Space', arm: 1, at: 1, out: false, shape: 'hook', gate: ['裂空', 'Torn Sky', 'Dashing cuts every foe you pass through.', { sweep: 1 }], small: { sweep: 0.12 }, end: ['苍穹', 'The Blue Vault', 'Cuts made by dashing deal 80% more damage and throw foes back.', { sweep: 0.8 }] },
-  { zh: '倒悬天河诀', en: 'The Inverted River', arm: 1, at: 4, out: true, shape: 'step', gate: ['悬河', 'Hanging River', 'Chain slots fill by 0.05 each second.', { well: 0.05 }], small: { well: 0.01 }, end: ['逆道', 'Against the Way', 'The less life you have left, the harder your blade strikes: up to 50%.', { wrath: 0.5 }] },
-  { zh: '炼神术', en: 'Refining the Spirit', arm: 1, at: 7, out: true, shape: 'fork', gate: ['凝神', 'Gathered Mind', 'Spells deal 8% more damage.', { spell: 0.08 }], small: { spell: 0.02 }, end: ['神满', 'Brimming Spirit', 'Every fight begins with all your chain slots full.', { prime: 1 }] },
-  { zh: '上清化形录', en: 'Shangqing Record of Forms', arm: 2, at: 1, out: false, shape: 'hook', gate: ['敕符', 'Written Command', 'Talisman nodes throw one more seal.', { talismans: 1 }], small: { flame: 0.04 }, end: ['三昧火', 'True Fire', 'Flame bursts reach 20% wider and burn half as long again.', { flame: 0.2, burn: 0.5 }] },
-  { zh: '斩星河', en: 'Sever the River of Stars', arm: 2, at: 3, out: true, shape: 'step', gate: ['落星', 'Falling Star', 'Thunder nodes strike one more foe.', { thunder: 1 }], small: { spell: 0.02 }, end: ['断河', 'The Cut River', 'Spells deal 15% more damage.', { spell: 0.15 }], lift: 2.4 },
-  { zh: '明河共影术', en: 'Shared Shadow of the Bright River', arm: 2, at: 6, out: true, shape: 'line', gate: ['分影', 'Parted Shadow', 'Blade nodes loose two more spirit swords.', { blades: 2 }], small: { spell: 0.015 }, end: ['共影', 'Shared Shadow', 'Each foe you slay sends two spirit swords after another.', { hunt: 2 }] },
-  { zh: '忘机篇', en: 'Chapter of the Artless Heart', arm: 3, at: 1, out: false, shape: 'hook', gate: ['忘机', 'No Contrivance', 'The parry window lasts 30 ms longer.', { parryWindow: 0.03 }], small: { counter: 0.05 }, end: ['还照', 'Light Returned', 'Counter bursts deal 40% more damage, and each parry restores 8 life.', { counter: 0.4, parryHeal: 8 }] },
-  { zh: '无极真解', en: 'Exposition of the Limitless', arm: 3, at: 3, out: true, shape: 'step', gate: ['周天', 'Full Circulation', 'Each hit charges 8% more of a chain slot.', { charge: 0.08 }], small: { charge: 0.02 }, end: ['无极', 'Limitless', 'Each foe your blade strikes restores 1.5 life.', { leech: 1.5 }] },
-  { zh: '三生道诀', en: 'Art of Three Lives', arm: 3, at: 5, out: true, shape: 'fork', gate: ['一生', 'The First Life', 'Everything that heals you heals 15% more.', { mend: 0.15 }], small: { guard: 0.01 }, end: ['三生', 'Three Lives', 'Once each run, a blow that would kill you leaves you with a third of your life instead.', { revive: 1 }] },
+  { id: 'herbs', arm: 0, at: 1, out: true, shape: 'fork', gate: [{ mend: 0.2 }], small: { mend: 0.05 }, end: [{ keep: 1 }, 'keep'] },
+  { id: 'azure', arm: 0, at: 3, out: false, shape: 'step', gate: [{ resist: 0.12 }], small: { resist: 0.03 }, end: [{ echo: 1 }, 'echo'] },
+  { id: 'force', arm: 0, at: 3, out: true, shape: 'hook', gate: [{ melee: 0.08 }], small: { melee: 0.02 }, end: [{ load: -0.5 }, 'load'], lift: 1.3 },
+  { id: 'void', arm: 0, at: 5, out: false, shape: 'step', gate: [{ move: 0.06 }], small: { move: 0.01 }, end: [{ dash: 1 }, 'dash'] },
+  { id: 'canon', arm: 0, at: 10, out: false, shape: 'hook', gate: [{ guard: 0.05 }], small: { guard: 0.01 }, end: [{ hp: 1 }, 'hp'] },
+  { id: 'time', arm: 0, at: 11, out: true, shape: 'line', gate: [{ haste: 0.06 }], small: { haste: 0.01 }, end: [{ linger: 1 }, 'linger'], lift: -1.8 },
+  { id: 'space', arm: 1, at: 1, out: false, shape: 'hook', gate: [{ sweep: 1 }, 'sweep'], small: { sweep: 0.12 }, end: [{ sweep: 0.8 }, 'gale'] },
+  { id: 'river', arm: 1, at: 4, out: true, shape: 'step', gate: [{ well: 0.05 }], small: { well: 0.01 }, end: [{ wrath: 0.5 }, 'wrath'] },
+  { id: 'spirit', arm: 1, at: 7, out: true, shape: 'fork', gate: [{ spell: 0.08 }], small: { spell: 0.02 }, end: [{ prime: 1 }, 'prime'] },
+  { id: 'forms', arm: 2, at: 1, out: false, shape: 'hook', gate: [{ talismans: 1 }, 'seal'], small: { flame: 0.04 }, end: [{ flame: 0.2, burn: 0.5 }, 'fire'] },
+  { id: 'stars', arm: 2, at: 3, out: true, shape: 'step', gate: [{ thunder: 1 }, 'bolt'], small: { spell: 0.02 }, end: [{ spell: 0.15 }], lift: 2.4 },
+  { id: 'shadow', arm: 2, at: 6, out: true, shape: 'line', gate: [{ blades: 2 }, 'blades'], small: { spell: 0.015 }, end: [{ hunt: 2 }, 'hunt'] },
+  { id: 'artless', arm: 3, at: 1, out: false, shape: 'hook', gate: [{ parryWindow: 0.03 }], small: { counter: 0.05 }, end: [{ counter: 0.4, parryHeal: 8 }, 'mirror'] },
+  { id: 'limitless', arm: 3, at: 3, out: true, shape: 'step', gate: [{ charge: 0.08 }], small: { charge: 0.02 }, end: [{ leech: 1.5 }] },
+  { id: 'lives', arm: 3, at: 5, out: true, shape: 'fork', gate: [{ mend: 0.15 }], small: { guard: 0.01 }, end: [{ revive: 1 }, 'revive'] },
 ];
 
 const RING = 21.7, CELL = 0.955, D2R = Math.PI / 180;
@@ -54,13 +65,13 @@ function grow() {
   const put = (k: Omit<Knot, 'links' | 'cost' | 'root'> & { cost?: number; root?: boolean }) => { const n: Knot = { cost: 1, root: false, ...k, links: [] }; knots.push(n); by.set(n.id, n); return n; };
   const tie = (a: Knot, b: Knot, kind: Link['kind'], w0: number, w1: number, bend = 0) => { a.links.push(b.id); b.links.push(a.id); links.push({ a: a.id, b: b.id, kind, w: [w0, w1], bend }); };
   const trunks = VESSELS.map((v, arm) => {
-    const names = v.points.split(',').map((s) => s.split(' ') as [string, string]), line: Knot[] = [], phase = r.range(0, 6); let nth = 0, small = 0, major = 0;
-    const point = (x: number, y: number) => { const [zh, en] = names[nth]!, mods = v.stats[small++ % v.stats.length]!, key = Object.keys(mods)[0] as keyof Mods; return put({ id: `${arm}.${nth++}`, x, y, major: false, art: -1, arm, zh: `${v.zh}·${zh}`, en: `${en}, ${v.en}`, text: SAY[key]!(mods[key]!), mods }); };
+    const names: readonly Point[] = POINTS[v.id], line: Knot[] = [], phase = r.range(0, 6); let nth = 0, small = 0, major = 0;
+    const point = (x: number, y: number) => { const p = names[nth]!, mods = v.stats[small++ % v.stats.length]!; return put({ id: `${arm}.${nth++}`, x, y, major: false, art: -1, arm, name: { point: p, vessel: v.id }, mods }); };
     for (let i = 0; i < v.trunk; i++) {
       const t = i / (v.trunk - 1), a = (v.from + v.span * (t + (i && i < v.trunk - 1 ? r.range(-0.018, 0.018) : 0))) * D2R, R = RING + 0.95 * Math.sin(t * v.trunk * 0.9 + phase) + r.range(-0.3, 0.3), x = Math.cos(a) * R, y = Math.sin(a) * R, w = (k: number) => 0.185 * (1 - 0.62 * k);
       // Every fourth knot is one of the vessel's great ones; the first of them is where it starts.
       const big = i % 4 === 0 ? v.majors[major] : undefined; let k: Knot;
-      if (big) { major++; k = put({ id: `${arm}.m${major}`, x, y, major: true, art: -1, arm, zh: `黄河道·${big[0]}`, en: big[1], text: big[2], mods: big[3], root: !i }); } else { k = point(x, y); k.root = !i; }
+      if (big) { major++; k = put({ id: `${arm}.m${major}`, x, y, major: true, art: -1, arm, name: { major: big[0] }, mods: big[1], feat: big[2], root: !i }); } else { k = point(x, y); k.root = !i; }
       if (i) tie(line[i - 1]!, k, 'vein', w((i - 1) / v.trunk), w(t)); line.push(k);
     }
     return { v, line, point, left: () => names.length - nth };
@@ -68,10 +79,10 @@ function grow() {
   // Techniques: a gate knot on a side branch, the slip beyond it, and a small circuit behind the slip.
   TECHS.forEach((t, art) => {
     const base = trunks[t.arm]!.line[t.at]!, a = Math.atan2(base.y, base.x) + (t.arm === 0 ? 0.05 : -0.04), R = Math.hypot(base.x, base.y), s = t.out ? 1 : -1, R1 = R + s * 2.5, gx = Math.cos(a) * R1, gy = Math.sin(a) * R1, side = ((gx < 0) === t.out ? 1 : -1) as 1 | -1;
-    const label = (e: Tech['gate']) => ({ zh: `${t.zh}·${e[0]}`, en: `${t.en}: ${e[1]}`, text: e[2], mods: e[3] }), gate = put({ id: `${art}g`, x: gx, y: gy, major: true, art, arm: t.arm, ...label(t.gate) }); tie(base, gate, 'vein', 0.11, 0.05);
-    const x = gx - side * 1.95, y = gy + (gy > 0 === t.out ? 0.9 : -0.9) + (t.lift ?? 0); arts.push({ zh: t.zh, en: t.en, x, y, side, gate: gate.id });
-    const made: Knot[] = [], shape = SHAPES[t.shape], key = Object.keys(t.small)[0] as keyof Mods; shape.forEach(([c, row, from], i) => {
-      const last = i === shape.length - 1, n = put({ id: `${art}c${i}`, x: x - side * (1.25 + c * CELL), y: y + row * CELL, major: last, art, arm: t.arm, cost: last ? 2 : 1, ...(last ? label(t.end) : { zh: `${t.zh}·${'一二三四'[i]}`, en: `${t.en}, part ${i + 1}`, text: SAY[key]!(t.small[key]!), mods: t.small }) });
+    const gate = put({ id: `${art}g`, x: gx, y: gy, major: true, art, arm: t.arm, name: { art: t.id, at: 'gate' }, mods: t.gate[0], feat: t.gate[1] }); tie(base, gate, 'vein', 0.11, 0.05);
+    const x = gx - side * 1.95, y = gy + (gy > 0 === t.out ? 0.9 : -0.9) + (t.lift ?? 0); arts.push({ id: t.id, x, y, side, gate: gate.id });
+    const made: Knot[] = [], shape = SHAPES[t.shape]; shape.forEach(([c, row, from], i) => {
+      const last = i === shape.length - 1, n = put({ id: `${art}c${i}`, x: x - side * (1.25 + c * CELL), y: y + row * CELL, major: last, art, arm: t.arm, cost: last ? 2 : 1, name: { art: t.id, at: last ? 'end' : ((i + 1) as 1 | 2 | 3 | 4) }, mods: last ? t.end[0] : t.small, feat: last ? t.end[1] : undefined });
       if (from < 0) { gate.links.push(n.id); n.links.push(gate.id); } else tie(made[from]!, n, 'wire', 0.02, 0.02, row !== shape[from]![1] ? 1 : 0); made.push(n);
     });
   });
@@ -86,6 +97,11 @@ function grow() {
 export const TREE = grow();
 export const ARTS = TREE.arts;
 export const knot = (id: string) => TREE.by.get(id);
+/** A knot in words: its name, and what it does. */
+export function told(k: Knot, W: Words): { name: string; text: string } {
+  const n = k.name, a = 'art' in n ? W.arts[n.art] : null, key = Object.keys(k.mods)[0] as SayKey;
+  return { name: 'point' in n ? W.knot.point(W.vessels[n.vessel], W.points[n.point]) : 'major' in n ? W.knot.major(W.majors[n.major]) : typeof n.at === 'number' ? W.knot.part(a!.name, n.at) : W.knot.art(a!.name, a![n.at]), text: k.feat ? W.feats[k.feat] : W.say[key](SAY[key](k.mods[key]!, W)) };
+}
 /** Shards given for a breakthrough, for the duel, and to somebody who has never opened a knot. */
 export const SHARDS = { rite: 2, duel: 4, gift: 3 } as const;
 
@@ -110,7 +126,7 @@ export class Arts {
   reach(k: Knot) { return k.root || k.links.some((l) => this.open.has(l)); }
   can(k: Knot) { return !this.open.has(k.id) && this.reach(k) && this.shards >= k.cost; }
   unlock(id: string) { const k = knot(id); if (!k || !this.can(k)) return false; this.open.add(id); this.shards -= k.cost; this.done(); return true; }
-  gain(n: number) { this.shards += n; ui.note('悟性', `${n} insight shards for the meridian tree`, '#b9c4ff'); this.done(); }
+  gain(n: number) { this.shards += n; ui.note((W) => W.notes.shards(n), '#b9c4ff'); this.done(); }
   private spent(ids: Iterable<string>) { let n = 0; for (const id of ids) n += knot(id)?.cost ?? 0; return n; }
   /** Every shard comes back. */
   reset() { this.shards += this.spent(this.open); this.open.clear(); this.done(); }

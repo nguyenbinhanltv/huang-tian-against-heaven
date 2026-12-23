@@ -27,7 +27,7 @@ export type WeaponId = 'jian' | 'cleaver' | 'thorn';
 /** `k` scales the weapon's own damage. `blast` also hurts everything near the point of impact. */
 export interface Attack { clip: string; speed: number; k: number; reach: number; arc: number; lunge: number; roll: number; heavy?: boolean; big?: boolean; blast?: number }
 export interface Weapon {
-  zh: string; en: string; text: string; moves: string; idle: string; run: string; pace: number; trail: string; tint: string; armor: boolean;
+  idle: string; run: string; pace: number; trail: string; tint: string; armor: boolean;
   /** Shown on the weapon table and used as they stand: length in cm, `guard` turns away a share of each blow, `flow` scales the chain charge won per hit. */
   stat: { dmg: number; length: number; weight: number; guard: number; flow: number; crit: number; critDmg: number };
   attacks: readonly Attack[];
@@ -39,7 +39,7 @@ export const SWAP = { draw: 0.14, window: 0.8, bonus: 1.35, cooldown: 0.28 };
 export const ARMS: readonly WeaponId[] = ['jian', 'cleaver', 'thorn'];
 export const WEAPONS: Record<WeaponId, Weapon> = { // [ref 163 to 166 s] the same seven numbers, in the same order, as the trailer's weapon table
   jian: {
-    zh: '玄铁剑', en: 'Black Iron Sword', text: 'Quick and even. It fills spell chains faster than anything else you carry.', moves: 'Two cuts, an overhead, a piercing thrust', idle: 'idle', run: 'run', pace: 1, trail: '#8d84ff', tint: '#7f6bff', armor: false,
+    idle: 'idle', run: 'run', pace: 1, trail: '#8d84ff', tint: '#7f6bff', armor: false,
     stat: { dmg: 1.6, length: 131, weight: 96, guard: 20, flow: 1, crit: 0.1, critDmg: 1.5 },
     attacks: [
       { clip: 'atk1', speed: 1.3, k: 1, reach: 2.7, arc: 2.2, lunge: 5.5, roll: 0.35 }, { clip: 'atk2', speed: 1.3, k: 1.08, reach: 2.7, arc: 2.2, lunge: 5.0, roll: -0.5 },
@@ -47,7 +47,7 @@ export const WEAPONS: Record<WeaponId, Weapon> = { // [ref 163 to 166 s] the sam
     ],
   },
   cleaver: {
-    zh: '焚骨巨刃', en: 'Bonefire Great Blade', text: 'Longer than you are tall. Nothing can interrupt a swing once it starts, and the slam shakes even a boss.', moves: 'A sweep, a full turn, a slam that splits the ground', idle: 'h_idle', run: 'h_run', pace: 0.88, trail: '#ffa23c', tint: '#ffb04e', armor: true,
+    idle: 'h_idle', run: 'h_run', pace: 0.88, trail: '#ffa23c', tint: '#ffb04e', armor: true,
     stat: { dmg: 2.8, length: 241, weight: 304, guard: 77, flow: 0.8, crit: 0, critDmg: 1.35 },
     attacks: [
       { clip: 'h_atk1', speed: 1.25, k: 1.05, reach: 3.5, arc: 3.0, lunge: 4.5, roll: 0.2, big: true }, { clip: 'h_atk2', speed: 1.2, k: 1.15, reach: 3.5, arc: 6.3, lunge: 3.5, roll: -0.15, big: true },
@@ -55,7 +55,7 @@ export const WEAPONS: Record<WeaponId, Weapon> = { // [ref 163 to 166 s] the sam
     ],
   },
   thorn: {
-    zh: '血藤枪', en: 'Bloodvine Spear', text: 'Keeps foes at arm’s length and finds the gaps in their armour. It offers no shelter.', moves: 'Two thrusts, a wide sweep, a leap behind the point', idle: 'p_idle', run: 'p_run', pace: 1.04, trail: '#ff4438', tint: '#ff5a48', armor: false,
+    idle: 'p_idle', run: 'p_run', pace: 1.04, trail: '#ff4438', tint: '#ff5a48', armor: false,
     stat: { dmg: 1.25, length: 258, weight: 175, guard: -22, flow: 0.78, crit: 0.34, critDmg: 2.2 },
     attacks: [
       { clip: 'p_atk1', speed: 1.3, k: 1, reach: 3.8, arc: 0.75, lunge: 4.5, roll: 0.1 }, { clip: 'p_atk2', speed: 1.35, k: 1.05, reach: 3.8, arc: 0.75, lunge: 4.5, roll: -0.12 },
@@ -65,32 +65,28 @@ export const WEAPONS: Record<WeaponId, Weapon> = { // [ref 163 to 166 s] the sam
 };
 
 export type Element = 'talisman' | 'blade' | 'thunder' | 'flame';
-export const ELEMENTS: Record<Element, { glyph: string; name: string; color: string; key: string }> = {
-  talisman: { glyph: '符', name: 'Talisman', color: '#e9bd62', key: '1' },
-  blade: { glyph: '剑', name: 'Blade', color: '#aab4ff', key: '2' },
-  thunder: { glyph: '雷', name: 'Thunder', color: '#9a6cff', key: '3' },
-  flame: { glyph: '炎', name: 'Flame', color: '#ff7a35', key: '4' },
+export const ELEMENTS: Record<Element, { color: string; key: string }> = {
+  talisman: { color: '#e9bd62', key: '1' },
+  blade: { color: '#aab4ff', key: '2' },
+  thunder: { color: '#9a6cff', key: '3' },
+  flame: { color: '#ff7a35', key: '4' },
 };
+export const KINDS = Object.keys(ELEMENTS) as Element[];
 /** Ordered pairs inside a chain fuse into a stronger second node. */
-export const FUSIONS: Partial<Record<`${Element}>${Element}`, { name: string; glyph: string }>> = {
-  'talisman>thunder': { name: "Heaven's Writ", glyph: '天敕' },
-  'talisman>blade': { name: 'Sealed Edge', glyph: '封刃' },
-  'talisman>flame': { name: 'Ash Seal', glyph: '烬印' },
-  'blade>thunder': { name: 'Storm Conductor', glyph: '引雷' },
-  'blade>flame': { name: 'Forge Rain', glyph: '锻雨' },
-  'thunder>blade': { name: 'Thunder Swords', glyph: '雷剑' },
-  'thunder>flame': { name: 'Falling Star', glyph: '坠星' },
-  'flame>blade': { name: 'Burning Swords', glyph: '焚剑' },
-  'flame>thunder': { name: 'Wildfire Storm', glyph: '雷火' },
+export type Fusion = 'writ' | 'edge' | 'ash' | 'conductor' | 'rain' | 'swords' | 'star' | 'burning' | 'wildfire';
+export const FUSIONS: Partial<Record<`${Element}>${Element}`, Fusion>> = {
+  'talisman>thunder': 'writ', 'talisman>blade': 'edge', 'talisman>flame': 'ash', 'blade>thunder': 'conductor', 'blade>flame': 'rain',
+  'thunder>blade': 'swords', 'thunder>flame': 'star', 'flame>blade': 'burning', 'flame>thunder': 'wildfire',
 };
 export const CHAIN_CADENCE = 0.24;
 
 export const REALMS = [ // [ref] HP segments 3/4/5 and chain pips 2/3/4 grow with the realm
-  { name: '筑基', full: '筑基境', en: 'Foundation', segments: 3, pips: 2, gauge: 100, bolts: 14 },
-  { name: '金丹', full: '金丹境', en: 'Golden Core', segments: 4, pips: 3, gauge: 120, bolts: 20 },
-  { name: '元婴', full: '元婴境', en: 'Nascent Soul', segments: 5, pips: 4, gauge: 220, bolts: 26 },
-  { name: '化神', full: '化神境', en: 'Spirit Severing', segments: 6, pips: 5, gauge: Infinity, bolts: 30 },
+  { id: 'foundation', segments: 3, pips: 2, gauge: 100, bolts: 14 },
+  { id: 'core', segments: 4, pips: 3, gauge: 120, bolts: 20 },
+  { id: 'soul', segments: 5, pips: 4, gauge: 220, bolts: 26 },
+  { id: 'spirit', segments: 6, pips: 5, gauge: Infinity, bolts: 30 },
 ] as const;
+export type RealmId = (typeof REALMS)[number]['id'];
 export const SEGMENT_HP = 100;
 
 export const TRIBULATION = { rate: 2.6, telegraph: 0.85, heavyTelegraph: 1.15, radius: 1.7, heavyRadius: 2.9, dmg: 42, heavyDmg: 70 }; // [ref] 25 to 17 strikes in 3 s

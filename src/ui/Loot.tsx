@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { Game } from '../game/Game';
-import { EMBLEM, TIERS, effects, type Haul, type Item } from '../game/loot';
-import { useUi } from '../game/store';
+import { EMBLEM, TIERS, effects, tale, type Haul, type Item } from '../game/loot';
+import { useUi, useWords } from '../game/store';
 
 const GRACE = 380, css = (v: Record<string, string | number>) => v as CSSProperties;
 /** One picture out of trove.webp. */
@@ -16,17 +16,17 @@ function Count({ n }: { n: number }) {
   return <b ref={at} aria-label={String(n)} />;
 }
 function Card({ it, rows, gone, late, end }: { it: Item; rows: ReturnType<typeof effects>; gone?: boolean; late?: boolean; end?: () => void }) {
-  const T = TIERS[it.tier];
+  const W = useWords(), { name, text, lore } = tale(it, W);
   return (
-    <article className={'find' + (gone ? ' burnt' : late ? ' late' : '')} style={css({ '--c': T.color })} aria-hidden={gone} onAnimationEnd={(e) => { if (gone && e.target === e.currentTarget) end?.(); }}>
-      <div className="orb"><Trove cell={it.cell} /></div><h3><span lang="zh">{it.zh}</span>{it.en}</h3><p className="grade">{T.en}</p><i className="scroll" />
-      <p>{it.text}</p>{rows.length > 0 && <ul>{rows.map(([k, a, b]) => <li key={k}><span>{k}</span><em>{a} → <strong>{b}</strong></em></li>)}</ul>}<p className="lore">{it.lore}</p>
+    <article className={'find' + (gone ? ' burnt' : late ? ' late' : '')} style={css({ '--c': TIERS[it.tier].color })} aria-hidden={gone} onAnimationEnd={(e) => { if (gone && e.target === e.currentTarget) end?.(); }}>
+      <div className="orb"><Trove cell={it.cell} /></div><h3>{name}</h3><p className="grade">{W.tiers[it.tier]}</p><i className="scroll" />
+      <p>{text}</p>{rows.length > 0 && <ul>{rows.map(([k, a, b]) => <li key={k}><span>{k}</span><em>{a} → <strong>{b}</strong></em></li>)}</ul>}<p className="lore">{lore}</p>
     </article>);
 }
 const left = (h: Haul) => [...(h.stones ? [-1] : []), ...h.items.flatMap((x, i) => (x ? [i] : []))];
 /** [ref] storage-ring, 170.2 to 174.4 s: a black column pours down the middle of the frame with the ring at its head, loose stones in a carved slot and the rest in rows of three; the chosen thing is told of on a torn panel beside it. */
 export function Loot({ game }: { game: Game }) {
-  const { phase, haul, stones } = useUi(), open = phase === 'loot', [shown, setShown] = useState<Haul | null>(null), [at, setAt] = useState(0), [ash, setAsh] = useState<Item | null>(null), born = useRef(0), peek = useRef(false), box = useRef<HTMLElement>(null);
+  const { phase, haul, stones } = useUi(), W = useWords(), T = W.loot, open = phase === 'loot', [shown, setShown] = useState<Haul | null>(null), [at, setAt] = useState(0), [ash, setAsh] = useState<Item | null>(null), born = useRef(0), peek = useRef(false), box = useRef<HTMLElement>(null);
   const h = open ? haul : shown, rest = h ? left(h) : [], now = rest.includes(at) ? at : (rest.find((i) => i > at) ?? rest[rest.length - 1] ?? 0), it = h && now >= 0 ? h.items[now] : null;
   useEffect(() => { if (open) { born.current = performance.now(); setAsh(null); setAt(haul?.items.findIndex(Boolean) ?? 0); box.current?.focus(); } }, [open]);
   useEffect(() => { if (open) setShown(haul); }, [open, haul]);
@@ -40,15 +40,15 @@ export function Loot({ game }: { game: Game }) {
       if (d) go(d); else if (e.code === 'KeyF' || (e.code === 'Enter' && !(e.target instanceof HTMLButtonElement))) take(now); else if (e.code === 'KeyR') all(); else if (e.code === 'KeyX') { if (ready()) game.closeLoot(); } else return; e.preventDefault();
     }; window.addEventListener('keydown', f); return () => window.removeEventListener('keydown', f);
   });
-  if (!h) return null; const spot = (i: number) => ({ onPointerDown: (e: React.PointerEvent) => { peek.current = e.pointerType !== 'mouse' && i !== now; }, onPointerEnter: () => setAt(i), onFocus: () => setAt(i), onClick: () => { if (peek.current) { peek.current = false; setAt(i); } else take(i); } });
+  if (!h) return null; const ring = W.rings[h.ring], spot = (i: number) => ({ onPointerDown: (e: React.PointerEvent) => { peek.current = e.pointerType !== 'mouse' && i !== now; }, onPointerEnter: () => setAt(i), onFocus: () => setAt(i), onClick: () => { if (peek.current) { peek.current = false; setAt(i); } else take(i); } });
   return (
-    <section ref={box} className={'loot' + (open ? '' : ' out')} role="dialog" aria-label={`Storage ring: ${h.en}`} tabIndex={-1} onAnimationEnd={(e) => { if (!open && e.animationName === 'unveil') setShown(null); }}>
+    <section ref={box} className={'loot' + (open ? '' : ' out')} role="dialog" aria-label={T.title(ring)} tabIndex={-1} onAnimationEnd={(e) => { if (!open && e.animationName === 'unveil') setShown(null); }}>
       <div className="shaft" />
-      <header><i className="beam" /><Trove cell={h.cell} /><h2><span lang="zh">{h.zh}</span>{h.en}, <em>{TIERS[h.tier].en.toLowerCase()} ring</em></h2></header>
-      <div className="well">{CARVED}<button className={now === -1 && rest.length ? 'lit' : ''} disabled={!h.stones} aria-label={`${h.stones} loose spirit stones`} {...spot(-1)}>{h.stones > 0 && <Trove cell={0} />}<i className="comet" /></button></div>
-      <p className="tally">{h.stones > 0 && <><Count n={h.stones} /><small><span lang="zh">灵石</span> Spirit stones</small></>}</p>
-      <div className="cells">{h.items.map((x, i) => x ? <button key={x.id} className={i === now ? 'lit' : ''} style={css({ '--c': TIERS[x.tier].color, '--i': i })} aria-label={`${x.en}. ${x.text}`} {...spot(i)}><Trove cell={x.cell} /><i className="scroll" /><i className="comet" /></button> : <span key={i} />)}</div>
+      <header><i className="beam" /><Trove cell={h.cell} /><h2>{ring}<em>{T.ring(W.tiers[h.tier])}</em></h2></header>
+      <div className="well">{CARVED}<button className={now === -1 && rest.length ? 'lit' : ''} disabled={!h.stones} aria-label={T.loose(h.stones)} {...spot(-1)}>{h.stones > 0 && <Trove cell={0} />}<i className="comet" /></button></div>
+      <p className="tally">{h.stones > 0 && <><Count n={h.stones} /><small>{T.stones}</small></>}</p>
+      <div className="cells">{h.items.map((x, i) => x ? <button key={x.id} className={i === now ? 'lit' : ''} style={css({ '--c': TIERS[x.tier].color, '--i': i })} aria-label={W.aloud(tale(x, W).name, tale(x, W).text)} {...spot(i)}><Trove cell={x.cell} /><i className="scroll" /><i className="comet" /></button> : <span key={i} />)}</div>
       {it && <Card key={it.id} it={it} rows={open ? effects(it.id, game) : []} late={!!ash} />}{ash && <Card key={'ash' + ash.id} it={ash} rows={[]} gone end={() => setAsh(null)} />}
-      <div className="acts"><button onClick={() => take(now)}><kbd>F</kbd><span lang="zh">收纳</span>Take</button><button onClick={all}><kbd>R</kbd><span lang="zh">全部收纳</span>Take all</button><button onClick={() => { if (ready()) game.closeLoot(); }}><kbd>X</kbd><span lang="zh">退出</span>Leave</button><p>You carry {stones} spirit stones</p></div>
+      <div className="acts"><button onClick={() => take(now)}><kbd>F</kbd><span>{T.take}</span></button><button onClick={all}><kbd>R</kbd><span>{T.all}</span></button><button onClick={() => { if (ready()) game.closeLoot(); }}><kbd>X</kbd><span>{T.leave}</span></button><p>{T.carry(stones)}</p></div>
     </section>);
 }

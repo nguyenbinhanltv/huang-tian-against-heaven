@@ -1,7 +1,8 @@
 import { memo } from 'react';
 import type { HudBridge } from '../game/hud';
-import { ARMS, ELEMENTS, REALMS, type Element } from '../game/tuning';
-import { useUi } from '../game/store';
+import { ARMS, ELEMENTS, KINDS, REALMS } from '../game/tuning';
+import { useUi, useWords } from '../game/store';
+import { Glyph } from './Glyph';
 import { Weapon } from './Weapon';
 
 type Pt = readonly [number, number];
@@ -26,33 +27,33 @@ const FRAY = 'polygon(6% 3%, 12% 0, 17% 4%, 24% 1%, 31% 5%, 39% 0, 46% 3%, 55% 1
 function Flourish({ flip }: { flip?: boolean }) {
   return <svg className={'flourish' + (flip ? ' flip' : '')} viewBox="0 0 40 28" aria-hidden><path d="M39 14 C33 13 32 6 26 5 C20 4 17 9 21 11 C24 13 26 9 23 8 M39 15 C32 16 31 22 24 22 C17 22 16 16 21 16 C24 16 25 19 22 20 M26 5 C22 0 14 1 13 6 C12 10 17 11 17 8 M24 22 C20 27 12 26 11 21 C10 17 15 16 15 19 M20 13.5 C14 11 9 12 6 14 C4 15.5 2 15 1 13 M13 6 C9 5 6 7 4 9 M11 21 C8 22 6 21 4 19" /></svg>;
 }
-/** Mounted once. Every changing value is written by HudBridge, so playing never re-renders this tree. */
+/** Mounted once. Every changing value is written by HudBridge, so playing never re-renders this tree; only another language does. */
 export const Hud = memo(function Hud({ hud }: { hud: HudBridge }) {
-  const b = hud.bind;
+  const b = hud.bind, { hud: T } = useWords();
   return (
     <div className="hud" ref={b('root')}>
       {Array.from({ length: 10 }, (_, i) => <div key={i} className="foebar" ref={b('bar' + i)}><i /><b /></div>)}
-      <div className="collect" ref={b('collect')} data-act="break"><p><b lang="zh">收纳</b>Collect</p><kbd>F</kbd></div>
-      <div className="collect" ref={b('greet')} data-act="break"><p><b lang="zh">交谈</b>Talk</p><kbd>F</kbd></div>
+      <div className="collect" ref={b('collect')} data-act="break"><p>{T.collect}</p><kbd>F</kbd></div>
+      <div className="collect" ref={b('greet')} data-act="break"><p>{T.talk}</p><kbd>F</kbd></div>
       <div className="bossbar" ref={b('boss')}>
-        <div className="bossname">承影<small>Cheng Ying</small></div>
+        <div className="bossname">{T.boss}</div>
         <div className="bosshp"><i className="lag" /><i className="fill" /></div>
         <div className="bosspips"><span /><span /></div>
       </div>
-      <div className="trib" ref={b('trib')}><span className="omen">劫云漫天</span><p>余 <strong ref={b('tribn')}>0</strong> 道劫雷</p><small>bolts remain</small></div>
-      <div className="line" ref={b('line')}><p ref={b('linez')} lang="zh" /><small ref={b('linee')} /></div>
-      <div className="place" ref={b('place')}><p ref={b('placez')} lang="zh" /><span lang="zh"><svg viewBox="0 0 24 24" aria-hidden><path d="M3 5 L20 3 L21 20 L4 21 Z M7 8 C10 5 15 6 17 9 M7 12 C11 9 13 14 17 12 M8 17 C11 13 15 18 17 15 M12 5 L11 19" /></svg><b ref={b('places')} /></span><small ref={b('placee')} /></div>
-      <div className="toast" ref={b('toast')}><strong ref={b('toastg')} lang="zh" /><small ref={b('toastn')} /></div>
+      <div className="trib" ref={b('trib')}><span className="omen">{T.omen}</span><p>{T.bolts[0]} <strong ref={b('tribn')}>0</strong> {T.bolts[1]}</p></div>
+      <div className="line" ref={b('line')}><p ref={b('linea')} /><small ref={b('lineb')} /></div>
+      <div className="place" ref={b('place')}><p ref={b('placea')} /><span><svg viewBox="0 0 24 24" aria-hidden><path d="M3 5 L20 3 L21 20 L4 21 Z M7 8 C10 5 15 6 17 9 M7 12 C11 9 13 14 17 12 M8 17 C11 13 15 18 17 15 M12 5 L11 19" /></svg><b ref={b('placeb')} /></span></div>
+      <div className="toast" ref={b('toast')}><strong ref={b('toasta')} /></div>
       <div className="vitals">
-        <div className="prompt" ref={b('prompt')} data-act="break" />
+        <div className="prompt" ref={b('prompt')} data-act="break"><Rise /></div>
         <div className="rune" ref={b('rune')}><svg viewBox="0 0 64 32" aria-hidden><path className="chev" d="M12 8 L5 16 L12 24 M18 8 L11 16 L18 24 M52 8 L59 16 L52 24 M46 8 L53 16 L46 24" /><path className="petal" d="M32 15 C27 13 25 7 29 5 C33 4 34 10 32 15 M33 16 C35 11 41 9 43 13 C44 17 38 18 33 16 M32 17 C37 19 39 25 35 27 C31 28 30 22 32 17 M31 16 C29 21 23 23 21 19 C20 15 26 14 31 16" /></svg></div>
-        <div className="pips">{Array.from({ length: 5 }, (_, i) => <span key={i} className="pip" ref={b('pip' + i)}><em ref={b('pipg' + i)} lang="zh" /></span>)}</div>
+        <div className="pips">{Array.from({ length: 5 }, (_, i) => <span key={i} className="pip" ref={b('pip' + i)}><em className="glyph" ref={b('pipg' + i)} /></span>)}</div>
         <div className="hprow"><Flourish /><div className="hp" ref={b('hp')}><i className="lag" /><i className="fill" /><i className="segs" /></div><Flourish flip /></div>
         <svg className="gauge" ref={b('gauge')} viewBox="0 0 434 58" aria-hidden><defs><linearGradient id="antler" x1="0" x2="1"><stop offset="0" stopColor="#fff4ef" /><stop offset=".55" stopColor="#f0cfcb" /><stop offset="1" stopColor="#fff" /></linearGradient></defs><path className="off" d={ANTLER} /><path className="on" d={ANTLER} /><path className="tips" d={TIPS} /><g className="star"><path className="smear" d="M0 -9 L14 -2 L22 0 L14 2 L0 9 Z" /><path d="M0 -25 L1.7 -2.4 L9 0 L1.7 2.4 L0 25 L-1.7 2.4 L-9 0 L-1.7 -2.4 Z" /></g></svg>
       </div>
       <Realm />
       <div className="arms" ref={b('arms')} data-arm="jian">
-        <div className="nodes">{(Object.entries(ELEMENTS) as [Element, (typeof ELEMENTS)[Element]][]).map(([k, e]) => <span key={k} style={{ ['--c' as string]: e.color }}><b lang="zh">{e.glyph}</b><kbd>{e.key}</kbd></span>)}</div>
+        <div className="nodes">{KINDS.map((k) => <span key={k} style={{ ['--c' as string]: ELEMENTS[k].color }}><Glyph g={k} /><kbd>{ELEMENTS[k].key}</kbd></span>)}</div>
         <div className="seal"><svg viewBox="0 0 150 74" aria-hidden>
           <path className="arc" d="M39 3 C29 14 27 24 28 33 C31 22 34 13 40 5 Z M28 37 C29 48 33 56 41 64 C35 54 32 46 31 38 Z M111 3 C121 14 123 24 122 33 C119 22 116 13 110 5 Z M122 37 C121 48 117 56 109 64 C115 54 118 46 119 38 Z" />
           <path className="cloud" d="M58 66 C62 60 68 62 68 66 C68 70 62 70 62 67 M92 66 C88 60 82 62 82 66 C82 70 88 70 88 67 M68 66 C72 60 78 60 82 66 M54 67 C50 63 47 65 47 68 M96 67 C100 63 103 65 103 68" /></svg><Hilts /></div>
@@ -65,8 +66,9 @@ export const Hud = memo(function Hud({ hud }: { hud: HudBridge }) {
 });
 /** The hilt in hand, put together from the same parts as on the forge. It only changes there. */
 export function Hilts() { const { forge } = useUi(); return forge && ARMS.map((w) => <div key={w} className={`hilt ${w}`}><Weapon smith={forge.smith} id={w} fit={forge.fit[w]} /></div>); }
+function Rise() { const { touch } = useUi(), { hud } = useWords(); return touch ? hud.rise : hud.riseKey; }
 function Realm() {
-  const { realm } = useUi(), r = REALMS[realm]!;
-  return <div className="realm"><svg viewBox="0 0 100 100" aria-hidden><defs><linearGradient id="jade" x1="0" x2="1" y2="1"><stop offset="0" stopColor="#9db45a" /><stop offset=".45" stopColor="#4d6a24" /><stop offset="1" stopColor="#1f2f12" /></linearGradient></defs><circle cx="50" cy="50" r="42" /><circle className="inner" cx="50" cy="50" r="39.6" /><circle className="ticks" cx="50" cy="50" r="37.6" /><ellipse className="jade" cx="7" cy="51" rx="9" ry="15" transform="rotate(24 7 51)" /></svg><div className="plaque" lang="zh" style={{ clipPath: FRAY }}>{r.name}</div><p lang="zh">{r.full}</p><small>{r.en}</small></div>;
+  const { realm } = useUi(), { id } = REALMS[realm]!, W = useWords();
+  return <div className="realm"><svg viewBox="0 0 100 100" aria-hidden><defs><linearGradient id="jade" x1="0" x2="1" y2="1"><stop offset="0" stopColor="#9db45a" /><stop offset=".45" stopColor="#4d6a24" /><stop offset="1" stopColor="#1f2f12" /></linearGradient></defs><circle cx="50" cy="50" r="42" /><circle className="inner" cx="50" cy="50" r="39.6" /><circle className="ticks" cx="50" cy="50" r="37.6" /><ellipse className="jade" cx="7" cy="51" rx="9" ry="15" transform="rotate(24 7 51)" /></svg><div className="plaque" style={{ clipPath: FRAY }}><Glyph g={id} /></div><p>{W.realms[id]}</p></div>;
 }
 function DebugFlag() { const { debug } = useUi(); return debug ? <style>{'.dbg{display:block}'}</style> : null; }

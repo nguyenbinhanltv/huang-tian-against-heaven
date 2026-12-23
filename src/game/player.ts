@@ -56,7 +56,7 @@ export class Player {
   }
   /** One of the three lives is spent: the hero stands up again inside a burst that throws everyone back. */
   private again() {
-    const g = this.g; g.mods.revive--; this.hp = this.maxHp / 3; this.iframes = Math.max(this.iframes, 1.8); this.state = 'free'; this.t = 0; this.h.trail.active = false; g.stopTime(0.1); g.slow(0.3, 0.9); g.post.kick(0.7, 0.5); g.post.flash = 0.12; g.rig.shake(0.6); g.shock(this.pos, 1.6); g.fx.release(this.pos); g.sound.play('break'); this.h.flash(PAL.white, 0.5, 4); g.hud.line('三生道诀', 'One of three lives is spent.', 3);
+    const g = this.g; g.mods.revive--; this.hp = this.maxHp / 3; this.iframes = Math.max(this.iframes, 1.8); this.state = 'free'; this.t = 0; this.h.trail.active = false; g.stopTime(0.1); g.slow(0.3, 0.9); g.post.kick(0.7, 0.5); g.post.flash = 0.12; g.rig.shake(0.6); g.shock(this.pos, 1.6); g.fx.release(this.pos); g.sound.play('break'); this.h.flash(PAL.white, 0.5, 4); g.hud.line((W) => W.lines.life, 3);
     for (const t of g.targets()) if (t.pos.distanceTo(this.pos) < 6 + t.radius) { t.stunT = Math.max(t.stunT, 1); t.takeHit({ dmg: 30, dir: V.copy(t.pos).sub(this.pos).setY(0).normalize().clone(), kind: 'counter', knock: 9, posture: 0.3, ang: 0 }); }
   }
   /** Whom this dash has already cut, and whether it has already slipped a blow. */
