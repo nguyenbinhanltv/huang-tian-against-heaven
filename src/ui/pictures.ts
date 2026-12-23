@@ -1,2 +1,2 @@
 /** Rendered interface pictures by name. Going through the bundler gives each a content hash in its file name, like the stylesheet's own references, so a changed picture never hides behind a cached one. */
-export const PICTURES = Object.fromEntries(Object.entries(import.meta.glob<string>('../../public/assets/{slips,scroll,arms,hilts,table,trove}.webp', { eager: true, query: '?url', import: 'default' })).map(([k, v]) => [/(\w+)\.webp$/.exec(k)![1]!, v]));
+export const PICTURES = Object.fromEntries(Object.entries(import.meta.glob<string>('../../public/assets/{slips,scroll,parts,hot,slots,table,trove}.webp', { eager: true, query: '?url', import: 'default' })).map(([k, v]) => [/(\w+)\.webp$/.exec(k)![1]!, v]));

@@ -5,8 +5,10 @@ import { PICTURES } from '../ui/pictures';
 import { grab } from './fetch';
 import type { Disposer } from './util';
 
-export interface AssetEntry { id: string; kind?: string; files?: string[]; url: string; bytes: number; hash: string; tris: number; colliders?: number[][]; posts?: number[][]; tufts?: number[][]; scars?: number[][]; clips?: Record<string, { duration: number; hit: number | null }>; sockets?: string[] }
-export interface Kit { gltf: Record<string, GLTF>; clips: Map<string, THREE.AnimationClip>; clipInfo: Record<string, { duration: number; hit: number | null }>; colliders: number[][]; peakColliders: number[][]; dellColliders: number[][]; altar: AssetEntry; /** Height maps, row 0 on the far side. */ relief: { paving: THREE.Texture; seal: THREE.Texture } }
+export interface AssetEntry { id: string; kind?: string; files?: string[]; url: string; bytes: number; hash: string; tris: number; colliders?: number[][]; posts?: number[][]; tufts?: number[][]; scars?: number[][]; clips?: Record<string, { duration: number; hit: number | null }>; sockets?: string[]; parts?: Record<string, readonly number[]>; sheet?: readonly number[]; mounts?: Record<string, { collar: number; butt: number; k: number }> }
+/** Where the parts of a weapon meet, and where each one's picture lies on the sheet: x, y, width, height, then the point it hangs by. */
+export interface Smith { mounts: NonNullable<AssetEntry['mounts']>; parts: NonNullable<AssetEntry['parts']>; sheet: readonly number[] }
+export interface Kit { gltf: Record<string, GLTF>; clips: Map<string, THREE.AnimationClip>; clipInfo: Record<string, { duration: number; hit: number | null }>; colliders: number[][]; peakColliders: number[][]; dellColliders: number[][]; altar: AssetEntry; smith: Smith; /** Height maps, row 0 on the far side. */ relief: { paving: THREE.Texture; seal: THREE.Texture } }
 
 export async function loadKit(res: Disposer, onProgress: (p: number) => void): Promise<Kit> {
   const base = import.meta.env.BASE_URL, raw = await grab(base + 'assets/manifest.json').catch((e: Error) => { throw new Error(`Asset manifest missing (${e.message}). Run "pnpm assets:build".`); });
@@ -17,7 +19,7 @@ export async function loadKit(res: Disposer, onProgress: (p: number) => void): P
   const [[paving, seal]] = await Promise.all([Promise.all(carved.files!.map(relief)), ...models]);
   for (const f of Object.values(PICTURES)) new Image().src = f; // the stylesheet uses these; fetching early keeps the first inheritance screen from popping in
   const clips = new Map(gltf.hero!.animations.map((c) => [c.name, c]));
-  return { gltf, clips, clipInfo: man.assets.hero!.clips ?? {}, colliders: man.assets.arena!.colliders ?? [], peakColliders: man.assets.peak!.colliders ?? [], dellColliders: man.assets.dell!.colliders ?? [], altar: man.assets.altar!, relief: { paving: paving!, seal: seal! } };
+  return { gltf, clips, clipInfo: man.assets.hero!.clips ?? {}, colliders: man.assets.arena!.colliders ?? [], peakColliders: man.assets.peak!.colliders ?? [], dellColliders: man.assets.dell!.colliders ?? [], altar: man.assets.altar!, smith: { mounts: man.assets.weapons!.mounts!, parts: man.assets.arms!.parts!, sheet: man.assets.arms!.sheet! }, relief: { paving: paving!, seal: seal! } };
 }
 
 /** Flatten a node into one float geometry (undoing mesh quantisation) for instancing. */

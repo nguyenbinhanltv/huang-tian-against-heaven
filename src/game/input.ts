@@ -15,6 +15,7 @@ export class Input {
   attach(el: HTMLElement) {
     const on = <E extends Event>(t: EventTarget, n: string, f: (e: E) => void, o?: AddEventListenerOptions) => { t.addEventListener(n, f as EventListener, o); this.off.push(() => t.removeEventListener(n, f as EventListener)); };
     on<KeyboardEvent>(window, 'keydown', (e) => {
+      if (e.target instanceof HTMLInputElement) return; // someone is writing a name
       if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.code === 'Escape' || e.code === 'KeyP') return this.onMeta('pause');
       if (e.code === 'KeyT') return this.onMeta('arms');

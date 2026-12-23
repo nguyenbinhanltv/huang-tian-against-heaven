@@ -1,14 +1,14 @@
-"""Pictures of the hero's weapons for the HUD and the weapon table. Reference shot: weapon-table (162 to 166 s).
-arms.webp    one weapon per row, tip to the left, all at the same scale so their lengths compare
-hilts.webp   one hilt per row, close up, for the seal at the bottom right of the HUD
-table.webp   the stone slab they lie on"""
+"""Pictures of the parts the hero's weapons are forged from. Reference: the forge at 162 to 167 s.
+parts.webp   every part, tip to the left, all at the same scale; where each one lies on the sheet goes into the manifest
+hot.webp     the same sheet with the metal still glowing
+slots.webp   one emblem for each place on a weapon: blade, guard, grip, pommel, core, intent"""
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from htlib import *
 import armoury
-reset(61)
+reset(61); DRAFT = 'draft' in sys.argv  # a quick look at half size
 sc = bpy.context.scene; r = sc.render
-r.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = 48; sc.cycles.use_denoising = True; sc.cycles.seed = 1
+r.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = 10 if DRAFT else 40; sc.cycles.use_denoising = True; sc.cycles.seed = 1
 r.film_transparent = True; r.image_settings.file_format = 'WEBP'; r.image_settings.color_mode = 'RGBA'; r.image_settings.quality = 86
 sc.view_settings.view_transform = 'Standard'
 world = bpy.data.worlds.new('w'); sc.world = world; world.use_nodes = True; bg = world.node_tree.nodes['Background']
@@ -40,95 +40,60 @@ def aged(m, scale, lo, hi, bump, dist=.004, kind='noise'):
 def shoot(name, w, h, loc, right, up, ortho):
     cam = bpy.data.cameras.new(name); cam.type = 'ORTHO'; cam.ortho_scale = ortho; o = bpy.data.objects.new(name, cam); X, Y = Vector(right), Vector(up)
     o.matrix_world = Matrix.Translation(loc) @ Matrix((X, Y, X.cross(Y))).transposed().to_4x4(); sc.collection.objects.link(o)
-    sc.camera = o; r.resolution_x, r.resolution_y, r.resolution_percentage = w, h, 100; r.filepath = os.path.join(out_dir(), name + '.webp'); bpy.ops.render.render(write_still=True)
+    sc.camera = o; r.resolution_x, r.resolution_y, r.resolution_percentage = w, h, 50 if DRAFT else 100; r.filepath = os.path.join(out_dir(), name + '.webp'); bpy.ops.render.render(write_still=True)
 
 
-# ---- the three weapons ------------------------------------------------------
+# ---- the sheet ------------------------------------------------------------------------------------
 M = armoury.materials()
-for k, rough, metal in (('steel', .42, .55), ('bronze', .5, .55), ('vine', .55, .1)): bs = M[k].node_tree.nodes['Principled BSDF']; bs.inputs['Roughness'].default_value = rough; bs.inputs['Metallic'].default_value = metal
-aged(M['steel'], 55, .22, 1.15, .35, .003); aged(M['bronze'], 60, .25, 1.2, .7, .004, 'engraved'); aged(M['wrap'], 90, .5, 1.5, .5, .003); aged(M['vine'], 40, .45, 1.6, .5, .005); aged(M['petal'], 40, .6, 1.4, .2, .003); aged(M['rune'], 40, .8, 1, 0)
-ROWS = (('jian', armoury.jian, -.02), ('cleaver', armoury.cleaver, .0), ('thorn', armoury.thorn, .0))
+for k, rough, metal in (('steel', .42, .55), ('bronze', .5, .55), ('vine', .55, .1), ('gilt', .44, .55), ('silver', .38, .6), ('rusted', .8, .2)): bs = M[k].node_tree.nodes['Principled BSDF']; bs.inputs['Roughness'].default_value = rough; bs.inputs['Metallic'].default_value = metal
+aged(M['steel'], 55, .20, .84, .35, .003); aged(M['bronze'], 60, .25, 1.2, .7, .004, 'engraved'); aged(M['wrap'], 90, .5, 1.5, .5, .003); aged(M['vine'], 40, .35, 1.25, .6, .005); aged(M['petal'], 40, .6, 1.4, .2, .003); aged(M['rune'], 40, .8, 1, 0)
+aged(M['gilt'], 62, .34, 1.3, .45, .003); aged(M['silver'], 70, .5, 1.15, .4, .003); aged(M['rusted'], 34, .35, 1.6, 1.0, .006); aged(M['coal'], 40, .7, 1, 0)
+PX, W, PAD, GAP = 900, 2000, .012, .020  # pixels per metre, sheet width, room round each part, room between them
+todo = []
+for name, slot, b, _ in armoury.pieces(M): b.ao(14, .10, .6); xs, zs = [v.x for v in b.v], [v.z for v in b.v]; todo.append((name, b, min(xs) - PAD, max(xs) + PAD, min(zs) - PAD, max(zs) + PAD))
+todo.sort(key=lambda t: t[2] - t[3]); rects, x, y, row = {}, 0, 0, 0  # shelves, tallest first
+shelves = []
+for name, b, x0, x1, z0, z1 in todo:
+    w, h = math.ceil((z1 - z0) * PX), math.ceil((x1 - x0) * PX); s = next((s for s in shelves if s['x'] + w <= W and s['h'] >= h), None)
+    if not s: s = dict(x=0, y=sum(q['h'] + GAP * PX for q in shelves), h=h); shelves.append(s)
+    X0, Y0 = s['x'], round(s['y']); s['x'] += w + round(GAP * PX); o = b.build(name, 30); o.location = (-Y0 / PX - x1, 0, -X0 / PX - z1)
+    rects[name] = [X0, Y0, w, h, round(z1 * PX), round(x1 * PX)]  # place, size, and the point where it joins the others
+H = math.ceil(shelves[-1]['y'] + shelves[-1]['h'])
+print('sheet', W, H)
+sky((.60, .66, .80), .75); light((62, -38, 0), 4.2, .12); light((70, 60, 0), 1.6, .3, (.7, .8, 1))
+AT = (-H / PX / 2, -4, -W / PX / 2); shoot('parts', W, H, AT, (0, 0, -1), (1, 0, 0), max(W, H) / PX)
+if DRAFT: sys.exit()
+hot = bpy.data.materials.new('hot'); hot.use_nodes = True; T = hot.node_tree; N, L = T.nodes, T.links; N.clear()
+out, em, co = N.new('ShaderNodeOutputMaterial'), N.new('ShaderNodeEmission'), N.new('ShaderNodeNewGeometry'); n1, n2 = N.new('ShaderNodeTexNoise'), N.new('ShaderNodeTexNoise')
+for q, sca, det in ((n1, 9, 5), (n2, 70, 4)): q.inputs['Scale'].default_value = sca; q.inputs['Detail'].default_value = det; q.inputs['Roughness'].default_value = .65; L.new(co.outputs['Position'], q.inputs['Vector'])
+ao = N.new('ShaderNodeAmbientOcclusion'); ao.inputs['Distance'].default_value = .03
+mth = lambda op, a, c: (lambda q: ([L.new(v, q.inputs[i]) if hasattr(v, 'links') else setattr(q.inputs[i], 'default_value', v) for i, v in enumerate((a, c))], q.outputs[0])[1])((lambda q: (setattr(q, 'operation', op), q)[1])(N.new('ShaderNodeMath')))
+heat = mth('ADD', mth('MULTIPLY', n1.outputs[0], 1.15), mth('MULTIPLY', mth('SUBTRACT', n2.outputs[0], .5), .55)); heat = mth('MULTIPLY', heat, mth('ADD', mth('MULTIPLY', ao.outputs[1], .5), .5))
+ramp = N.new('ShaderNodeValToRGB'); e = ramp.color_ramp.elements; e[0].position, e[0].color = .26, (.05, .004, .002, 1); e[1].position, e[1].color = .80, (1, .80, .30, 1)
+for p, c in ((.40, (.42, .016, .004, 1)), (.54, (1, .10, .008, 1)), (.66, (1, .36, .035, 1))): q = e.new(p); q.color = c
+L.new(heat, ramp.inputs[0]); L.new(ramp.outputs[0], em.inputs[0]); em.inputs[1].default_value = 1.15; L.new(em.outputs[0], out.inputs[0])
+bpy.context.view_layer.material_override = hot; sc.cycles.samples = 24; r.image_settings.quality = 74; shoot('hot', W, H, AT, (0, 0, -1), (1, 0, 0), max(W, H) / PX); bpy.context.view_layer.material_override = None
 
-
-def lay(gap, at):
-    """Set the weapons side by side along -X (the picture's down), each shifted along its length by `at(low, high)`."""
-    for i, (n, make, _) in enumerate(ROWS):
-        b = Builder(); make(b, M); b.ao(14, .10, .6); o = b.build(n, 30); lo, hi = min(v.z for v in b.v), max(v.z for v in b.v); o.location = (-i * gap, 0, at(lo, hi, n))
-
-
-sky((.60, .66, .80), .75); lamps = lambda: (light((66, 0, 200), 3.6, .1), light((60, 40, 20), 1.4, .3, (.75, .82, 1)))
-LEN, GAP = 2.7, .50
-lay(GAP, lambda lo, hi, n: -(lo + hi) / 2); light((62, -38, 0), 4.2, .12); light((70, 60, 0), 1.6, .3, (.7, .8, 1))
-shoot('arms', 1620, 900, (-GAP, -4, 0), (0, 0, -1), (1, 0, 0), LEN)
-clear(); GAP2 = .44  # hilts: the guard sits at the same place in every row, and the big ones are shown smaller
-lay(GAP2, lambda lo, hi, n: {'jian': -.02, 'cleaver': -.16, 'thorn': -.98}[n])
-for o in sc.collection.objects: s = {'jian': 1.45, 'cleaver': .66, 'thorn': 1.0}[o.name]; o.scale = (s, s, s); o.location.z = {'jian': -.17, 'cleaver': -.13, 'thorn': -.93}[o.name]
-light((62, -38, 0), 4.4, .12); light((70, 60, 0), 1.8, .3, (.7, .8, 1))
-shoot('hilts', 480, 660, (-GAP2, -4, .04), (0, 0, -1), (1, 0, 0), GAP2 * 3)
-
-# ---- the table: an oval slab, broken at the rim, carved with clouds, held by roots ----------------
-clear(); rn = random.Random(9)
-stone, dark, bone = hexc('#77706d'), hexc('#2a2527'), hexc('#a8977c')
-RIM = [(-4.18, .10), (-3.90, .72), (-3.35, 1.10), (-2.70, 1.33), (-1.6, 1.45), (-.2, 1.47), (1.2, 1.46), (2.1, 1.30), (2.9, 1.02), (3.6, .74), (4.15, .40), (4.32, .16), (4.02, -.22), (3.35, -.46), (3.0, -.88), (2.1, -1.10), (1.2, -1.16), (.3, -1.22), (-.7, -1.20), (-1.7, -1.24), (-2.5, -1.10), (-3.1, -.86), (-3.5, -.52), (-3.98, -.22)]
-P = [Vector(q) for q in RIM]
-
-
-def inside(x, y):
-    """Signed distance to the rim, positive on the slab."""
-    d, c = 1e9, False; p = Vector((x, y))
-    for i, a in enumerate(P):
-        e = P[(i + 1) % len(P)]; ab = e - a; t = max(0, min(1, (p - a).dot(ab) / ab.length_squared)); d = min(d, (p - a - ab * t).length)
-        if (a.y > y) != (e.y > y) and x < (e.x - a.x) * (y - a.y) / (e.y - a.y) + a.x: c = not c
-    return d if c else -d
-
-
-CLOUDS = [(rn.uniform(-3.7, 3.8), rn.uniform(-1.0, 1.3), rn.uniform(.28, .52), rn.choice((1, -1)), rn.uniform(-.3, .3)) for _ in range(34)]
-
-
-def carved(x, y):
-    """Relief of drawn-out flame clouds: an eye, a hood, and a tail that thins away."""
-    h = 0
-    for cx, cy, s, f, tilt in CLOUDS:
-        u, v = (x - cx) * f / s, (y - cy) / s; v -= tilt * u + .16 * math.sin(u * 2.2)
-        if -.8 < u < 2.7 and abs(v) < .7: e = abs(math.hypot(min(u, 0) * 1.5, v * 1.25) - .30 * (1 - max(0, u) / 2.7) ** .8); h = max(h, smooth(.085, .02, e) * smooth(2.7, 1.6, u))
-    return h
-
-
-NX, NY = 460, 170; b = Builder(); top = material('slab', .86); m = b.mat(top); grid = {}
-for j in range(NY + 1):
-    for i in range(NX + 1):
-        x, y = lerp(-4.45, 4.45, i / NX), lerp(-1.42, 1.62, j / NY); d = inside(x, y) + .075 * noise.noise(Vector((x * 2.6, y * 2.6, 0))) + .035 * noise.noise(Vector((x * 9, y * 9, 2)))
-        if d < -.03: continue
-        k = smooth(0, .20, d); worn = smooth(-.12, .22, noise.noise(Vector((x * .8, y * 1.1, 5))) + .25 * math.exp(-((x / 1.7) ** 2 + (y - .2) ** 2)))
-        z = -.20 * (1 - k) ** 2 + .030 * fbm((x * 2.1, y * 2.1, 1), 4) + .014 * noise.noise(Vector((x * 15, y * 15, 3))) + .072 * carved(x, y) * (1 - .45 * worn) * k; crack = smooth(.020, .0, abs(noise.noise(Vector((x * .8 + .25 * noise.noise(Vector((x * 6, y * 6, 1))), y * 1.1 + .25 * noise.noise(Vector((x * 6, y * 6, 4))), 9))))) * smooth(-.1, .25, noise.noise(Vector((x * .9, y * .9, 14)))) * .8; z -= .04 * crack
-        grid[i, j] = b.vert((x, y, z), lerp(dark, stone, .30 + .70 * k) * (.62 + .42 * worn + 3.2 * z) * (1 - .55 * crack) * (1 + .5 * noise.noise(Vector((x * 5, y * 5, 8)))))
-for (i, j), a in list(grid.items()):
-    q = (a, grid.get((i + 1, j)), grid.get((i + 1, j + 1)), grid.get((i, j + 1)))
-    if None not in q: b.face(q, m)
-# The broken side under the front rim.
-N_ = 300; loop = []
-for i in range(N_ + 1):
-    s = i / N_ * len(P); a, c = P[int(s) % len(P)], P[(int(s) + 1) % len(P)]; loop.append(a.lerp(c, s % 1))
-rows = []
-for q in range(9):
-    k = q / 8; row = []
-    for i, p in enumerate(loop): f = 1 - .16 * k ** 1.6 + .055 * noise.noise(Vector((p.x * 2.4, k * 2, p.y * 2.4))); row.append(b.vert((p.x * f, p.y * f + .02, -.13 - .62 * k + .10 * noise.noise(Vector((p.x * 3, k * 3, 4)))), lerp(stone * .62, dark, smooth(0, .8, k)) * (1 + .7 * noise.noise(Vector((p.x * 7, k * 9, p.y * 7))))))
-    rows.append(row)
-for a, c in zip(rows, rows[1:]):
-    for i in range(N_): b.face((a[i + 1], a[i], c[i], c[i + 1]), m)
-root = material('root', .8)
-def bough(pts, r0, r1, col, wig=.05):
-    ps = [Vector(p) for p in pts]; out = []
-    for a, c in zip(ps, ps[1:]):
-        for q in range(9): p = a.lerp(c, q / 9); out.append(p + Vector((0, noise.noise(p * 3.1), .5 * noise.noise(p * 2.7 + Vector((5, 0, 0))))) * wig)
-    out.append(ps[-1]); n = len(out) - 1; b.tube(out, [lerp(r0, r1, i / n) * (1 + .35 * noise.noise(p * 8)) for i, p in enumerate(out)], [col * (1 + .6 * noise.noise(p * 11)) for p in out], {}, root, 8)
-bark = hexc('#2b2324')
-for pts, r0, r1 in (([(-3.0, -.95, -.35), (-2.75, -.55, .06), (-2.3, -.72, .10), (-1.9, -1.12, .02), (-1.3, -1.28, -.12)], .085, .03), ([(-1.25, -1.35, -.2), (-1.0, -.95, .10), (-.45, -.72, .12), (.1, -.68, .11), (.6, -.86, .10), (.95, -1.22, .0), (1.05, -1.45, -.3)], .090, .06), ([(-.5, -.74, .12), (-.2, -.50, .08), (.05, -.42, .06)], .035, .008), ([(-1.25, -1.38, -.2), (-.4, -1.30, .0), (.4, -1.34, -.1), (1.6, -1.30, -.12), (2.6, -1.06, -.1)], .055, .02), ([(1.0, 1.42, -.1), (1.5, 1.30, .08), (2.2, 1.10, .07), (2.9, .80, .06), (3.6, .42, .05), (4.15, .05, .0)], .075, .03), ([(2.2, 1.10, .07), (2.35, .80, .05), (2.75, .55, .04), (2.8, .20, .03)], .03, .008), ([(-3.9, .2, -.05), (-3.6, -.15, .06), (-3.3, -.5, .04), (-2.9, -.9, -.1)], .05, .02)): bough(pts, r0, r1, bark)
-for x, y, a in ((-4.0, -.42, .3), (3.05, -.80, -1.4), (3.42, -.52, -1.0)):
-    c, s_ = math.cos(a), math.sin(a); b.tube([(x + c * d, y + s_ * d, -.12) for d in (-.02, .06, .20, .30)], [.045, .036, .034, .055], bone, {}, root, 8)
-b.build('table', 40)
-aged(top, 7, .55, 1.25, .5, .03); aged(root, 14, .6, 1.4, .8, .02); r.image_settings.quality = 82; sc.cycles.samples = 40
-sky((.42, .42, .62), .30); light((64, -40, 0), 2.0, .1, (1, .95, .92)); light((66, 0, 190), 1.0, .3, (.62, .66, 1))
-d = bpy.data.lights.new('spot', 'SPOT'); d.energy = 3600; d.spot_size = math.radians(46); d.spot_blend = 1; d.color = (1, .97, .92); o = bpy.data.objects.new('spot', d); o.location = (-.1, .6, 6.5); o.rotation_euler = (math.radians(4), 0, 0); sc.collection.objects.link(o)
-el = math.radians(60); F = Vector((0, math.cos(el), -math.sin(el))); shoot('table', 1840, 800, Vector((.05, .02, -.12)) - F * 12, (1, 0, 0), (0, math.sin(el), math.cos(el)), 9.0)
-json.dump({'kind': 'image', 'files': ['arms.webp', 'hilts.webp', 'table.webp']}, open(os.path.join(out_dir(), 'arms.meta.json'), 'w'))
+# ---- the emblems -------------------------------------------------------------------------------------
+clear(); C = .30; e = material('emblem', .34, .75); aged(e, 34, .30, 1.1, .7, .004, 'engraved'); g, d = hexc('#b9bcc4'), hexc('#54565e'); E = dict.fromkeys(M, e); at = lambda i: ((i + .5) * C, 0, 0)
+def set_(i, b, dz=0, k=1.0): b.ao(14, .08, .7); o = b.build(f'emblem{i}', 34); o.location = (at(i)[0], 0, dz); o.scale = (k, k, k)
+b = Builder(); armoury.slab(b, [(z, -w, w, .010, g, d) for z, w in ((-.115, .021), (-.05, .023), (.04, .022), (.085, .015), (.118, .001))], e)
+for z in (-.09, -.045, 0, .045): armoury.relief(b, armoury.curl(0, z, .012, z * 40, 1.2), .009, .0022, g, e)
+set_(0, b)
+b = Builder(); armoury.slab(b, [(-.050, -.030, .030, .010, g, d), (-.034, -.075, .075, .014, g, d), (.000, -.108, .108, .014, g, d), (.022, -.080, .080, .014, g, d), (.034, -.034, .034, .012, g, d), (.058, -.003, .003, .006, g, d)], e)
+for s in (1, -1):
+    for cx, cz, q, a0, tr in ((.070, -.004, .026, 1, 1.4), (.096, .014, .016, 3, 1.2), (.034, -.016, .018, 2, 1.3), (.030, .020, .012, 0, 1.2)): armoury.relief(b, [(s * x, z) for x, z in armoury.curl(cx, cz, q, a0, tr)], .013, .0040, g, e)
+set_(1, b, 0, 1.0)
+b = Builder(); armoury.shade_grip(b, E, -.115, .115, .021); b.c = [Vector((lum := .3 * c.x + .6 * c.y + .1 * c.z, lum, lum * 1.05)) * 1.6 + d * .3 for c in b.c]; set_(2, b)
+b = Builder(); armoury.slab(b, [(-.062, -.012, .012, .010, g, d), (-.045, -.036, .036, .018, g, d), (.010, -.060, .060, .020, g, d), (.040, -.066, .066, .020, g, d), (.050, -.050, .050, .016, g, d)], e)
+for s in (1, -1): armoury.relief(b, [(s * x, z) for x, z in armoury.curl(.030, .008, .022, 0, 1.5)], .019, .0042, g, e)
+armoury.relief(b, [(-.058, .034), (0, .026), (.058, .034)], .019, .004, g, e); armoury.relief(b, [(0, .02), (0, -.05)], .019, .0036, g, e); set_(3, b)
+b = Builder(); b.blob((0, 0, 0), (.052, .030, .064), g, {}, e, 7, 5)
+for q in range(4): a = q * TAU / 4 + .4; b.tube([(.075 * math.cos(a + t), -.012, .088 * math.sin(a + t)) for t in (i * .11 for i in range(10))], [.010 * math.sin(math.pi * (.08 + i / 11)) for i in range(10)], g, {}, e, 6)
+set_(4, b)
+b = Builder()
+for q in range(3): a = q * TAU / 3 + .5; armoury.lick(b, [((.018 + .088 * t) * math.cos(a + 2.3 * t), (.018 + .088 * t) * math.sin(a + 2.3 * t)) for t in (i / 12 for i in range(13))], [.026 * (1 - (i / 12) ** 1.6) + .001 for i in range(13)], [.016 * (1 - .8 * i / 12) for i in range(13)], e, g, d)
+b.blob((0, -.01, 0), (.018, .018, .018), g, {}, e, 12, 8); set_(5, b)
+sky((.60, .64, .75), .7); light((62, -38, 0), 4.4, .12); light((70, 60, 0), 1.6, .3, (.7, .8, 1)); r.image_settings.quality = 86; sc.cycles.samples = 40
+shoot('slots', 1080, 180, (3 * C, -4, 0), (1, 0, 0), (0, 0, 1), 6 * C)
+json.dump({'kind': 'image', 'sheet': [W, H, PX], 'parts': rects}, open(os.path.join(out_dir(), 'arms.meta.json'), 'w'))

@@ -26,7 +26,8 @@ const JOBS = [
   { id: 'backdrop', script: 'backdrop.py', args: [], deps: ['htlib.py'] },
   { id: 'altar', script: 'altar.py', args: [], deps: ['htlib.py'] },
   { id: 'relics', script: 'relics.py', args: [], deps: ['htlib.py'], images: ['slips.webp', 'scroll.webp'] },
-  { id: 'arms', script: 'arms.py', args: [], deps: ['htlib.py', 'armoury.py'], images: ['arms.webp', 'hilts.webp', 'table.webp'] },
+  { id: 'arms', script: 'arms.py', args: [], deps: ['htlib.py', 'armoury.py'], images: ['parts.webp', 'hot.webp', 'slots.webp'] },
+  { id: 'forge', script: 'forge.py', args: [], deps: ['htlib.py'], images: ['table.webp'] },
   { id: 'dell', script: 'dell.py', args: [], deps: ['htlib.py'] },
   { id: 'carving', script: 'carving.py', args: [], deps: ['htlib.py'], images: ['paving.webp', 'seal.webp'], kind: 'relief' },
   { id: 'trove', script: 'trove.py', args: [], deps: ['htlib.py'], images: ['trove.webp'] },
@@ -48,7 +49,7 @@ const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
 const PROCEDURAL = /^(cape|skirt|hair|sleeve|socket)_/; // driven at runtime, so their baked tracks are dropped
 
 async function finish(j) {
-  if (j.images) { for (const f of j.images) copyFileSync(join(CACHE, f), join(OUT, f)); const all = j.images.map((f) => readFileSync(join(OUT, f))); return { id: j.id, kind: j.kind ?? 'image', url: `assets/${j.images[0]}`, files: j.images.map((f) => `assets/${f}`), bytes: all.reduce((n, b) => n + b.length, 0), hash: sha(Buffer.concat(all)) }; }
+  if (j.images) { for (const f of j.images) copyFileSync(join(CACHE, f), join(OUT, f)); const all = j.images.map((f) => readFileSync(join(OUT, f))), about = join(CACHE, j.id + '.meta.json'); return { ...(existsSync(about) ? JSON.parse(readFileSync(about, 'utf8')) : {}), id: j.id, kind: j.kind ?? 'image', url: `assets/${j.images[0]}`, files: j.images.map((f) => `assets/${f}`), bytes: all.reduce((n, b) => n + b.length, 0), hash: sha(Buffer.concat(all)) }; }
   const doc = await io.read(join(CACHE, j.id + '.glb'));
   const r = doc.getRoot();
   for (const an of r.listAnimations()) for (const ch of an.listChannels()) {

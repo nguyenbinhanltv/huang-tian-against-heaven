@@ -2,6 +2,7 @@ import { memo } from 'react';
 import type { HudBridge } from '../game/hud';
 import { ARMS, ELEMENTS, REALMS, type Element } from '../game/tuning';
 import { useUi } from '../game/store';
+import { Weapon } from './Weapon';
 
 type Pt = readonly [number, number];
 /** A tapered limb as a closed outline: r0 at the root, r1 at the tip, slightly knotted. */
@@ -53,7 +54,7 @@ export const Hud = memo(function Hud({ hud }: { hud: HudBridge }) {
         <div className="nodes">{(Object.entries(ELEMENTS) as [Element, (typeof ELEMENTS)[Element]][]).map(([k, e]) => <span key={k} style={{ ['--c' as string]: e.color }}><b lang="zh">{e.glyph}</b><kbd>{e.key}</kbd></span>)}</div>
         <div className="seal"><svg viewBox="0 0 150 74" aria-hidden>
           <path className="arc" d="M39 3 C29 14 27 24 28 33 C31 22 34 13 40 5 Z M28 37 C29 48 33 56 41 64 C35 54 32 46 31 38 Z M111 3 C121 14 123 24 122 33 C119 22 116 13 110 5 Z M122 37 C121 48 117 56 109 64 C115 54 118 46 119 38 Z" />
-          <path className="cloud" d="M58 66 C62 60 68 62 68 66 C68 70 62 70 62 67 M92 66 C88 60 82 62 82 66 C82 70 88 70 88 67 M68 66 C72 60 78 60 82 66 M54 67 C50 63 47 65 47 68 M96 67 C100 63 103 65 103 68" /></svg>{ARMS.map((w) => <i key={w} className={`hilt ${w}`} />)}</div>
+          <path className="cloud" d="M58 66 C62 60 68 62 68 66 C68 70 62 70 62 67 M92 66 C88 60 82 62 82 66 C82 70 88 70 88 67 M68 66 C72 60 78 60 82 66 M54 67 C50 63 47 65 47 68 M96 67 C100 63 103 65 103 68" /></svg><Hilts /></div>
         <span className="trade"><kbd>Q</kbd></span>
       </div>
       <pre className="dbg" ref={b('dbg')} />
@@ -61,6 +62,8 @@ export const Hud = memo(function Hud({ hud }: { hud: HudBridge }) {
     </div>
   );
 });
+/** The hilt in hand, put together from the same parts as on the forge. It only changes there. */
+function Hilts() { const { forge } = useUi(); return forge && ARMS.map((w) => <div key={w} className={`hilt ${w}`}><Weapon smith={forge.smith} id={w} fit={forge.fit[w]} /></div>); }
 function Realm() {
   const { realm } = useUi(), r = REALMS[realm]!;
   return <div className="realm"><svg viewBox="0 0 100 100" aria-hidden><defs><linearGradient id="jade" x1="0" x2="1" y2="1"><stop offset="0" stopColor="#9db45a" /><stop offset=".45" stopColor="#4d6a24" /><stop offset="1" stopColor="#1f2f12" /></linearGradient></defs><circle cx="50" cy="50" r="42" /><circle className="inner" cx="50" cy="50" r="39.6" /><circle className="ticks" cx="50" cy="50" r="37.6" /><ellipse className="jade" cx="7" cy="51" rx="9" ry="15" transform="rotate(24 7 51)" /></svg><div className="plaque" lang="zh" style={{ clipPath: FRAY }}>{r.name}</div><p lang="zh">{r.full}</p><small>{r.en}</small></div>;

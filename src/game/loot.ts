@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { PARTS, SLOTS, part, type Part } from './forge';
 import type { Game } from './Game';
 import { PAL } from './fx';
 import type { Stage } from './tuning';
@@ -8,7 +9,7 @@ import { rng } from './util';
 /** [ref 168.9 to 174.5 s] Grey, blue, purple and orange scrollwork under an item names its grade. */
 export const TIERS = [{ zh: '下品', en: 'Common', color: '#a3a6b6' }, { zh: '中品', en: 'Fine', color: '#5f80ff' }, { zh: '上品', en: 'Superior', color: '#a95cff' }, { zh: '极品', en: 'Peerless', color: '#ff8b32' }] as const;
 /** `cell` is the picture's place in trove.webp, counted along its rows of five. */
-export interface Item { id: string; zh: string; en: string; text: string; lore: string; tier: 0 | 1 | 2 | 3; cell: number; stones?: number }
+export interface Item { /** A part for the forge. */ part?: true; id: string; zh: string; en: string; text: string; lore: string; tier: 0 | 1 | 2 | 3; cell: number; stones?: number }
 export interface Haul { zh: string; en: string; tier: 0 | 1 | 2 | 3; cell: number; stones: number; items: (Item | null)[] }
 type Def = Item & { mod?: (m: Mods) => void; use?: (g: Game) => void; rows?: (g: Game) => Row[] };
 
@@ -29,21 +30,26 @@ const REMEDIES: Def[] = [
   { id: 'ginseng', zh: '血参', en: 'Blood Ginseng', text: 'Restores a quarter of your life.', lore: 'Dig it up by moonlight or it walks away.', tier: 0, cell: 4, use: (g) => { g.player.hp = life(g); }, rows: (g) => [['Life', String(Math.round(g.player.hp)), String(Math.round(life(g)))]] },
   { id: 'sprig', zh: '金枝盏', en: 'Golden Bough Cup', text: 'Fills every chain slot, and a third of the breakthrough gauge.', lore: 'One leaf for each century.', tier: 1, cell: 3, use: (g) => { const p = g.player; p.addCharge(p.slots); p.gauge = sap(g); }, rows: (g) => { const p = g.player, k = p.gaugeMax; return [['Chain slots', String(Math.floor(p.charge)), String(p.slots - p.woven.length)], ...(Number.isFinite(k) ? [['Breakthrough', `${Math.round((p.gauge / k) * 100)}%`, `${Math.round((sap(g) / k) * 100)}%`] as Row] : [])]; } },
 ];
+/** [ref 168.9 to 174.5 s] Weapon parts lie in the rings among everything else, shown by the emblem of the place they fit. */
+const blank = (p: Part): Item => ({ part: true, id: p.id, zh: p.zh, en: p.en, text: p.text, lore: p.of ? `Fits the ${{ jian: 'sword', cleaver: 'great blade', thorn: 'spear' }[p.of]}.` : 'Fits any weapon you carry.', tier: p.tier, cell: EMBLEM + SLOTS.findIndex((s) => s.id === p.slot) });
+/** Pictures from here on come from the sheet of emblems. */
+export const EMBLEM = 15;
 const purse = (n: number): Def => ({ id: `purse${n}`, zh: n < 500 ? '小堆灵石' : '海量灵石', en: n < 500 ? 'Small Heap of Stones' : 'Hoard of Stones', text: `${n} spirit stones. Pay with them to redraw an inheritance.`, lore: 'Qi, left to settle until it can be counted.', tier: n < 500 ? 0 : 2, cell: n < 500 ? 0 : 1, stones: n });
 const RINGS = [{ zh: '玉琢纳戒', en: 'Carved Jade', tier: 0, cell: 13 }, { zh: '并蒂竹', en: 'Twin Bamboo', tier: 1, cell: 12 }, { zh: '琼华指', en: 'White Blossom', tier: 3, cell: 14 }] as const;
 const DEFS = new Map([...TREASURES, ...REMEDIES].map((d) => [d.id, d])), plain = ({ mod: _m, use: _u, rows: _r, ...it }: Def): Item => it;
 
 /** What a ring of this grade holds: loose stones, a purse, a remedy, and one treasure (two in the best rings). */
-export function fill(grade: 0 | 1 | 2, owned: readonly Item[], only?: readonly string[]): Haul {
+export function fill(grade: 0 | 1 | 2, owned: readonly Item[], parts: readonly string[], only?: readonly string[]): Haul {
   const left = TREASURES.filter((d) => !owned.some((o) => o.id === d.id)), items: Item[] = [], near = (n: number) => Math.round(n * rng.range(0.8, 1.25));
-  if (only) for (const id of only) items.push(plain(DEFS.get(id)!));
+  if (only) for (const id of only) { const p = part(id); items.push(p ? blank(p) : plain(DEFS.get(id)!)); }
   else { for (let i = 0; i < (grade === 2 ? 2 : 1); i++) { if (!left.length) { items.push(plain(purse(near(700)))); continue; } let k = rng.next() * left.reduce((a, d) => a + (grade === 2 ? d.tier + 1 : 4 - d.tier), 0), n = 0; while ((k -= grade === 2 ? left[n]!.tier + 1 : 4 - left[n]!.tier) > 0 && n < left.length - 1) n++; items.push(plain(left.splice(n, 1)[0]!)); }
+    const loose = PARTS.filter((p) => !parts.includes(p.id)); if (loose.length) { const w = loose.map((p) => [[4, 2], [4, 3], [2, 4], [1, 4]][p.tier]![grade === 2 ? 1 : 0]!); let k = rng.next() * w.reduce((a, b) => a + b, 0), n = 0; while ((k -= w[n]!) > 0 && n < w.length - 1) n++; items.push(blank(loose[n]!)); }
     items.push(plain(REMEDIES[rng.next() < 0.6 ? 0 : 1]!)); items.push(plain(purse(near(grade === 2 ? 620 : 160)))); }
   return { ...RINGS[grade], stones: near([240, 460, 980][grade]!), items };
 }
 /** Before and after, for the card beside the ring. */
-export function effects(id: string, g: Game): Row[] { const d = DEFS.get(id); return d?.mod ? change(g.mods, d.mod) : (d?.rows?.(g) ?? []); }
-export function grant(it: Item, g: Game) { const d = DEFS.get(it.id); if (it.stones) g.stones += it.stones; d?.mod?.(g.mods); d?.use?.(g); return !!d?.mod; }
+export function effects(id: string, g: Game): Row[] { if (part(id)) return g.forge.rows(id); const d = DEFS.get(id); return d?.mod ? change(g.mods, d.mod) : (d?.rows?.(g) ?? []); }
+export function grant(it: Item, g: Game) { if (it.part) { g.forge.own(it.id); return false; } const d = DEFS.get(it.id); if (it.stones) g.stones += it.stones; d?.mod?.(g.mods); d?.use?.(g); return !!d?.mod; }
 
 const A = new THREE.Vector3(), REACH = 2.3;
 /** A storage ring left on the ground by the last of a wave: a blue point under a sliver of light. It borrows the shared effect pools, so there is nothing of its own to dispose. */

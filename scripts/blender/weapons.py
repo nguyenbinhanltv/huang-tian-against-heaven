@@ -3,7 +3,7 @@ import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from htlib import *
 reset(5)
-from armoury import S, G, L, blade, cleaver, grip as wrapped, jian, materials, thorn
+from armoury import S, G, L, MOUNT, blade, grip as wrapped, materials, pieces
 M = materials(); steel, bronze, wrap, rune = M['steel'], M['bronze'], M['wrap'], M['rune']
 paper = material('paper', .85, double=True); spirit = material('spirit', .3, .1, emissive=hexc('#8f86ff'), strength=2.2)
 grip = lambda b, z0, z1, r, col: wrapped(b, z0, z1, r, col, wrap)
@@ -18,9 +18,10 @@ def finish(name, b, tip, base, kind, length):
     return ob
 
 
-# The hero's own arms.
-for name, make in (('jian', jian), ('cleaver', cleaver), ('thorn', thorn)):
-    b = Builder(); f = make(b, M); low = min(v.z for v in b.v); finish(name, b, f['tip'], f['base'], f['kind'], round(max(v.z for v in b.v) - low, 2))
+# The parts of the hero's own arms. The game puts them together at the heights in MOUNT.
+for name, slot, b, length in pieces(M):
+    if slot == 'blade': finish(name, b, length, .16 if length < 1.5 else .85, slot, length); continue
+    b.ao(14, .12, .6); b.build(name, 30); info[name] = dict(kind=slot, tris=b.tris)
 
 # Boss long blade: chipped black iron with an ember seam.
 b = Builder(); blade(b, .16, 1.62, .030, .008, steel, hexc('#3c3d42'), tip=.18, wave=.003, edge=2.6)
@@ -83,4 +84,4 @@ for i in range(n):
     a = math.radians(192 - 204 * i / (n - 1))
     empty(f'rack_pivot_{i}', (R0 * math.cos(a), 0, R0 * math.sin(a)), (0, math.pi / 2 - a, 0), rack)
 info['blade_rack'] = dict(kind='rack', tris=b.tris, sockets=[f'rack_pivot_{i}' for i in range(n)])
-export('weapons', dict(kind='props', nodes=info, tris=sum(x['tris'] for x in info.values())))
+export('weapons', dict(kind='props', mounts=MOUNT, nodes=info, tris=sum(x['tris'] for x in info.values())))

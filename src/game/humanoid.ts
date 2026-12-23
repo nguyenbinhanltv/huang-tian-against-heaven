@@ -8,7 +8,7 @@ import { Trail } from './vfx/trail';
 interface Seg { bone: THREE.Bone; rest: THREE.Quaternion; w: THREE.Quaternion; wi: THREE.Quaternion; p: number; vp: number; r: number; vr: number }
 type Chain = { id: string; segs: Seg[]; lean: 'chest' | 'hips' | 'head' };
 const SHARE = [0.36, 0.28, 0.21, 0.15], STIFF = [95, 62, 42, 30];
-const q1 = new THREE.Quaternion(), e1 = new THREE.Euler(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), qi = new THREE.Quaternion();
+const q1 = new THREE.Quaternion(), e1 = new THREE.Euler(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), qi = new THREE.Quaternion(), M1 = new THREE.Matrix4();
 export interface PlayOpts { speed?: number; fade?: number; loop?: boolean; at?: number }
 
 /** One rigged character: clip playback, weapon sockets, spring-driven cloth and hit/dissolve uniforms. */
@@ -18,7 +18,7 @@ export class Humanoid {
   private actions = new Map<string, THREE.AnimationAction>(); private cur: THREE.AnimationAction | null = null; private chains: Chain[] = []; private lastYaw = 0; private yawRate = 0; private flashDecay = 9; private own: { dispose(): void }[] = []; private t = Math.random() * 9;
   private tipN: THREE.Object3D | null = null; private baseN: THREE.Object3D | null = null;
 
-  constructor(private kit: Kit, model: string, weapon: string | readonly string[] | null, shared: Shared, res: Disposer, o: { scale: number; rim: string; rimK: number; trail: string; trailK?: number; tint?: string }) {
+  constructor(private kit: Kit, model: string, weapon: string | null, shared: Shared, res: Disposer, o: { scale: number; rim: string; rimK: number; trail: string; trailK?: number; tint?: string }) {
     this.model = cloneSkinned(kit.gltf[model]!.scene); this.model.scale.setScalar(o.scale); this.root.add(this.model); this.uniforms = makeCharUniforms(o.rim, o.rimK, o.tint);
     let skel: THREE.Skeleton | null = null; const mats = new Map<THREE.Material, THREE.Material>();
     this.model.traverse((n) => {
@@ -28,7 +28,7 @@ export class Humanoid {
       m.material = mt; m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; this.meshes.push(m);
     });
     if (skel) this.own.push(skel); this.mixer = new THREE.AnimationMixer(this.model); this.root.updateMatrixWorld(true);
-    if (weapon) { const all = typeof weapon === 'string' ? [weapon] : weapon; for (const w of all) this.equip(kit.gltf.weapons!.scene.getObjectByName(w)!, w, shared); this.wield(all[0]!); }
+    if (weapon) { this.equip(kit.gltf.weapons!.scene.getObjectByName(weapon)!, weapon, shared); this.wield(weapon); }
     this.trail = new Trail(res, shared.tNoise.value, new THREE.Color(o.trail).multiplyScalar(o.trailK ?? 1.6));
     for (const [id, n, lean] of [['cape_a', 4, 'chest'], ['cape_b', 4, 'chest'], ['cape_c', 4, 'chest'], ['skirt_f', 3, 'hips'], ['skirt_k', 3, 'hips'], ['skirt_l', 3, 'hips'], ['skirt_r', 3, 'hips'], ['hair', 3, 'head']] as const) {
       const segs: Seg[] = []; for (let i = 1; i <= n; i++) { const b = this.bones.get(`${id}_${i}`) as THREE.Bone | undefined; if (!b) break; const w = b.getWorldQuaternion(new THREE.Quaternion()); segs.push({ bone: b, rest: b.quaternion.clone(), w, wi: w.clone().invert(), p: 0, vp: 0, r: 0, vr: 0 }); }
@@ -36,14 +36,22 @@ export class Humanoid {
     }
   }
   private equip(src: THREE.Object3D, name: string, shared: Shared) {
-    const w = src.clone(true); w.position.set(0, 0, 0); w.visible = false; this.held.set(name, w); w.traverse((n) => { const m = n as THREE.Mesh; if (m.isMesh) { const mt = (m.material as THREE.MeshStandardMaterial).clone(); mt.name = mt.name === 'rune' || mt.name === 'ember' ? 'glow' : mt.name; patchCharacter(mt, shared, this.uniforms); m.material = mt; this.own.push(mt); m.castShadow = true; } });
+    const w = src.clone(true); w.position.set(0, 0, 0); w.visible = false; this.held.set(name, w); w.traverse((n) => { const m = n as THREE.Mesh; if (m.isMesh) { m.material = this.metal(m.material as THREE.MeshStandardMaterial, shared); m.castShadow = true; } });
     this.bones.get('socket_weapon_R')!.add(w);
   }
   private held = new Map<string, THREE.Object3D>();
   /** Put one of the carried weapons in the hand. The ribbon of the old one would streak across, so it goes. */
   wield(name: string) {
-    const w = this.held.get(name); if (!w) return; for (const o of this.held.values()) o.visible = o === w; w.scale.setScalar(1); this.weapon = w; this.tipN = w.getObjectByName(name + '_socket_tip') ?? null; this.baseN = w.getObjectByName(name + '_socket_base') ?? null; this.trail?.clear();
+    const w = this.held.get(name); if (!w) return; for (const o of this.held.values()) o.visible = o === w; w.scale.setScalar(1); this.weapon = w; this.tipN = this.baseN = null; w.traverse((n) => { if (n.name.endsWith('_socket_tip')) this.tipN = n; else if (n.name.endsWith('_socket_base')) this.baseN = n; }); this.trail?.clear();
   }
+  /** Put a weapon together from its parts, each hung at its height along the shaft. Called again whenever one is traded at the forge: meshes and metals are shared, so there is nothing new to dispose. */
+  assemble(name: string, parts: readonly { src: THREE.Object3D; y: number; k: number }[], shared: Shared) {
+    let w = this.held.get(name); if (!w) { w = new THREE.Group(); w.visible = false; this.held.set(name, w); this.bones.get('socket_weapon_R')!.add(w); } w.clear();
+    for (const { src, y, k } of parts) { const at = new THREE.Group(), p = src.clone(true); at.position.y = y; at.scale.setScalar(k); p.traverse((n) => { const m = n as THREE.Mesh; if (m.isMesh) { m.material = this.metal(m.material as THREE.MeshStandardMaterial, shared); m.castShadow = true; } }); at.add(p); w.add(at); }
+    if (this.weapon === w) this.wield(name);
+  }
+  private metals = new Map<THREE.Material, THREE.Material>();
+  private metal(src: THREE.MeshStandardMaterial, shared: Shared) { let mt = this.metals.get(src); if (!mt) { const c = src.clone(); c.name = /^(rune|ember|coal)$/.test(src.name) ? 'glow' : src.name; patchCharacter(c, shared, this.uniforms); this.metals.set(src, (mt = c)); this.own.push(c); } return mt; }
   play(name: string, o: PlayOpts = {}) {
     const clip = this.kit.clips.get(name); if (!clip) return; const loop = o.loop ?? false; if (loop && this.clip === name && this.cur) { this.cur.timeScale = o.speed ?? 1; return; }
     let a = this.actions.get(name); if (!a) { a = this.mixer.clipAction(clip); this.actions.set(name, a); }
@@ -107,8 +115,9 @@ export class Ghosts {
       drop.forEach((d) => { const s = (d as THREE.SkinnedMesh).skeleton; if (s !== skel) s.dispose(); d.removeFromParent(); }); root.visible = false; this.group.add(root); this.pool.push({ root, nodes: names.map((x) => by.get(x)!), mat, t: 1, life: 1 });
     }
   }
-  spawn(hero: Humanoid, c: THREE.Color, life = 0.34) {
-    const g = this.pool[this.i]!; this.i = (this.i + 1) % this.pool.length; hero.model.updateWorldMatrix(true, false); g.root.matrix.copy(hero.model.matrixWorld); g.root.matrixWorldNeedsUpdate = true;
+  /** `at` sets the image down somewhere else than on the hero. */
+  spawn(hero: Humanoid, c: THREE.Color, life = 0.34, at?: { x: number; z: number; yaw: number }) {
+    const g = this.pool[this.i]!; this.i = (this.i + 1) % this.pool.length; hero.model.updateWorldMatrix(true, false); g.root.matrix.copy(hero.model.matrixWorld); if (at) g.root.matrix.premultiply(M1.copy(hero.root.matrixWorld).invert()).premultiply(M1.makeRotationY(at.yaw).setPosition(at.x, 0, at.z)); g.root.matrixWorldNeedsUpdate = true;
     this.src.forEach((s, k) => { const n = g.nodes[k]!; n.position.copy(s.position); n.quaternion.copy(s.quaternion); }); g.mat.uniforms.uC!.value.copy(c); g.t = 0; g.life = life; g.root.visible = true; g.root.updateMatrixWorld(true);
   }
   update(dt: number) { for (const g of this.pool) if (g.root.visible) { g.t += dt; const k = 1 - g.t / g.life; g.mat.uniforms.uA!.value = Math.max(0, k) * 0.8; if (k <= 0) g.root.visible = false; } }

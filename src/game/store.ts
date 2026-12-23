@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import type { ForgeView } from './forge';
 import type { Haul, Item } from './loot';
 import type { WeaponId } from './tuning';
 import type { Card } from './upgrades';
@@ -9,11 +10,11 @@ export type Phase = 'loading' | 'menu' | 'run' | 'paused' | 'arms' | 'loot' | 'd
 export interface Note { id: number; zh: string; en: string; color: string; cell?: number; wait: number }
 let noteId = 0;
 export interface UiState {
-  phase: Phase; progress: number; realm: number; cards: Card[]; taken: Card[]; notes: Note[]; wave: string; cycle: number; weapon: WeaponId; haul: Haul | null; stones: number; relics: Item[];
+  phase: Phase; progress: number; realm: number; cards: Card[]; taken: Card[]; notes: Note[]; wave: string; cycle: number; weapon: WeaponId; forge: ForgeView | null; haul: Haul | null; stones: number; relics: Item[];
   debug: boolean; freelook: boolean; muted: boolean; error: string; stats: { kills: number; parries: number; chains: number; time: number };
 }
 let state: UiState = {
-  phase: 'loading', progress: 0, realm: 0, cards: [], taken: [], notes: [], wave: '', cycle: 1, weapon: 'jian', haul: null, stones: 0, relics: [], debug: false, freelook: false, muted: false, error: '',
+  phase: 'loading', progress: 0, realm: 0, cards: [], taken: [], notes: [], wave: '', cycle: 1, weapon: 'jian', forge: null, haul: null, stones: 0, relics: [], debug: false, freelook: false, muted: false, error: '',
   stats: { kills: 0, parries: 0, chains: 0, time: 0 },
 };
 const subs = new Set<() => void>();

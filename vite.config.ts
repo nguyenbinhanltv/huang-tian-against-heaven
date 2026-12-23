@@ -10,11 +10,11 @@ import react from '@vitejs/plugin-react';
 const stampAssets = (): Plugin => ({
   name: 'stamp-assets', apply: 'build',
   closeBundle() {
-    const dir = 'dist', path = join(dir, 'assets/manifest.json'), man = JSON.parse(readFileSync(path, 'utf8')) as { assets: Record<string, { kind?: string; url?: string; files?: string[]; hash: string }> };
+    const dir = 'dist', path = join(dir, 'assets/manifest.json'), man = JSON.parse(readFileSync(path, 'utf8')) as { assets: Record<string, { kind?: string; url?: string; files?: string[]; hash: string; parts?: unknown; slab?: unknown }> };
     const stamp = (f: string, hash: string) => { const to = f.replace(/\.(\w+)$/, (_, ext: string) => `-${hash.slice(0, 8)}.${ext === 'glb' ? 'bin' : ext}`); renameSync(join(dir, f), join(dir, to)); return to; };
     for (const a of Object.values(man.assets)) if (a.kind === 'relief') a.url = (a.files = a.files!.map((f) => stamp(f, a.hash)))[0]; else if (a.url && !a.files) a.url = stamp(a.url, a.hash);
-    // Pictures reach the page through the bundler, already stamped; the plain copies from public/ would never be asked for.
-    for (const [id, a] of Object.entries(man.assets)) if (a.kind === 'image') { for (const f of a.files!) rmSync(join(dir, f)); delete man.assets[id]; }
+    // Pictures reach the page through the bundler, already stamped; the plain copies from public/ would never be asked for. What the manifest says about their layout stays.
+    for (const [id, a] of Object.entries(man.assets)) if (a.kind === 'image') { for (const f of a.files!) rmSync(join(dir, f)); if (a.parts || a.slab) { delete a.url; a.files = []; } else delete man.assets[id]; }
     writeFileSync(path, JSON.stringify(man));
   },
 });

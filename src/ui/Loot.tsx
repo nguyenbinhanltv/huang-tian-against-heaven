@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { Game } from '../game/Game';
-import { TIERS, effects, type Haul, type Item } from '../game/loot';
+import { EMBLEM, TIERS, effects, type Haul, type Item } from '../game/loot';
 import { useUi } from '../game/store';
 
 const GRACE = 380, css = (v: Record<string, string | number>) => v as CSSProperties;
 /** One picture out of trove.webp. */
-export const Trove = ({ cell }: { cell: number }) => <i className="trove" style={css({ '--x': cell % 5, '--y': Math.floor(cell / 5) })} />;
+export const Trove = ({ cell }: { cell: number }) => cell >= EMBLEM ? <i className="trove slot" style={css({ '--x': cell - EMBLEM })} /> : <i className="trove" style={css({ '--x': cell % 5, '--y': Math.floor(cell / 5) })} />;
 /** Bands of key-pattern spirals carved round the slot. */
 const spiral = (r: number, n: number, s: number, turn: number) => Array.from({ length: n }, (_, i) => <path key={i} transform={`rotate(${(i / n) * 360 + turn}) translate(0 ${-r}) scale(${i % 2 ? -s : s} ${s})`} d="M-5 5 V-5 H5 V3 H-2 V-2 H2 V.6 M-5 5 H7" />);
 const CARVED = <svg className="carved" viewBox="-100 -100 200 200" aria-hidden><circle r="58" /><circle r="62" /><circle r="83" /><circle r="93" />{spiral(72.5, 26, 1.02, 0)}{spiral(88, 52, 0.36, 3)}</svg>;

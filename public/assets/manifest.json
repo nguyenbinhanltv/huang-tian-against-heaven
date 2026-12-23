@@ -340,38 +340,170 @@
   "weapons": {
    "id": "weapons",
    "url": "assets/weapons.glb",
-   "bytes": 601624,
-   "hash": "35a08b04eb403ee9",
+   "bytes": 1685272,
+   "hash": "5bd8ad73d2203712",
    "nodes": {
-    "jian": {
-     "kind": "sword",
-     "tris": 802,
-     "length": 1.31,
+    "iron_blade": {
+     "kind": "blade",
+     "tris": 166,
+     "length": 1,
      "sockets": [
-      "jian_socket_grip",
-      "jian_socket_base",
-      "jian_socket_tip"
+      "iron_blade_socket_grip",
+      "iron_blade_socket_base",
+      "iron_blade_socket_tip"
      ]
     },
-    "cleaver": {
-     "kind": "great",
-     "tris": 14388,
-     "length": 2.41,
+    "moat_blade": {
+     "kind": "blade",
+     "tris": 5256,
+     "length": 1.39,
      "sockets": [
-      "cleaver_socket_grip",
-      "cleaver_socket_base",
-      "cleaver_socket_tip"
+      "moat_blade_socket_grip",
+      "moat_blade_socket_base",
+      "moat_blade_socket_tip"
      ]
     },
-    "thorn": {
-     "kind": "polearm",
-     "tris": 2534,
-     "length": 2.58,
+    "bone_blade": {
+     "kind": "blade",
+     "tris": 14528,
+     "length": 1.8,
      "sockets": [
-      "thorn_socket_grip",
-      "thorn_socket_base",
-      "thorn_socket_tip"
+      "bone_blade_socket_grip",
+      "bone_blade_socket_base",
+      "bone_blade_socket_tip"
      ]
+    },
+    "warden_blade": {
+     "kind": "blade",
+     "tris": 7544,
+     "length": 0.62,
+     "sockets": [
+      "warden_blade_socket_grip",
+      "warden_blade_socket_base",
+      "warden_blade_socket_tip"
+     ]
+    },
+    "leaf_blade": {
+     "kind": "blade",
+     "tris": 1936,
+     "length": 2.16,
+     "sockets": [
+      "leaf_blade_socket_grip",
+      "leaf_blade_socket_base",
+      "leaf_blade_socket_tip"
+     ]
+    },
+    "vine_blade": {
+     "kind": "blade",
+     "tris": 704,
+     "length": 0.67,
+     "sockets": [
+      "vine_blade_socket_grip",
+      "vine_blade_socket_base",
+      "vine_blade_socket_tip"
+     ]
+    },
+    "rust_blade": {
+     "kind": "blade",
+     "tris": 880,
+     "length": 1.17,
+     "sockets": [
+      "rust_blade_socket_grip",
+      "rust_blade_socket_base",
+      "rust_blade_socket_tip"
+     ]
+    },
+    "iron_guard": {
+     "kind": "guard",
+     "tris": 248
+    },
+    "bone_guard": {
+     "kind": "guard",
+     "tris": 3044
+    },
+    "vine_guard": {
+     "kind": "guard",
+     "tris": 476
+    },
+    "lands_guard": {
+     "kind": "guard",
+     "tris": 2940
+    },
+    "king_guard": {
+     "kind": "guard",
+     "tris": 1720
+    },
+    "shade_guard": {
+     "kind": "guard",
+     "tris": 2808
+    },
+    "iron_grip_jian": {
+     "kind": "grip",
+     "tris": 224
+    },
+    "iron_grip_cleaver": {
+     "kind": "grip",
+     "tris": 432
+    },
+    "iron_grip_thorn": {
+     "kind": "grip",
+     "tris": 1584
+    },
+    "bone_grip_jian": {
+     "kind": "grip",
+     "tris": 388
+    },
+    "bone_grip_cleaver": {
+     "kind": "grip",
+     "tris": 388
+    },
+    "bone_grip_thorn": {
+     "kind": "grip",
+     "tris": 1276
+    },
+    "vine_grip_jian": {
+     "kind": "grip",
+     "tris": 418
+    },
+    "vine_grip_cleaver": {
+     "kind": "grip",
+     "tris": 458
+    },
+    "vine_grip_thorn": {
+     "kind": "grip",
+     "tris": 1530
+    },
+    "shade_grip_jian": {
+     "kind": "grip",
+     "tris": 1040
+    },
+    "shade_grip_cleaver": {
+     "kind": "grip",
+     "tris": 1312
+    },
+    "shade_grip_thorn": {
+     "kind": "grip",
+     "tris": 2832
+    },
+    "iron_pommel": {
+     "kind": "pommel",
+     "tris": 212
+    },
+    "bone_pommel": {
+     "kind": "pommel",
+     "tris": 80
+    },
+    "vine_pommel": {
+     "kind": "pommel",
+     "tris": 48
+    },
+    "shade_pommel": {
+     "kind": "pommel",
+     "tris": 384
+    },
+    "kalpa_pommel": {
+     "kind": "pommel",
+     "tris": 576
     },
     "blade_boss": {
      "kind": "sword",
@@ -446,12 +578,36 @@
     "spirit",
     "vine",
     "rune",
-    "paper",
-    "petal"
+    "coal",
+    "gilt",
+    "rusted",
+    "silver",
+    "petal",
+    "paper"
    ],
    "animations": [],
    "kind": "props",
-   "tris": 20166
+   "mounts": {
+    "jian": {
+     "collar": 0.112,
+     "butt": -0.135,
+     "k": 1,
+     "r": 0.014
+    },
+    "cleaver": {
+     "collar": 0.13,
+     "butt": -0.36,
+     "k": 2.2,
+     "r": 0.0175
+    },
+    "thorn": {
+     "collar": 0.93,
+     "butt": -0.885,
+     "k": 1.15,
+     "r": 0.0165
+    }
+   },
+   "tris": 57874
   },
   "arena": {
    "id": "arena",
@@ -891,16 +1047,60 @@
    "hash": "0d303fc23e8f6133"
   },
   "arms": {
-   "id": "arms",
    "kind": "image",
-   "url": "assets/arms.webp",
+   "sheet": [2000,2086,900],
+   "parts": {
+    "warden_blade": [0,0,568,585,557,214],
+    "bone_blade": [0,603,1646,384,1635,186],
+    "vine_guard": [586,0,265,226,81,123],
+    "rust_blade": [869,0,1075,216,1064,108],
+    "shade_guard": [1664,603,110,203,68,101],
+    "lands_guard": [0,1005,289,196,174,98],
+    "iron_guard": [1792,603,82,184,53,92],
+    "bone_guard": [1892,603,80,179,68,89],
+    "shade_grip_cleaver": [307,1005,465,165,128,33],
+    "shade_grip_thorn": [0,1219,1657,163,848,32],
+    "vine_blade": [790,1005,562,160,614,91],
+    "shade_grip_jian": [1370,1005,246,157,112,28],
+    "leaf_blade": [0,1400,1966,143,1955,80],
+    "king_guard": [1634,1005,155,120,140,60],
+    "kalpa_pommel": [1807,1005,73,111,14,56],
+    "moat_blade": [0,1561,1277,105,1262,40],
+    "shade_pommel": [1898,1005,88,95,14,47],
+    "vine_grip_thorn": [0,1684,1658,83,850,43],
+    "iron_pommel": [1675,1219,81,82,18,41],
+    "vine_grip_cleaver": [1295,1561,466,74,131,36],
+    "bone_grip_cleaver": [0,1785,468,69,129,34],
+    "bone_grip_thorn": [0,1872,1660,66,849,33],
+    "iron_blade": [486,1785,913,65,918,32],
+    "vine_grip_jian": [1676,1684,248,64,115,32],
+    "vine_pommel": [1774,1219,100,60,15,30],
+    "bone_grip_jian": [1417,1785,249,59,112,29],
+    "iron_grip_cleaver": [0,1956,463,57,128,28],
+    "iron_grip_thorn": [0,2031,1656,55,848,27],
+    "iron_grip_jian": [1684,1785,244,50,112,25],
+    "bone_pommel": [1892,1219,61,47,11,23]
+   },
+   "id": "arms",
+   "url": "assets/parts.webp",
    "files": [
-    "assets/arms.webp",
-    "assets/hilts.webp",
+    "assets/parts.webp",
+    "assets/hot.webp",
+    "assets/slots.webp"
+   ],
+   "bytes": 584030,
+   "hash": "c5740d9269b8ff2c"
+  },
+  "forge": {
+   "kind": "image",
+   "slab": [0.0521,0.1981,0.9979,0.6796],
+   "id": "forge",
+   "url": "assets/table.webp",
+   "files": [
     "assets/table.webp"
    ],
-   "bytes": 160940,
-   "hash": "24dbf1c6d0511d7c"
+   "bytes": 91212,
+   "hash": "7d299fcdd5f5c843"
   },
   "dell": {
    "id": "dell",
