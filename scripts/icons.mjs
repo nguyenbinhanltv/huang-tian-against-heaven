@@ -1,0 +1,9 @@
+// Draws the home-screen icons into public/icons. Run it again only when the mark changes: node scripts/icons.mjs
+import { chromium } from 'playwright';
+import { mkdirSync, writeFileSync } from 'node:fs';
+const mark = (pad) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><radialGradient id="g" cx=".5" cy=".42" r=".7"><stop offset="0" stop-color="#2c2470"/><stop offset=".55" stop-color="#120e26"/><stop offset="1" stop-color="#08070b"/></radialGradient><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#a99fff"/></linearGradient><filter id="f" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="17"/></filter></defs>
+<rect width="512" height="512" fill="url(#g)"/><g transform="translate(256 256) scale(${pad}) translate(-256 -256)"><g fill="none" stroke="#8f88ff" stroke-linecap="round"><path d="M118 144 A178 178 0 0 0 118 368 M394 144 A178 178 0 0 1 394 368" stroke-width="7" opacity=".85"/><path d="M92 190 A178 178 0 0 0 92 322 M420 190 A178 178 0 0 1 420 322" stroke-width="3" opacity=".5"/></g>
+<path id="bolt" d="M300 56 L152 282 H246 L212 456 L366 210 H270 Z" fill="#7a6cff" filter="url(#f)"/><path d="M300 56 L152 282 H246 L212 456 L366 210 H270 Z" fill="url(#b)"/></g></svg>`;
+mkdirSync('public/icons', { recursive: true }); const b = await chromium.launch(), p = await b.newPage();
+for (const [name, size, pad] of [['icon-192', 192, 1], ['icon-512', 512, 1], ['icon-maskable-512', 512, 0.72], ['icon-180', 180, 0.86]]) { await p.setViewportSize({ width: size, height: size }); await p.setContent(`<style>body{margin:0}svg{display:block;width:${size}px;height:${size}px}</style>${mark(pad)}`); writeFileSync(`public/icons/${name}.png`, await p.screenshot()); }
+await b.close();
