@@ -18,7 +18,7 @@ const args = process.argv.slice(2), force = args.includes('--force');
 const only = args.includes('--only') ? args[args.indexOf('--only') + 1].split(',') : null;
 mkdirSync(CACHE, { recursive: true }); mkdirSync(OUT, { recursive: true });
 const JOBS = [
-  ...['hero', 'soldier', 'captain', 'boss'].map((k) => ({ id: k, script: 'character.py', args: [k], deps: ['htlib.py', 'rig.py', 'costume.py'] })),
+  ...['hero', 'soldier', 'captain', 'boss', 'elder'].map((k) => ({ id: k, script: 'character.py', args: [k], deps: ['htlib.py', 'rig.py', 'costume.py'] })),
   { id: 'weapons', script: 'weapons.py', args: [], deps: ['htlib.py', 'armoury.py'] },
   { id: 'arena', script: 'arena.py', args: [], deps: ['htlib.py'] },
   { id: 'peak', script: 'peak.py', args: [], deps: ['htlib.py'] },
@@ -33,6 +33,8 @@ const JOBS = [
   { id: 'beast', script: 'beast.py', args: [], deps: ['htlib.py'] },
   { id: 'ledge', script: 'ledge.py', args: ['model'], deps: ['htlib.py'] },
   { id: 'strata', script: 'ledge.py', args: ['relief'], deps: ['htlib.py'], images: ['strata.webp'], kind: 'relief' },
+  { id: 'court', script: 'plaza.py', args: ['model'], deps: ['htlib.py'] },
+  { id: 'cloud', script: 'plaza.py', args: ['relief'], deps: ['htlib.py'], images: ['cloud.webp'], kind: 'relief' },
   { id: 'well', script: 'well.py', args: [], deps: ['htlib.py'], images: ['well.webp', 'depth.webp', 'slip.webp'], kind: 'late' },
   { id: 'trove', script: 'trove.py', args: [], deps: ['htlib.py'], images: ['trove.webp'] },
 ];

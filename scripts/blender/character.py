@@ -1,4 +1,4 @@
-"""Humanoids on the shared rig: hero (Lu Chen), soldier / captain (heavenly host), boss (Cheng Ying)."""
+"""Humanoids on the shared rig: hero (Lu Chen), soldier / captain (heavenly host), boss (Cheng Ying), elder (the old man in white)."""
 import sys, os, math, random
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from htlib import *
@@ -6,7 +6,7 @@ import rig as R
 import costume
 
 KIND = sys.argv[sys.argv.index('--') + 2]
-reset({'hero': 3, 'soldier': 11, 'captain': 17, 'boss': 23}[KIND])
+reset({'hero': 3, 'soldier': 11, 'captain': 17, 'boss': 23, 'elder': 29}[KIND])
 arm = R.make_rig('rig')
 b = Builder()
 
@@ -15,15 +15,16 @@ PAL = {
     'soldier': dict(skin='#8d6c55', hair='#0f0d0f', robe='#56655f', robe2='#2a1e17', mantle='#1f2c2b', mantle2='#141b1b', trim='#a3967c', trouser='#25302f', boot='#2c211a', belt='#2a201b'),
     'captain': dict(skin='#0d0a0a', hair='#3b0d0b', robe='#4a3420', robe2='#1d2014', mantle='#444a26', mantle2='#262a16', trim='#b39a4a', trouser='#30351f', boot='#1b1512', belt='#3a2412'),
     'boss': dict(skin='#a99585', hair='#141315', robe='#6f6b65', robe2='#151312', mantle='#332f2b', mantle2='#1c1917', trim='#4a443c', trouser='#1d1b19', boot='#141312', belt='#1e1b19'),
+    'elder': dict(skin='#a88f7f', hair='#cfcfd6', robe='#a3a4a8', robe2='#c4c3c4', mantle='#d2d1d3', mantle2='#8d8c90', trim='#6d6e76', trouser='#8f8e92', boot='#2b2a2c', belt='#4a4b52'),
 }[KIND]
 C = {k: hexc(v) for k, v in PAL.items()}
 cloth = material('cloth', .92, 0, double=True)
 skin = material('skin', .6)
 metal = material('metal', .46, .45)
-glow_col = {'hero': '#7a4dff', 'soldier': '#7df5d8', 'captain': '#ffc65a', 'boss': '#ff2a1a'}[KIND]
+glow_col = {'hero': '#7a4dff', 'soldier': '#7df5d8', 'captain': '#ffc65a', 'boss': '#ff2a1a', 'elder': '#dfe6ff'}[KIND]
 glow = material('glow', .5, 0, emissive=hexc(glow_col), strength=5)
 VISOR = KIND == 'captain'
-costume.dress(b, C, (cloth, skin, metal, glow), glow_col, dict(hero=1, boss=.82, captain=.62, soldier=.62)[KIND])
+costume.dress(b, C, (cloth, skin, metal, glow), glow_col, dict(hero=1, boss=.82, captain=.62, soldier=.62, elder=.74)[KIND])
 
 
 def torso():
@@ -109,21 +110,21 @@ def head():
 def skirt():
     """Split robe skirt: four overlapping panels, each weighted to its own cloth chain."""
     ang = {'f': -90, 'l': 0, 'k': 90, 'r': 180}
-    ragged = KIND != 'soldier'
+    ragged = KIND not in ('soldier', 'elder')
     seams, rows = (24, 13) if KIND == 'hero' else (20, 12) if KIND == 'boss' else (16, 10)
     for layer in (0, 1):
         for n, a0 in ang.items():
             half = 52 if n in 'fk' else 46
             base = {0: C['robe2'], 1: C['mantle2'] if KIND == 'hero' else C['mantle']}[layer]
             edge = {0: C['trouser'], 1: C['mantle2']}[layer]
-            ln = (.92 if layer == 0 else .74 if KIND != 'soldier' else .58)
+            ln = (.92 if layer == 0 else .74 if KIND != 'soldier' else .58) if KIND != 'elder' else (1.01, .90)[layer]
 
             def fn(u, v, n=n, a0=a0, half=half, base=base, edge=edge, ln=ln, layer=layer):
                 a = math.radians(a0 + (u - .5) * 2 * half)
                 z = 1.075 - ln * v * (1 - .14 * v ** 4 * costume.tear(u, a0 + layer * 5) * ragged)
                 f = costume.drape(u, v, a0 * .1 + layer * 5, 4 if KIND == 'hero' else 3)
                 fold = .085 * v * (f - .45) + .02 * v * noise.noise(Vector((u * 5, v * 4, a0)))
-                rx = .160 + .014 * layer + (.21 + .03 * layer) * (1.18 if KIND == 'captain' else .92 if KIND == 'boss' else 1) * v ** .85 + fold
+                rx = .160 + .014 * layer + (.21 + .03 * layer) * (1.18 if KIND == 'captain' else .92 if KIND == 'boss' else .52 if KIND == 'elder' else 1) * v ** .85 + fold
                 ry = rx * (.80 + .18 * v)
                 if ragged and v > .86 and noise.noise(Vector((u * 21, a0, layer + v * 9))) > .32:
                     return None

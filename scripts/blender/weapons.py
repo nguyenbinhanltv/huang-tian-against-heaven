@@ -57,6 +57,30 @@ for a, c in zip(rows, rows[1:]):
 b.tube([(-.04, 0, 1.12), (-.12, 0, 1.18), (-.16, 0, 1.30)], [.014, .011, .001], G, {}, bronze, 6)
 finish('glaive', b, 1.66, 1.05, 'polearm', 2.68)
 
+# [ref 205 to 208.6 s] The old man's branch: black wood with teeth down both sides, more saw than sword. A tooth of it is also what he throws.
+b = Builder(); K0, K1 = hexc('#191a1c'), hexc('#4b5148')
+b.tube([(.004 * math.sin(i * 1.3), .004 * math.cos(i * 1.9), -.34 + .165 * i) for i in range(11)], [.013, .017, .018, .017, .016, .015, .014, .012, .010, .007, .002], [K0.lerp(K1, .3 + .3 * math.sin(i * 2.2)) for i in range(11)], {}, wrap, 7, jitter=.3)
+
+
+def tooth(b, p, d, L, w, mat, c):
+    """A leaf as hard as a blade, folded along its rib."""
+    p, d = Vector(p), Vector(d).normalized(); s = d.cross(Vector((0, 1, 0))); s = (s if s.length > .1 else Vector((1, 0, 0))).normalized(); n = s.cross(d); m = b.mat(mat); rib = [p + d * L * t + n * .012 * math.sin(math.pi * t) for t in (0, .35, .7, 1)]; wide = (.10, 1, .62, 0)
+    for f in (1, -1):
+        mid = [b.vert(q + n * .003 * f, c * .8) for q in rib]
+        for k in (1, -1):
+            out = [b.vert(q + s * w * u * k - n * .006 * u, c * (1.5 if u == 1 else 1.1)) for q, u in zip(rib, wide)]
+            for i in range(3): b.face((mid[i], out[i], out[i + 1], mid[i + 1]) if f * k > 0 else (mid[i], mid[i + 1], out[i + 1], out[i]), m)
+
+
+for i in range(15):
+    z = .17 + i * .072; r = .150 - .0058 * i
+    for k in (-1, 1):
+        a = random.uniform(-.35, .35); q = (.010 * k, 0, z + .03 * (k > 0)); d = Vector((k * math.cos(a), math.sin(a), random.uniform(.25, .75))); tooth(b, q, d, r * random.uniform(.8, 1.2), r * .27, steel, K0.lerp(K1, random.random()))
+        if i % 2 == 0: tooth(b, q, Vector((k * .5, random.choice((-1, 1)), .3)), r * .75, r * .22, steel, K0.lerp(K1, random.random()))
+tooth(b, (0, 0, 1.26), (0, 0, 1), .16, .022, steel, K1)
+finish('branch', b, 1.38, .20, 'sword', 1.38)
+b = Builder(); tooth(b, (0, 0, -.16), (0, 0, 1), .36, .034, steel, hexc('#b9bfcc')); b.tube([(0, 0, -.52), (0, 0, -.14)], [.004, .007], K1, {}, wrap, 5); b.build('dart', 30); info['dart'] = dict(kind='dart', tris=b.tris)
+
 # Talisman: curled yellow paper, brushed rune strokes in relief.
 b = Builder()
 pw, ph = .105, .28

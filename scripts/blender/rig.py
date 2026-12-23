@@ -195,6 +195,14 @@ def clips():
     C['b_slam'] = ([(0, STANCE), (7, M(STANCE, loc=(0, 0, -.3), thigh_L=(-60, 0, 0), shin_L=(80, 0, 0), thigh_R=(-30, 0, 0), shin_R=(90, 0, 0))), (15, bl), (21, bl), (25, s3), (34, s3), (48, STANCE)], 24)
     C['b_charge'] = ([(0, STANCE), (10, w4), (22, w4), (25, s4), (32, s4), (44, STANCE)], 24)
     C['b_rise'] = ([(0, STANCE), (14, M(ch, loc=(0, 0, .3))), (50, M(ch, loc=(0, 0, .42), chest=(-18, 0, 0))), (56, M(s1, loc=(0, 0, .1))), (72, STANCE)], 54)
+    # [ref 205 to 208.6 s] The old man in white: bent a little under his bundle, the branch held level across him. Then a bow, or the branch comes round; and the hero's own fist-in-palm salute.
+    ob = lambda k: dict(loc=(0, 0, -.03 - .006 * k), hips=(3, 0, 0), spine=(7, 0, 2), chest=(8 + 1.5 * k, 0, 4), neck=(-6, 0, 0), head=(-4 + k, 0, -4), thigh_L=(-6, -4, 0), shin_L=(8, 0, 0), thigh_R=(2, 4, 0), shin_R=(6, 0, 0), foot_R=(-6, 0, 0),
+                        upperarm_R=(-16 - k, -4, 0), forearm_R=(-74 + k, 0, 24), hand_R=(-6, 0, 82), upperarm_L=(-22 - k, 4, 0), forearm_L=(-66, 0, -26), hand_L=(-10, 0, 0))
+    C['o_idle'] = ([(0, ob(0)), (36, ob(1)), (72, ob(0))], None)
+    C['o_bow'] = ([(0, ob(0)), (14, M(ob(0), spine=(22, 0, 2), chest=(24, 0, 4), head=(14, 0, 0))), (26, M(ob(0), spine=(22, 0, 2), chest=(24, 0, 4), head=(14, 0, 0))), (44, ob(0))], None)
+    C['o_draw'] = ([(0, ob(0)), (7, M(ob(0), chest=(2, 0, -20), upperarm_R=(-60, 40, 0), forearm_R=(-60, 0, 0), hand_R=(10, 0, 40))), (13, M(sw, chest=(0, 0, -30))), (18, M(GUARD, chest=(10, 0, 24), upperarm_R=(-70, 10, 0), forearm_R=(-10, 0, 0), hand_R=(60, 0, 0))), (30, GUARD)], None)
+    sl = M(STANCE, loc=(0, 0, -.02), hips=(2, 0, 0), spine=(8, 0, 0), chest=(10, 0, 0), head=(6, 0, 0), thigh_L=(-6, -4, 0), shin_L=(8, 0, 0), foot_L=(0, 0, 0), thigh_R=(2, 4, 0), shin_R=(6, 0, 0), foot_R=(-6, 0, 0), upperarm_R=(-46, -10, 0), forearm_R=(-62, 0, 52), hand_R=(-20, 0, 0), upperarm_L=(-46, 10, 0), forearm_L=(-62, 0, -52), hand_L=(-20, 0, 0))
+    C['o_salute'] = ([(0, STANCE), (8, sl), (30, M(sl, spine=(14, 0, 0))), (40, STANCE)], None)
     # [ref 92 to 95 s] The reveal, seen from behind: blade carried over the head, then swept down and out to his right.
     up = M(STANCE, loc=(0, 0, -.04), hips=(2, 0, -14), spine=(-4, 0, -4), chest=(-6, 0, -8), head=(-2, 0, -14), upperarm_R=(-34, 146, 0), forearm_R=(-34, 0, 0), hand_R=(30, 0, -62), upperarm_L=(-6, -16, 0), forearm_L=(-18, 0, 0))
     mid = M(STANCE, spine=(2, 0, 0), chest=(2, 0, -4), head=(-2, 0, -20), upperarm_R=(-10, 104, 0), forearm_R=(-22, 0, 0), hand_R=(66, 0, -20), upperarm_L=(-4, -18, 0), forearm_L=(-22, 0, 0))

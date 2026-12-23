@@ -5,8 +5,8 @@
   "hero": {
    "id": "hero",
    "url": "assets/hero.glb",
-   "bytes": 1027808,
-   "hash": "dff087d3583377ff",
+   "bytes": 1055760,
+   "hash": "817ce4f7b1fd7926",
    "nodes": [
     "hero"
    ],
@@ -50,6 +50,10 @@
     "b_slam",
     "b_charge",
     "b_rise",
+    "o_idle",
+    "o_bow",
+    "o_draw",
+    "o_salute",
     "b_reveal"
    ],
    "kind": "character",
@@ -208,6 +212,22 @@
      "duration": 2.4,
      "hit": 1.8
     },
+    "o_idle": {
+     "duration": 2.4,
+     "hit": null
+    },
+    "o_bow": {
+     "duration": 1.4666666666666666,
+     "hit": null
+    },
+    "o_draw": {
+     "duration": 1,
+     "hit": null
+    },
+    "o_salute": {
+     "duration": 1.3333333333333333,
+     "hit": null
+    },
     "b_reveal": {
      "duration": 3.6666666666666665,
      "hit": 1.3333333333333333
@@ -337,11 +357,50 @@
    "clips": {},
    "clipSource": "hero"
   },
+  "elder": {
+   "id": "elder",
+   "url": "assets/elder.glb",
+   "bytes": 560344,
+   "hash": "7ac955799a260ea9",
+   "nodes": [
+    "elder"
+   ],
+   "materials": [
+    "cloth",
+    "skin"
+   ],
+   "animations": [],
+   "kind": "character",
+   "tris": 20260,
+   "sockets": [
+    "socket_weapon_R",
+    "socket_weapon_L",
+    "socket_talisman_L",
+    "socket_aura_core",
+    "socket_aura_crown",
+    "socket_back",
+    "socket_cape_L",
+    "socket_cape_R"
+   ],
+   "clothChains": [
+    "cape_a",
+    "cape_b",
+    "cape_c",
+    "skirt_f",
+    "skirt_k",
+    "skirt_l",
+    "skirt_r",
+    "hair",
+    "sleeve"
+   ],
+   "clips": {},
+   "clipSource": "hero"
+  },
   "weapons": {
    "id": "weapons",
    "url": "assets/weapons.glb",
-   "bytes": 1685272,
-   "hash": "5bd8ad73d2203712",
+   "bytes": 1727420,
+   "hash": "4adcede1551e128e",
    "nodes": {
     "iron_blade": {
      "kind": "blade",
@@ -535,6 +594,20 @@
       "glaive_socket_tip"
      ]
     },
+    "branch": {
+     "kind": "sword",
+     "tris": 1282,
+     "length": 1.38,
+     "sockets": [
+      "branch_socket_grip",
+      "branch_socket_base",
+      "branch_socket_tip"
+     ]
+    },
+    "dart": {
+     "kind": "dart",
+     "tris": 44
+    },
     "talisman": {
      "kind": "talisman",
      "tris": 456,
@@ -607,7 +680,7 @@
      "r": 0.0165
     }
    },
-   "tris": 57874
+   "tris": 59200
   },
   "arena": {
    "id": "arena",
@@ -1310,6 +1383,58 @@
    ],
    "bytes": 439494,
    "hash": "1552288b92a00aab"
+  },
+  "court": {
+   "id": "court",
+   "url": "assets/court.glb",
+   "bytes": 3265816,
+   "hash": "49793ae2d8b4da09",
+   "nodes": [
+    "court_bank",
+    "court_beasts",
+    "court_floor",
+    "court_lamp",
+    "court_rail",
+    "court_roots"
+   ],
+   "materials": [
+    "frost",
+    "carved",
+    "flag",
+    "lamp",
+    "root"
+   ],
+   "animations": [],
+   "kind": "diorama",
+   "tris": 119060,
+   "parts": {
+    "floor": 46774,
+    "beasts": 6790,
+    "bank": 28442,
+    "rail": 11920,
+    "roots": 24718,
+    "lamp": 416
+   },
+   "colliders": [
+    [2.35,-6.75,0.52],
+    [7.55,-5.05,0.52],
+    [-3.4,-12.6,0.54],
+    [-9.4,-14.9,0.54],
+    [11.9,-6.2,0.52]
+   ],
+   "radius": 11.5,
+   "span": 36,
+   "brink": [16,16,16,16,16,16,16,16.03,16.06,16.09,16.12,16.16,16.19,16.22,16.25,16.28,16.31,16.34,16.38,16.41,16.44,16.47,16.5,16.32,16.13,15.95,15.77,15.58,15.4,15.17,14.93,14.7,14.47,14.23,14,13.86,13.72,13.58,13.44,13.3,12.49,11.68,10.62,9.19,8.5,8,7.5,7.33,7.17,7,6.83,6.65,6.46,6.22,5.99,5.89,5.97,6.06,6.15,6.29,6.42,6.56,6.7,6.79,6.88,6.96,7.05,7.14,7.22,7.31,7.4,7.44,7.47,7.51,7.55,7.59,7.62,7.66,7.7,7.74,7.78]
+  },
+  "cloud": {
+   "id": "cloud",
+   "kind": "relief",
+   "url": "assets/cloud.webp",
+   "files": [
+    "assets/cloud.webp"
+   ],
+   "bytes": 869262,
+   "hash": "ab0bc939cc6d29a3"
   },
   "well": {
    "span": [80,50],

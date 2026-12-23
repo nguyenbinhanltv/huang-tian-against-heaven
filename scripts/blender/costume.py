@@ -372,3 +372,48 @@ def boss():
     b.loft([dict(c=(0, .030, z), rx=r, ry=r, w=H, col=hexc('#5c574f')) for z, r in ((1.850, .026), (1.854, .038), (1.874, .036), (1.878, .024))], cloth, 14, (False, False))
     locks(15, .054, .078, .082, .128, 1.815, .34, .017, tone=(1.1, 2.4), curl=.03)
     fringe(9, .13)
+
+
+# ---------------------------------------------------------------- the old man in white
+def elder():
+    """[ref 205 to 208.6 s] Undyed cloth to the ground, white hair, a bundle on his back with arrows in it."""
+    lo, hi, grey = hexc('#6f7078'), hexc('#cfd0d4'), hexc('#565862')
+
+    def plain(u, v, x, f):
+        c = lo.lerp(hi, .22 + .78 * f) * (1 + .16 * n3(u * 30, v * 24, 5))
+        return c.lerp(grey, .55 * smooth(.80, 1, v + .08 * n3(u * 14, v * 4, 2)))
+    wrap(1.530, .86, 118, 74, (.100, .252, .275), (.088, .152, .225), 8, .045, plain, 41, 54, 26, .10, 5)
+    bodice(fine([(1.018, .150, .112), (1.045, .172, .132), (1.12, .166, .126), (1.24, .176, .130), (1.36, .196, .138), (1.43, .198, .132), (1.485, .156, .108), (1.525, .092, .084)], 26), lo, hi, .10, 43)
+    lapel(1, 1.06, .058, lambda u, v, r: grey * (.9 + .5 * r), .014); lapel(-1, 1.04, .052, lambda u, v, r: hexc('#d6d7da') * (.7 + .4 * r), .007)
+    sleeves(lo, hi, 1.06, .20, 1.10, 47)
+    for s, k in (('L', 1), ('R', -1)):  # sleeves that hang to the knee
+        fa, sl, rings = 'forearm_' + s, 'sleeve_' + s, []
+        for i in range(15):
+            t = i / 14; c = Vector((.262 * k, 0, 1.20)).lerp(Vector((.325 * k, -.008, .955)), t); r = .062 + .072 * t * t
+            fold = lambda th, t=t: drape(th / TAU, t, 51 + k, 7); hang = lambda th: max(0, math.sin(th))
+            rings.append(dict(c=c, rx=r, ry=r * 1.15, col=lambda th, t=t, fold=fold: lo.lerp(hi, .2 + .8 * fold(th)).lerp(grey, .7 * smooth(.90, .97, t)), w=lambda th, t=t, hang=hang: {fa: 1 - .8 * t * hang(th), sl: .8 * t * hang(th)},
+                              rad=lambda th, t=t, fold=fold: 1 + .20 * t * (fold(th) - .5), off=lambda th, t=t, hang=hang: Vector((0, .17 * t * t * hang(th), -.27 * t * t * hang(th)))))
+        b.loft(rings, cloth, 34, (False, False))
+    b.loft([dict(c=(0, .002, z), rx=.174 + e, ry=.134 + e, w={'hips': .6, 'spine': .4}, col=C['belt'] * (1.3 if e > .01 else .7)) for z, e in ((1.020, 0), (1.030, .013), (1.085, .013), (1.095, 0))], cloth, 28, (False, False), jitter=.3)
+    strips(2, lambda i: (.030 - .05 * i, -.150, 1.05), .050, .74, [C['belt'] * 1.5, C['belt'] * 1.1], lambda t: chain('skirt_f', t, 'hips', 3), .02, 0, nv=14, flare=.14)
+    # The bundle: slate cloth drawn tight over something square, roped across the chest.
+    B3 = Matrix.Rotation(math.radians(-14), 3, 'Y'); bc = Vector((.02, .262, 1.300)); slate = hexc('#6a6f80')
+    b.blob(bc, (.205, .135, .235), lambda d, k: slate * (.55 + .65 * smooth(.92, 1.07, k)), {'chest': 1}, cloth, 32, 20, lambda d: (abs(d.x) ** 3 + abs(d.y) ** 3 + abs(d.z) ** 3) ** (-1 / 3) * (1 + .20 * (crease((d.x * .2, d.y * .2, d.z * .25), 9) - .4)))
+    for z in (-.075, .085): b.tube([bc + B3 @ Vector((.212 * math.cos(a) , .146 * math.sin(a), z)) for a in [TAU * i / 18 for i in range(19)]], .0085, hexc('#2f2a2c'), {'chest': 1}, cloth, 5)
+    for k in (-1, 1): ribbon([(.16 * k, .16, 1.44), (.165 * k, .05, 1.535), (.150 * k, -.08, 1.500), (.075 * k, -.160, 1.36), (.115 * k, -.135, 1.20), (.17 * k, .06, 1.14)], .030, lambda u, v, r: hexc('#3a3436') * (.8 + r), lambda u: {'chest': 1}, .002, 24, 2, cloth, lambda p: (p.x, p.y * 1.4, .2))
+    for i in range(6):  # arrows, fletched white
+        q = bc + Vector((-.13 + .035 * i, -.01 + .03 * math.sin(i * 2.1), .10)); d = (Vector((-.34 + .05 * math.sin(i * 1.7), .10 + .05 * math.cos(i * 2.3), 1))).normalized(); e = q + d * (.40 + .05 * math.sin(i * 3))
+        b.tube([q, e], .0052, hexc('#2a2322'), {'chest': 1}, cloth, 5)
+        for a in range(3):
+            n = d.cross(Vector((math.cos(a * 2.1 + i), math.sin(a * 2.1 + i), 0))).normalized(); m = b.mat(cloth)
+            b.sheet(lambda u, v, e=e, d=d, n=n: (e - d * (.02 + .12 * v) + n * u * .030 * math.sin(math.pi * min(1, v * .8 + .2)), hexc('#dcdce2') * (.8 + .4 * u), {'chest': 1}), 1, 3, cloth)
+    # White hair, loose down the back, and a beard to the belt.
+    scalp(.86, 1.02); bun(1.900, .034)
+    b.tube([(-.075, .040, 1.895), (.080, .030, 1.905)], [.0045, .007], hexc('#33292a'), H, cloth, 6)
+    locks(15, .066, .120, .090, .235, 1.815, .60, .019, tone=(.72, 1.12), curl=.035); locks(8, .080, .110, .030, .130, 1.790, .44, .013, tone=(.8, 1.15), curl=.030)
+    fringe(7, .10)
+    for i in range(13):
+        u = (i / 12 - .5) * 2; L = (.42 - .20 * abs(u)) * random.uniform(.85, 1.1); s = random.uniform(-.012, .012); z0 = 1.632 + .040 * abs(u) ** 1.5
+        pts = [(u * .046, -.088 + .030 * abs(u), z0), (u * .050, -.122 + .022 * abs(u), z0 - .05), (u * .050 + s, -.150 + .014 * abs(u), z0 - .05 - .35 * L), (u * .036 + s * 2, -.176, z0 - .05 - .70 * L), (u * .014 + s * 3, -.180, z0 - .05 - L)]
+        b.tube(pts, [.010, .015, .013, .009, .001], C['hair'] * random.uniform(.78, 1.12), [{'head': 1}, {'head': .8, 'neck': .2}, {'neck': .5, 'chest': .5}, {'chest': 1}, {'chest': 1}], cloth, 5, flat=.5)
+    for k in (-1, 1): b.tube([(.010 * k, -.106, 1.664), (.036 * k, -.108, 1.654), (.060 * k, -.098, 1.612), (.066 * k, -.106, 1.545)], [.006, .009, .007, .001], C['hair'] * 1.05, H, cloth, 5, flat=.5)
