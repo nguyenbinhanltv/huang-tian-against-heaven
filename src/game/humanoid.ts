@@ -45,6 +45,8 @@ export class Humanoid {
     const prev = this.cur; a.reset(); a.setLoop(loop ? THREE.LoopRepeat : THREE.LoopOnce, Infinity); a.clampWhenFinished = true; a.timeScale = o.speed ?? 1; a.time = o.at ?? 0; a.setEffectiveWeight(1); a.play();
     if (prev && prev !== a) { const f = o.fade ?? 0.08; if (f > 0) prev.crossFadeTo(a, f, false); else prev.stop(); } this.cur = a; this.clip = name;
   }
+  /** Which way a cut is about to travel: 1 when the blade waits on the left of `yaw`, -1 on the right. */
+  swing(at: THREE.Vector3, yaw: number) { return wrapAngle(Math.atan2(this.tip.x - at.x, this.tip.z - at.z) - yaw) > 0 ? -1 : 1; }
   /** Seconds from the start of a clip to its strike frame at the given playback speed. */
   hitTime(name: string, speed = 1) { const c = this.kit.clipInfo[name]; return c ? (c.hit ?? c.duration * 0.5) / speed : 0.2; }
   duration(name: string, speed = 1) { return (this.kit.clipInfo[name]?.duration ?? 0.5) / speed; }

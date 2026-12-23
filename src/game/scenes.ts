@@ -6,7 +6,7 @@ import { rng } from './util';
 export type SceneName = 'stance' | 'combo' | 'dash' | 'parry' | 'chain' | 'bladerain' | 'tribulation' | 'breakthrough' | 'reveal' | 'boss' | 'tidal' | 'elite';
 export const SCENES: SceneName[] = ['stance', 'combo', 'dash', 'parry', 'chain', 'bladerain', 'tribulation', 'breakthrough', 'reveal', 'boss', 'tidal', 'elite'];
 /** Which staged scene to show beside each annotated trailer frame. */
-export const SHOT_SCENE: Record<string, SceneName> = { 'field-idle': 'stance', 'field-stance': 'stance', 'hit-streak': 'combo', 'counter-smear': 'parry', 'blade-rain': 'bladerain', 'elite-duel': 'elite', 'boss-reveal': 'reveal', 'boss-duel': 'boss', 'boss-wave': 'tidal', 'fire-burst': 'chain', 'ring-chain': 'chain', 'violet-cut': 'combo', 'bolt-column': 'chain', meditation: 'breakthrough', 'tribulation-start': 'tribulation', 'tribulation-red': 'tribulation' };
+export const SHOT_SCENE: Record<string, SceneName> = { 'field-idle': 'stance', 'field-stance': 'stance', 'hit-streak': 'combo', 'counter-smear': 'parry', 'blade-rain': 'bladerain', 'elite-duel': 'elite', 'boss-reveal': 'reveal', 'boss-duel': 'boss', 'boss-wave': 'tidal', 'fire-burst': 'chain', 'ring-chain': 'chain', 'violet-cut': 'combo', 'bolt-column': 'chain', meditation: 'breakthrough', 'tribulation-start': 'tribulation', 'tribulation-red': 'tribulation', 'wire-hold': 'elite', 'tell-glint': 'elite', 'parry-gold': 'parry', 'slash-crimson': 'elite', exchange: 'combo', 'counter-hit': 'parry', 'shock-ring': 'chain', 'slash-tear': 'elite' };
 
 /** Seeded setups for captures and the reference inspector. Returns how many 60 Hz frames to step to the key moment. */
 export function stageScene(g: Game, name: SceneName): number {

@@ -1,5 +1,5 @@
 {
-  "when": "2026-12-23T10:15:55.521Z",
+  "when": "2026-12-23T10:29:24.696Z",
   "measurements": [
     {
       "what": "Field: player height, share of frame",
@@ -32,7 +32,7 @@
     {
       "what": "Tribulation bolts per second",
       "target": 2.6,
-      "got": 2.2,
+      "got": 2.55,
       "within": true,
       "tolerance": 0.5
     },
@@ -46,9 +46,23 @@
     {
       "what": "Parry smear, seconds",
       "target": 0.35,
-      "got": 0.35,
+      "got": 0.372,
       "within": true,
       "tolerance": 0.05
+    },
+    {
+      "what": "Blade glint to contact, seconds",
+      "target": 0.3,
+      "got": 0.304,
+      "within": true,
+      "tolerance": 0.04
+    },
+    {
+      "what": "Parry hold, seconds",
+      "target": 0.13,
+      "got": 0.133,
+      "within": true,
+      "tolerance": 0.03
     }
   ],
   "palette": [
@@ -65,12 +79,12 @@
         ]
       },
       "game": {
-        "luma": 0.306,
-        "sat": 0.234,
+        "luma": 0.297,
+        "sat": 0.237,
         "rgb": [
-          85,
-          75,
-          88
+          83,
+          73,
+          85
         ]
       }
     },
@@ -87,12 +101,12 @@
         ]
       },
       "game": {
-        "luma": 0.33,
-        "sat": 0.053,
+        "luma": 0.325,
+        "sat": 0.059,
         "rgb": [
-          86,
-          84,
-          82
+          85,
+          82,
+          81
         ]
       }
     },
@@ -109,12 +123,12 @@
         ]
       },
       "game": {
-        "luma": 0.276,
-        "sat": 0.233,
+        "luma": 0.327,
+        "sat": 0.192,
         "rgb": [
-          73,
-          68,
-          81
+          83,
+          82,
+          96
         ]
       }
     },
@@ -153,12 +167,12 @@
         ]
       },
       "game": {
-        "luma": 0.547,
-        "sat": 0.147,
+        "luma": 0.447,
+        "sat": 0.172,
         "rgb": [
-          148,
-          136,
-          151
+          123,
+          110,
+          122
         ]
       }
     },
@@ -175,12 +189,12 @@
         ]
       },
       "game": {
-        "luma": 0.446,
-        "sat": 0.243,
+        "luma": 0.435,
+        "sat": 0.245,
         "rgb": [
-          126,
-          112,
-          98
+          123,
+          109,
+          96
         ]
       }
     },
@@ -197,12 +211,12 @@
         ]
       },
       "game": {
-        "luma": 0.346,
-        "sat": 0.223,
+        "luma": 0.339,
+        "sat": 0.224,
         "rgb": [
-          96,
-          85,
-          101
+          94,
+          83,
+          99
         ]
       }
     }

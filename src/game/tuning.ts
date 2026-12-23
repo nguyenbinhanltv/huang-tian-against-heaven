@@ -16,7 +16,7 @@ export type Shot = keyof typeof CAMERA;
 export const PLAYER = {
   speed: 6.6, accel: 16, radius: 0.42,
   dash: { speed: 24, time: 0.2, iframes: 0.27, cooldown: 0.42, ghosts: 6 },
-  parry: { window: 0.22, recover: 0.46, hitstop: 0.11, slowmo: 0.3, smear: 0.35 }, // [ref] smear about 0.35 s
+  parry: { window: 0.22, recover: 0.46, hitstop: 0.13, slowmo: 0.24, smear: 0.35 }, // [ref] smear about 0.35 s; poses hold 0.13 s
   attacks: [
     { clip: 'atk1', speed: 1.3, dmg: 26, reach: 2.7, arc: 2.2, lunge: 5.5, roll: 0.35, heavy: false },
     { clip: 'atk2', speed: 1.3, dmg: 28, reach: 2.7, arc: 2.2, lunge: 5.0, roll: -0.5, heavy: false },
@@ -54,9 +54,10 @@ export const REALMS = [ // [ref] HP segments 3/4/5 and chain pips 2/3/4 grow wit
 ] as const;
 export const SEGMENT_HP = 100;
 
-export const TRIBULATION = { rate: 2.4, telegraph: 0.85, heavyTelegraph: 1.15, radius: 1.7, heavyRadius: 2.9, dmg: 42, heavyDmg: 70 }; // [ref] 25 to 17 strikes in about 3.4 s
+export const TRIBULATION = { rate: 2.6, telegraph: 0.85, heavyTelegraph: 1.15, radius: 1.7, heavyRadius: 2.9, dmg: 42, heavyDmg: 70 }; // [ref] 25 to 17 strikes in 3 s
 
 export const HIT = { streak: 0.2, flare: 0.28 }; // [ref]
+export const TELL = { lead: 0.3, glint: 0.15 }; // [ref UeINBNgiOGY] the blade glints this long before it lands
 
 export const ENEMY = {
   spear: { model: 'soldier', weapon: 'spear', scale: 1.0, hp: 110, speed: 3.1, dmg: 42, qi: 12, reach: 2.9, posture: 1 },
