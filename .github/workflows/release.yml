@@ -21,7 +21,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm build
-      - run: node scripts/verify/verify.mjs --only dist
+      - run: node scripts/verify/verify.mjs --only dist,words
 
   release:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

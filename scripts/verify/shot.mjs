@@ -6,7 +6,8 @@ const [out, base, list, extra = '0'] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
 const b = await launch(), q = list.split(',');
 const run = async (s) => {
-  const t = Date.now(), { page, problems, warnings, ctx } = await open(b, s === 'menu' ? base : `${base}?scene=${s}`);
+  const t = Date.now(), url = new URL(base); if (s !== 'menu') url.searchParams.set('scene', s); // so the base can carry ?lang=
+  const { page, problems, warnings, ctx } = await open(b, url.href);
   try {
     await ready(page); await page.waitForTimeout(s === 'menu' ? 1500 : 250);
     if (+extra) await page.evaluate((n) => window.__HT__.game.step(n), +extra);
