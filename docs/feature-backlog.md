@@ -11,11 +11,11 @@ Mỗi vòng thêm 1 đến 2 đề xuất, chọn việc cao điểm nhất đ�
 
 | Mã | Tính năng | Vì sao | Tác động | Giá | Điểm | Trạng thái |
 | --- | --- | --- | --- | --- | --- | --- |
-| STRUCK | Trúng đòn nặng: người đỏ lên, vệt đỏ kéo thẳng lên khỏi khung hình | PV 75,3 s; game mới có viền đỏ quanh khung | 3 | 1 | 5 | Đề xuất |
+| STRUCK | Trúng đòn nặng: người đỏ lên, vệt đỏ kéo thẳng lên khỏi khung hình | PV 75,2 đến 76,1 s: chừng năm sợi đỏ sẫm căng từ người lên khỏi khung hình, xòe ra, tan trong 0,9 s; người rực đỏ suốt lúc đó. Game mới có viền đỏ quanh khung | 3 | 1 | 5 | Làm ở vòng tới |
 | FORM | Trận pháp có mắt trận: đánh trúng mắt sáu lần thì vỡ | Trailer 53 s, 落霞阵; mắt trận chỉ thấy bằng thần thức | 4 | 3 | 5 | Đề xuất |
 | TELL | Thiên binh báo đòn theo đội hình, boss thêm một pha | Trận đánh dễ đọc hơn, boss dài hơi hơn | 4 | 3 | 5 | Đề xuất |
 | SWORDS | Kiếm trận nhiều nhịp, chọn sẵn vài thế | Trailer 72 đến 76 s có mưa kiếm trên đầm | 4 | 3 | 5 | Đề xuất |
-| LANCE | Cú đâm xuyên: một vệt trắng dài, vòng vàng xoắn quanh | PV 37,5 s. Đòn kết của trường thương đang dùng chung vệt sáng với kiếm; pool vệt sáng đã có sẵn dải xoắn vừa làm cho rãnh lửa | 3 | 1 | 5 | Đề xuất |
+| LANCE | Cú đâm xuyên: một vệt trắng dài, vòng vàng xoắn quanh | PV 37,5 s: vệt trắng gần 0,4 bề ngang khung hình, hai vòng vàng mảnh quấn quanh, gió bụi dạt hai bên, 0,2 s là tan. Đòn kết của trường thương đang dùng chung vệt sáng với kiếm | 3 | 1 | 5 | Làm ở vòng tới |
 | LOAD | Vào game nhanh: tải đồng cỏ trước, các khu sau tải ngầm | Lần mở đầu tải khoảng 16 MB, trong đó 7 MB là năm khu chưa cần tới ngay. Người chơi điện thoại chờ lâu nhất | 4 | 3 | 5 | Đề xuất |
 | WALL | Khu mới: mặt thành đổ trong bão cát vàng, rồi trời quang | Nửa đầu PV, và trailer 29 s nhìn từ xa | 4 | 4 | 4 | Đề xuất |
 | PILLAR | Trụ sáng trời giáng: bụi vàng 0,75 s báo trước, rồi cột sáng và đĩa sáng | PV 65 s và 75 s; chiêu cho thiên binh cầm phép | 3 | 2 | 4 | Đề xuất |
