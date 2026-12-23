@@ -1,5 +1,5 @@
 {
-  "when": "2026-12-23T19:25:26.862Z",
+  "when": "2026-12-23T20:53:08.124Z",
   "measurements": [
     {
       "what": "Field: player height, share of frame",
@@ -422,6 +422,139 @@
       "tolerance": 0.005
     },
     {
+      "what": "Spirit sense: seconds until the world is dark",
+      "target": 0.3,
+      "got": 0.254,
+      "within": true,
+      "tolerance": 0.05
+    },
+    {
+      "what": "Spirit sense: seconds on the way home",
+      "target": 0.33,
+      "got": 0.321,
+      "within": true,
+      "tolerance": 0.05
+    },
+    {
+      "what": "Spirit sense: the spirit, from the left",
+      "target": 0.5,
+      "got": 0.495,
+      "within": true,
+      "tolerance": 0.03
+    },
+    {
+      "what": "Spirit sense: the spirit, from top",
+      "target": 0.495,
+      "got": 0.514,
+      "within": true,
+      "tolerance": 0.03
+    },
+    {
+      "what": "Spirit sense: flight, frame widths a second",
+      "target": 0.6,
+      "got": 0.698,
+      "within": true,
+      "tolerance": 0.12
+    },
+    {
+      "what": "Spirit sense: median brightness meanwhile",
+      "target": 0.153,
+      "got": 0.145,
+      "within": true,
+      "tolerance": 0.025
+    },
+    {
+      "what": "Spirit sense: blue over red meanwhile",
+      "target": 1.51,
+      "got": 1.543,
+      "within": true,
+      "tolerance": 0.12
+    },
+    {
+      "what": "Spirit sense: herb plate, width",
+      "target": 0.0688,
+      "got": 0.069,
+      "within": true,
+      "tolerance": 0.004
+    },
+    {
+      "what": "Spirit sense: herb plate, height",
+      "target": 0.0278,
+      "got": 0.028,
+      "within": true,
+      "tolerance": 0.003
+    },
+    {
+      "what": "Spirit sense: herb plate, above its dot",
+      "target": 0.0491,
+      "got": 0.049,
+      "within": true,
+      "tolerance": 0.004
+    },
+    {
+      "what": "Spirit sense: open plate, width",
+      "target": 0.0792,
+      "got": 0.079,
+      "within": true,
+      "tolerance": 0.004
+    },
+    {
+      "what": "Spirit sense: open plate, height",
+      "target": 0.0343,
+      "got": 0.034,
+      "within": true,
+      "tolerance": 0.003
+    },
+    {
+      "what": "Spirit sense: grade, above the dot",
+      "target": 0.0861,
+      "got": 0.086,
+      "within": true,
+      "tolerance": 0.005
+    },
+    {
+      "what": "Spirit sense: flag, above the dot",
+      "target": 0.1148,
+      "got": 0.116,
+      "within": true,
+      "tolerance": 0.005
+    },
+    {
+      "what": "Spirit sense: stir of qi, right of the dot",
+      "target": 0.0594,
+      "got": 0.059,
+      "within": true,
+      "tolerance": 0.005
+    },
+    {
+      "what": "Spirit sense: pulse of a foe, width",
+      "target": 0.1146,
+      "got": 0.112,
+      "within": true,
+      "tolerance": 0.006
+    },
+    {
+      "what": "Spirit sense: pulse of a foe, above its bar",
+      "target": 0.0278,
+      "got": 0.025,
+      "within": true,
+      "tolerance": 0.006
+    },
+    {
+      "what": "Spirit sense: name of a foe, above its bar",
+      "target": 0.0556,
+      "got": 0.053,
+      "within": true,
+      "tolerance": 0.006
+    },
+    {
+      "what": "Spirit sense: realm of a foe, above its bar",
+      "target": 0.0833,
+      "got": 0.08,
+      "within": true,
+      "tolerance": 0.006
+    },
+    {
       "what": "Weapon table: left edge of the slab",
       "target": 0.069,
       "got": 0.077,
@@ -689,8 +822,8 @@
         ]
       },
       "game": {
-        "luma": 0.345,
-        "sat": 0.063,
+        "luma": 0.344,
+        "sat": 0.062,
         "rgb": [
           90,
           87,
@@ -712,11 +845,11 @@
       },
       "game": {
         "luma": 0.24,
-        "sat": 0.271,
+        "sat": 0.272,
         "rgb": [
           62,
           60,
-          74
+          73
         ]
       }
     },
@@ -755,12 +888,12 @@
         ]
       },
       "game": {
-        "luma": 0.443,
-        "sat": 0.173,
+        "luma": 0.445,
+        "sat": 0.172,
         "rgb": [
-          122,
-          109,
-          121
+          123,
+          110,
+          122
         ]
       }
     },
@@ -777,11 +910,11 @@
         ]
       },
       "game": {
-        "luma": 0.522,
-        "sat": 0.21,
+        "luma": 0.521,
+        "sat": 0.211,
         "rgb": [
-          146,
-          131,
+          145,
+          130,
           120
         ]
       }
@@ -799,11 +932,11 @@
         ]
       },
       "game": {
-        "luma": 0.348,
+        "luma": 0.349,
         "sat": 0.223,
         "rgb": [
           96,
-          85,
+          86,
           102
         ]
       }
@@ -848,7 +981,7 @@
         "rgb": [
           50,
           46,
-          51
+          52
         ]
       }
     },
@@ -869,7 +1002,7 @@
         "sat": 0.277,
         "rgb": [
           49,
-          44,
+          43,
           54
         ]
       }
@@ -888,7 +1021,7 @@
       },
       "game": {
         "luma": 0.376,
-        "sat": 0.209,
+        "sat": 0.21,
         "rgb": [
           107,
           92,
@@ -910,7 +1043,7 @@
       },
       "game": {
         "luma": 0.283,
-        "sat": 0.474,
+        "sat": 0.471,
         "rgb": [
           80,
           72,
@@ -931,8 +1064,8 @@
         ]
       },
       "game": {
-        "luma": 0.484,
-        "sat": 0.221,
+        "luma": 0.485,
+        "sat": 0.22,
         "rgb": [
           129,
           123,
@@ -953,11 +1086,11 @@
         ]
       },
       "game": {
-        "luma": 0.182,
-        "sat": 0.1,
+        "luma": 0.183,
+        "sat": 0.104,
         "rgb": [
-          49,
-          45,
+          50,
+          46,
           48
         ]
       }
@@ -976,9 +1109,9 @@
       },
       "game": {
         "luma": 0.271,
-        "sat": 0.229,
+        "sat": 0.228,
         "rgb": [
-          80,
+          81,
           65,
           77
         ]
@@ -997,8 +1130,8 @@
         ]
       },
       "game": {
-        "luma": 0.26,
-        "sat": 0.329,
+        "luma": 0.262,
+        "sat": 0.33,
         "rgb": [
           93,
           60,
@@ -1019,12 +1152,12 @@
         ]
       },
       "game": {
-        "luma": 0.311,
-        "sat": 0.171,
+        "luma": 0.313,
+        "sat": 0.172,
         "rgb": [
+          80,
           79,
-          78,
-          90
+          91
         ]
       }
     },
@@ -1041,12 +1174,78 @@
         ]
       },
       "game": {
-        "luma": 0.131,
-        "sat": 0.22,
+        "luma": 0.13,
+        "sat": 0.221,
         "rgb": [
           33,
           33,
           40
+        ]
+      }
+    },
+    {
+      "trailer": "sense-leave",
+      "scene": "sense",
+      "ref": {
+        "luma": 0.194,
+        "sat": 0.311,
+        "rgb": [
+          47,
+          49,
+          63
+        ]
+      },
+      "game": {
+        "luma": 0.171,
+        "sat": 0.374,
+        "rgb": [
+          42,
+          42,
+          62
+        ]
+      }
+    },
+    {
+      "trailer": "sense-foe",
+      "scene": "steal",
+      "ref": {
+        "luma": 0.234,
+        "sat": 0.33,
+        "rgb": [
+          54,
+          60,
+          77
+        ]
+      },
+      "game": {
+        "luma": 0.168,
+        "sat": 0.306,
+        "rgb": [
+          42,
+          41,
+          58
+        ]
+      }
+    },
+    {
+      "trailer": "sense-herb",
+      "scene": "herbs",
+      "ref": {
+        "luma": 0.107,
+        "sat": 0.339,
+        "rgb": [
+          24,
+          28,
+          33
+        ]
+      },
+      "game": {
+        "luma": 0.133,
+        "sat": 0.216,
+        "rgb": [
+          31,
+          34,
+          39
         ]
       }
     },

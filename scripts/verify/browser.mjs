@@ -11,7 +11,7 @@ export async function launch(engine = 'chromium') {
 }
 /** Open a page that records every console error, warning and page error. */
 export async function open(browser, url, o = {}) {
-  const ctx = await browser.newContext({ viewport: { width: o.width ?? 1280, height: o.height ?? 720 }, deviceScaleFactor: o.dpr ?? 1 }), page = await ctx.newPage(), problems = [], warnings = [];
+  const ctx = await browser.newContext({ viewport: { width: o.width ?? 1280, height: o.height ?? 720 }, deviceScaleFactor: o.dpr ?? 1 }), page = await ctx.newPage(), problems = [], warnings = []; if (o.init) await page.addInitScript(o.init);
   page.on('console', (m) => { if (m.type() === 'error') problems.push('console: ' + m.text()); else if (m.type() === 'warning') warnings.push(m.text()); });
   page.on('pageerror', (e) => problems.push('page: ' + e.message));
   page.on('requestfailed', (r) => { if (!r.failure()?.errorText.includes('ERR_ABORTED')) problems.push('request: ' + r.url() + ' ' + r.failure()?.errorText); });

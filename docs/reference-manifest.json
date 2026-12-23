@@ -178,6 +178,28 @@
             34,
             44
           ]
+        },
+        "sense": {
+          "_": "51.2 to 58.4 s and 199.6 to 205 s, frames of 1920 x 1080; places are shares of the frame, y from the top",
+          "darkSeconds": 0.3,
+          "spiritX": 0.5,
+          "spiritY": 0.495,
+          "cruisePerSecond": 0.6,
+          "medianLuma": 0.153,
+          "blueOverRed": 1.51,
+          "plateWidth": 0.0688,
+          "plateHeight": 0.0278,
+          "plateUp": 0.0491,
+          "openWidth": 0.0792,
+          "openHeight": 0.0343,
+          "gradeUp": 0.0861,
+          "flagUp": 0.1148,
+          "stirRight": 0.0594,
+          "foeWave": 0.1146,
+          "foeWaveUp": 0.0278,
+          "foeNameUp": 0.0556,
+          "foeRealmUp": 0.0833,
+          "returnSeconds": 0.33
         }
       },
       "sceneCuts": [
@@ -1852,6 +1874,139 @@
               {
                 "hex": "#44444d",
                 "share": 0.12
+              }
+            ]
+          }
+        },
+        {
+          "id": "sense-leave",
+          "t": 51.95,
+          "beat": "spirit sense",
+          "camera": "field framing, the light at the middle of the frame",
+          "lighting": "half dark within 0.3 s, mid tones to a third, deeper and bluer",
+          "vfx": [
+            "blue-white star behind the shoulder",
+            "torn violet ring widening to 3.5 m",
+            "white-blue fan of smoky rays under the hanging body",
+            "wisp with torn spikes and a smoky tail"
+          ],
+          "use": "spirit leaving the body",
+          "timecode": "00:51.95",
+          "frame": "refs/huang-tian/X-ExsgwHKQ8/frames/sense-leave.jpg",
+          "palette": {
+            "meanLuma": 0.193,
+            "colors": [
+              {
+                "hex": "#181c2a",
+                "share": 0.25
+              },
+              {
+                "hex": "#272a39",
+                "share": 0.22
+              },
+              {
+                "hex": "#393d51",
+                "share": 0.17
+              },
+              {
+                "hex": "#5a586f",
+                "share": 0.17
+              },
+              {
+                "hex": "#0f111b",
+                "share": 0.16
+              },
+              {
+                "hex": "#7484a6",
+                "share": 0.04
+              }
+            ]
+          }
+        },
+        {
+          "id": "sense-foe",
+          "t": 56.2,
+          "beat": "spirit sense",
+          "camera": "same",
+          "lighting": "same",
+          "vfx": [
+            "realm and name between silver clouds over each foe",
+            "pulse line with two beats under the name",
+            "red outline round the foe that is touched"
+          ],
+          "use": "reading and robbing a foe",
+          "timecode": "00:56.20",
+          "frame": "refs/huang-tian/X-ExsgwHKQ8/frames/sense-foe.jpg",
+          "palette": {
+            "meanLuma": 0.239,
+            "colors": [
+              {
+                "hex": "#323749",
+                "share": 0.24
+              },
+              {
+                "hex": "#3f485e",
+                "share": 0.22
+              },
+              {
+                "hex": "#222737",
+                "share": 0.19
+              },
+              {
+                "hex": "#4e5771",
+                "share": 0.17
+              },
+              {
+                "hex": "#131624",
+                "share": 0.12
+              },
+              {
+                "hex": "#717a94",
+                "share": 0.06
+              }
+            ]
+          }
+        },
+        {
+          "id": "sense-herb",
+          "t": 202.8,
+          "beat": "spirit sense",
+          "camera": "same",
+          "lighting": "dark garden, plants keep their colour",
+          "vfx": [
+            "dim grey plates over white dots",
+            "gathered: violet-blue star and a dark blue flag",
+            "the one in hand unrolls into a silver plate with its grade, its story and how its qi stirs"
+          ],
+          "use": "gathering herbs",
+          "timecode": "03:22.80",
+          "frame": "refs/huang-tian/X-ExsgwHKQ8/frames/sense-herb.jpg",
+          "palette": {
+            "meanLuma": 0.099,
+            "colors": [
+              {
+                "hex": "#131820",
+                "share": 0.24
+              },
+              {
+                "hex": "#0c0f15",
+                "share": 0.23
+              },
+              {
+                "hex": "#05070b",
+                "share": 0.21
+              },
+              {
+                "hex": "#21252b",
+                "share": 0.19
+              },
+              {
+                "hex": "#35383f",
+                "share": 0.11
+              },
+              {
+                "hex": "#595f76",
+                "share": 0.02
               }
             ]
           }

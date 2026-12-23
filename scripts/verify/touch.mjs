@@ -5,7 +5,7 @@ import { ready } from './browser.mjs';
 /** The first two are an iPhone SE and a 13 mini with Safari's bar still on the glass. */
 export const SIZES = [[667, 331], [812, 325], [667, 375], [844, 390], [915, 412], [1024, 768], [1180, 820]];
 export const LANGS = ['en', 'vi', 'zh'];
-const SCREENS = ['', 'stance', 'boss', 'inheritance', 'loot', 'armoury', 'parley', 'meridians', '+paused', '+victory'], phone = (w, h) => Math.min(w, h) < 600;
+const SCREENS = ['', 'stance', 'boss', 'inheritance', 'loot', 'armoury', 'parley', 'herbs', 'steal', 'meridians', '+paused', '+victory'], phone = (w, h) => Math.min(w, h) < 600;
 
 /** A page on a machine with fingers and no mouse. Long phones get the notch of an iPhone. */
 async function hold(browser, url, w, h, dpr = 2, touch = true) {
@@ -28,10 +28,10 @@ const faults = (touch) => {
   const lines = [], sheet = (e) => { let x = e; while (x.parentElement && !x.parentElement.matches('.stage, .hud')) x = x.parentElement; return x.closest('.hud') ?? x; };
   const walk = document.createTreeWalker(document.querySelector('.stage'), NodeFilter.SHOW_TEXT); for (let t; (t = walk.nextNode()); ) {
     const e = t.parentElement; if (!t.textContent.trim() || e.closest('style, .dbg, .turn, .unseen') || !solid(e)) continue; const r = document.createRange(); r.selectNodeContents(t); const b = r.getBoundingClientRect(), c = getComputedStyle(e); if (!b.width || b.right < 0 || b.left > W || b.bottom < 0 || b.top > H) continue; const px = parseFloat(c.fontSize), said = `${name(e.parentElement)} ${name(e)} "${t.textContent.trim().slice(0, 24)}"`;
-    if (px < (touch ? 11.9 : 8.9)) out.push(`${px.toFixed(1)} px text ${said}`); if (e.closest('q, kbd, .glyph, [aria-hidden] s')) continue;
+    if (px < (touch ? 11.9 : 8.9)) out.push(`${px.toFixed(1)} px text ${said}`); if (e.closest('q, kbd, .glyph, [aria-hidden] s, .hb, .fp')) continue; /* the plates of herbs and foes hang where those stand, at the edge or over each other */
     const scroll = e.closest('.menu, .panel, .sheet, .tray > div'); if (!scroll && (b.left < -1 || b.top < -2 || b.right > W + 1 || b.bottom > H + 2)) out.push(`off the glass ${said}`);
     for (let x = e, n = 0; x && n < 3; x = x.parentElement, n++) if (getComputedStyle(x).textOverflow === 'ellipsis' && x.scrollWidth > x.clientWidth + 1) out.push(`cut off ${said}`);
-    const box = e.closest('button:not([role=tab]), .slip, .toast, .find, .ink, .card, .speech, .panel, .sheet, .told, .tray, .collect p, .plaque'), q = box?.getBoundingClientRect(); if (q && (b.left < q.left - 2 || b.right > q.right + 2 || b.top < q.top - 3 || b.bottom > q.bottom + 3) && !scroll) out.push(`spills from ${name(box)} ${said}`);
+    const box = e.closest('button:not([role=tab], .act), .slip, .toast, .find, .ink, .card, .speech, .panel, .sheet, .told, .tray, .collect p, .plaque'), q = box?.getBoundingClientRect(); if (q && (b.left < q.left - 2 || b.right > q.right + 2 || b.top < q.top - 3 || b.bottom > q.bottom + 3) && !scroll) out.push(`spills from ${name(box)} ${said}`);
     const down = c.writingMode.startsWith('vertical'); for (const l of r.getClientRects()) if (l.width > 1) lines.push({ said, own: e, of: sheet(e), l: l.left + (down ? l.width * 0.2 : 1), r: l.right - (down ? l.width * 0.2 : 1), t: l.top + (down ? 1 : l.height * 0.2), b: l.bottom - (down ? 1 : l.height * 0.2) });
   }
   lines.forEach((a, i) => { for (const b of lines.slice(i + 1)) if (a.own !== b.own && a.of === b.of && Math.min(a.r, b.r) - Math.max(a.l, b.l) > 1 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 1) out.push(`${a.said} lies on ${b.said}`); });
@@ -108,7 +108,7 @@ export async function hardship({ browser, at, check }) {
 }
 /** From the menu to the last blow without a key or a mouse. The hero cannot die here: this asks whether every step can be reached by touch, not how hard it is. */
 export async function journey({ browser, at, check, shots, w = 844, h = 390 }) {
-  const s = await hold(browser, at('seed=11&speed=4'), w, h, 1), { page, hand, get } = s, seen = new Set(), X = w * 0.2, Y = h * 0.6, end = Date.now() + 150000; let left = false, phase = '', beat = 0; await hand.press('.start button');
+  const s = await hold(browser, at('seed=11&speed=7'), w, h, 1), { page, hand, get } = s, seen = new Set(), X = w * 0.2, Y = h * 0.6, end = Date.now() + 150000; let left = false, phase = '', beat = 0; await hand.press('.start button');
   const spots = {}; const spot = async (sel) => (spots[sel] ??= await hand.on(sel)), look = () => get(() => { const { game: g, ui } = window.__HT__, p = g.player.pos, t = g.nearest(p, 60), c = g.cache.on && g.cache.haul ? g.cache.pos : null, o = g.parley.host, goal = t ? t.pos : (c ?? (o ? o.pos : g.stage === 'dell' ? { x: 0, z: 0 } /* the burning seal */ : null)); g.player.god = true; return { phase: ui.get().phase, talk: !!document.querySelector('.replies.on button'), act: document.querySelector('.act')?.classList.contains('on') ? document.querySelector('.act small').textContent : '', charge: g.player.charge >= 2, woven: g.player.woven.length, to: goal ? [goal.x - p.x, goal.z - p.z] : null, foe: !!t, hp: t ? t.hp : 0, stage: g.stage }; });
   const rest = async () => { if (left) { await hand.lift('left'); left = false; } };
   for (; Date.now() < end; beat++) {
