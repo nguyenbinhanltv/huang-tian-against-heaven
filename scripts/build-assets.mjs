@@ -72,7 +72,7 @@ async function finish(j) {
   const file = join(OUT, j.id + '.glb');
   await io.write(file, doc);
   const skin = j.skin && `${j.id}.webp`; if (skin) copyFileSync(join(S, j.skin), join(OUT, skin));
-  return { id: j.id, url: `assets/${j.id}.glb`, ...(skin && { skin: `assets/${skin}` }), bytes: statSync(file).size + (skin ? statSync(join(OUT, skin)).size : 0), hash: sha(skin ? Buffer.concat([readFileSync(file), readFileSync(join(OUT, skin))]) : readFileSync(file)), nodes: r.listNodes().filter((n) => n.getMesh()).map((n) => n.getName()), materials: r.listMaterials().map((m) => m.getName()), animations: r.listAnimations().map((a) => a.getName()), ...meta };
+  return { id: j.id, url: `assets/${j.id}.glb`, ...(skin && { skin: `assets/${skin}` }), bytes: statSync(file).size + (skin ? statSync(join(OUT, skin)).size : 0), hash: sha(readFileSync(file)), ...(skin && { skinHash: sha(readFileSync(join(OUT, skin))) }), nodes: r.listNodes().filter((n) => n.getMesh()).map((n) => n.getName()), materials: r.listMaterials().map((m) => m.getName()), animations: r.listAnimations().map((a) => a.getName()), ...meta };
 }
 const t0 = Date.now(), jobs = JOBS.filter((j) => !only || only.includes(j.id)), entries = {};
 const prev = existsSync(join(OUT, 'manifest.json')) ? JSON.parse(readFileSync(join(OUT, 'manifest.json'), 'utf8')).assets : {};
