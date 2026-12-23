@@ -1,5 +1,5 @@
 {
-  "when": "2026-12-23T23:01:28.634Z",
+  "when": "2026-12-23T21:56:00.854Z",
   "measurements": [
     {
       "what": "Field: player height, share of frame",
@@ -585,14 +585,14 @@
     {
       "what": "Spirit sense: median brightness meanwhile",
       "target": 0.153,
-      "got": 0.144,
+      "got": 0.145,
       "within": true,
       "tolerance": 0.025
     },
     {
       "what": "Spirit sense: blue over red meanwhile",
       "target": 1.51,
-      "got": 1.542,
+      "got": 1.543,
       "within": true,
       "tolerance": 0.12
     },
@@ -912,5 +912,512 @@
       "tolerance": 0.15
     }
   ],
-  "palette": []
+  "palette": [
+    {
+      "trailer": "field-stance",
+      "scene": "stance",
+      "ref": {
+        "luma": 0.322,
+        "sat": 0.181,
+        "rgb": [
+          84,
+          80,
+          94
+        ]
+      },
+      "game": {
+        "luma": 0.298,
+        "sat": 0.236,
+        "rgb": [
+          83,
+          73,
+          86
+        ]
+      }
+    },
+    {
+      "trailer": "boss-duel",
+      "scene": "boss",
+      "ref": {
+        "luma": 0.358,
+        "sat": 0.072,
+        "rgb": [
+          94,
+          91,
+          88
+        ]
+      },
+      "game": {
+        "luma": 0.343,
+        "sat": 0.063,
+        "rgb": [
+          90,
+          87,
+          86
+        ]
+      }
+    },
+    {
+      "trailer": "tribulation-start",
+      "scene": "tribulation",
+      "ref": {
+        "luma": 0.297,
+        "sat": 0.234,
+        "rgb": [
+          72,
+          75,
+          92
+        ]
+      },
+      "game": {
+        "luma": 0.231,
+        "sat": 0.26,
+        "rgb": [
+          59,
+          58,
+          71
+        ]
+      }
+    },
+    {
+      "trailer": "boss-reveal",
+      "scene": "reveal",
+      "ref": {
+        "luma": 0.63,
+        "sat": 0.065,
+        "rgb": [
+          164,
+          161,
+          154
+        ]
+      },
+      "game": {
+        "luma": 0.636,
+        "sat": 0.055,
+        "rgb": [
+          166,
+          162,
+          157
+        ]
+      }
+    },
+    {
+      "trailer": "counter-smear",
+      "scene": "parry",
+      "ref": {
+        "luma": 0.453,
+        "sat": 0.115,
+        "rgb": [
+          120,
+          114,
+          122
+        ]
+      },
+      "game": {
+        "luma": 0.444,
+        "sat": 0.173,
+        "rgb": [
+          122,
+          110,
+          121
+        ]
+      }
+    },
+    {
+      "trailer": "boss-wave",
+      "scene": "tidal",
+      "ref": {
+        "luma": 0.479,
+        "sat": 0.152,
+        "rgb": [
+          131,
+          120,
+          114
+        ]
+      },
+      "game": {
+        "luma": 0.522,
+        "sat": 0.21,
+        "rgb": [
+          146,
+          131,
+          120
+        ]
+      }
+    },
+    {
+      "trailer": "hit-streak",
+      "scene": "combo",
+      "ref": {
+        "luma": 0.315,
+        "sat": 0.172,
+        "rgb": [
+          87,
+          78,
+          88
+        ]
+      },
+      "game": {
+        "luma": 0.348,
+        "sat": 0.223,
+        "rgb": [
+          96,
+          85,
+          102
+        ]
+      }
+    },
+    {
+      "trailer": "meditation",
+      "scene": "breakthrough",
+      "ref": {
+        "luma": 0.183,
+        "sat": 0.31,
+        "rgb": [
+          50,
+          44,
+          61
+        ]
+      },
+      "game": {
+        "luma": 0.202,
+        "sat": 0.441,
+        "rgb": [
+          57,
+          48,
+          72
+        ]
+      }
+    },
+    {
+      "trailer": "weapon-table",
+      "scene": "armoury",
+      "ref": {
+        "luma": 0.244,
+        "sat": 0.154,
+        "rgb": [
+          65,
+          61,
+          64
+        ]
+      },
+      "game": {
+        "luma": 0.186,
+        "sat": 0.221,
+        "rgb": [
+          50,
+          46,
+          52
+        ]
+      }
+    },
+    {
+      "trailer": "ring-screen",
+      "scene": "loot",
+      "ref": {
+        "luma": 0.249,
+        "sat": 0.177,
+        "rgb": [
+          61,
+          64,
+          70
+        ]
+      },
+      "game": {
+        "luma": 0.178,
+        "sat": 0.277,
+        "rgb": [
+          49,
+          43,
+          54
+        ]
+      }
+    },
+    {
+      "trailer": "great-blade",
+      "scene": "greatblade",
+      "ref": {
+        "luma": 0.323,
+        "sat": 0.084,
+        "rgb": [
+          84,
+          82,
+          82
+        ]
+      },
+      "game": {
+        "luma": 0.381,
+        "sat": 0.209,
+        "rgb": [
+          109,
+          93,
+          101
+        ]
+      }
+    },
+    {
+      "trailer": "valley-seal",
+      "scene": "dell",
+      "ref": {
+        "luma": 0.27,
+        "sat": 0.458,
+        "rgb": [
+          72,
+          70,
+          47
+        ]
+      },
+      "game": {
+        "luma": 0.283,
+        "sat": 0.473,
+        "rgb": [
+          80,
+          72,
+          51
+        ]
+      }
+    },
+    {
+      "trailer": "seal-break",
+      "scene": "unseal",
+      "ref": {
+        "luma": 0.395,
+        "sat": 0.361,
+        "rgb": [
+          104,
+          102,
+          76
+        ]
+      },
+      "game": {
+        "luma": 0.484,
+        "sat": 0.22,
+        "rgb": [
+          129,
+          123,
+          108
+        ]
+      }
+    },
+    {
+      "trailer": "ledge-beast",
+      "scene": "ledge",
+      "ref": {
+        "luma": 0.186,
+        "sat": 0.115,
+        "rgb": [
+          51,
+          46,
+          46
+        ]
+      },
+      "game": {
+        "luma": 0.183,
+        "sat": 0.104,
+        "rgb": [
+          50,
+          46,
+          48
+        ]
+      }
+    },
+    {
+      "trailer": "ledge-sweep",
+      "scene": "tailsweep",
+      "ref": {
+        "luma": 0.17,
+        "sat": 0.176,
+        "rgb": [
+          50,
+          41,
+          45
+        ]
+      },
+      "game": {
+        "luma": 0.271,
+        "sat": 0.228,
+        "rgb": [
+          81,
+          65,
+          77
+        ]
+      }
+    },
+    {
+      "trailer": "ledge-thorns",
+      "scene": "thornburst",
+      "ref": {
+        "luma": 0.214,
+        "sat": 0.299,
+        "rgb": [
+          76,
+          49,
+          49
+        ]
+      },
+      "game": {
+        "luma": 0.262,
+        "sat": 0.33,
+        "rgb": [
+          93,
+          60,
+          57
+        ]
+      }
+    },
+    {
+      "trailer": "court-greeting",
+      "scene": "parley",
+      "ref": {
+        "luma": 0.318,
+        "sat": 0.175,
+        "rgb": [
+          79,
+          81,
+          92
+        ]
+      },
+      "game": {
+        "luma": 0.312,
+        "sat": 0.17,
+        "rgb": [
+          79,
+          79,
+          90
+        ]
+      }
+    },
+    {
+      "trailer": "court-choice",
+      "scene": "dare",
+      "ref": {
+        "luma": 0.149,
+        "sat": 0.188,
+        "rgb": [
+          37,
+          38,
+          43
+        ]
+      },
+      "game": {
+        "luma": 0.131,
+        "sat": 0.219,
+        "rgb": [
+          33,
+          33,
+          40
+        ]
+      }
+    },
+    {
+      "trailer": "sense-leave",
+      "scene": "sense",
+      "ref": {
+        "luma": 0.194,
+        "sat": 0.311,
+        "rgb": [
+          47,
+          49,
+          63
+        ]
+      },
+      "game": {
+        "luma": 0.17,
+        "sat": 0.374,
+        "rgb": [
+          42,
+          42,
+          62
+        ]
+      }
+    },
+    {
+      "trailer": "sense-foe",
+      "scene": "steal",
+      "ref": {
+        "luma": 0.234,
+        "sat": 0.33,
+        "rgb": [
+          54,
+          60,
+          77
+        ]
+      },
+      "game": {
+        "luma": 0.168,
+        "sat": 0.306,
+        "rgb": [
+          42,
+          41,
+          58
+        ]
+      }
+    },
+    {
+      "trailer": "sense-herb",
+      "scene": "herbs",
+      "ref": {
+        "luma": 0.107,
+        "sat": 0.339,
+        "rgb": [
+          24,
+          28,
+          33
+        ]
+      },
+      "game": {
+        "luma": 0.133,
+        "sat": 0.217,
+        "rgb": [
+          31,
+          34,
+          39
+        ]
+      }
+    },
+    {
+      "trailer": "well-whole",
+      "scene": "well",
+      "ref": {
+        "luma": 0.1,
+        "sat": 0.379,
+        "rgb": [
+          23,
+          26,
+          32
+        ]
+      },
+      "game": {
+        "luma": 0.117,
+        "sat": 0.439,
+        "rgb": [
+          28,
+          29,
+          42
+        ]
+      }
+    },
+    {
+      "trailer": "meridian-tree",
+      "scene": "meridians",
+      "ref": {
+        "luma": 0.098,
+        "sat": 0.364,
+        "rgb": [
+          22,
+          25,
+          33
+        ]
+      },
+      "game": {
+        "luma": 0.143,
+        "sat": 0.398,
+        "rgb": [
+          35,
+          36,
+          50
+        ]
+      }
+    }
+  ]
 }
