@@ -11,15 +11,19 @@ export class Streaks {
     for (const [n, s] of [['iP', 4], ['iS', 4], ['iC', 3]] as const) { const b = new THREE.InstancedBufferAttribute(new Float32Array(MAX * s), s); b.setUsage(THREE.DynamicDrawUsage); g.setAttribute(n, b); this.a.push(b); }
     const m = res.add(new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
-      vertexShader: `attribute vec4 iP,iS; attribute vec3 iC; varying vec2 vU; varying vec3 vC; varying vec2 vK; // iP pos, angle; iS len wid t kind
-        void main(){ vU=position.xy; vC=iC; vK=iS.zw; vec4 c;
+      vertexShader: `attribute vec4 iP,iS; attribute vec3 iC; varying vec2 vU; varying vec3 vC,vK; // iP pos, angle; iS len wid t kind
+        void main(){ vU=position.xy; vC=iC; vK=vec3(iS.zw,iP.w); vec4 c;
         if(iS.w>1.5&&iS.w<2.5){ vec3 r=normalize(vec3(viewMatrix[0][0],0.,viewMatrix[2][0])); vec3 w=iP.xyz+r*position.x*iS.y+vec3(0.,(position.y*.5+.5)*iS.x,0.); c=viewMatrix*vec4(w,1.); }
-        else { c=viewMatrix*vec4(iP.xyz,1.); vec2 q=position.xy*iS.xy; float k=cos(iP.w), s=sin(iP.w); c.xy+=vec2(q.x*k-q.y*s,q.x*s+q.y*k); } gl_Position=projectionMatrix*c; }`,
-      fragmentShader: `varying vec2 vU; varying vec3 vC; varying vec2 vK; void main(){ float t=vK.x; vec3 c;
+        else { c=viewMatrix*vec4(iP.xyz,1.); vec2 q=position.xy*iS.xy; float k=iS.w>5.5?1.:cos(iP.w), s=iS.w>5.5?0.:sin(iP.w); c.xy+=vec2(q.x*k-q.y*s,q.x*s+q.y*k); } gl_Position=projectionMatrix*c; }`,
+      fragmentShader: `varying vec2 vU; varying vec3 vC,vK; void main(){ float t=vK.x; vec3 c;
         if(vK.y<.5){ float x=abs(vU.x), env=pow(max(1.-x,0.),1.35); float w=.17*env*(1.-t*.75); float y=abs(vU.y); float core=smoothstep(w,w*.15,y)*step(x,1.); float halo=exp(-y*y*26.)*pow(max(1.-x,0.),2.2)*.45; float g=pow(1.-t,1.4); c=(vec3(1.35)*core*1.7+vC*halo*1.8+vC*core*.6)*g; }
         else if(vK.y<1.5){ float r=length(vU); float s=pow(max(1.-abs(vU.x),0.),3.)*exp(-abs(vU.y)*34.)+pow(max(1.-abs(vU.y),0.),3.)*exp(-abs(vU.x)*34.); vec2 q=vec2(vU.x+vU.y,vU.x-vU.y)*.7071; s+=.5*(pow(max(1.-abs(q.x)*1.7,0.),3.)*exp(-abs(q.y)*40.)+pow(max(1.-abs(q.y)*1.7,0.),3.)*exp(-abs(q.x)*40.)); c=(vC*(s*2.2+pow(max(1.-r,0.),5.)*1.1)+vec3(1.)*pow(max(1.-r*2.4,0.),3.)*1.6)*pow(1.-t,1.3); }
         else if(vK.y<2.5){ float x=abs(vU.x), y=vU.y*.5+.5; c=vC*exp(-x*x*9.)*smoothstep(1.,.75,x)*pow(1.-y,.8)*pow(1.-t,1.5)*.8; }
         else if(vK.y<3.5){ float r=length(vU); c=vC*pow(max(1.-r,0.),2.6)*pow(1.-t,1.2); }
+        else if(vK.y>5.5){ // [ref 105.05 s] the boss's tell: a shuttlecock of white rays off the blade, thrown outward as it dies
+          float r=length(vU); vec2 q=vU; c=vec3(0.); for(int i=0;i<9;i++){ float f=float(i), h=fract(sin(f*12.9898+vK.z*78.233)*43758.5453), k=fract(h*57.31); float b=mix(.42,2.72,(f+h)/9.)+(i==8?3.3:0.); float l=(i==8?.35:.46+.54*k*k), s=dot(q,vec2(cos(b),sin(b))), o=abs(q.x*sin(b)-q.y*cos(b)); float w=(.004+.030*k)*pow(clamp(s/l,0.,1.),.7)+.005; float fe=.55+.45*sin(o*420.+s*30.);
+          c+=vec3(1.25,1.18,1.2)*smoothstep(w,w*.25,o)*mix(1.,fe,smoothstep(.3,.9,s/l))*smoothstep(l,l*.6,s)*smoothstep(t*l*1.15-.10,t*l*1.15+.04,s)*(.5+k); }
+          c=c*pow(1.-t,.7)+vec3(1.5,1.35,1.35)*pow(max(1.-r*3.4,0.),2.)*pow(1.-t,2.)*1.5+vC*pow(max(1.-r,0.),3.)*(1.-t)*.35; }
         else if(vK.y>4.5){ // [ref] the counter: a dark blade of air between two bright edges
           float x=abs(vU.x), env=pow(max(1.-x,0.),.8), y=abs(vU.y); float w=.085*env*(1.-t*.7); float e=exp(-pow((y-w)*70.,2.)); c=(vec3(1.2,1.25,1.5)*e*1.5+vC*exp(-y*y*60.)*.22*env)*smoothstep(0.,.12,env)*pow(1.-t,1.2); }
         else { // [ref] the parry's lightning crescent: a jagged hot arc with a softer ghost trailing outside it
@@ -36,6 +40,7 @@ export class Streaks {
   glint(p: THREE.Vector3, size: number, c: THREE.Color, life = 0.15) { this.put(1, p, 0, size * 0.42, size, c, life); }
   column(p: THREE.Vector3, h: number, w: number, c: THREE.Color, life = 0.6) { this.put(2, p, 0, h, w, c, life); }
   glow(p: THREE.Vector3, size: number, c: THREE.Color, life = 0.3) { this.put(3, p, 0, size, size, c, life); }
+  fan(p: THREE.Vector3, size: number, c: THREE.Color, life = 0.2) { this.put(6, p, Math.random() * 6, size, size, c, life); }
   arc(p: THREE.Vector3, ang: number, size: number, c: THREE.Color, life = 0.3) { this.put(4, p, ang, size, size, c, life); }
   update(dt: number) {
     let n = 0; const [P, S, C] = this.a.map((q) => q.array as Float32Array) as [Float32Array, Float32Array, Float32Array];

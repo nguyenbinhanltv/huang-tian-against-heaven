@@ -125,6 +125,30 @@
         "use": "water shader, boss bar"
       },
       {
+        "id": "boss-sever",
+        "t": 105.3,
+        "beat": "boss glass step",
+        "camera": "static high 3/4",
+        "lighting": "grey sea, hard white glints",
+        "vfx": [
+          "fan of white rays off the blade",
+          "pale glass crescent, then a curtain of ink-grey water"
+        ],
+        "use": "boss signature cut, 0.35 s from the rays to contact"
+      },
+      {
+        "id": "boss-spires",
+        "t": 107.85,
+        "beat": "boss ink spires",
+        "camera": "static high 3/4",
+        "lighting": "grey sea, hard white glints",
+        "vfx": [
+          "pink sparks gather on him, slivers of glass fly in",
+          "the sea stands up in dark ragged towers and hangs for over a second"
+        ],
+        "use": "boss area attack"
+      },
+      {
         "id": "boss-wave",
         "t": 113,
         "beat": "boss ultimate",
@@ -263,6 +287,7 @@
         ],
         "boltsPerSecond": 2.6
       },
+      "bossFanSeconds": 0.35,
       "bloodArtSeconds": 1.31,
       "hitStreakSeconds": 0.2,
       "burstSmearSeconds": 0.35,

@@ -69,6 +69,10 @@ export const ENEMY = {
 export type EnemyKind = keyof typeof ENEMY;
 
 export const BOSS = { hp: 5600, dmg: 58, scale: 1.24, speed: 4.4, posture: 4, stagger: 3.6, phase2: 0.55 };
+/** [ref 105.05 to 105.4 s] `lead` from the fan of light to contact; the step in between crosses any distance. `stand` is where he stops short of the hero. */
+export const SEVER = { lead: 0.35, wind: 0.62, step: 0.19, stand: 3.6, reach: 5.2, dmg: 0.95, rest: 0.42 };
+/** [ref 107.05 to 107.4 s] Sparks gather on him, then the sea stands up round the hero. */
+export const SPIRES = { wind: 1.0, radius: 6.5, count: 14, height: 6.4, dmg: 1.05, rest: 0.95 };
 
 export type Stage = 'field' | 'peak' | 'boss';
 export const ARENA = { radius: 23.5, peakRadius: 13, bossRadius: 30 };

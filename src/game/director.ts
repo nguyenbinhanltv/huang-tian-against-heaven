@@ -48,6 +48,6 @@ export class Director {
   private duel(): Step {
     const g = this.g; let st = 0, t = 0; return { enter: () => { st = 0; t = 0; g.fadeTo = 1; g.inFight = false; ui.set({ wave: 'Cheng Ying' }); }, update: (dt) => { t += dt; if (st === 0 && t > 0.8) { this.duelStage(); g.fadeTo = 0; st = 1; t = 0; } else if (st === 1 && t > 4.4) { this.duelFight(); st = 2; t = 0; } else if (st === 2 && g.boss.st === 'gone') { st = 3; t = 0; } else if (st === 3 && t > 1.2) { ui.set({ phase: 'victory', stats: { ...g.stats } }); st = 4; } return false; } };
   }
-  duelStage() { const g = this.g; g.fx.clear(); g.shots.clear(); g.setStage('boss'); g.setMood('boss', 0); g.player.place(0, 9); g.player.hp = g.player.maxHp; g.boss.spawn(0, -3, this.scale); g.focusBoss = true; g.rig.setShot('reveal', 2, true); g.rig.snapTo(g.boss.pos); g.letterTo = 0.115; g.hud.line('他们先说你死了，又说你是天魔', 'First they said you had died. Then they called you a demon.', 4); }
+  duelStage() { const g = this.g; g.fx.clear(); g.shots.clear(); g.setStage('boss'); g.setMood('boss', 0); g.player.place(0, 13); g.player.hp = g.player.maxHp; g.boss.spawn(0, -3, this.scale); g.focusBoss = true; g.rig.setShot('reveal', 2, true); g.rig.snapTo(g.boss.pos); g.letterTo = 0.115; g.hud.line('他们先说你死了，又说你是天魔', 'First they said you had died. Then they called you a demon.', 4); }
   duelFight() { const g = this.g; g.focusBoss = false; g.letterTo = 0; g.rig.setShot('boss', 1.6); g.inFight = true; g.boss.engage(); }
 }

@@ -164,6 +164,12 @@ def clips():
     C['b_slam'] = ([(0, STANCE), (7, M(STANCE, loc=(0, 0, -.3), thigh_L=(-60, 0, 0), shin_L=(80, 0, 0), thigh_R=(-30, 0, 0), shin_R=(90, 0, 0))), (15, bl), (21, bl), (25, s3), (34, s3), (48, STANCE)], 24)
     C['b_charge'] = ([(0, STANCE), (10, w4), (22, w4), (25, s4), (32, s4), (44, STANCE)], 24)
     C['b_rise'] = ([(0, STANCE), (14, M(ch, loc=(0, 0, .3))), (50, M(ch, loc=(0, 0, .42), chest=(-18, 0, 0))), (56, M(s1, loc=(0, 0, .1))), (72, STANCE)], 54)
+    # [ref 92 to 95 s] The reveal, seen from behind: blade carried over the head, then swept down and out to his right.
+    up = M(STANCE, loc=(0, 0, -.04), hips=(2, 0, -14), spine=(-4, 0, -4), chest=(-6, 0, -8), head=(-2, 0, -14), upperarm_R=(-34, 146, 0), forearm_R=(-34, 0, 0), hand_R=(30, 0, -62), upperarm_L=(-6, -16, 0), forearm_L=(-18, 0, 0))
+    mid = M(STANCE, spine=(2, 0, 0), chest=(2, 0, -4), head=(-2, 0, -20), upperarm_R=(-10, 104, 0), forearm_R=(-22, 0, 0), hand_R=(66, 0, -20), upperarm_L=(-4, -18, 0), forearm_L=(-22, 0, 0))
+    out = M(STANCE, hips=(4, 0, -24), spine=(4, 0, -6), chest=(4, 0, -10), head=(2, 0, -26), upperarm_R=(-4, 60, 0), forearm_R=(-12, 0, 0), hand_R=(92, 0, 12), upperarm_L=(4, -14, 0), forearm_L=(-24, 0, 0))
+    low = M(out, chest=(6, 0, -8), upperarm_R=(-2, 50, 0), hand_R=(90, 0, 8))
+    C['b_reveal'] = ([(0, up), (22, M(up, chest=(-8, 0, -10))), (32, mid), (40, out), (110, low)], 40)
     return C
 
 

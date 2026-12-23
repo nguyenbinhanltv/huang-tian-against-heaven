@@ -9,6 +9,7 @@ export class Flood {
   readonly ripples = { value: Array.from({ length: 10 }, () => new THREE.Vector4(0, 0, -99, 0)) }; // x, z, startTime, strength
   readonly sea = { value: new THREE.Vector3(0, 0, 0) }; // player x, z, storm swell 0-1
   readonly bodies = { value: [new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0, 0)] }; // x, z, strength: who throws a streak on the water
+  /** 1 while the camera sits at water level, where the sea must read as dark chop instead of a mirror. */ readonly low = { value: 0 };
   readonly glint = { value: new THREE.Color('#ffffff') };
   private ri = 0;
   constructor(shared: Shared, res: Disposer) {
@@ -26,11 +27,11 @@ export class Flood {
         float a=pow(.5+.5*sin(q.x*.085+q.y*.21+t*.85),2.4)*1.7, b=pow(.5+.5*sin(-q.x*.15+q.y*.17+t*.7+1.7),2.8)*1.35, c=pow(.5+.5*sin(q.x*.26+q.y*.11+t*1.1+4.),3.)*.6;
         return (a+b+c-.5)*uSea.z*mix(.03,1.,smoothstep(2.5,12.,length(p-uSea.xy))); }`;
     m.onBeforeCompile = (s) => {
-      Object.assign(s.uniforms, shared, { uTide: this.tide, uRip: this.ripples, uGlint: this.glint, uSea: this.sea, uBody: this.bodies });
+      Object.assign(s.uniforms, shared, { uTide: this.tide, uRip: this.ripples, uGlint: this.glint, uSea: this.sea, uBody: this.bodies, uLow: this.low });
       injectVaryings(s);
-      s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nuniform sampler2D tNoise; uniform float uTime; varying float vCrest;${H}`)
-        .replace('#include <begin_vertex>', `#include <begin_vertex>\n { vec2 p=(modelMatrix*vec4(position,1.)).xz; float td=htTide(p); vCrest=td; transformed.y+=htSwell(p)*smoothstep(6.,40.,length(p))*1.6+td+htHeave(p); transformed.z+=td*.35; }`);
-      s.fragmentShader = s.fragmentShader.replace('varying vec3 vHtN;', `varying vec3 vHtN; varying float vCrest; uniform vec4 uRip[10]; uniform vec3 uGlint; uniform vec3 uBody[2]; ${H}
+      s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nuniform sampler2D tNoise; uniform float uTime,uLow; varying float vCrest;${H}`)
+        .replace('#include <begin_vertex>', `#include <begin_vertex>\n { vec2 p=(modelMatrix*vec4(position,1.)).xz; float td=htTide(p); vCrest=td; transformed.y+=htSwell(p)*smoothstep(6.,40.,length(p))*1.6+td+htHeave(p)+uLow*((texture2D(tNoise,p*vec2(.045,.09)+uTime*vec2(.006,.02)).r-.42)*.62+(texture2D(tNoise,p*vec2(.13,.21)-uTime*vec2(.01,.03)).r-.45)*.22)*smoothstep(40.,8.,length(p-vec2(0.,-3.))); transformed.z+=td*.35; }`);
+      s.fragmentShader = s.fragmentShader.replace('varying vec3 vHtN;', `varying vec3 vHtN; varying float vCrest; uniform vec4 uRip[10]; uniform vec3 uGlint; uniform vec3 uBody[2]; uniform float uLow; ${H}
         // [ref] Wind fibres: thin slivers lying up and to the right. They bend the normal directly, so they stay crisp at any height scale.
         vec2 htFibre(vec2 p){ float t=uTime; vec2 w=texture2D(tNoise,p*.018-t*.005).rg-.5; float al=p.x*.93-p.y*.36, ac=p.x*.36+p.y*.93+w.x*5.; vec2 q=vec2(al*.36+w.y,ac*1.30+w.y*1.5);
           return vec2(texture2D(tNoise,q+vec2(-t*.02,t*.05)).r,texture2D(tNoise,q*vec2(1.7,1.9)+vec2(t*.03,t*.09)).r)-.5; }
@@ -49,12 +50,15 @@ export class Flood {
         float streak=0.; for(int i=0;i<2;i++){ vec2 d=P0-uBody[i].xy, c=normalize(cameraPosition.xz-uBody[i].xy); float al=dot(d,c), ac=dot(d,vec2(-c.y,c.x))+slope.x*.35+(hc-.8)*.5; streak=max(streak,smoothstep(-.1,.5,al)*exp(-al*.17)*smoothstep(1.,.35,abs(ac)/(.42+.055*max(al,0.)))*uBody[i].z); }`)
         .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n normal=normalize((viewMatrix*vec4(-slope.x,1.,-slope.y,0.)).xyz);')
         .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n reflectedLight.directSpecular=pow(reflectedLight.directSpecular*mix(.055,.26,far)*mix(.22,1.,smoothstep(.06,.42,normalize(cameraPosition-vHtW).y)),vec3(1.35));')
-        .replace('#include <opaque_fragment>', `{ vec3 V=normalize(vViewPosition); float fr=pow(1.-saturate(dot(normal,V)),3.); outgoingLight+=uMist*(fr*.62+.036)*(1.-.50*uSea.z*far); float hill=smoothstep(.20,1.,htHeave(P0)*.30+vCrest*.27); outgoingLight*=1.-.48*hill*uSea.z*(1.-fr); outgoingLight+=vec3(.34,.135,.040)*pow(hill,2.5)*uSea.z*(.10+.90*fr)*(.2+1.3*texture2D(tNoise,vHtW.xy*.11+uTime*.01).r); outgoingLight=min(outgoingLight*(1.-.74*streak),vec3(1.7)); }\n#include <opaque_fragment>`);
+        .replace('#include <opaque_fragment>', `{ vec3 V=normalize(vViewPosition); float fr=pow(1.-saturate(dot(normal,V)),3.); outgoingLight+=uMist*(fr*.62+.036)*(1.-.50*uSea.z*far); float hill=smoothstep(.20,1.,htHeave(P0)*.30+vCrest*.27); outgoingLight*=1.-.48*hill*uSea.z*(1.-fr); outgoingLight+=vec3(.34,.135,.040)*pow(hill,2.5)*uSea.z*(.10+.90*fr)*(.2+1.3*texture2D(tNoise,vHtW.xy*.11+uTime*.01).r); if(uLow>.001){ // [ref 94 s] water level: near-black troughs, grey crests, spray caught on the lips
+          float g1=texture2D(tNoise,P0*vec2(.21,.40)+vec2(uTime*.02,uTime*.05)).r, g2=texture2D(tNoise,P0*vec2(.80,1.5)-vec2(uTime*.03,uTime*.07)).r, g3=texture2D(tNoise,P0*vec2(.42,.80)+vec2(0.,uTime*.03)).a; float lip=smoothstep(.40,.78,g1*.42+g2*.33+g3*.25), nearK=smoothstep(60.,6.,vFogDepth);
+          float fleck=texture2D(tNoise,P0*vec2(2.1,3.7)+vec2(uTime*.05,0.)).a; vec3 lo=mix(uMist*vec3(.085,.075,.065),uMist*vec3(.60,.57,.53),lip*(.65+.35*fleck))+vec3(.62,.60,.57)*smoothstep(.70,.95,fleck)*smoothstep(.45,.85,lip); outgoingLight=mix(outgoingLight,lo+outgoingLight*.16,uLow*nearK); }
+        outgoingLight=min(outgoingLight*(1.-.74*streak),vec3(1.7)); }\n#include <opaque_fragment>`);
     };
     m.customProgramCacheKey = () => 'flood';
     const w = new THREE.Mesh(g, m); w.receiveShadow = true; w.frustumCulled = false; w.name = 'water'; this.group.add(w);
   }
   /** Ease the storm swell in and out and keep its calm patch under the player. */
-  update(p: THREE.Vector3, storm: boolean, dt: number) { const s = this.sea.value; s.set(p.x, p.z, damp(s.z, storm ? 1 : 0, storm ? 1.5 : 0.9, dt)); }
+  update(p: THREE.Vector3, storm: boolean, dt: number, low = false) { this.low.value = low ? 1 : damp(this.low.value, 0, 2.2, dt); const s = this.sea.value; s.set(p.x, p.z, damp(s.z, storm ? 1 : 0, storm ? 1.5 : 0.9, dt)); }
   ripple(x: number, z: number, t: number, k = 1) { this.ripples.value[this.ri]!.set(x, z, t, k); this.ri = (this.ri + 1) % 10; }
 }

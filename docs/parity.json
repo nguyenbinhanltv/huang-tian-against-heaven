@@ -1,5 +1,5 @@
 {
-  "when": "2026-12-23T11:02:09.208Z",
+  "when": "2026-12-23T11:21:58.125Z",
   "measurements": [
     {
       "what": "Field: player height, share of frame",
@@ -32,7 +32,7 @@
     {
       "what": "Tribulation bolts per second",
       "target": 2.6,
-      "got": 2.55,
+      "got": 2.702,
       "within": true,
       "tolerance": 0.5
     },
@@ -56,6 +56,13 @@
       "got": 1.346,
       "within": true,
       "tolerance": 0.12
+    },
+    {
+      "what": "Boss fan of light to contact, seconds",
+      "target": 0.35,
+      "got": 0.354,
+      "within": true,
+      "tolerance": 0.04
     },
     {
       "what": "Blade glint to contact, seconds",
@@ -130,12 +137,12 @@
         ]
       },
       "game": {
-        "luma": 0.275,
-        "sat": 0.232,
+        "luma": 0.24,
+        "sat": 0.27,
         "rgb": [
-          71,
-          69,
-          82
+          62,
+          60,
+          74
         ]
       }
     },
@@ -152,12 +159,12 @@
         ]
       },
       "game": {
-        "luma": 0.688,
-        "sat": 0.041,
+        "luma": 0.636,
+        "sat": 0.054,
         "rgb": [
-          179,
-          175,
-          171
+          166,
+          161,
+          157
         ]
       }
     },
@@ -196,12 +203,12 @@
         ]
       },
       "game": {
-        "luma": 0.455,
-        "sat": 0.175,
+        "luma": 0.449,
+        "sat": 0.176,
         "rgb": [
-          125,
-          114,
-          106
+          123,
+          113,
+          104
         ]
       }
     },

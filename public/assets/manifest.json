@@ -5,8 +5,8 @@
   "hero": {
    "id": "hero",
    "url": "assets/hero.glb",
-   "bytes": 925596,
-   "hash": "06f9db9b51cfd9f2",
+   "bytes": 934892,
+   "hash": "d3e9d3347376dcb8",
    "nodes": [
     "hero"
    ],
@@ -37,7 +37,8 @@
     "e_cast",
     "b_slam",
     "b_charge",
-    "b_rise"
+    "b_rise",
+    "b_reveal"
    ],
    "kind": "character",
    "tris": 29122,
@@ -146,6 +147,10 @@
     "b_rise": {
      "duration": 2.4,
      "hit": 1.8
+    },
+    "b_reveal": {
+     "duration": 3.6666666666666665,
+     "hit": 1.3333333333333333
     }
    },
    "clipSource": "hero"
