@@ -1,5 +1,5 @@
 {
-  "when": "2026-12-23T20:53:08.124Z",
+  "when": "2026-12-23T21:56:00.854Z",
   "measurements": [
     {
       "what": "Field: player height, share of frame",
@@ -32,7 +32,7 @@
     {
       "what": "Tribulation bolts per second",
       "target": 2.6,
-      "got": 2.702,
+      "got": 2.65,
       "within": true,
       "tolerance": 0.5
     },
@@ -422,6 +422,132 @@
       "tolerance": 0.005
     },
     {
+      "what": "Molten groove: first burst, seconds after the cut",
+      "target": 1.5,
+      "got": 1.504,
+      "within": true,
+      "tolerance": 0.03
+    },
+    {
+      "what": "Molten groove: bursts",
+      "target": 6,
+      "got": 6,
+      "within": true,
+      "tolerance": 0
+    },
+    {
+      "what": "Molten groove: seconds between two bursts",
+      "target": 0.12,
+      "got": 0.12,
+      "within": true,
+      "tolerance": 0.01
+    },
+    {
+      "what": "Molten groove: out after, seconds",
+      "target": 2.4,
+      "got": 2.333,
+      "within": true,
+      "tolerance": 0.1
+    },
+    {
+      "what": "Molten groove: ring of a burst, in hero heights",
+      "target": 0.58,
+      "got": 0.582,
+      "within": true,
+      "tolerance": 0.06
+    },
+    {
+      "what": "Molten groove: flames, in hero heights",
+      "target": 1.6,
+      "got": 1.59,
+      "within": true,
+      "tolerance": 0.1
+    },
+    {
+      "what": "Cut of a foe: gold until, seconds",
+      "target": 0.45,
+      "got": 0.433,
+      "within": true,
+      "tolerance": 0.1
+    },
+    {
+      "what": "Cut of a foe: black after, seconds",
+      "target": 0.9,
+      "got": 0.833,
+      "within": true,
+      "tolerance": 0.12
+    },
+    {
+      "what": "Cut of a foe: ink until, seconds",
+      "target": 2.8,
+      "got": 2.9,
+      "within": true,
+      "tolerance": 0.12
+    },
+    {
+      "what": "Cut of a foe: gone after, seconds",
+      "target": 3.15,
+      "got": 3.133,
+      "within": true,
+      "tolerance": 0.1
+    },
+    {
+      "what": "Slam: hot until, seconds",
+      "target": 0.45,
+      "got": 0.4,
+      "within": true,
+      "tolerance": 0.1
+    },
+    {
+      "what": "Slam: black after, seconds",
+      "target": 0.55,
+      "got": 0.567,
+      "within": true,
+      "tolerance": 0.08
+    },
+    {
+      "what": "Slam: gone after, seconds",
+      "target": 1.5,
+      "got": 1.433,
+      "within": true,
+      "tolerance": 0.1
+    },
+    {
+      "what": "Cut of the hero: red until, seconds",
+      "target": 0.25,
+      "got": 0.3,
+      "within": true,
+      "tolerance": 0.12
+    },
+    {
+      "what": "Cut of the hero: ink until, seconds",
+      "target": 1.6,
+      "got": 1.667,
+      "within": true,
+      "tolerance": 0.1
+    },
+    {
+      "what": "Cut of the hero: gone after, seconds",
+      "target": 1.8,
+      "got": 1.8,
+      "within": true,
+      "tolerance": 0.08
+    },
+    {
+      "what": "Great blade: rope of fibres gone after, seconds",
+      "target": 0.4,
+      "got": 0.4,
+      "within": true,
+      "tolerance": 0.08
+    },
+    {
+      "what": "Great blade: splinters red until, seconds",
+      "target": 1,
+      "got": 1.067,
+      "within": true,
+      "tolerance": 0.12
+    },
+    {
       "what": "Spirit sense: seconds until the world is dark",
       "target": 0.3,
       "got": 0.254,
@@ -801,7 +927,7 @@
       },
       "game": {
         "luma": 0.298,
-        "sat": 0.235,
+        "sat": 0.236,
         "rgb": [
           83,
           73,
@@ -822,8 +948,8 @@
         ]
       },
       "game": {
-        "luma": 0.344,
-        "sat": 0.062,
+        "luma": 0.343,
+        "sat": 0.063,
         "rgb": [
           90,
           87,
@@ -844,12 +970,12 @@
         ]
       },
       "game": {
-        "luma": 0.24,
-        "sat": 0.272,
+        "luma": 0.231,
+        "sat": 0.26,
         "rgb": [
-          62,
-          60,
-          73
+          59,
+          58,
+          71
         ]
       }
     },
@@ -888,12 +1014,12 @@
         ]
       },
       "game": {
-        "luma": 0.445,
-        "sat": 0.172,
+        "luma": 0.444,
+        "sat": 0.173,
         "rgb": [
-          123,
+          122,
           110,
-          122
+          121
         ]
       }
     },
@@ -910,11 +1036,11 @@
         ]
       },
       "game": {
-        "luma": 0.521,
-        "sat": 0.211,
+        "luma": 0.522,
+        "sat": 0.21,
         "rgb": [
-          145,
-          130,
+          146,
+          131,
           120
         ]
       }
@@ -932,11 +1058,11 @@
         ]
       },
       "game": {
-        "luma": 0.349,
+        "luma": 0.348,
         "sat": 0.223,
         "rgb": [
           96,
-          86,
+          85,
           102
         ]
       }
@@ -954,12 +1080,12 @@
         ]
       },
       "game": {
-        "luma": 0.201,
-        "sat": 0.443,
+        "luma": 0.202,
+        "sat": 0.441,
         "rgb": [
           57,
           48,
-          71
+          72
         ]
       }
     },
@@ -1020,12 +1146,12 @@
         ]
       },
       "game": {
-        "luma": 0.376,
-        "sat": 0.21,
+        "luma": 0.381,
+        "sat": 0.209,
         "rgb": [
-          107,
-          92,
-          100
+          109,
+          93,
+          101
         ]
       }
     },
@@ -1043,7 +1169,7 @@
       },
       "game": {
         "luma": 0.283,
-        "sat": 0.471,
+        "sat": 0.473,
         "rgb": [
           80,
           72,
@@ -1064,7 +1190,7 @@
         ]
       },
       "game": {
-        "luma": 0.485,
+        "luma": 0.484,
         "sat": 0.22,
         "rgb": [
           129,
@@ -1152,12 +1278,12 @@
         ]
       },
       "game": {
-        "luma": 0.313,
-        "sat": 0.172,
+        "luma": 0.312,
+        "sat": 0.17,
         "rgb": [
-          80,
           79,
-          91
+          79,
+          90
         ]
       }
     },
@@ -1174,8 +1300,8 @@
         ]
       },
       "game": {
-        "luma": 0.13,
-        "sat": 0.221,
+        "luma": 0.131,
+        "sat": 0.219,
         "rgb": [
           33,
           33,
@@ -1196,7 +1322,7 @@
         ]
       },
       "game": {
-        "luma": 0.171,
+        "luma": 0.17,
         "sat": 0.374,
         "rgb": [
           42,
@@ -1241,7 +1367,7 @@
       },
       "game": {
         "luma": 0.133,
-        "sat": 0.216,
+        "sat": 0.217,
         "rgb": [
           31,
           34,

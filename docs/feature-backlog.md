@@ -11,11 +11,12 @@ Mỗi vòng thêm 1 đến 2 đề xuất, chọn việc cao điểm nhất đ�
 
 | Mã | Tính năng | Vì sao | Tác động | Giá | Điểm | Trạng thái |
 | --- | --- | --- | --- | --- | --- | --- |
-| FRACT | Dấu chém trên đất: rãnh đỏ rực nguội thành vệt mực, rãnh lửa của địch phụt dọc sau 1,5 giây, mạng nứt sau cú nện | Có trong cả ba video. Game hiện chưa để lại gì sau nhát chém; cú nện chỉ để một vết cháy mờ | 5 | 3 | 7 | Làm ở vòng tới |
 | STRUCK | Trúng đòn nặng: người đỏ lên, vệt đỏ kéo thẳng lên khỏi khung hình | PV 75,3 s; game mới có viền đỏ quanh khung | 3 | 1 | 5 | Đề xuất |
 | FORM | Trận pháp có mắt trận: đánh trúng mắt sáu lần thì vỡ | Trailer 53 s, 落霞阵; mắt trận chỉ thấy bằng thần thức | 4 | 3 | 5 | Đề xuất |
 | TELL | Thiên binh báo đòn theo đội hình, boss thêm một pha | Trận đánh dễ đọc hơn, boss dài hơi hơn | 4 | 3 | 5 | Đề xuất |
 | SWORDS | Kiếm trận nhiều nhịp, chọn sẵn vài thế | Trailer 72 đến 76 s có mưa kiếm trên đầm | 4 | 3 | 5 | Đề xuất |
+| LANCE | Cú đâm xuyên: một vệt trắng dài, vòng vàng xoắn quanh | PV 37,5 s. Đòn kết của trường thương đang dùng chung vệt sáng với kiếm; pool vệt sáng đã có sẵn dải xoắn vừa làm cho rãnh lửa | 3 | 1 | 5 | Đề xuất |
+| LOAD | Vào game nhanh: tải đồng cỏ trước, các khu sau tải ngầm | Lần mở đầu tải khoảng 16 MB, trong đó 7 MB là năm khu chưa cần tới ngay. Người chơi điện thoại chờ lâu nhất | 4 | 3 | 5 | Đề xuất |
 | WALL | Khu mới: mặt thành đổ trong bão cát vàng, rồi trời quang | Nửa đầu PV, và trailer 29 s nhìn từ xa | 4 | 4 | 4 | Đề xuất |
 | PILLAR | Trụ sáng trời giáng: bụi vàng 0,75 s báo trước, rồi cột sáng và đĩa sáng | PV 65 s và 75 s; chiêu cho thiên binh cầm phép | 3 | 2 | 4 | Đề xuất |
 | STORM | Kiếp vân đổi thời tiết, tia sét nối giữa các vật | Độ kiếp hiện chỉ có sét đánh xuống | 3 | 2 | 4 | Đề xuất |
@@ -31,7 +32,7 @@ Mỗi vòng thêm 1 đến 2 đề xuất, chọn việc cao điểm nhất đ�
 | 53 đến 57 | Đồng cỏ đêm xanh | Ánh sáng đêm; phần thần thức dùng lại được |
 | 68,6 đến 72,3 | Bãi nước sương, gờ đá nhạt | Kèm vệt chém xanh nhạt rất lớn |
 | 72,3 đến 75,9 | Đầm lau xanh ngọc, mưa kiếm | Đi cùng SWORDS |
-| 129 đến 130 | Vòng khảm vàng, xích vây quanh | |
+| 128 đến 130 | Hoa văn khảm vàng lớn dưới đất, cỏ bốc cháy quanh chỗ nện | Vòng sợi bện quanh đại đao đã có (FRACT); hoa văn và cỏ cháy thì chưa |
 | 174,5 đến 178,6 | Rừng trúc, lối vào thung lũng ẩn | Chấm "空间波动" chỉ thấy bằng thần thức |
 | 219 đến 224 | Đình trước hành tinh lớn | |
 
@@ -43,9 +44,8 @@ PV chiến đấu đầu tiên (`c3yhmKDMYcw`) là bản đang phát triển: kh
 | --- | --- | --- |
 | 5 đến 16 | Bay dọc mặt thành đổ trong bão cát | WALL |
 | 17 đến 29 | Đấu tay đôi trên mặt thành, trời vàng | WALL |
-| 24,7 đến 29,5 | Rãnh chém đỏ rực nguội thành mực, mạng nứt sau cú nện | FRACT |
 | 30 đến 49 | Vẫn mặt thành đó, trời quang, nắng thấp | WALL |
-| 37,5 | Cú đâm: một vệt trắng dài, vòng vàng xoắn quanh | |
+| 37,5 | Cú đâm: một vệt trắng dài, vòng vàng xoắn quanh | LANCE |
 | 50 đến 51 | Thẻ vật phẩm trên nền đen, có luật và chuyện kể | Game đã có bảng đồ trong nhẫn, chưa có thẻ riêng; SHEATH |
 | 52 đến 86 | Bãi đá nứt cuối bức thành, rễ xanh phát sáng, nắng xiên | |
 | 62, 72, 86 | Đỡ đúng nhịp phá thế địch, sét mảnh giáng xuống địch | SHEATH |
@@ -60,3 +60,4 @@ Trailer thứ hai (`_aq-Wb1Dlec`) chưa đối chiếu được: chưa có tệp
 | --- | --- | --- |
 | 24/12/2026 | SENSE | Phím V, chuột giữa hoặc nút Thần. Hồn rời xác thành vệt sáng, trời đất tối xanh, sáu loại linh thảo cùng một linh mạch ở đồng cỏ, thung lũng và gờ đá, bảng tên theo đúng khổ trailer. 19 số đo khớp trailer: tối sau 0,25 s, về xác 0,32 s, bay 0,70 bề ngang khung hình mỗi giây (trailer khoảng 0,6). Thêm khoảng 4 draw call; tắt thử từng phần (màu đêm, vòng sáng, vệt hồn, linh thảo) thì mỗi khung hình chênh chưa tới 0,1 ms. |
 | 24/12/2026 | STEAL | Khi có địch, thời gian chậm còn 35%, hồn ở ngoài được 3,5 s rồi nghỉ 6 s. Chạm vào địch thì viền đỏ, F lấy một linh châu và ít linh khí; địch chịu thêm 25% sát thương trong 6 s. Mỗi địch một lần. |
+| 24/12/2026 | FRACT | Lính chém rộng để lại vết vàng rực, nguội thành mực, 3 giây mới tan. Cú nện làm nứt đất, đại đao xới đất thành vòng sợi cháy, kiếm viết ba nét mực. Đòn quét của thủ lĩnh để lại rãnh lửa, 1,5 giây sau phụt sáu lần dọc theo rãnh; đỡ không được, phải bước ra hoặc lướt qua. Gạt trúng đòn quét, đánh gãy thế lúc lưỡi còn đang rạch, hoặc hạ thủ lĩnh trước thì rãnh tắt. Mặt nước không giữ dấu. 18 số đo khớp ba video. Mọi dấu nằm trong 1 draw call; bật tắt thử không thấy tốn thêm, nhưng lúc đo máy đang bận nên chỉ chắc tới cỡ 1 ms. |

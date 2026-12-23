@@ -1,5 +1,5 @@
 /** Small synthesised sound set (no audio files). Created on the first user gesture. */
-type Sfx = 'swing' | 'heave' | 'draw' | 'hit' | 'heavy' | 'parry' | 'dash' | 'bolt' | 'cast' | 'blade' | 'fire' | 'hurt' | 'soul' | 'break' | 'wave' | 'ui' | 'forge' | 'quench' | 'growl' | 'roar' | 'leave' | 'home' | 'find' | 'steal';
+type Sfx = 'swing' | 'heave' | 'draw' | 'hit' | 'heavy' | 'parry' | 'dash' | 'bolt' | 'cast' | 'blade' | 'fire' | 'hurt' | 'soul' | 'break' | 'wave' | 'ui' | 'forge' | 'quench' | 'growl' | 'roar' | 'leave' | 'home' | 'find' | 'steal' | 'sear' | 'erupt';
 export class Sound {
   private ctx: AudioContext | null = null; private out!: GainNode; /** Past the veil that muffles the world while the spirit is out. */ private clear!: GainNode; private veil!: BiquadFilterNode; private noise!: AudioBuffer; private lastAt = new Map<Sfx, number>();
   muted = false;
@@ -51,6 +51,8 @@ export class Sound {
       case 'home': this.hiss(t, 0.36, 5200, 260, 0.7, 0.6, 'bandpass', this.clear); this.tone(t, 0.32, 520, 130, 0.22, 'sine', this.clear); this.tone(t + 0.26, 0.4, 120, 38, 0.7, 'sine', this.clear); break;
       case 'find': for (const [i, f] of [784, 1175, 1568].entries()) this.tone(t + i * 0.07, 0.8, f, f * 1.003, 0.1, 'triangle', this.clear); break;
       case 'steal': this.hiss(t, 0.45, 260, 2600, 1.4, 0.6, 'bandpass', this.clear); this.tone(t, 0.5, 110, 330, 0.3, 'sawtooth', this.clear); this.tone(t + 0.3, 0.6, 990, 985, 0.08, 'triangle', this.clear); break;
+      case 'sear': this.hiss(t, 1.5, 1500, 5200, 2.2, 0.2); this.tone(t, 1.45, 62, 118, 0.16); break;
+      case 'erupt': this.hiss(t, 0.24, 420, 3000, 0.7, 0.6); this.tone(t, 0.2, 150, 52, 0.5); break;
       case 'ui': this.tone(t, 0.12, 660, 880, 0.12, 'triangle'); break;
     }
   }

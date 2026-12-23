@@ -179,6 +179,11 @@
             44
           ]
         },
+        "tornRing": {
+          "ropeGoneSeconds": 0.4,
+          "dustGoneSeconds": 0.75,
+          "splintersLastSeconds": 1.0
+        },
         "sense": {
           "_": "51.2 to 58.4 s and 199.6 to 205 s, frames of 1920 x 1080; places are shares of the frame, y from the top",
           "darkSeconds": 0.3,
