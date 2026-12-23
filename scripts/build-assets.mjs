@@ -19,13 +19,14 @@ const only = args.includes('--only') ? args[args.indexOf('--only') + 1].split(',
 mkdirSync(CACHE, { recursive: true }); mkdirSync(OUT, { recursive: true });
 const JOBS = [
   ...['hero', 'soldier', 'captain', 'boss'].map((k) => ({ id: k, script: 'character.py', args: [k], deps: ['htlib.py', 'rig.py', 'costume.py'] })),
-  { id: 'weapons', script: 'weapons.py', args: [], deps: ['htlib.py'] },
+  { id: 'weapons', script: 'weapons.py', args: [], deps: ['htlib.py', 'armoury.py'] },
   { id: 'arena', script: 'arena.py', args: [], deps: ['htlib.py'] },
   { id: 'peak', script: 'peak.py', args: [], deps: ['htlib.py'] },
   { id: 'flora', script: 'flora.py', args: [], deps: ['htlib.py'] },
   { id: 'backdrop', script: 'backdrop.py', args: [], deps: ['htlib.py'] },
   { id: 'altar', script: 'altar.py', args: [], deps: ['htlib.py'] },
   { id: 'relics', script: 'relics.py', args: [], deps: ['htlib.py'], images: ['slips.webp', 'scroll.webp'] },
+  { id: 'arms', script: 'arms.py', args: [], deps: ['htlib.py', 'armoury.py'], images: ['arms.webp', 'hilts.webp', 'table.webp'] },
 ];
 const BLENDER = [process.env.BLENDER_BIN, '/opt/homebrew/bin/blender', '/usr/bin/blender', '/usr/local/bin/blender', '/Applications/Blender.app/Contents/MacOS/Blender'].find((p) => p && existsSync(p)) ?? 'blender';
 const sha = (s) => createHash('sha256').update(s).digest('hex').slice(0, 16);

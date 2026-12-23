@@ -3,31 +3,11 @@ import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from htlib import *
 reset(5)
-steel = material('steel', .22, .95); bronze = material('bronze', .42, .9); wrap = material('wrap', .9)
-paper = material('paper', .85, double=True); rune = material('rune', .5, emissive=hexc('#b48cff'), strength=6)
-spirit = material('spirit', .3, .1, emissive=hexc('#8f86ff'), strength=2.2)
-S, G, L = hexc('#b9bec6'), hexc('#a67c3c'), hexc('#2a1712')
+from armoury import S, G, L, blade, cleaver, grip as wrapped, jian, materials, thorn
+M = materials(); steel, bronze, wrap, rune = M['steel'], M['bronze'], M['wrap'], M['rune']
+paper = material('paper', .85, double=True); spirit = material('spirit', .3, .1, emissive=hexc('#8f86ff'), strength=2.2)
+grip = lambda b, z0, z1, r, col: wrapped(b, z0, z1, r, col, wrap)
 info = {}
-
-
-def blade(b, z0, z1, w, t, mat, col, tip=.10, taper=.8, wave=0.0, edge=1.25):
-    """Diamond-section straight blade with bright edges."""
-    n = 14; m = b.mat(mat); rows = []
-    for i in range(n + 1):
-        k = i / n; z = lerp(z0, z1 - tip, k); ww = w * lerp(1, taper, k); x = wave * math.sin(k * 9)
-        rows.append([b.vert((x + ww, 0, z), Vector(col) * edge), b.vert((x, t, z), Vector(col) * .72), b.vert((x - ww, 0, z), Vector(col) * edge), b.vert((x, -t, z), Vector(col) * .72)])
-    for a, c in zip(rows, rows[1:]):
-        for i in range(4):
-            j = (i + 1) % 4; b.face((a[i], a[j], c[j], c[i]), m)
-    e = b.vert((0, 0, z1), Vector(col) * edge)
-    for i in range(4):
-        b.face((rows[-1][i], rows[-1][(i + 1) % 4], e), m)
-    b.face(tuple(reversed(rows[0])), m)
-
-
-def grip(b, z0, z1, r, col):
-    n = 12
-    b.tube([(0, 0, lerp(z0, z1, i / n)) for i in range(n + 1)], [r * (1.12 if i % 2 else .95) for i in range(n + 1)], [Vector(col) * (1.5 if i % 2 else .8) for i in range(n + 1)], {}, wrap, 8, flat=.8)
 
 
 def finish(name, b, tip, base, kind, length):
@@ -38,15 +18,9 @@ def finish(name, b, tip, base, kind, length):
     return ob
 
 
-# Hero jian: cloud-shaped bronze guard, ring pommel, faint violet fuller.
-b = Builder(); blade(b, .13, 1.12, .024, .0065, steel, S)
-grip(b, -.13, .10, .014, L)
-b.tube([(-.085, 0, .155), (-.06, 0, .118), (0, 0, .112), (.06, 0, .118), (.085, 0, .155)], [.006, .015, .020, .015, .006], G, {}, bronze, 8, flat=.7)
-b.blob((0, 0, .118), (.030, .018, .026), G * 1.2, {}, bronze, 12, 8)
-b.tube([(.026 * math.cos(a * TAU / 14), 0, -.160 + .026 * math.sin(a * TAU / 14)) for a in range(15)], .0075, G, {}, bronze, 6)
-b.tube([(0, .0072, .20), (0, .0062, .55), (0, .0055, .92)], [.0016, .0024, .0005], hexc('#9a7bff'), {}, rune, 4)
-b.tube([(0, -.0072, .20), (0, -.0062, .55), (0, -.0055, .92)], [.0016, .0024, .0005], hexc('#9a7bff'), {}, rune, 4)
-finish('jian', b, 1.12, .16, 'sword', 1.12)
+# The hero's own arms.
+for name, make in (('jian', jian), ('cleaver', cleaver), ('thorn', thorn)):
+    b = Builder(); f = make(b, M); low = min(v.z for v in b.v); finish(name, b, f['tip'], f['base'], f['kind'], round(max(v.z for v in b.v) - low, 2))
 
 # Boss long blade: chipped black iron with an ember seam.
 b = Builder(); blade(b, .16, 1.62, .030, .008, steel, hexc('#3c3d42'), tip=.18, wave=.003, edge=2.6)
