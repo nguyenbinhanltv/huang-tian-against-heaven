@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // pnpm assets:build [--force] [--only a,b]
 // Runs the Blender scripts (one process per asset, in parallel), optimises the GLBs and writes public/assets/manifest.json.
-// `images` jobs render pictures for the interface instead of exporting a model.
+// `images` jobs make pictures instead of exporting a model: for the interface, or (kind `relief`) height maps for the game's shaders.
 // Assets whose scripts have not changed are reused from .assets-cache.
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -27,6 +27,8 @@ const JOBS = [
   { id: 'altar', script: 'altar.py', args: [], deps: ['htlib.py'] },
   { id: 'relics', script: 'relics.py', args: [], deps: ['htlib.py'], images: ['slips.webp', 'scroll.webp'] },
   { id: 'arms', script: 'arms.py', args: [], deps: ['htlib.py', 'armoury.py'], images: ['arms.webp', 'hilts.webp', 'table.webp'] },
+  { id: 'dell', script: 'dell.py', args: [], deps: ['htlib.py'] },
+  { id: 'carving', script: 'carving.py', args: [], deps: ['htlib.py'], images: ['paving.webp', 'seal.webp'], kind: 'relief' },
   { id: 'trove', script: 'trove.py', args: [], deps: ['htlib.py'], images: ['trove.webp'] },
 ];
 const BLENDER = [process.env.BLENDER_BIN, '/opt/homebrew/bin/blender', '/usr/bin/blender', '/usr/local/bin/blender', '/Applications/Blender.app/Contents/MacOS/Blender'].find((p) => p && existsSync(p)) ?? 'blender';
@@ -46,7 +48,7 @@ const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
 const PROCEDURAL = /^(cape|skirt|hair|sleeve|socket)_/; // driven at runtime, so their baked tracks are dropped
 
 async function finish(j) {
-  if (j.images) { for (const f of j.images) copyFileSync(join(CACHE, f), join(OUT, f)); const all = j.images.map((f) => readFileSync(join(OUT, f))); return { id: j.id, kind: 'image', url: `assets/${j.images[0]}`, files: j.images.map((f) => `assets/${f}`), bytes: all.reduce((n, b) => n + b.length, 0), hash: sha(Buffer.concat(all)) }; }
+  if (j.images) { for (const f of j.images) copyFileSync(join(CACHE, f), join(OUT, f)); const all = j.images.map((f) => readFileSync(join(OUT, f))); return { id: j.id, kind: j.kind ?? 'image', url: `assets/${j.images[0]}`, files: j.images.map((f) => `assets/${f}`), bytes: all.reduce((n, b) => n + b.length, 0), hash: sha(Buffer.concat(all)) }; }
   const doc = await io.read(join(CACHE, j.id + '.glb'));
   const r = doc.getRoot();
   for (const an of r.listAnimations()) for (const ch of an.listChannels()) {

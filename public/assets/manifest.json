@@ -902,6 +902,86 @@
    "bytes": 160940,
    "hash": "24dbf1c6d0511d7c"
   },
+  "dell": {
+   "id": "dell",
+   "url": "assets/dell.glb",
+   "bytes": 1369760,
+   "hash": "1c80dcdfc7990834",
+   "nodes": [
+    "bamboo_1",
+    "bamboo_2",
+    "dell_court",
+    "dell_petals",
+    "dell_rocks",
+    "dell_seal",
+    "dell_trees",
+    "dell_wall",
+    "litter",
+    "rosette",
+    "weed"
+   ],
+   "materials": [
+    "wood",
+    "leaf",
+    "court",
+    "seal",
+    "dale",
+    "bark",
+    "tile"
+   ],
+   "animations": [],
+   "kind": "diorama",
+   "tris": 70144,
+   "parts": {
+    "court": 13392,
+    "seal": 3036,
+    "petals": 3216,
+    "trees": 10284,
+    "rocks": 25080,
+    "wall": 5652,
+    "bamboo_1": 4985,
+    "bamboo_2": 3484,
+    "rosette": 182,
+    "weed": 756,
+    "litter": 77
+   },
+   "colliders": [
+    [-12.2,-12.8,1.19],
+    [10.8,-14.6,1],
+    [-17.4,-3.4,1.38],
+    [17.6,-5.2,1.12],
+    [1.6,-17.6,1.44],
+    [-16.6,7.6,1],
+    [-0.8,-15.8,0.64],
+    [4,-15.9,0.87],
+    [-15.4,4.6,0.92],
+    [15.2,5.8,1.01],
+    [13,9.6,0.64],
+    [-11.5,11.8,0.83],
+    [4.84,-14.74,0.62],
+    [5.85,-14.29,0.62],
+    [6.85,-13.84,0.62],
+    [7.86,-13.4,0.62],
+    [8.86,-12.95,0.62],
+    [9.87,-12.5,0.62],
+    [-15.34,-6.56,0.62],
+    [-14.89,-7.56,0.62],
+    [-14.44,-8.57,0.62],
+    [-13.99,-9.57,0.62]
+   ],
+   "radius": 14.5
+  },
+  "carving": {
+   "id": "carving",
+   "kind": "relief",
+   "url": "assets/paving.webp",
+   "files": [
+    "assets/paving.webp",
+    "assets/seal.webp"
+   ],
+   "bytes": 459716,
+   "hash": "58d59c94edf89fb3"
+  },
   "trove": {
    "id": "trove",
    "kind": "image",
