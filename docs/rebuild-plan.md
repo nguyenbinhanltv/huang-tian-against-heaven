@@ -267,6 +267,27 @@ Làm lại một bước thì phải chạy lại mọi bước sau nó, nếu k
 
 Bước 3 chỉ cần khi lớp trong đổi. Hai tệp trong `hero/` nằm trong git, nên ai cũng dựng lại được từ bước 4 mà không cần xưởng hay credit.
 
+## Kết quả
+
+Đo ngày 24/12/2026, bản cũ và bản mới xen kẽ trong cùng một trình duyệt, 1600 × 900. Máy còn chạy việc khác, nên chỉ so hai cột với nhau.
+
+| Mục | Hero cũ | Hero mới | Giới hạn |
+| --- | --- | --- | --- |
+| Tam giác | 29.122 | 29.490 | 35.000 |
+| Lệnh vẽ kèm kiếm | 18 | 18 | 22 |
+| Mô hình và ảnh màu | 1,06 MB | 1,74 MB | nhắm 2,5 MB |
+| Tải lần đầu, sau gzip | 16,6 MB | 17,3 MB | |
+| Một khung hình, trung vị: đứng yên | 20,2 ms | 20,6 ms | không chậm hơn |
+| kiếm | 15,7 ms | 15,8 ms | |
+| đại đao | 18,3 ms | 18,7 ms | |
+| thương | 29,6 ms | 30,2 ms | |
+| menu | 19,4 ms | 19,7 ms | |
+| đồ hoạ thấp, đứng yên | 9,5 ms | 9,3 ms | |
+
+Cảnh lướt đo hai lần cho kết quả trái chiều (31,8 và 36,1 ms; 45,2 và 41,5 ms), nên chưa kết luận được.
+
+Credit Tripo đã dùng: 440, đúng mức trần.
+
 ## Những chỗ trong mã sẽ hỏng nếu chỉ thay tệp
 
 | Chỗ | Vì sao | Cách xử lý |
