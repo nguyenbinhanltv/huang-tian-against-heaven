@@ -103,6 +103,8 @@ export const TRIBULATION = { rate: 2.6, telegraph: 0.85, heavyTelegraph: 1.15, r
 export const STORM = { red: 0.76, every: 4, race: [5, 16], rain: 1.2, wind: 0.6, dome: 1.95, gap: 0.075, leap: { reach: 5.5, most: 3, keep: 0.6, dmg: 0.6 }, held: { secs: 6, reach: 6.5, most: 4, keep: 0.75, dmg: 64, bind: 0.7 } };
 
 export const HIT = { streak: 0.2, flare: 0.28 }; // [ref]
+/** A foe stopped for longer than the blow takes: after so many seconds he reels, unless fewer than `least` are left. `man`, `elite` and `lord`: how much of a blow runs through them; a common soldier is thrown back by it as well. */
+export const REEL = { after: 0.15, least: 0.35, man: 0.6, elite: 0.8, lord: 0.65, /** How much of his height is left on his feet and on his knee. */ stoop: 0.86, knee: 0.64 };
 /** [ref X-ExsgwHKQ8 126.4 to 128.6 s] A blow lights the meadow from inside. Measured at the middle of such a patch: the grass stands at 81 71 67, jumps to 216 192 165 as the blow lands, and then, 0.07 s apart, 201 160 120, 175 123 84, 130 94 75, 87 72 67: it holds, then goes out at once, redder the further it has died.
  A flash of `full` lights it whole; it carries `near` to `far` metres, weaker the higher over the ground it was struck (`high` metres and nothing arrives). It is out after `die` seconds, however long the lamp above it burns. `fresh` and `spent`: green and blue beside the red of a warm light, as it is struck and as it goes out. */
 export const HEARTH = { count: 3, full: 90, most: 1.25, near: 2.3, far: 4.4, high: 3.2, die: 0.26, fresh: [0.43, 0.095], spent: [0.2, 0.01], gain: 1.15 } as const;

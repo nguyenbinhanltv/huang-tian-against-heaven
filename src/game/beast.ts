@@ -1,10 +1,10 @@
 import * as THREE from 'three';
-import type { Hit, Target } from './combat';
+import { heft, type Hit, type Target } from './combat';
 import type { Game } from './Game';
 import type { Decal } from './vfx/decals';
 import { PAL } from './fx';
 import { Humanoid } from './humanoid';
-import { BEAST, HIT, SENSE, TELL } from './tuning';
+import { BEAST, HIT, REEL, SENSE, TELL } from './tuning';
 import { clamp, damp, dampAngle, rng, wrapAngle } from './util';
 
 const V = new THREE.Vector3(), W = new THREE.Vector3(), F = new THREE.Vector3();
@@ -30,7 +30,7 @@ export class Beast implements Target {
   private go(s: St) { this.st = s; this.t = 0; this.struck = false; }
   takeHit(h: Hit) {
     if (!this.alive || this.st === 'enter' || this.st === 'gone') return; const g = this.g, marked = this.markT > 0 && h.kind === 'spell' && h.el !== 'talisman', rolled = this.st === 'roll' && h.kind !== 'counter'; // a rolled-up beast is all scales
-    this.hp -= h.dmg * (marked ? 1.3 : 1) * (this.st === 'stun' ? BEAST.open : 1) * (rolled ? 0.3 : 1) * (this.openT > 0 ? SENSE.openK : 1); this.flareT = HIT.flare; this.h.flash(PAL.crimson, h.quiet ? 0.35 : 0.92, h.quiet ? 6 : 3.4); W.copy(this.pos).setY(0.95); W.addScaledVector(h.dir, -0.5);
+    this.hp -= h.dmg * (marked ? 1.3 : 1) * (this.st === 'stun' ? BEAST.open : 1) * (rolled ? 0.3 : 1) * (this.openT > 0 ? SENSE.openK : 1); this.flareT = HIT.flare; if (this.st !== 'roll') this.h.jolt(h.dir, heft(h) * REEL.lord); this.h.flash(PAL.crimson, h.quiet ? 0.35 : 0.92, h.quiet ? 6 : 3.4); W.copy(this.pos).setY(0.95); W.addScaledVector(h.dir, -0.5);
     if (!h.quiet && this.hp > 0) { g.fx.hit(W, h.dir, h.ang ?? 0.3, !!h.heavy, h.el === 'flame' ? PAL.ember : h.el === 'talisman' ? PAL.gold : (h.tint ?? PAL.violet), h.kind === 'counter'); if (h.heavy) g.fx.streaks.cut(W, 1.5, 3.4, PAL.ember, 0.22); } // [ref 133.4 s] an upright orange line through the body
     if (this.hp <= 0) return this.die(h); if (this.st === 'stun') return; this.posture += (h.posture ?? 0) / BEAST.posture + h.dmg / (BEAST.hp * 1.5); this.flinch += h.dmg;
     if (this.posture >= 1 || (this.st === 'roll' && h.kind === 'counter')) { this.posture = 0; this.flinch = 0; this.again = 0; this.go('stun'); this.stunT = BEAST.stagger; this.vel.copy(h.dir).multiplyScalar(4); this.h.play('q_down', { fade: 0.06 }); g.slow(0.3, 0.45); g.hud.toast((W) => W.hud.broken, '#ffd58a'); g.fx.decals.add('shock', this.pos.x, this.pos.z, 5.5, PAL.gold, 0.7); g.fx.dust(this.pos, 16, 2.2); g.sound.play('heavy'); g.rig.shake(0.4); return; }

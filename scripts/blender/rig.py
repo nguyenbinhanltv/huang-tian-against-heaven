@@ -196,6 +196,20 @@ def clips():
     C['e_sweep'] = ([(0, GUARD), (14, sw), (22, sw), (26, ss), (31, ss), (46, GUARD)], 24)
     ec = M(GUARD, spine=(-4, 0, 10), chest=(-6, 0, 14), upperarm_L=(-150, -14, 0), forearm_L=(-14, 0, 0), hand_L=(-20, 0, 0))
     C['e_cast'] = ([(0, GUARD), (12, ec), (24, ec), (28, M(cst, loc=(0, -.05, -.1))), (34, cst), (46, GUARD)], 28)
+    # What a stopped blow does to them. Reeling: bent over the weapon, head down, the weight going from foot to foot while the feet stay where they are (the hips roll by as much as they slide).
+    reel = lambda s, d=0: dict(loc=(.075 * s, -.02, -.13 - .04 * d), hips=(10, 4.9 * s, -8), spine=(14 + 4 * d, 7 * s, 0), chest=(16 + 6 * d, 9 * s, 7 * s), neck=(8, 0, 0), head=(20 + 8 * d, 14 * s, 10 * s),
+                               thigh_L=(-36 - 3 * d, -11, 0), shin_L=(50 + 7 * d, 0, 0), foot_L=(-20 - 4 * d, 0, 0), thigh_R=(4 - 3 * d, 13, 0), shin_R=(36 + 7 * d, 0, 0), foot_R=(-46 - 4 * d, 0, 0),
+                               upperarm_R=(-30 + 6 * s, 12 + 6 * s, 0), forearm_R=(-14, 0, 0), hand_R=(28 - 6 * d, 0, 0), upperarm_L=(-34 - 8 * s, -12 - 12 * s, 0), forearm_L=(-24, 0, 0), hand_L=(12, 0, 0))
+    C['e_stagger'] = ([(0, reel(0)), (10, reel(1, .4)), (21, reel(0, 1)), (32, reel(-1, .4)), (42, reel(0))], None)
+    # A broken stance: down on one knee, held up by the weapon, until he can stand again. A shaft is planted upright; a blade (_s) is driven into the ground before him.
+    def knee(k, w=''):
+        arm = dict(upperarm_R=(-72 - 4 * k, 6, 0), forearm_R=(-14, 0, 0), hand_R=(104, 0, 0)) if w else dict(upperarm_R=(-62 - 4 * k, 12, 0), forearm_R=(-34, 0, 0), hand_R=(-32, 0, 0))
+        return dict(loc=(0, -.06, -.47 - .012 * k), hips=(8, 0, 6), spine=(16 + 2 * k, 0, 4), chest=(18 + 4 * k, 0, 8), neck=(6, 0, 0), head=(20 + 5 * k, 0, -6), thigh_L=(-92, -10, 0), shin_L=(96, 0, 0), foot_L=(-10, 0, 0), thigh_R=(10, 9, 0), shin_R=(94, 0, 0), foot_R=(30, 0, 0),
+                    upperarm_L=(-52 - 3 * k, -4, 0), forearm_L=(-30, 0, 0), hand_L=(16, 0, 0), **arm)
+    for w in ('', '_s'):
+        C['e_kneel' + w] = ([(0, h), (4, M(h, loc=(0, .06, -.28), thigh_L=(-62, -8, 0), shin_L=(78, 0, 0), foot_L=(-12, 0, 0), thigh_R=(-4, 9, 0), shin_R=(80, 0, 0), foot_R=(0, 0, 0))), (9, knee(2.2, w)), (15, knee(0, w))], 9)
+        C['e_knelt' + w] = ([(0, knee(0, w)), (18, knee(1, w)), (36, knee(0, w))], None)
+        C['e_rise' + w] = ([(0, knee(0, w)), (5, M(knee(0, w), loc=(0, -.10, -.36), spine=(22, 0, 4), chest=(22, 0, 8), thigh_L=(-84, -8, 0), shin_L=(82, 0, 0), foot_L=(-4, 0, 0), thigh_R=(-6, 9, 0), shin_R=(86, 0, 0), foot_R=(10, 0, 0))), (11, M(GUARD, loc=(0, -.04, -.16), chest=(12, 0, 6), head=(6, 0, 4))), (17, GUARD)], None)
     bl = M(STANCE, loc=(0, 0, .5), spine=(-16, 0, 0), chest=(-20, 0, 0), upperarm_R=(-176, 8, 0), forearm_R=(-40, 0, 0), hand_R=(10, 0, 0), upperarm_L=(-160, -8, 0), forearm_L=(-40, 0, 0), thigh_L=(-60, 0, 0), shin_L=(90, 0, 0), thigh_R=(-10, 0, 0), shin_R=(80, 0, 0))
     C['b_slam'] = ([(0, STANCE), (7, M(STANCE, loc=(0, 0, -.3), thigh_L=(-60, 0, 0), shin_L=(80, 0, 0), thigh_R=(-30, 0, 0), shin_R=(90, 0, 0))), (15, bl), (21, bl), (25, s3), (34, s3), (48, STANCE)], 24)
     C['b_charge'] = ([(0, STANCE), (10, w4), (22, w4), (25, s4), (32, s4), (44, STANCE)], 24)
@@ -222,7 +236,7 @@ ORDER = [b[0] for b in bone_table() if not b[0].startswith(('cape', 'skirt', 'ha
 
 # Who plays what. Both share the skeleton; each gets a file of its own, so his moves can change without touching theirs.
 HERO = 'idle run dash atk1 atk2 atk3 atk4 h_idle h_run h_atk1 h_atk2 h_atk3 p_idle p_run p_atk1 p_atk2 p_atk3 p_atk4 parry cast chain_cast take meditate sense hit death'.split()
-FOES = 'walk run hit death atk1 atk2 atk3 chain_cast e_idle e_thrust e_sweep e_cast b_slam b_charge b_rise b_reveal o_idle o_bow o_draw o_salute'.split()
+FOES = 'walk run hit death atk1 atk2 atk3 chain_cast e_idle e_thrust e_sweep e_cast e_stagger e_kneel e_knelt e_rise e_kneel_s e_knelt_s e_rise_s b_slam b_charge b_rise b_reveal o_idle o_bow o_draw o_salute'.split()
 
 
 def bake_actions(arm, names):

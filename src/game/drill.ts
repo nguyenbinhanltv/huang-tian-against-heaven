@@ -51,7 +51,7 @@ export class Drill {
   /** Every beat was answered: the line comes apart. */
   private shatter(all: Foe[]) {
     const g = this.g, p = g.player, c = p.pos; this.broken++; g.hud.toast((W) => W.hud.line, '#ffd58a'); g.sound.play('break'); g.shock(c, 1.5); g.fx.decals.add('shock', c.x, c.z, DRILL.radius * 1.5, PAL.goldSoft, 0.7); g.fx.streaks.column(A.set(c.x, 0, c.z), 5, 0.7, PAL.goldSoft, 0.5); g.post.kick(0.4, 0.4); g.rig.shake(0.4); g.slow(0.35, 0.35); p.addCharge(DRILL.charge);
-    for (const f of all) { if (!f.alive) continue; f.openT = Math.max(f.openT, DRILL.open); f.takeHit({ dmg: DRILL.hurt * g.mods.counter, dir: B.copy(f.pos).sub(c).setY(0).normalize().clone(), kind: 'counter', heavy: true, knock: 3, posture: 1, ang: 0.2, tint: PAL.goldSoft, quiet: true }); if (f.alive) f.stunT = Math.max(f.stunT, f.elite ? DRILL.stun * 0.7 : DRILL.stun); }
+    for (const f of all) { if (!f.alive) continue; f.openT = Math.max(f.openT, DRILL.open); f.takeHit({ dmg: DRILL.hurt * g.mods.counter, dir: B.copy(f.pos).sub(c).setY(0).normalize().clone(), kind: 'counter', heavy: true, fells: true, knock: 3, posture: 1, ang: 0.2, tint: PAL.goldSoft, quiet: true }); if (f.alive) f.stunT = Math.max(f.stunT, f.elite ? DRILL.stun * 0.7 : DRILL.stun); }
   }
 
   update(dt: number) {
