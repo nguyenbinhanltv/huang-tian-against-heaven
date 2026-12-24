@@ -41,6 +41,8 @@ export class Disposer {
     });
     return root;
   }
+  /** Done with this one before the rest. */
+  drop(x: { dispose(): void }) { if (this.items.delete(x)) x.dispose(); }
   get size() { return this.items.size; }
   dispose() { for (const x of this.items) x.dispose(); this.items.clear(); }
 }

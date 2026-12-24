@@ -13,8 +13,10 @@ class Seen {
 const HELD = (o: THREE.Object3D | null): boolean => !!o && ((o as THREE.Bone).isBone || HELD(o.parent));
 type List = Uint16Array | Uint32Array;
 /** The bare numbers behind a column, however it is stored. */
-function raw(a: THREE.BufferAttribute | THREE.InterleavedBufferAttribute) { return a instanceof THREE.InterleavedBufferAttribute ? { a: a.data.array, step: a.data.stride, o: a.offset } : { a: a.array, step: a.itemSize, o: 0 }; }
+export function raw(a: THREE.BufferAttribute | THREE.InterleavedBufferAttribute) { return a instanceof THREE.InterleavedBufferAttribute ? { a: a.data.array, step: a.data.stride, o: a.offset } : { a: a.array, step: a.itemSize, o: 0 }; }
 
+/** Where `o` is, as `root` sees it. Step by step from below, not by way of the world: so the same thing gives the same numbers wherever it is, and is known again. */
+export function within(o: THREE.Object3D, root: THREE.Object3D) { M.copy(o.matrix); for (let p = o.parent; p && p !== root; p = p.parent) M.premultiply(p.matrix); return M; }
 /** Seen by the sun alone: three.js lets the camera of a shadow have a layer of its own. */
 export const SHADE = 1;
 const V = new THREE.Vector3(), M = new THREE.Matrix4(), N = new THREE.Matrix4();
@@ -36,8 +38,8 @@ export class Casts {
       if (!seen || at === m) return; const k = at.uuid + kind; let s = sets.get(k); if (!s) sets.set(k, (s = { at, list: [] })); s.list.push(m);
     });
     for (const { at, list } of sets.values()) {
-      const first = list[0]!, skin = first instanceof THREE.SkinnedMesh, many = first instanceof THREE.InstancedMesh, shapes = many ? [first] : list, /* step by step from below, not by way of the world: so the same thing gives the same numbers wherever it is, and its shape is found again */ place = (m: THREE.Mesh) => { M.copy(m.matrix); for (let p = m.parent; p && p !== at; p = p.parent) M.premultiply(p.matrix); return M; };
-      const key = shapes.map((m) => m.geometry.id + (skin || many ? '' : ':' + place(m).elements.map((x) => x.toFixed(4)).join())).join('|'); let g = this.made.get(key);
+      const first = list[0]!, skin = first instanceof THREE.SkinnedMesh, many = first instanceof THREE.InstancedMesh, shapes = many ? [first] : list, place = (m: THREE.Mesh) => within(m, at);
+      const key = shapes.map((m) => ((m.geometry.userData.key as string | undefined) ?? m.geometry.id) + (skin || many ? '' : ':' + place(m).elements.map((x) => x.toFixed(4)).join())).join('|'); let g = this.made.get(key);
       if (!g) { if (known) continue; const parts: { m: THREE.Mesh; list: List }[] = []; for (const m of shapes) { let l = this.lists.get(m.geometry); if (!l) { l = yield* plainer(m); this.lists.set(m.geometry, l); yield; } parts.push({ m, list: l }); } g = this.res.add(join(parts, skin, skin || many ? null : place)); this.made.set(key, g); yield; }
       const mat = list.some((m) => (m.material as THREE.Material).side === THREE.DoubleSide) ? this.both : this.solid; let s: THREE.Mesh;
       if (skin) { const q = new THREE.SkinnedMesh(g, mat); q.position.copy(first.position); q.quaternion.copy(first.quaternion); q.scale.copy(first.scale); q.frustumCulled = false; at.add(q); q.bind(first.skeleton, first.bindMatrix); s = q; }

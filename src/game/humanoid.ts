@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { Casts } from './plain';
+import { material, type Welds } from './whole';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import type { Kit, Moves } from './assets';
 import { clamp, damp, wrapAngle, type Disposer } from './util';
@@ -27,13 +28,12 @@ export class Humanoid {
   private joints: Joint[] = []; private bend = new THREE.Vector3(); private bendV = new THREE.Vector3(); private bent = false; private turn = 1;
   private moves: Moves; private lead = false; private hipsRest = new THREE.Quaternion(); private still = { chest: 0, hips: 0 };
   constructor(kit: Kit, model: string, weapon: string | null, shared: Shared, res: Disposer, o: { scale: number; rim: string; rimK: number; trail: string; trailK?: number; tint?: string; /** Blows light it up from inside, brightest at its outline, instead of whitening it. */ outline?: boolean }) {
-    this.lead = model === 'hero'; this.moves = this.lead ? kit.moves.hero : kit.moves.foes; this.model = cloneSkinned(kit.gltf[model]!.scene); this.model.scale.setScalar(o.scale); this.root.add(this.model); this.uniforms = makeCharUniforms(o.rim, o.rimK, o.tint); this.steel = { ...this.uniforms, uFlash: { value: new THREE.Vector4(1, 1, 1, 0) } };
-    let skel: THREE.Skeleton | null = null; const mats = new Map<THREE.Material, THREE.Material>();
+    this.lead = model === 'hero'; this.moves = this.lead ? kit.moves.hero : kit.moves.foes; this.model = cloneSkinned(kit.gltf[model]!.scene); this.model.scale.setScalar(o.scale); this.root.add(this.model); this.welds = kit.welds; this.uniforms = makeCharUniforms(o.rim, o.rimK, o.tint); this.steel = { ...this.uniforms, uFlash: { value: new THREE.Vector4(1, 1, 1, 0) } };
+    let skel: THREE.Skeleton | null = null;
     this.model.traverse((n) => {
       this.bones.set(n.name, n); const m = n as THREE.SkinnedMesh; if (!m.isSkinnedMesh) return;
       if (!skel) skel = m.skeleton; else if (m.skeleton !== skel) { const s = m.skeleton; m.bind(skel, m.bindMatrix); if (s !== skel) s.dispose(); }
-      const src = m.material as THREE.MeshStandardMaterial; let mt = mats.get(src) as THREE.MeshStandardMaterial | undefined; if (!mt) { mt = src.clone(); patchCharacter(mt, shared, this.uniforms, o.outline); mats.set(src, mt); this.own.push(mt); }
-      m.material = mt; m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; this.meshes.push(m);
+      const mt = (m.material as THREE.MeshStandardMaterial).clone(); patchCharacter(mt, shared, this.uniforms, o.outline); this.own.push(mt); m.material = mt; m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; this.meshes.push(m);
     });
     if (skel) this.own.push(skel); this.mixer = new THREE.AnimationMixer(this.model); this.root.updateMatrixWorld(true);
     for (const [n, k] of JOLT.joints) { const b = this.bones.get(n); if (b) { const p = b.parent!.getWorldQuaternion(new THREE.Quaternion()); this.joints.push({ bone: b, k, p, pi: p.clone().invert(), was: b.quaternion.clone(), head: n === 'head' }); } }
@@ -47,9 +47,9 @@ export class Humanoid {
     this.casts = kit.casts; this.casts.now(this.root, true); /* the first of a kind waits until there is time to work its shape out */
     if (this.lead) { qi.identity(); this.still = { chest: this.leanOf('chest'), hips: this.leanOf('hips') }; this.cover(this.still.chest, this.still.hips); }
   }
-  private casts: Casts;
+  private casts: Casts; private welds: Welds;
   private equip(src: THREE.Object3D, name: string, shared: Shared) {
-    const w = src.clone(true); w.position.set(0, 0, 0); w.visible = false; this.held.set(name, w); w.traverse((n) => { const m = n as THREE.Mesh; if (m.isMesh) { m.material = this.metal(m.material as THREE.MeshStandardMaterial, shared); m.castShadow = true; } });
+    const w = src.clone(true); w.position.set(0, 0, 0); w.visible = false; this.held.set(name, w); this.weld(name, w, shared);
     this.bones.get('socket_weapon_R')!.add(w);
   }
   private held = new Map<string, THREE.Object3D>();
@@ -57,14 +57,15 @@ export class Humanoid {
   wield(name: string) {
     const w = this.held.get(name); if (!w) return; for (const o of this.held.values()) o.visible = o === w; w.scale.setScalar(1); this.weapon = w; this.tipN = this.baseN = null; w.traverse((n) => { if (n.name.endsWith('_socket_tip')) this.tipN = n; else if (n.name.endsWith('_socket_base')) this.baseN = n; }); this.trail?.clear();
   }
-  /** Put a weapon together from its parts, each hung at its height along the shaft. Called again whenever one is traded at the forge: meshes and metals are shared, so there is nothing new to dispose. */
+  /** Put a weapon together from its parts, each hung at its height along the shaft. Called again whenever one is traded at the forge: the shapes are shared, and the kit keeps count of them. */
   assemble(name: string, parts: readonly { src: THREE.Object3D; y: number; k: number }[], shared: Shared) {
     let w = this.held.get(name); if (!w) { w = new THREE.Group(); w.visible = false; w.rotation.y = -Math.PI / 2; /* the edge on the side of the knuckles */ this.held.set(name, w); this.bones.get('socket_weapon_R')!.add(w); } w.clear();
-    for (const { src, y, k } of parts) { const at = new THREE.Group(), p = src.clone(true); at.position.y = y; at.scale.setScalar(k); p.traverse((n) => { const m = n as THREE.Mesh; if (m.isMesh) { m.material = this.metal(m.material as THREE.MeshStandardMaterial, shared); m.castShadow = true; } }); at.add(p); w.add(at); } this.casts.now(w);
+    for (const { src, y, k } of parts) { const at = new THREE.Group(), p = src.clone(true); at.position.y = y; at.scale.setScalar(k); at.add(p); w.add(at); } this.weld(name, w, shared); this.casts.now(w);
     if (this.weapon === w) this.wield(name);
   }
-  private metals = new Map<THREE.Material, THREE.Material>(); private hot = new THREE.Vector4(0, 0, 0, 0);
-  private metal(src: THREE.MeshStandardMaterial, shared: Shared) { let mt = this.metals.get(src); if (!mt) { const c = src.clone(); c.name = /^(rune|ember|coal)$/.test(src.name) ? 'glow' : src.name; patchCharacter(c, shared, this.steel); this.metals.set(src, (mt = c)); this.own.push(c); } return mt; }
+  private steels = new Map<string, { mat: THREE.MeshStandardMaterial; key?: string }>(); private hot = new THREE.Vector4(0, 0, 0, 0);
+  /** Make one piece of all that `w` is put together from. */
+  private weld(name: string, w: THREE.Object3D, shared: Shared) { let s = this.steels.get(name); if (!s) { const mat = material(); patchCharacter(mat, shared, this.steel); this.own.push(mat); this.steels.set(name, (s = { mat })); } s.key = this.welds.join(w, s.mat, s.key); }
   play(name: string, o: PlayOpts = {}) {
     const clip = this.moves.clips.get(name); if (!clip) return; const loop = o.loop ?? false; if (loop && this.clip === name && this.cur) { this.cur.timeScale = o.speed ?? 1; return; }
     let a = this.actions.get(name); if (!a) { a = this.mixer.clipAction(clip); this.actions.set(name, a); }
@@ -147,23 +148,24 @@ export class Humanoid {
     }
   }
   reset() { this.unbend(); this.bend.set(0, 0, 0); this.bendV.set(0, 0, 0); this.uniforms.uDissolve.value = this.uniforms.uForm.value = 0; this.uniforms.uFlash.value.w = this.hot.w = 0; this.trail.clear(); this.mixer.stopAllAction(); this.cur = null; this.clip = ''; this.vel.set(0, 0, 0); this.lastYaw = this.root.rotation.y; for (const c of this.chains) for (const s of c.segs) { s.p = s.r = s.vp = s.vr = 0; } }
-  dispose() { this.mixer.stopAllAction(); this.mixer.uncacheRoot(this.model); for (const o of this.own) o.dispose(); this.root.removeFromParent(); this.trail.mesh.removeFromParent(); }
+  dispose() { this.mixer.stopAllAction(); this.mixer.uncacheRoot(this.model); for (const o of this.own) o.dispose(); for (const s of this.steels.values()) if (s.key) this.welds.leave(s.key); this.root.removeFromParent(); this.trail.mesh.removeFromParent(); }
 }
 
 /** Afterimages: a fixed pool of posed copies that share the hero's geometry. */
 export class Ghosts {
   group = new THREE.Group(); private pool: { root: THREE.Object3D; nodes: THREE.Object3D[]; mat: THREE.ShaderMaterial; t: number; life: number }[] = []; private src: THREE.Object3D[] = []; private i = 0;
   constructor(hero: Humanoid, kit: Kit, res: Disposer, n = 8) {
+    const robe = res.add(new THREE.BufferGeometry()), all = hero.meshes[0]!.geometry; robe.setIndex(all.index); for (const k of ['position', 'normal', 'skinIndex', 'skinWeight']) robe.setAttribute(k, all.getAttribute(k)); robe.setDrawRange(0, all.userData.cloth as number); // the same numbers, but only his clothes: they come first
     const names: string[] = []; hero.model.traverse((o) => { if ((o as THREE.Bone).isBone && !o.name.startsWith('socket')) { names.push(o.name); this.src.push(o); } });
     for (let k = 0; k < n; k++) {
-      const root = cloneSkinned(kit.gltf.hero!.scene); root.matrixAutoUpdate = false; let skel: THREE.Skeleton | null = null; const by = new Map<string, THREE.Object3D>(); const drop: THREE.Object3D[] = [];
+      const root = cloneSkinned(kit.gltf.hero!.scene); root.matrixAutoUpdate = false; const by = new Map<string, THREE.Object3D>();
       const mat = res.add(new THREE.ShaderMaterial({
         transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uA: { value: 0 }, uC: { value: new THREE.Color() } },
         vertexShader: '#include <common>\n#include <skinning_pars_vertex>\nvarying vec3 vN; varying vec3 vV; void main(){\n#include <beginnormal_vertex>\n#include <skinbase_vertex>\n#include <skinnormal_vertex>\n#include <begin_vertex>\n#include <skinning_vertex>\nvec4 m=modelViewMatrix*vec4(transformed,1.); vN=normalize(normalMatrix*objectNormal); vV=normalize(-m.xyz); gl_Position=projectionMatrix*m; }',
         fragmentShader: 'uniform float uA; uniform vec3 uC; varying vec3 vN; varying vec3 vV; void main(){ float f=1.-abs(dot(normalize(vN),normalize(vV))); gl_FragColor=vec4(uC*(.10+pow(f,1.8)*1.1)*uA,1.); }',
       }));
-      root.traverse((o) => { by.set(o.name, o); const m = o as THREE.SkinnedMesh; if (!m.isSkinnedMesh) return; if ((m.material as THREE.Material).name !== 'cloth') { drop.push(m); return; } if (!skel) { skel = m.skeleton; res.add(skel); } m.material = mat; m.frustumCulled = false; m.renderOrder = 15; });
-      drop.forEach((d) => { const s = (d as THREE.SkinnedMesh).skeleton; if (s !== skel) s.dispose(); d.removeFromParent(); }); root.visible = false; this.group.add(root); this.pool.push({ root, nodes: names.map((x) => by.get(x)!), mat, t: 1, life: 1 });
+      root.traverse((o) => { by.set(o.name, o); const m = o as THREE.SkinnedMesh; if (!m.isSkinnedMesh) return; res.add(m.skeleton); m.geometry = robe; m.material = mat; m.frustumCulled = false; m.renderOrder = 15; });
+      root.visible = false; this.group.add(root); this.pool.push({ root, nodes: names.map((x) => by.get(x)!), mat, t: 1, life: 1 });
     }
   }
   /** `at` sets the image down somewhere else than on the hero. */
