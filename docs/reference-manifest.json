@@ -2100,6 +2100,7 @@
       "summary": {
         "camera": "Same high three-quarter angle as the trailer, pulled further back: the player is about 9% of the frame and the camera barely moves with single hits.",
         "hud": "Earlier build: minimap dial bottom left, thin red HP bar with a white gauge bottom centre, weapon seal bottom right, damage numbers on. Where it differs from the trailer, the trailer wins.",
+        "clash": "Two blades meet at 32.05 s. A flat gold-white lens of light stands between them and swells under a warm glow while everything else keeps still, the gold crescent of the foe and the violet one of the hero included. As time lets go the glow is gone at once and a white spiked star stands in its place; the hero's cut lands on the foe three frames later; hairs of light fly out level to both sides, then a pale thin ring opens, and last a few red sparks jump from the point of contact. The hero is not hurt and does not stagger. The PV c3yhmKDMYcw shows the same at 24.1 s with a violet and a red crescent, and names it on its title card.",
         "tell": "Enemy blade glints with a tall gold star 0.30 s before contact; the star itself is gone after 0.13 s.",
         "slash": "Enemy cuts are flat crescents about 2.5 body heights across. They sweep open in about 0.1 s, hold, then tear into holes from the tail over about 0.45 s. Deep crimson body with a brighter outer edge; pale gold on the glinting cuts.",
         "parry": "Poses hold for 0.12-0.13 s (measured at 60 fps on three parries) with a horizontal gold-white flash between the blades, then fire petals, a crimson cut and the damage number.",
@@ -2114,6 +2115,16 @@
         "shockRing": {
           "openSeconds": 0.2,
           "rim": "violet spikes, gold flares inside"
+        },
+        "clash": {
+          "holdSeconds": 0.167,
+          "cutAfterSeconds": 0.05,
+          "lensWidthFrac": 0.09,
+          "lensWidthEndFrac": 0.1,
+          "starSeconds": 0.24,
+          "hairsWidthFrac": 0.4,
+          "ringAfterSeconds": 0.15,
+          "ringWidthFrac": 0.3
         },
         "tellGlintSeconds": 0.13,
         "inkStroke": {
@@ -2401,6 +2412,49 @@
               {
                 "hex": "#3d404c",
                 "share": 0.05
+              }
+            ]
+          }
+        },
+        {
+          "id": "blade-clash",
+          "t": 32.2,
+          "beat": "two blades meet",
+          "camera": "static high 3/4",
+          "lighting": "warm glow from the contact point",
+          "vfx": [
+            "flat gold-white lens of light between the two",
+            "gold and violet crescents standing still"
+          ],
+          "use": "clash: hold length, width of the light, what follows it",
+          "timecode": "00:32.20",
+          "frame": "refs/huang-tian/UeINBNgiOGY/frames/blade-clash.jpg",
+          "palette": {
+            "meanLuma": 0.251,
+            "colors": [
+              {
+                "hex": "#3f352e",
+                "share": 0.36
+              },
+              {
+                "hex": "#574436",
+                "share": 0.25
+              },
+              {
+                "hex": "#272423",
+                "share": 0.23
+              },
+              {
+                "hex": "#866b52",
+                "share": 0.09
+              },
+              {
+                "hex": "#464952",
+                "share": 0.05
+              },
+              {
+                "hex": "#cbb396",
+                "share": 0.03
               }
             ]
           }

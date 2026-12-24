@@ -24,7 +24,7 @@ export const en: Words = {
   },
   keys: {
     move: ['W A S D', 'Move'],
-    cut: ['Left click or J', 'Blade chain'],
+    cut: ['Left click or J', 'Blade chain. Strike as a foe strikes and the blades clash'],
     parry: ['Right click or K', 'Parry. Three of them spin a life thread'],
     dash: ['Space', 'Dash'],
     swap: ['Q or wheel', 'Trade weapons'],
@@ -36,7 +36,7 @@ export const en: Words = {
   },
   touches: {
     stick: ['Left thumb', 'Move: the stick appears where you touch'],
-    cut: ['Attack', 'Tap for the blade chain, or hold'],
+    cut: ['Attack', 'Tap for the blade chain, or hold. Strike as a foe strikes and the blades clash'],
     parry: ['Parry', 'Turn a blow back as it lands. Three spin a life thread'],
     dash: ['Dash', 'Slip through, the way the stick points'],
     weave: ['Four elements', 'Weave a spell node'],
@@ -61,6 +61,7 @@ export const en: Words = {
     reached: (realm) => `You reached ${realm}. Your will does not disperse.`,
     kills: 'Foes slain',
     parries: 'Parries',
+    clashes: 'Blades crossed',
     chains: 'Chains released',
     time: 'Time',
     higher: (n) => `Climb higher (cycle ${n})`,

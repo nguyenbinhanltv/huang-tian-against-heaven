@@ -4,7 +4,7 @@ import type { Game } from './Game';
 import { hang } from './forge';
 import { PAL } from './fx';
 import { Humanoid } from './humanoid';
-import { BLOOD, ENEMY, GROOVE, HIT, LANCE, SENSE, SLIP, TELL, VOLLEY, type SoldierKind } from './tuning';
+import { BLOOD, CLASH, ENEMY, GROOVE, HIT, LANCE, SENSE, SLIP, TELL, VOLLEY, type SoldierKind } from './tuning';
 import { clamp, damp, dampAngle, rng, wrapAngle } from './util';
 
 const V = new THREE.Vector3(), W = new THREE.Vector3(), CREAM = new THREE.Color(0.40, 0.355, 0.27);
@@ -27,9 +27,13 @@ export class Foe implements Target {
   /** Whether the long thrust runs through `p`, or within `slack` metres of it. */
   private lane(p: THREE.Vector3, slack = 0) { const x = p.x - this.pos.x, z = p.z - this.pos.z, s = Math.sin(this.lockYaw), c = Math.cos(this.lockYaw), q = x * s + z * c; return q > -0.2 && q < LANCE.reach && Math.abs(x * c - z * s) < LANCE.wide + slack; }
   bind(secs: number) { if (!this.alive || this.elite || this.st === 'enter' || this.st === 'rouse') return; this.stunT = Math.max(this.stunT, secs); if (this.st === 'stun') return; this.drop(); this.scatter(); this.h.trail.active = false; this.st = 'stun'; this.t = 0; this.vel.set(0, 0, 0); this.h.pace(0.04); }
+  get steel() { return this.st === 'wind' && this.move !== 'e_cast'; }
+  due(p: THREE.Vector3) { return this.threat(p); }
+  /** A soldier reels. An elite only rocks back, and is soon there again. */
+  rebound(secs: number, dir: THREE.Vector3, push: number) { this.struck = true; this.drop(); this.scatter(); this.h.trail.active = false; this.st = 'stun'; this.t = 0; this.stunT = Math.max(this.stunT, secs); this.cd = CLASH.again; this.vel.copy(dir).multiplyScalar(this.elite ? push * 0.8 : push); this.h.play('hit', { fade: 0.06, speed: this.elite ? 1.1 : 0.8 }); }
   private drop() { if (this.token) { this.token = false; this.g.tokens--; } }
   takeHit(h: Hit) {
-    if (!this.alive || this.st === 'enter' || this.st === 'rouse') return; const g = this.g, marked = this.markT > 0 && h.kind === 'spell' && h.el !== 'talisman'; const dmg = h.dmg * (marked ? 1.4 : 1) * (this.stunT > 0 ? 1.15 : 1) * (this.openT > 0 ? SENSE.openK : 1); this.hp -= dmg; this.flareT = HIT.flare; this.h.flash(h.el === 'flame' ? PAL.ember : h.quiet && h.tint ? h.tint : PAL.white, h.quiet ? (h.tint ? 0.22 : 0.35) : h.kind === 'counter' ? 0.16 : 0.75, 8); W.copy(this.pos).setY(1.15 * this.height * 0.55);
+    if (!this.alive || this.st === 'enter' || this.st === 'rouse') return; const g = this.g, marked = this.markT > 0 && h.kind === 'spell' && h.el !== 'talisman'; const dmg = h.dmg * (marked ? 1.4 : 1) * (this.stunT > 0 ? 1.15 : 1) * (this.openT > 0 ? SENSE.openK : 1); this.hp -= dmg; this.flareT = HIT.flare; this.h.flash(h.el === 'flame' ? PAL.ember : h.quiet && h.tint ? h.tint : PAL.white, h.blaze ?? (h.quiet ? (h.tint ? 0.22 : 0.35) : h.kind === 'counter' ? 0.16 : 0.75), 8); W.copy(this.pos).setY(1.15 * this.height * 0.55);
     if (!h.quiet) g.fx.hit(W, h.dir, h.ang ?? 0.3, !!h.heavy || this.hp <= 0, h.el === 'flame' ? PAL.ember : h.el === 'talisman' ? PAL.gold : (h.tint ?? PAL.violet), h.kind === 'counter'); this.vel.addScaledVector(h.dir, (h.knock ?? 0) * (this.elite ? 0.35 : 1)); this.poise += h.dmg; if (this.hp <= 0) return this.die(h);
     const brk = this.elite ? this.poise > (this.kind === 'elder' ? 330 : 150) || (h.posture ?? 0) >= 1 : !this.committed || h.heavy || h.kind !== 'melee'; if (brk) { this.poise = 0; this.drop(); this.scatter(); this.h.trail.active = false; this.st = 'stun'; this.t = 0; this.stunT = Math.max(this.stunT, h.heavy ? 0.6 : 0.36); this.h.play('hit', { fade: 0.03, speed: h.heavy ? 0.8 : 1.2 }); }
   }

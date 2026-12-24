@@ -34,7 +34,7 @@ export interface Words {
   touches: Record<'stick' | 'cut' | 'parry' | 'dash' | 'weave' | 'release' | 'swap' | 'sense', Two>;
   settings: { language: string; graphics: string; /** With the level it came to, once it is the one in use. */ auto: (level?: string) => string; level: Record<'high' | 'medium' | 'low', string>; screen: string; sound: (on: boolean) => string; full: string; grass: string };
   pause: { title: string; resume: string; forge: string; leave: string };
-  end: { won: Two; lost: string; reached: (realm: string) => string; kills: string; parries: string; chains: string; time: string; higher: (cycle: number) => string; fresh: string; again: string; menu: string };
+  end: { won: Two; lost: string; reached: (realm: string) => string; kills: string; parries: string; clashes: string; chains: string; time: string; higher: (cycle: number) => string; fresh: string; again: string; menu: string };
   hud: {
     boss: string; collect: string; talk: string; rise: string; /** With the key that does it. */ riseKey: string;
     omen: string; /** Before and after the number of bolts to come. */ bolts: Two;

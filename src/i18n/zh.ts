@@ -27,7 +27,7 @@ export const zh: Words = {
   },
   keys: {
     move: ['W A S D', '移动'],
-    cut: ['鼠标左键或 J', '连斩'],
+    cut: ['鼠标左键或 J', '连斩。敌刃落下的一瞬出招，便是拼刀'],
     parry: ['鼠标右键或 K', '格挡，三次可结一缕命线'],
     dash: ['空格', '闪身'],
     swap: ['Q 或滚轮', '更换兵器'],
@@ -39,7 +39,7 @@ export const zh: Words = {
   },
   touches: {
     stick: ['左手拇指', '移动：触到何处，摇杆便在何处'],
-    cut: ['斩', '点按连斩，亦可长按'],
+    cut: ['斩', '点按连斩，亦可长按。敌刃落下的一瞬出招，便是拼刀'],
     parry: ['格', '敌招临身的一瞬，将它格开。三次可结一缕命线'],
     dash: ['闪', '朝摇杆所指，穿身而过'],
     weave: ['符 剑 雷 炎', '结一道法印'],
@@ -64,6 +64,7 @@ export const zh: Words = {
     reached: (realm) => `止步于${realm}。此志未散。`,
     kills: '斩敌',
     parries: '格挡',
+    clashes: '拼刀',
     chains: '释放连印',
     time: '用时',
     higher: (n) => `更上一层（第 ${n} 轮）`,

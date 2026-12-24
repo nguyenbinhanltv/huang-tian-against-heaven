@@ -17,11 +17,11 @@ export interface Note { id: number; say: Say; color: string; cell?: number; wait
 let noteId = 0;
 export interface UiState {
   phase: Phase; lang: Lang; progress: number; realm: number; cards: Card[]; taken: Card[]; notes: Note[]; /** Where the run is: an id, never shown. */ wave: string; cycle: number; weapon: WeaponId; forge: ForgeView | null; arts: ArtsView; /** The knot under the pointer on the meridian tree. */ mark: string; haul: Haul | null; /** The line being said. */ talk: LineId | ''; stones: number; relics: Item[];
-  debug: boolean; freelook: boolean; muted: boolean; error: string; /** Fingers were used last, not a mouse or keys. */ touch: boolean; /** What the picture is drawn at now. */ level: Quality; /** The graphics card dropped the picture and it is being built again. */ lost: boolean; stats: { kills: number; parries: number; chains: number; time: number };
+  debug: boolean; freelook: boolean; muted: boolean; error: string; /** Fingers were used last, not a mouse or keys. */ touch: boolean; /** What the picture is drawn at now. */ level: Quality; /** The graphics card dropped the picture and it is being built again. */ lost: boolean; stats: { kills: number; parries: number; clashes: number; chains: number; time: number };
 }
 let state: UiState = {
   phase: 'loading', lang: first(), progress: 0, realm: 0, cards: [], taken: [], notes: [], wave: '', cycle: 1, weapon: 'jian', forge: null, arts: { open: [], shards: 0, presets: [] }, mark: '', haul: null, talk: '', stones: 0, relics: [], debug: false, freelook: false, muted: false, error: '', touch: fingers(), level: quality(), lost: false,
-  stats: { kills: 0, parries: 0, chains: 0, time: 0 },
+  stats: { kills: 0, parries: 0, clashes: 0, chains: 0, time: 0 },
 };
 const subs = new Set<() => void>();
 export const ui = {

@@ -22,7 +22,7 @@ export const vi: Words = {
   },
   keys: {
     move: ['W A S D', 'Di chuyển'],
-    cut: ['Chuột trái hoặc J', 'Chém liên hoàn'],
+    cut: ['Chuột trái hoặc J', 'Chém liên hoàn. Ra đòn đúng lúc địch chém xuống là đối đao'],
     parry: ['Chuột phải hoặc K', 'Đỡ đòn. Ba lần se được một sợi chỉ mạng'],
     dash: ['Phím cách', 'Lướt'],
     swap: ['Q hoặc con lăn', 'Đổi vũ khí'],
@@ -34,7 +34,7 @@ export const vi: Words = {
   },
   touches: {
     stick: ['Ngón cái trái', 'Di chuyển: chạm đâu, cần gạt hiện ở đó'],
-    cut: ['Chém', 'Chạm để chém liên hoàn, hoặc giữ'],
+    cut: ['Chém', 'Chạm để chém liên hoàn, hoặc giữ. Ra đòn đúng lúc địch chém xuống là đối đao'],
     parry: ['Đỡ', 'Gạt đòn đúng lúc nó tới. Ba lần se được một sợi chỉ mạng'],
     dash: ['Lướt', 'Lách xuyên qua đòn, theo hướng cần gạt'],
     weave: ['Bốn hệ', 'Kết một ấn'],
@@ -59,6 +59,7 @@ export const vi: Words = {
     reached: (realm) => `Ngươi dừng bước ở cảnh giới ${realm}. Ý chí vẫn chưa tan.`,
     kills: 'Địch đã hạ',
     parries: 'Lần đỡ đòn',
+    clashes: 'Lần đối đao',
     chains: 'Chuỗi ấn đã tung',
     time: 'Thời gian',
     higher: (n) => `Lên cao hơn (vòng ${n})`,

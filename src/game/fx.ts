@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { GROOVE, HIT, TELL, WEB } from './tuning';
+import { CLASH, GROOVE, HIT, TELL, WEB } from './tuning';
 import { col, rng, smooth, type Disposer } from './util';
 import { Particles } from './vfx/particles';
 import { Blood } from './vfx/blood';
@@ -104,6 +104,9 @@ export class Fx {
     this.parts.emit({ n: 40, at, spread: 0.55, speed: [5, 20], size: [0.035, 0.085], life: [0.2, 0.55], color: PAL.wisp, color2: PAL.violet, shape: 'spark', stretch: 3.4, drag: 5, grav: 6 }); this.parts.emit({ n: 10, at, speed: [1, 3], size: [0.5, 1], life: [0.3, 0.6], color: PAL.smoke, shape: 'smoke', add: 0.3, grow: 1.6, drag: 3 });
     this.decals.add('shock', ground.x, ground.z, 5, PAL.violet, 0.55); this.parts.emit({ n: 12, at, spread: 0.2, speed: [2, 6], up: 0.6, size: [0.2, 0.5], life: [0.2, 0.42], color: PAL.ember, color2: PAL.emberDeep, shape: 'petal', stretch: 1.4, drag: 5 }); this.light(at, PAL.goldSoft, 26, 0.3); this.onRipple(ground.x, ground.z, 2.2);
   }
+  /** Seconds as the player lives them: a blow that stops time does not stop these. */ wall = 0;
+  /** [ref UeINBNgiOGY 32.07 to 32.7 s] Two blades meet at `at`; `cam` is where the camera stands and how it is turned. */
+  clash(at: THREE.Vector3, cam: THREE.Matrix4) { this.threads.clash(at, new THREE.Vector3().setFromMatrixColumn(cam, 0), new THREE.Vector3().setFromMatrixColumn(cam, 1), CLASH.hold, () => this.wall); this.light(at, PAL.paleGold, 34, 0.3); }
   /** [ref] Tribulation strike: violet-white bolt, soft column, ground burst with shards of light. */
   strike(p: THREE.Vector3, r: number, heavy: boolean) {
     const c = heavy ? PAL.red : PAL.bolt; B.set(p.x + rng.range(-1.3, 1.3), 24, p.z - rng.range(0, 3)); A.set(p.x, 0.05, p.z);

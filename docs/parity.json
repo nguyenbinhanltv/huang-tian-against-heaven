@@ -1,5 +1,5 @@
 {
-  "when": "2026-12-24T03:00:40.025Z",
+  "when": "2026-12-24T11:43:36.819Z",
   "measurements": [
     {
       "what": "Field: player height, share of frame",
@@ -515,7 +515,7 @@
     {
       "what": "Cut of the hero: red until, seconds",
       "target": 0.25,
-      "got": 0.333,
+      "got": 0.3,
       "within": true,
       "tolerance": 0.12
     },
@@ -546,6 +546,41 @@
       "got": 1.067,
       "within": true,
       "tolerance": 0.12
+    },
+    {
+      "what": "Blades meet: time stands still, seconds",
+      "target": 0.167,
+      "got": 0.171,
+      "within": true,
+      "tolerance": 0.015
+    },
+    {
+      "what": "Blades meet: the cut lands after, seconds",
+      "target": 0.05,
+      "got": 0.042,
+      "within": true,
+      "tolerance": 0.02
+    },
+    {
+      "what": "Blades meet: the light as they meet, share of frame width",
+      "target": 0.09,
+      "got": 0.099,
+      "within": true,
+      "tolerance": 0.015
+    },
+    {
+      "what": "Blades meet: the light as time lets go, share of frame width",
+      "target": 0.1,
+      "got": 0.106,
+      "within": true,
+      "tolerance": 0.015
+    },
+    {
+      "what": "Blades meet: hairs of light, share of frame width",
+      "target": 0.4,
+      "got": 0.407,
+      "within": true,
+      "tolerance": 0.05
     },
     {
       "what": "Sword formation: standing after, seconds",
@@ -599,7 +634,7 @@
     {
       "what": "Sword formation: camera farther as they go, times",
       "target": 1.84,
-      "got": 1.785,
+      "got": 1.784,
       "within": true,
       "tolerance": 0.1
     },
@@ -648,7 +683,7 @@
     {
       "what": "A blow: edge at the top, half of it by",
       "target": 0.05,
-      "got": 0.053,
+      "got": 0.052,
       "within": true,
       "tolerance": 0.01
     },
@@ -690,28 +725,28 @@
     {
       "what": "Fatal blow: thread 1, degrees off the upright",
       "target": -25.6,
-      "got": -26.191,
+      "got": -26.102,
       "within": true,
       "tolerance": 3
     },
     {
       "what": "Fatal blow: thread 2, degrees off the upright",
       "target": -4.6,
-      "got": -4.561,
+      "got": -4.438,
       "within": true,
       "tolerance": 3
     },
     {
       "what": "Fatal blow: thread 3, degrees off the upright",
       "target": 16.4,
-      "got": 16.299,
+      "got": 16.401,
       "within": true,
       "tolerance": 3
     },
     {
       "what": "Fatal blow: thread 4, degrees off the upright",
       "target": 32.4,
-      "got": 32.416,
+      "got": 32.47,
       "within": true,
       "tolerance": 3
     },
@@ -732,7 +767,7 @@
     {
       "what": "Fatal blow: the knot, in hero heights",
       "target": 1.05,
-      "got": 1.009,
+      "got": 1.008,
       "within": true,
       "tolerance": 0.12
     },
@@ -851,7 +886,7 @@
     {
       "what": "Spirit sense: blue over red meanwhile",
       "target": 1.51,
-      "got": 1.545,
+      "got": 1.544,
       "within": true,
       "tolerance": 0.12
     },
@@ -1185,7 +1220,7 @@
         ]
       },
       "game": {
-        "luma": 0.299,
+        "luma": 0.298,
         "sat": 0.236,
         "rgb": [
           83,
@@ -1207,12 +1242,12 @@
         ]
       },
       "game": {
-        "luma": 0.342,
-        "sat": 0.063,
+        "luma": 0.344,
+        "sat": 0.062,
         "rgb": [
           90,
           87,
-          85
+          86
         ]
       }
     },
@@ -1229,10 +1264,10 @@
         ]
       },
       "game": {
-        "luma": 0.266,
-        "sat": 0.246,
+        "luma": 0.267,
+        "sat": 0.245,
         "rgb": [
-          68,
+          69,
           67,
           80
         ]
@@ -1273,12 +1308,12 @@
         ]
       },
       "game": {
-        "luma": 0.44,
-        "sat": 0.171,
+        "luma": 0.439,
+        "sat": 0.172,
         "rgb": [
           121,
-          109,
-          121
+          108,
+          120
         ]
       }
     },
@@ -1295,10 +1330,10 @@
         ]
       },
       "game": {
-        "luma": 0.522,
-        "sat": 0.209,
+        "luma": 0.521,
+        "sat": 0.21,
         "rgb": [
-          146,
+          145,
           131,
           120
         ]
@@ -1339,12 +1374,12 @@
         ]
       },
       "game": {
-        "luma": 0.202,
+        "luma": 0.201,
         "sat": 0.442,
         "rgb": [
           57,
           48,
-          72
+          71
         ]
       }
     },
@@ -1383,8 +1418,8 @@
         ]
       },
       "game": {
-        "luma": 0.179,
-        "sat": 0.275,
+        "luma": 0.178,
+        "sat": 0.276,
         "rgb": [
           49,
           44,
@@ -1406,7 +1441,7 @@
       },
       "game": {
         "luma": 0.376,
-        "sat": 0.214,
+        "sat": 0.215,
         "rgb": [
           108,
           92,
@@ -1449,12 +1484,12 @@
         ]
       },
       "game": {
-        "luma": 0.483,
-        "sat": 0.219,
+        "luma": 0.482,
+        "sat": 0.218,
         "rgb": [
           129,
           123,
-          108
+          107
         ]
       }
     },
@@ -1472,9 +1507,9 @@
       },
       "game": {
         "luma": 0.183,
-        "sat": 0.104,
+        "sat": 0.103,
         "rgb": [
-          50,
+          49,
           46,
           48
         ]
@@ -1537,10 +1572,10 @@
         ]
       },
       "game": {
-        "luma": 0.31,
+        "luma": 0.309,
         "sat": 0.172,
         "rgb": [
-          79,
+          78,
           78,
           90
         ]
@@ -1559,10 +1594,10 @@
         ]
       },
       "game": {
-        "luma": 0.131,
-        "sat": 0.218,
+        "luma": 0.132,
+        "sat": 0.219,
         "rgb": [
-          33,
+          34,
           33,
           40
         ]
@@ -1604,7 +1639,7 @@
       },
       "game": {
         "luma": 0.167,
-        "sat": 0.306,
+        "sat": 0.307,
         "rgb": [
           42,
           41,
@@ -1625,8 +1660,8 @@
         ]
       },
       "game": {
-        "luma": 0.133,
-        "sat": 0.217,
+        "luma": 0.132,
+        "sat": 0.216,
         "rgb": [
           31,
           34,
@@ -1647,12 +1682,34 @@
         ]
       },
       "game": {
-        "luma": 0.419,
-        "sat": 0.186,
+        "luma": 0.435,
+        "sat": 0.177,
         "rgb": [
-          114,
-          103,
-          122
+          117,
+          108,
+          126
+        ]
+      }
+    },
+    {
+      "trailer": "sword-fall",
+      "scene": "swordfall",
+      "ref": {
+        "luma": 0.313,
+        "sat": 0.312,
+        "rgb": [
+          75,
+          80,
+          97
+        ]
+      },
+      "game": {
+        "luma": 0.333,
+        "sat": 0.197,
+        "rgb": [
+          90,
+          82,
+          97
         ]
       }
     },

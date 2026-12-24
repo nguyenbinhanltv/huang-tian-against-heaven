@@ -1,5 +1,5 @@
 /** Small synthesised sound set (no audio files). Created on the first user gesture. */
-type Sfx = 'swing' | 'heave' | 'draw' | 'hit' | 'heavy' | 'parry' | 'dash' | 'bolt' | 'cast' | 'blade' | 'fire' | 'hurt' | 'soul' | 'break' | 'wave' | 'ui' | 'forge' | 'quench' | 'growl' | 'roar' | 'leave' | 'home' | 'find' | 'steal' | 'sear' | 'erupt' | 'brink' | 'beat' | 'snap' | 'mend' | 'spun' | 'gleam' | 'lance' | 'swords' | 'loose';
+type Sfx = 'swing' | 'heave' | 'draw' | 'hit' | 'heavy' | 'parry' | 'dash' | 'bolt' | 'cast' | 'blade' | 'fire' | 'hurt' | 'soul' | 'break' | 'wave' | 'ui' | 'forge' | 'quench' | 'growl' | 'roar' | 'leave' | 'home' | 'find' | 'steal' | 'sear' | 'erupt' | 'brink' | 'beat' | 'snap' | 'mend' | 'spun' | 'gleam' | 'lance' | 'swords' | 'loose' | 'clash';
 export class Sound {
   private ctx: AudioContext | null = null; private out!: GainNode; /** Past the veil that muffles the world while the spirit is out. */ private clear!: GainNode; private veil!: BiquadFilterNode; private noise!: AudioBuffer; private lastAt = new Map<Sfx, number>();
   muted = false;
@@ -34,6 +34,7 @@ export class Sound {
       case 'hit': this.hiss(t, 0.1, 2600, 500, 0.8, 0.7); this.tone(t, 0.12, 190, 60, 0.6); break;
       case 'heavy': this.hiss(t, 0.28, 3200, 200, 0.6, 0.9); this.tone(t, 0.3, 140, 36, 1); break;
       case 'parry': for (const f of [1870, 2790, 4160]) this.tone(t, 0.7, f, f * 0.985, 0.25, 'triangle'); this.hiss(t, 0.35, 6000, 700, 0.7, 0.8); this.tone(t, 0.4, 110, 30, 0.9); break;
+      case 'clash': for (const f of [1240, 1975, 3320]) this.tone(t, 0.42, f, f * 1.006, 0.2, 'triangle'); this.hiss(t, 0.16, 7400, 2600, 1.6, 0.75); this.tone(t, 0.16, 210, 90, 0.6); this.hiss(t + 0.17, 0.2, 3400, 300, 0.7, 0.6); this.tone(t + 0.17, 0.26, 130, 38, 0.8); break; // the ring of it, then the cut
       case 'dash': this.hiss(t, 0.22, 500, 2400, 0.9, 0.4); break;
       case 'bolt': this.hiss(t, 0.7, 5200, 90, 0.4, 1, 'lowpass'); this.tone(t, 0.5, 80, 28, 0.9); break;
       case 'cast': this.tone(t, 0.35, 420, 880, 0.18, 'triangle'); this.hiss(t, 0.3, 1200, 5200, 2, 0.15); break;
