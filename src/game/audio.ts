@@ -1,5 +1,5 @@
 /** Small synthesised sound set (no audio files). Created on the first user gesture. */
-type Sfx = 'swing' | 'heave' | 'draw' | 'hit' | 'heavy' | 'parry' | 'dash' | 'bolt' | 'cast' | 'blade' | 'fire' | 'hurt' | 'soul' | 'break' | 'wave' | 'ui' | 'forge' | 'quench' | 'growl' | 'roar' | 'leave' | 'home' | 'find' | 'steal' | 'sear' | 'erupt' | 'brink' | 'beat' | 'snap' | 'mend' | 'spun' | 'gleam' | 'lance';
+type Sfx = 'swing' | 'heave' | 'draw' | 'hit' | 'heavy' | 'parry' | 'dash' | 'bolt' | 'cast' | 'blade' | 'fire' | 'hurt' | 'soul' | 'break' | 'wave' | 'ui' | 'forge' | 'quench' | 'growl' | 'roar' | 'leave' | 'home' | 'find' | 'steal' | 'sear' | 'erupt' | 'brink' | 'beat' | 'snap' | 'mend' | 'spun' | 'gleam' | 'lance' | 'swords' | 'loose';
 export class Sound {
   private ctx: AudioContext | null = null; private out!: GainNode; /** Past the veil that muffles the world while the spirit is out. */ private clear!: GainNode; private veil!: BiquadFilterNode; private noise!: AudioBuffer; private lastAt = new Map<Sfx, number>();
   muted = false;
@@ -56,6 +56,8 @@ export class Sound {
       case 'brink': this.tone(t, 0.9, 78, 30, 1, 'sine', this.clear); this.hiss(t, 0.5, 2600, 140, 0.6, 0.8); this.tone(t + 0.03, 1.3, 310, 622, 0.1, 'triangle', this.clear); this.tone(t + 0.03, 1.3, 313, 640, 0.07, 'sawtooth'); break;
       case 'beat': this.tone(t, 0.17, 62, 40, 0.95, 'sine', this.clear); this.tone(t + 0.19, 0.22, 52, 34, 0.7, 'sine', this.clear); break;
       case 'snap': this.tone(t, 0.55, 1480, 210, 0.26, 'triangle', this.clear); this.hiss(t, 0.1, 7200, 1600, 1.4, 0.5, 'bandpass', this.clear); this.tone(t, 0.5, 96, 30, 0.8); break;
+      case 'swords': for (let i = 0; i < 9; i++) this.tone(t + i * 0.07 + Math.random() * 0.03, 0.5, 1500 + i * 190 + Math.random() * 120, 1480 + i * 190, 0.035, 'triangle'); this.hiss(t, 0.75, 700, 7200, 1.6, 0.34); this.tone(t, 0.8, 62, 124, 0.3); break; // three hundred blades leave the ground
+      case 'loose': this.hiss(t, 0.5, 5200, 620, 0.8, 0.6); this.tone(t, 0.4, 210, 70, 0.3); break;
       case 'gleam': this.tone(t, 0.55, 1760, 1768, 0.13, 'triangle'); this.tone(t + 0.03, 0.5, 2637, 2643, 0.07, 'triangle'); this.hiss(t, 0.3, 5200, 8200, 5, 0.12); break;
       case 'lance': this.hiss(t, 0.3, 7800, 700, 0.8, 0.85); this.tone(t, 0.24, 210, 48, 0.7); this.tone(t, 0.6, 1320, 1296, 0.12, 'triangle'); break;
       case 'spun': for (const [i, f] of [440, 659, 988].entries()) this.tone(t + i * 0.05, 0.6, f, f * 1.002, 0.07, 'triangle'); this.hiss(t, 0.3, 900, 3600, 2, 0.12); break;

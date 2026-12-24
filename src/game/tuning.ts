@@ -79,6 +79,13 @@ export const FUSIONS: Partial<Record<`${Element}>${Element}`, Fusion>> = {
   'thunder>blade': 'swords', 'thunder>flame': 'star', 'flame>blade': 'burning', 'flame>thunder': 'wildfire',
 };
 export const CHAIN_CADENCE = 0.24;
+/** The sword formation a chain of all four elements calls up. [ref X-ExsgwHKQ8 72.9 to 75.8 s] Swords stand point up round the foes, from `inner` to `outer` metres off, open towards the hero over `gate` radians. They are up after `rise`, gold runs through them for `hold`, and then each is `fly` seconds on its way; both bars in the film run empty over 1.1 s. How it closes is ours: the node woven last decides, see `Formation`. */
+export const FORMATION = {
+  count: 300, inner: 2.8, outer: 6, gate: 1.5, rise: 0.7, hold: 0.6, fly: 0.43, reach: 4.2, /** The swords go after a captain or a boss who was inside, this far from the middle; he can walk 13 m before the last of them lands. */ chase: 14, spin: 3.4, end: 90,
+  /** How far the view draws back as they go, as a share of its distance; less where walls or water's edge stand near. The film goes to 1.84 times. */
+  back: { field: 0.82, peak: 0.35, altar: 0, dell: 0.2, ledge: 0.45, court: 0.4, boss: 0.25 } satisfies Record<Stage, number>,
+  ways: { blade: { beats: 10, every: 0.12, dmg: 16 }, thunder: { beats: 7, every: 0.17, dmg: 22 }, flame: { beats: 5, every: 0.22, dmg: 26 }, talisman: { beats: 3, every: 0.42, dmg: 52 } } satisfies Record<Element, { beats: number; every: number; dmg: number }>,
+};
 
 export const REALMS = [ // [ref] HP segments 3/4/5 and chain pips 2/3/4 grow with the realm
   { id: 'foundation', segments: 3, pips: 2, gauge: 100, bolts: 14 },

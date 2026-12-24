@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { clamp, rng, smooth, type Disposer } from '../util';
 
-const MAX = 72, SEG = 40;
+const MAX = 120, SEG = 40;
 /** One ribbon, set anew every frame by its own `step`. Straight from `a` to `b`; or, with a radius, part of a turn round `a` with `b` for an axis. */
 export interface Ribbon {
   a: THREE.Vector3; b: THREE.Vector3; /** Half its width, in metres. */ w: number; /** Colour of the light it gives, or of the thread itself where it is solid. */ c: THREE.Color; /** 0 adds light, 1 covers what lies behind. */ solid: number; k: number;
@@ -36,7 +36,7 @@ export class Threads {
   get count() { return this.g.instanceCount; }
   /** A ribbon that lives `life` seconds (or until its `k` is negative) and is shaped by `step` at every age. */
   add(life: number, step: (r: Ribbon, t: number) => void): Ribbon {
-    const s = this.s.find((q) => !q.on) ?? this.s.reduce((x, y) => (x.t > y.t ? x : y)); s.on = true; s.t = 0; s.life = life; s.step = step; s.k = 1; s.from = 0; s.to = 1; s.soft = 0.05; s.solid = 1; s.w = 0.05; s.point = s.stray = s.shiver = s.wear = s.radius = s.sweep = s.turn = s.part = s.near = 0; s.rough = 1; s.seed = rng.next(); step(s, 0); return s;
+    const s = this.s.find((q) => !q.on) ?? this.s.reduce((x, y) => (x.t / x.life > y.t / y.life ? x : y)); s.on = true; s.t = 0; s.life = life; s.step = step; s.k = 1; s.from = 0; s.to = 1; s.soft = 0.05; s.solid = 1; s.w = 0.05; s.point = s.stray = s.shiver = s.wear = s.radius = s.sweep = s.turn = s.part = s.near = 0; s.rough = 1; s.seed = rng.next(); step(s, 0); return s;
   }
   /** [ref 75.2 to 76.2 s] Five threads stand between the wound and the sky, fanned out from the one that bears him, over a knot of red that stays where the blow fell. `yaw` is the camera's. */
   snare(p: THREE.Vector3, yaw: number) {
@@ -50,6 +50,12 @@ export class Threads {
       this.add(end, (r, t) => { r.a.copy(o).setY(o.y - 0.25); r.b.copy(ax); r.radius = r0 * (0.55 + 0.45 * clamp(t / 0.07)) * (1 + 0.12 * t); r.sweep = sw; r.turn = t0 + v * t * Math.exp(-1.6 * t); r.w = hot ? 0.017 : 0.042; if (hot) r.c.setRGB(0.85, 0.10, 0.13); else r.c.setRGB(0.17, 0.008, 0.018); r.solid = hot ? 0.7 : 0.95; r.soft = 0.25; r.part = lean; r.near = 0.9; r.wear = 0.34 + smooth(0.45, end, t) * 0.6; r.k = 1 - smooth(end * 0.7, end, t); });
     }
   }
+  /** [ref X-ExsgwHKQ8 74.7 to 75.6 s] What a flight of swords throws up where it strikes: white hairs of light, outward and up, that let go from the root. `x` and `y` are the camera's right and up. */
+  spray(c: THREE.Vector3, x: THREE.Vector3, y: THREE.Vector3, n: number, len: number) {
+    for (let i = 0; i < n; i++) { const a = rng.sign() * Math.pow(rng.next(), 1.3) * 2, l = len * rng.range(0.5, 1), end = rng.range(0.2, 0.34), w = rng.range(0.011, 0.024), o = c.clone(), e = c.clone().addScaledVector(x, Math.sin(a) * l).addScaledVector(y, Math.cos(a) * l); this.add(end, (r, t) => { r.a.copy(o); r.b.copy(e); r.w = w; r.c.setRGB(1.15, 1.12, 1.6); r.solid = 0; r.rough = 0.02; r.soft = 0.12; r.near = 0.7; r.stray = 0.16; r.to = smooth(0, 0.07, t); r.from = Math.min(r.to, 0.1 + 0.86 * smooth(0.04, end, t)); r.k = 1 - smooth(end * 0.6, end, t); }); }
+  }
+  /** A hair-thin red line drawn right through `c`, `len` metres to either side, at `ang` in the picture. */
+  slit(c: THREE.Vector3, x: THREE.Vector3, y: THREE.Vector3, ang: number, len: number) { const u = x.clone().multiplyScalar(Math.cos(ang)).addScaledVector(y, Math.sin(ang)), o = c.clone(); this.add(0.32, (r, t) => { const l = len * smooth(0, 0.05, t); r.a.copy(o).addScaledVector(u, -l); r.b.copy(o).addScaledVector(u, l); r.w = 0.045; r.c.setRGB(3.4, 0.05, 0.04); r.solid = 0; r.rough = 0.02; r.soft = 0.3; r.near = 0.9; r.k = 1 - smooth(0.12, 0.32, t); }); }
   /** [ref c3yhmKDMYcw 37.47 to 37.73 s] A long thrust from `p`, `len` metres along `f`: a blaze as wide as a man is tall, in it the tapered shaft with ink about its root, a white loop and a gold one that fly back along it over whoever thrust, and a row of glints behind him. `eye` is where the camera stands. */
   lance(p: THREE.Vector3, f: THREE.Vector3, len: number, eye: THREE.Vector3) {
     const o = p.clone().setY(p.y + 1.15), u = f.clone(), v = new THREE.Vector3(u.z, 0, -u.x), run = (r: Ribbon, from: number, to: number, off = 0, up = 0) => { r.a.copy(o).addScaledVector(u, from).addScaledVector(v, off); r.b.copy(o).addScaledVector(u, to).addScaledVector(v, off); r.a.y += up; r.b.y += up; };

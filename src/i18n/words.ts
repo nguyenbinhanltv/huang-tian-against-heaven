@@ -39,12 +39,14 @@ export interface Words {
     boss: string; collect: string; talk: string; rise: string; /** With the key that does it. */ riseKey: string;
     omen: string; /** Before and after the number of bolts to come. */ bolts: Two;
     gained: string; attained: (realm: string) => string;
-    broken: string; /** The thread bore him. */ held: string; wave: string; all: string; borrowed: string;
+    broken: string; /** The thread bore him. */ held: string; wave: string; borrowed: string;
   };
   /** The buttons under the thumbs. A label may be empty where the sign says it. */
   pad: { attack: string; dash: string; parry: string; release: string; labels: boolean; weave: (element: string) => string; swap: string; /** Short: it stands under the sign. */ sense: string; pause: string; turn: string };
   elements: Record<Element, string>;
   fusions: Record<Fusion, string>;
+  /** The sword formation of a chain with all four elements, by the node woven last. */
+  formations: Record<Element, string>;
   realms: Record<RealmId, string>;
   waves: Record<WaveId, string>;
   places: Record<PlaceId, Two>;

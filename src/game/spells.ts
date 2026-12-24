@@ -16,7 +16,7 @@ export class Spells {
   release(chain: Element[], aim: THREE.Vector3) {
     const g = this.g; this.queue = chain.map((el, i) => ({ el, prev: i ? chain[i - 1]! : null, i })); this.wait = 0.1; this.aim.copy(aim); this.power = (1 + 0.12 * (chain.length - 1)) * g.mods.spell; const p = g.player.pos;
     g.fx.decals.add('rune', p.x, p.z, 2.1 + chain.length * 0.35, chain.includes('talisman') ? PAL.goldSoft : PAL.violetSoft, 0.7 + chain.length * CHAIN_CADENCE); g.stats.chains++; g.sound.play('cast');
-    if (new Set(chain).size === 4) this.after(chain.length * CHAIN_CADENCE + 0.25, () => this.finisher());
+    if (new Set(chain).size === 4) g.formation.due++, this.after(chain.length * CHAIN_CADENCE, () => this.finisher(chain[chain.length - 1]!));
   }
   private focus(): THREE.Vector3 { const t = this.g.nearest(this.aim, 9) ?? this.g.nearest(this.g.player.pos, 14); return t ? t.pos.clone() : this.aim.clone(); }
   private pick(n: number, r = 15): Target[] { const p = this.g.player.pos; return this.g.targets().filter((t) => t.pos.distanceTo(p) < r).sort((a, b) => (b.markT > 0 ? 1 : 0) - (a.markT > 0 ? 1 : 0) || a.pos.distanceTo(this.aim) - b.pos.distanceTo(this.aim)).slice(0, n); }
@@ -28,7 +28,8 @@ export class Spells {
   }
   /** The rusted gourd: a felled foe looses a flying sword at whoever stands nearest. */
   hunt(p: THREE.Vector3, n: number) { const g = this.g, t = g.nearest(p, 14); if (!t) return; const d = t.pos.clone().sub(p).setY(0).normalize().setY(0.25); for (let i = 0; i < n; i++) g.shots.fire({ kind: 'blade', from: p.clone().setY(1.7 + i * 0.3), dir: d, target: t, speed: 31, turn: 10, dmg: 55 * g.mods.spell, delay: 0.22 + i * 0.06 }); }
-  private finisher() { const g = this.g, c = this.focus(); g.hud.toast((W) => W.hud.all, '#e8e6ff'); g.post.kick(0.55, 0.45); g.post.flash = 0.35; g.rig.kick(0.1); this.rain(c, 22, 4.2, 20 * this.power, () => { this.flame(c, 90 * this.power, 4.6); this.bolt(c, 60 * this.power, 3); }); }
+  /** All four elements in one chain: the sword formation. */
+  private finisher(way: Element) { if (!this.g.formation.due) return; /* he has gone to another place */ this.g.formation.due--; this.g.post.kick(0.4, 0.4); this.g.formation.call(way, this.focus(), this.power); }
   private cast(el: Element, prev: Element | null) {
     const g = this.g, m = g.mods, p = g.player, k = this.power, fuse = prev ? FUSIONS[`${prev}>${el}`] : undefined, info = ELEMENTS[el]; g.hud.toast((W) => (fuse ? W.fusions[fuse] : W.elements[el]), info.color); if (fuse) { g.rig.kick(0.05); g.post.kick(0.22, 0.25); }
     const hand = p.h.socket('talisman_L', new THREE.Vector3());
