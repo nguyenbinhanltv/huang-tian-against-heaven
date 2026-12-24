@@ -5,7 +5,7 @@ import { PAL } from './fx';
 import { Ghosts, Humanoid } from './humanoid';
 import { ui } from './store';
 import { SWEEP } from './upgrades';
-import { ARMS, BLOW, CLASH, GUARD_SHARE, PLAYER, REALMS, SEGMENT_HP, SENSE, SWAP, WEAPONS, WOUND, type Attack, type Element, type WeaponId } from './tuning';
+import { ARMS, BLOW, CLASH, DRILL, GUARD_SHARE, PLAYER, REALMS, SEGMENT_HP, SENSE, SWAP, WEAPONS, WOUND, type Attack, type Element, type WeaponId } from './tuning';
 import { Rng, clamp, col, damp, dampAngle, wrapAngle } from './util';
 
 type State = 'free' | 'attack' | 'dash' | 'parry' | 'cast' | 'hurt' | 'dead' | 'rite' | 'take' | 'sense';
@@ -79,7 +79,7 @@ export class Player {
   private sweep() { const g = this.g; for (const t of g.targets()) { if (this.swept.has(t) || Math.hypot(t.pos.x - this.pos.x, t.pos.z - this.pos.z) > 1.15 + t.radius) continue; this.swept.add(t); t.takeHit({ dmg: SWEEP * g.mods.sweep * g.mods.melee, dir: this.dashDir.clone(), kind: 'melee', heavy: g.mods.sweep > 1.75, knock: g.mods.sweep > 1.75 ? 6 : 1.5, posture: 0.06, ang: 0.1, tint: TINT[this.arm] }); g.sound.play('blade'); } }
   /** [ref] Timed parry: hit-stop, white flash, radial smear, then a counter burst around the player. */
   onParry(dir: THREE.Vector3, src?: Target) {
-    const g = this.g, C = PLAYER.parry, at = P.copy(this.pos).addScaledVector(dir, 0.7).setY(1.25).clone(); this.yaw = Math.atan2(dir.x, dir.z); g.stats.parries++; g.stopTime(C.hitstop); g.slow(0.28, C.slowmo); g.post.kick(0.8, C.smear); g.post.flash = 0.05; g.focusSmear(at); g.rig.shake(0.55); g.rig.kick(0.09); g.sound.play('parry'); g.fx.parry(at, this.pos); g.shock(this.pos, 1.5);
+    const g = this.g, C = PLAYER.parry, at = P.copy(this.pos).addScaledVector(dir, 0.7).setY(1.25).clone(); this.yaw = Math.atan2(dir.x, dir.z); g.stats.parries++; g.stopTime(C.hitstop); g.slow(0.28, g.drill.on ? DRILL.still : C.slowmo); /* a line keeps its beat */ g.post.kick(0.8, C.smear); g.post.flash = 0.05; g.focusSmear(at); g.rig.shake(0.55); g.rig.kick(0.09); g.sound.play('parry'); g.fx.parry(at, this.pos); g.shock(this.pos, 1.5);
     this.addCharge(this.w.knacks.has('still') ? 2 : 1); this.heal(g.mods.parryHeal); g.brink.spin(1); this.iframes = Math.max(this.iframes, 0.35); this.parryT = Math.max(this.parryT, 0.1); this.h.flash(PAL.violetSoft, 0.12, 7); if (src?.alive) { src.stunT = Math.max(src.stunT, src.elite ? 1.0 : 1.7); src.takeHit({ dmg: 64 * g.mods.counter, dir: dir.clone(), kind: 'counter', heavy: true, knock: 7, posture: 1, ang: 0.35 }); }
     for (const t of g.targets()) if (t !== src && t.pos.distanceTo(this.pos) < 3.8 + t.radius) t.takeHit({ dmg: 34 * g.mods.counter, dir: V.copy(t.pos).sub(this.pos).setY(0).normalize().clone(), kind: 'counter', knock: 6, posture: 0.4, ang: -0.4 });
   }

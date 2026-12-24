@@ -80,6 +80,7 @@ export const en: Words = {
     gained: 'Gained',
     attained: (realm) => `${realm} attained`,
     broken: 'Posture broken',
+    line: 'Line broken',
     held: 'The thread held',
     wave: 'Wave Step',
     borrowed: 'Borrowed Thunder',
@@ -125,6 +126,7 @@ export const en: Words = {
     sense: ['Spirit herbs grow here', 'Press V to leave your body and look for them.'],
     senseTouch: ['Spirit herbs grow here', 'Tap Sense to leave your body and look for them.'],
     ward: ['A formation shelters them', 'Press V: only your spirit can see its eye.'],
+    drill: ['The soldiers fall in', 'Parry every beat and their line breaks.'],
     wardTouch: ['A formation shelters them', 'Tap Sense: only your spirit can see its eye.'],
   },
   notes: {

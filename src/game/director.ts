@@ -16,11 +16,11 @@ interface Step { at?: Stage; enter(): void; update(dt: number): boolean }
 export type WaveId = 'vanguard' | 'skirmish' | 'captain' | 'banners';
 export type PlaceId = 'grotto' | 'ledge' | 'court';
 /** `ring` grades what the last of a wave leaves on the ground. */
-const WAVES: { id: WaveId; at: 'field' | 'dell'; ring: 0 | 1 | 2; /** The grade of the formation the host lays there. */ ward?: 1 | 2; groups: EnemyKind[][] }[] = [
-  { id: 'vanguard', at: 'field', ring: 0, groups: [['spear', 'spear', 'spear'], ['spear', 'spear', 'caster']] },
-  { id: 'skirmish', at: 'dell', ring: 1, groups: [['spear', 'spear', 'caster'], ['spear', 'spear', 'spear', 'caster', 'caster']] },
-  { id: 'captain', at: 'dell', ring: 1, ward: 1, groups: [['captain', 'spear', 'spear'], ['spear', 'spear', 'caster', 'caster']] },
-  { id: 'banners', at: 'field', ring: 2, ward: 2, groups: [['captain', 'caster', 'caster'], ['captain', 'spear', 'spear', 'caster']] },
+const WAVES: { id: WaveId; at: 'field' | 'dell'; ring: 0 | 1 | 2; /** The grade of the formation the host lays there. */ ward?: 1 | 2; /** Which group arrives drawn up for the drill. */ line: 0 | 1; groups: EnemyKind[][] }[] = [
+  { id: 'vanguard', at: 'field', ring: 0, line: 1, groups: [['spear', 'spear', 'spear'], ['spear', 'spear', 'caster']] },
+  { id: 'skirmish', at: 'dell', ring: 1, line: 1, groups: [['spear', 'spear', 'caster'], ['spear', 'spear', 'spear', 'caster', 'caster']] },
+  { id: 'captain', at: 'dell', ring: 1, ward: 1, line: 0, groups: [['captain', 'spear', 'spear'], ['spear', 'spear', 'caster', 'caster']] },
+  { id: 'banners', at: 'field', ring: 2, ward: 2, line: 1, groups: [['captain', 'caster', 'caster'], ['captain', 'spear', 'spear', 'caster']] },
 ];
 
 /** Encounter flow: waves, drafts, tribulations, then the duel. Loops with a stronger host each cycle. */
@@ -53,7 +53,7 @@ export class Director {
   /** `more` keeps later fights as tight as they were before the hero carried treasures into them. */
   private ring(kinds: EnemyKind[], more = 1) { const p = this.g.player.pos, a0 = rng.range(0, 6.28); kinds.forEach((k, i) => { const a = a0 + (i / kinds.length) * 6.283 + rng.range(-0.3, 0.3), r = k === 'caster' ? 8.5 : 6.5; let x = p.x + Math.cos(a) * r, z = p.z + Math.sin(a) * r; const l = Math.hypot(x, z), R = stageRadius(this.g.stage) - 2.5; if (l > R) { x *= R / l; z *= R / l; } this.g.spells.after(i * 0.16, () => { if (ui.get().phase === 'run') this.g.spawn(k, x, z, this.scale * more); }); }); }
   private wave(w: (typeof WAVES)[number]): Step {
-    let gi = 0, wait = 0, left = false; const g = this.g; return { at: w.at, enter: () => { gi = 0; wait = 1.1; left = false; g.inFight = true; if (g.mods.prime) g.player.addCharge(99); if (g.stage !== w.at) this.settle(w.at); g.setMood(w.at, 2); g.rig.setShot(w.groups[0]!.includes('captain') ? 'elite' : w.at, 1.4); g.hud.line((W) => W.waves[w.id]); ui.set({ wave: w.id }); if (w.ward) g.ward.lay(w.ward + this.cycle - 1); else g.ward.clear(); }, update: (dt) => { wait -= dt; const alive = g.foes.filter((f) => f.alive).length; if (gi < w.groups.length && wait <= 0 && alive <= (gi ? 1 : 0)) { this.ring(w.groups[gi++]!, 1 + 0.1 * WAVES.indexOf(w)); wait = 1.4; } const last = gi >= w.groups.length && wait <= 0; if (last && !alive && !left) { left = true; const won = g.ward.broken; /* whoever laid it carried more */ g.ward.fade(); g.cache.drop(g.foes[g.foes.length - 1]?.pos ?? g.player.pos, fill(won && w.ring < 2 ? 2 : w.ring, g.relics, g.forge.owned)); }
+    let gi = 0, wait = 0, left = false; const g = this.g; return { at: w.at, enter: () => { gi = 0; wait = 1.1; left = false; g.inFight = true; if (g.mods.prime) g.player.addCharge(99); if (g.stage !== w.at) this.settle(w.at); g.setMood(w.at, 2); g.rig.setShot(w.groups[0]!.includes('captain') ? 'elite' : w.at, 1.4); g.hud.line((W) => W.waves[w.id]); ui.set({ wave: w.id }); if (w.ward) g.ward.lay(w.ward + this.cycle - 1); else g.ward.clear(); g.drill.arm(this.cycle); }, update: (dt) => { wait -= dt; const alive = g.foes.filter((f) => f.alive).length; if (gi < w.groups.length && wait <= 0 && alive <= (gi ? 1 : 0)) { if (gi === w.line) g.drill.soon(); this.ring(w.groups[gi++]!, 1 + 0.1 * WAVES.indexOf(w)); wait = 1.4; } const last = gi >= w.groups.length && wait <= 0; if (last && !alive && !left) { left = true; const won = g.ward.broken; /* whoever laid it carried more */ g.ward.fade(); g.cache.drop(g.foes[g.foes.length - 1]?.pos ?? g.player.pos, fill(won && w.ring < 2 ? 2 : w.ring, g.relics, g.forge.owned)); }
       const over = last && !g.foes.length && !g.fx.souls.length; if (over) g.inFight = false; return over && !g.cache.waiting && !g.sense.on; } };
   }
   /** Set the hero down where the next fight is, with no fade: whoever calls this has already darkened the frame, or nothing is on screen yet. */

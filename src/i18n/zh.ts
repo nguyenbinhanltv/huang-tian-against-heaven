@@ -83,6 +83,7 @@ export const zh: Words = {
     gained: '已收纳',
     attained: (realm) => realm,
     broken: '破势',
+    line: '破其行伍',
     held: '命不该绝',
     wave: '踏浪',
     borrowed: '借雷',
@@ -113,6 +114,7 @@ export const zh: Words = {
     sense: ['此地有灵草', '按 V，神识出窍寻之'],
     senseTouch: ['此地有灵草', '点“神”字，神识出窍寻之'],
     ward: ['此地有阵，护其周身', '按 V，唯神识可见阵眼'],
+    drill: ['天兵列阵', '逐拍格挡，其阵自溃'],
     wardTouch: ['此地有阵，护其周身', '点“神”字，唯神识可见阵眼'],
   },
   notes: {

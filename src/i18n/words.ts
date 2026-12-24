@@ -39,7 +39,7 @@ export interface Words {
     boss: string; collect: string; talk: string; rise: string; /** With the key that does it. */ riseKey: string;
     omen: string; /** Before and after the number of bolts to come. */ bolts: Two;
     gained: string; attained: (realm: string) => string;
-    broken: string; /** The thread bore him. */ held: string; wave: string; borrowed: string;
+    broken: string; /** Every beat of a drill was answered. */ line: string; /** The thread bore him. */ held: string; wave: string; borrowed: string;
   };
   /** The buttons under the thumbs. A label may be empty where the sign says it. */
   pad: { attack: string; dash: string; parry: string; release: string; labels: boolean; weave: (element: string) => string; swap: string; /** Short: it stands under the sign. */ sense: string; pause: string; turn: string };
@@ -50,7 +50,7 @@ export interface Words {
   realms: Record<RealmId, string>;
   waves: Record<WaveId, string>;
   places: Record<PlaceId, Two>;
-  lines: Record<'storm' | 'seal' | 'beast' | 'demon' | 'why' | /** Said in the dark while the next land is still being fetched. */ 'road', string> & Record<'tide' | 'life' | 'brink' | 'part' | 'partTouch' | 'sense' | 'senseTouch' | /** The first blow a formation softens. */ 'ward' | 'wardTouch', Two>;
+  lines: Record<'storm' | 'seal' | 'beast' | 'demon' | 'why' | /** Said in the dark while the next land is still being fetched. */ 'road', string> & Record<'tide' | 'life' | 'brink' | 'part' | 'partTouch' | 'sense' | 'senseTouch' | /** The first blow a formation softens. */ 'ward' | 'wardTouch' | 'drill', Two>;
   notes: { seal: Two; /** Enough blows turned aside to spin a whole one. */ thread: string; life: (from: number, to: number) => string; slots: (from: number, to: number) => string; shards: (n: number) => string; stones: (n: number) => string; kept: string };
   /** What the spirit reads once it is out of the body. */
   sense: {

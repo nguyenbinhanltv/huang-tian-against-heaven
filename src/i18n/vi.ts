@@ -78,6 +78,7 @@ export const vi: Words = {
     gained: 'Đã nhận',
     attained: (realm) => `Bước vào ${realm}`,
     broken: 'Phá thế',
+    line: 'Đội hình tan',
     held: 'Mệnh chưa tuyệt',
     wave: 'Đạp Lãng',
     borrowed: 'Mượn Lôi',
@@ -123,6 +124,7 @@ export const vi: Words = {
     sense: ['Quanh đây có linh thảo', 'Nhấn V để hồn rời xác mà tìm.'],
     senseTouch: ['Quanh đây có linh thảo', 'Chạm nút Thần để hồn rời xác mà tìm.'],
     ward: ['Có trận pháp che chở cho chúng', 'Nhấn V: chỉ hồn mới thấy mắt trận.'],
+    drill: ['Quân trời vào đội hình', 'Đỡ trọn từng nhịp thì đội hình tan.'],
     wardTouch: ['Có trận pháp che chở cho chúng', 'Chạm nút Thần: chỉ hồn mới thấy mắt trận.'],
   },
   notes: {

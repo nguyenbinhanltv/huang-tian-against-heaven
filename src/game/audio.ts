@@ -1,5 +1,5 @@
 /** Small synthesised sound set (no audio files). Created on the first user gesture. */
-type Sfx = 'swing' | 'heave' | 'draw' | 'hit' | 'heavy' | 'parry' | 'dash' | 'bolt' | 'cast' | 'blade' | 'fire' | 'hurt' | 'soul' | 'break' | 'wave' | 'ui' | 'forge' | 'quench' | 'growl' | 'roar' | 'leave' | 'home' | 'find' | 'steal' | 'sear' | 'erupt' | 'brink' | 'beat' | 'snap' | 'mend' | 'spun' | 'gleam' | 'lance' | 'swords' | 'loose' | 'clash' | 'ward' | 'unweave';
+type Sfx = 'swing' | 'heave' | 'draw' | 'hit' | 'heavy' | 'parry' | 'dash' | 'bolt' | 'cast' | 'blade' | 'fire' | 'hurt' | 'soul' | 'break' | 'wave' | 'ui' | 'forge' | 'quench' | 'growl' | 'roar' | 'leave' | 'home' | 'find' | 'steal' | 'sear' | 'erupt' | 'brink' | 'beat' | 'snap' | 'mend' | 'spun' | 'gleam' | 'lance' | 'swords' | 'loose' | 'clash' | 'ward' | 'unweave' | 'ranks' | 'drum' | 'answer';
 export class Sound {
   private ctx: AudioContext | null = null; private out!: GainNode; /** Past the veil that muffles the world while the spirit is out. */ private clear!: GainNode; private veil!: BiquadFilterNode; private noise!: AudioBuffer; private lastAt = new Map<Sfx, number>();
   muted = false;
@@ -25,7 +25,8 @@ export class Sound {
     const c = this.ctx!, o = c.createOscillator(), a = c.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
     a.gain.setValueAtTime(g, t); a.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(a).connect(into); o.start(t); o.stop(t + dur + 0.02);
   }
-  play(s: Sfx) {
+  /** `n` counts, for sounds that climb. */
+  play(s: Sfx, n = 1) {
     const c = this.ctx; if (!c || this.muted || c.state !== 'running') return; const t = c.currentTime; if (t - (this.lastAt.get(s) ?? -1) < 0.035) return; this.lastAt.set(s, t);
     switch (s) {
       case 'swing': this.hiss(t, 0.16, 900, 3800, 1.4, 0.3); break;
@@ -63,6 +64,9 @@ export class Sound {
       case 'lance': this.hiss(t, 0.3, 7800, 700, 0.8, 0.85); this.tone(t, 0.24, 210, 48, 0.7); this.tone(t, 0.6, 1320, 1296, 0.12, 'triangle'); break;
       case 'spun': for (const [i, f] of [440, 659, 988].entries()) this.tone(t + i * 0.05, 0.6, f, f * 1.002, 0.07, 'triangle'); this.hiss(t, 0.3, 900, 3600, 2, 0.12); break;
       case 'mend': for (const [i, f] of [294, 440, 587, 880].entries()) this.tone(t + i * 0.06, 1.1, f, f * 1.002, 0.1, 'triangle', this.clear); this.hiss(t, 0.5, 300, 4200, 1, 0.3); break;
+      case 'ranks': for (const [i, f] of [147, 220].entries()) { this.tone(t + i * 0.17, 0.55, f, f * 1.015, 0.2, 'sawtooth'); this.tone(t + i * 0.17, 0.5, f * 2, f * 2.02, 0.07, 'triangle'); } this.hiss(t, 0.3, 500, 1500, 1.4, 0.3); break; // a horn, a fifth up
+      case 'drum': this.tone(t, 0.34, 128, 54, 0.95); this.hiss(t, 0.09, 900, 240, 0.8, 0.5); break;
+      case 'answer': { const f = 740 * Math.pow(2, [0, 2, 4, 7, 9][Math.min(4, n - 1)]! / 12); this.tone(t, 0.6, f, f * 0.995, 0.2, 'triangle'); this.tone(t, 0.45, f * 2, f * 1.99, 0.09, 'triangle'); break; } // one step higher each time
       case 'ward': for (const f of [622, 932, 1397]) this.tone(t, 0.42, f, f * 0.94, 0.13, 'triangle'); this.hiss(t, 0.14, 4200, 900, 1.2, 0.55); this.tone(t, 0.16, 170, 62, 0.6); break;
       case 'unweave': for (const [i, f] of [1397, 1109, 831, 622, 415].entries()) this.tone(t + i * 0.075, 1.1, f, f * 0.96, 0.11, 'triangle'); this.hiss(t, 1.3, 6200, 240, 0.6, 0.7); this.tone(t, 0.7, 120, 32, 0.9); break; // it comes apart from the top down
       case 'ui': this.tone(t, 0.12, 660, 880, 0.12, 'triangle'); break;

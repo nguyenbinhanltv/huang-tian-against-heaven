@@ -9,7 +9,7 @@ const MAX = 110;
 
 /** All ground marks (telegraphs, shock rings, runes, scorch, blood) in one instanced draw. */
 export class Decals {
-  mesh: THREE.Mesh; list: Decal[] = [];
+  mesh: THREE.Mesh; list: Decal[] = []; /** The one mark nothing sweeps away: the ring at the hero's feet. If its place were given up, the next mark would take it and be dragged along. */ pinned: Decal | null = null;
   private g: THREE.InstancedBufferGeometry; private a: THREE.InstancedBufferAttribute[] = [];
   constructor(res: Disposer, shared: Shared) {
     const g = (this.g = res.add(new THREE.InstancedBufferGeometry())); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, 0, -1, 1, 0, -1, 1, 0, 1, -1, 0, 1], 3)); g.setIndex([0, 2, 1, 0, 3, 2]);
@@ -28,7 +28,7 @@ export class Decals {
         else if(k<3.5){ float n=texture2D(tNoise,vU*.28+sd).r, cr=texture2D(tNoise,vU*.34+sd*2.).g; float m=smoothstep(1.,.25,r+(n-.5)*.9); o=m*.72; col=c*smoothstep(.80,.96,cr)*m*pow(max(1.-p,0.),2.)*3.; }
         else if(k<4.5){ float x=0.; x+=pow(ln(r-.93,.008),1.4)+pow(ln(r-.80,.005),1.3)+pow(ln(r-.46,.006),1.3); float t1=fract((a+uTime*.5)*24./6.2832), t2=fract((a-uTime*.8)*8./6.2832); x+=step(.80,r)*step(r,.93)*step(.62,t1)*step(texture2D(tNoise,vec2(floor((a+uTime*.5)*24./6.2832)*.137,sd)).r,.55)*.7; x+=step(.50,r)*step(r,.74)*smoothstep(.09,.05,abs(t2-.5))*.8; float sq=max(abs(vU.x*cos(uTime*.6)-vU.y*sin(uTime*.6)),abs(vU.x*sin(uTime*.6)+vU.y*cos(uTime*.6))); x+=pow(ln(sq-.52,.005),1.3)*.6; float rev=smoothstep(0.,.18,p*1.3-fract((a+3.1416)/6.2832)*.4); col=c*x*edge*rev*.55; o=smoothstep(1.,.5,r)*.20; }
         else if(k<5.5){ float n=texture2D(tNoise,vU*.30+sd).r, n2=texture2D(tNoise,vU*.9+sd).a; float m=smoothstep(.40,.33,r*.52+(n-.5)*1.15+(n2-.5)*.42)*smoothstep(1.,.8,r); o=m*(.55+.4*n2); col=c*o*(.6+.8*n2); add=0.; }
-        else if(k<6.5){ float x=abs(vU.x), z=vU.y*.5+.5; col=c*((smoothstep(.9,1.,x)*.9+.10+.55*step(z,p)*smoothstep(p-.25,p,z))*smoothstep(1.,.98,x)); o=.18; }
+        else if(k<6.5){ float z=vU.y*.5+.5, n=texture2D(tNoise,vec2(vU.x*.16+sd,z*.55-uTime*.05)).r, h=texture2D(tNoise,vec2(vU.x*.62+sd*3.,z*.07)).a, x=abs(vU.x)+(n-.5)*.16; /* drawn with a dry brush */ float ends=smoothstep(0.,.05,z)*smoothstep(1.,.90,z); col=c*(smoothstep(.80,.93,x)*(.55+.7*h)+.07+(.18+.75*smoothstep(.30,.72,h))*step(z,p)*(.35+.65*smoothstep(p-.45,p,z)))*smoothstep(1.02,.95,x)*ends; o=.16*ends*smoothstep(1.02,.9,x); }
         else if(k<7.5){ float n=texture2D(tNoise,vU*.22+uTime*.05+sd).r; col=c*pow(max(1.-r,0.),1.6)*(.45+n); o=pow(max(1.-r,0.),1.4)*.25; }
         else if(k>8.5){ // [ref 51.6 s] smoke and light lying on the ground in a fan of rays, longest toward the lens
           vec2 q=vU/max(r,1e-3); float n=texture2D(tNoise,q*.42+sd).r, m=texture2D(tNoise,q*1.15+sd*3.+uTime*.012).a, w=texture2D(tNoise,vU*.55-q*uTime*.05).r; float L=.30+.42*n+.62*pow(m,2.5)+.10*q.y; float x=smoothstep(L,L*.12,r)*(.30+1.5*pow(m,2.))*(.55+.8*w)+exp(-r*r*26.)*.9; col=c*x*edge; }
@@ -52,5 +52,5 @@ export class Decals {
     }
     this.g.instanceCount = n; this.mesh.visible = n > 0; for (const b of this.a) { b.clearUpdateRanges(); b.addUpdateRange(0, n * 4); b.needsUpdate = true; }
   }
-  clear(keepHeld = false) { for (const d of this.list) if (!(keepHeld && d.hold)) { d.alive = false; d.hold = false; } }
+  clear(keepHeld = false) { for (const d of this.list) if (d !== this.pinned && !(keepHeld && d.hold)) { d.alive = false; d.hold = false; } }
 }
