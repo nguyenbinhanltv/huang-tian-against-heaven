@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Hit, Target } from './combat';
-import type { Game } from './Game';
+import type { Foe } from './enemies';
+import type { Game, Mob } from './Game';
 import { ui } from './store';
 import { WARD } from './tuning';
 import { Rng, TAU, col, damp, lerp, rng, smooth } from './util';
@@ -8,12 +9,12 @@ import type { Decal } from './vfx/decals';
 import { Eye } from './vfx/eye';
 import { grassDensity } from './world/noise';
 
-const A = new THREE.Vector3(), B = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), DUSK = col('#ff9a7c', 1.5), GLOW = col('#ff7a62', 0.8), PALE = col('#ffd9c4', 1.35), PETAL = col('#e08a72', 0.55);
+const A = new THREE.Vector3(), B = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), DUSK = col('#ff9a7c', 1.5), GLOW = col('#ff7a62', 0.8), PALE = col('#ffd9c4', 1.35), PETAL = col('#e08a72', 0.55), OURS = col('#5f9dff', 1.5), FROST = col('#b9d8ff', 1.2);
 
 /** [ref X-ExsgwHKQ8 52.9 to 55.5 s] A formation of the host. Its diagram lies in the grass and shelters whoever fights for heaven inside it; its eye can be seen by the spirit alone, and once found it can be struck like anybody. It never has to be broken: when the host is gone, so is the formation. */
 export class Ward implements Target {
   readonly thing = true; pos = new THREE.Vector3(); radius = WARD.size; height = 1.6; hp = 0; max = 0; readonly elite = false; markT = 0; burnT = 0; flareT = 0; stunT = 0; openT = 0;
-  st: 'off' | 'up' | 'gone' = 'off'; grade = 1; at = new THREE.Vector3(); /** The eye has been seen. */ found = false; /** The spirit is close enough to read what hangs over the eye. */ near = false; /** Broken by blows, rather than left behind. */ broken = false; /** How many have been laid since the page was opened. */ laid = 0;
+  st: 'off' | 'up' | 'ours' | 'gone' = 'off'; /** It has been the hero's. */ private turned = false; grade = 1; at = new THREE.Vector3(); /** The eye has been seen. */ found = false; /** The spirit is close enough to read what hangs over the eye. */ near = false; /** Broken by blows, rather than left behind. */ broken = false; /** How many have been laid since the page was opened. */ laid = 0;
   private eye: Eye; private rnd = new Rng(3); private t = 0; private since = 9; private look = 0; private slip = -1; private from = new THREE.Vector3(); private next = new THREE.Vector3(); private seal: Decal | null = null; private told = false; private show = 0; private drift = 0;
   constructor(private g: Game) { this.eye = new Eye(g.res, g.shared.tNoise.value as THREE.Texture, WARD.size); g.scene.add(this.eye.mesh); }
   /** Whether it can be struck. */
@@ -39,6 +40,12 @@ export class Ward implements Target {
     if (this.st !== 'up' || this.t < WARD.rise * 0.5 || Math.hypot(p.x - this.at.x, p.z - this.at.z) > WARD.radius) return 1; const g = this.g; if (this.drift > 0.12) { this.drift = 0; A.set(p.x, 1.05, p.z); g.fx.streaks.petals(A, 1.15, GLOW, 0.34); }
     if (!this.told && !this.found && !g.sense.on) { this.told = true; g.hud.line((W) => (ui.get().touch ? W.lines.wardTouch : W.lines.ward), 5); } return 1 - WARD.shelter;
   }
+  /** Whether this spot lies in a formation that has changed sides. */
+  ours(p: THREE.Vector3) { return this.st === 'ours' && Math.hypot(p.x - this.at.x, p.z - this.at.z) <= WARD.radius; }
+  /** How fast time runs for one of the host. Whoever reels or keeps the beat of a drill is left alone. */
+  drag(f: Mob) { return this.st !== 'ours' || !f.alive || f.st === 'stun' || f.st === 'enter' || (f as Foe).st === 'rank' || !this.ours(f.pos) || (this.g.drill.on && this.g.drill.has(f as Foe)) ? 1 : f.elite ? WARD.heavy : WARD.slow; }
+  /** The hero has let a chain go: his own ground gives some of it back. */
+  repay() { const g = this.g, p = g.player; if (!this.ours(p.pos)) return; p.addCharge(WARD.back); A.copy(p.pos).setY(0.2); g.fx.parts.emit({ n: 14, at: A, spread: 0.5, dir: UP, cone: 0.25, speed: [2, 5], size: [0.04, 0.1], life: [0.35, 0.8], color: FROST, color2: OURS, shape: 'spark', stretch: 3, drag: 2 }); g.fx.streaks.glow(A.setY(1.1), 1.2, OURS, 0.4); g.sound.play('soul'); }
   inside(p: THREE.Vector3) { return this.st === 'up' && Math.hypot(p.x - this.at.x, p.z - this.at.z) <= WARD.radius; }
   /** The spirit is at `p` and looks about, in real time. */
   seek(p: THREE.Vector3, dt: number) {
@@ -52,25 +59,32 @@ export class Ward implements Target {
   }
   /** The sixth blow. The light goes up all at once, and whoever stood under it is on his own. */
   private shatter() {
-    const g = this.g, W = WARD, c = this.at; this.st = 'gone'; this.broken = true; this.t = 0; this.near = false; this.end(); A.copy(this.pos).setY(W.high);
+    const g = this.g, W = WARD, c = this.at; this.st = 'ours'; this.broken = this.turned = true; this.t = 0; this.near = false; this.end(); A.copy(this.pos).setY(W.high);
     g.fx.streaks.star(A, 2.1, GLOW, 0.42); g.fx.streaks.column(A, 5, 0.6, GLOW, 0.5); g.fx.light(A, DUSK, 110, 1); g.fx.decals.add('shock', c.x, c.z, W.radius * 1.15, DUSK, 0.9); g.fx.decals.add('burst', c.x, c.z, W.radius * 0.8, PETAL, 0.9); g.shock(this.pos, 1.6); for (let i = 0; i < 46; i++) { const a = rng.range(0, TAU), d = Math.sqrt(rng.next()) * W.radius; B.set(c.x + Math.cos(a) * d, 0.25, c.z + Math.sin(a) * d); g.fx.parts.emit({ n: 2, at: B, spread: 0.3, dir: UP, cone: 0.5, speed: [1.5, 5.5], size: [0.07, 0.17], life: [0.7, 1.7], color: DUSK, color2: PETAL, shape: i % 3 ? 'petal' : 'spark', stretch: i % 3 ? 0 : 2, drag: 1.8, grav: 0.6 }); }
-    g.focusSmear(A); g.post.kick(0.45, 0.45); g.post.flash = 0.03; g.rig.shake(0.5); g.rig.kick(0.06); g.slow(0.35, 0.3); g.sound.play('unweave'); g.hud.toast((L) => L.ward.broken, '#ffc3a6'); g.player.addCharge(W.charge); g.fx.soulsFrom(this.pos, W.souls, W.qi);
+    g.focusSmear(A); g.post.kick(0.45, 0.45); g.post.flash = 0.03; g.rig.shake(0.5); g.rig.kick(0.06); g.slow(0.35, 0.3); g.sound.play('unweave'); g.hud.toast((L) => L.ward.broken, '#ffc3a6'); g.hud.line((L) => L.lines.wardOurs, 4.5); g.shared.uTurn.value.set((this.pos.x - c.x) / W.radius, (this.pos.z - c.z) / W.radius, 0, 1); g.player.addCharge(W.charge); g.fx.soulsFrom(this.pos, W.souls, W.qi);
     for (const f of g.foes) if (f.alive && f.st !== 'enter' && Math.hypot(f.pos.x - c.x, f.pos.z - c.z) < W.radius + f.radius) { f.openT = Math.max(f.openT, W.open); f.takeHit({ dmg: W.dmg * g.mods.counter, dir: B.copy(f.pos).sub(this.pos).setY(0).normalize().clone(), kind: 'counter', heavy: true, knock: 5, posture: 1, ang: rng.range(-0.8, 0.8), tint: DUSK, quiet: true }); if (f.alive) f.stunT = Math.max(f.stunT, f.elite ? W.stun * 0.7 : W.stun); }
   }
   /** Nobody is left to shelter: it thins out by itself. */
   fade() { if (this.st !== 'up') return; this.st = 'gone'; this.t = 0; this.near = false; this.end(); }
-  clear() { this.st = 'off'; this.found = this.near = this.broken = this.told = false; this.slip = -1; this.look = this.show = this.markT = this.flareT = 0; this.since = this.drift = 9; this.hp = this.max = 0; this.end(); this.eye.mesh.visible = false; const u = this.eye.u; u.uA.value = u.uOpen.value = u.uHurt.value = 0; this.g.shared.uWard.value.w = 0; }
+  clear() { this.st = 'off'; this.found = this.near = this.broken = this.told = this.turned = false; this.g.shared.uTurn.value.z = 0; this.slip = -1; this.look = this.show = this.markT = this.flareT = 0; this.since = this.drift = 9; this.hp = this.max = 0; this.end(); this.eye.mesh.visible = false; const u = this.eye.u; u.uA.value = u.uOpen.value = u.uHurt.value = 0; this.g.shared.uWard.value.w = 0; }
   private end() { if (this.seal) { this.seal.alive = this.seal.hold = false; this.seal = null; } }
 
   update(dt: number) {
     if (this.st === 'off' || dt <= 0) return; const g = this.g, W = WARD, e = this.eye.u, k = g.sense.k; this.t += dt; this.since += dt; this.drift += dt; this.markT -= dt; this.flareT -= dt; if (!g.sense.on) this.near = false;
     if (this.slip >= 0) { const was = this.slip; this.slip += dt / W.slip; const q = smooth(0, 1, this.slip); B.copy(this.pos); this.pos.lerpVectors(this.from, this.next, q); A.copy(this.pos).setY(W.high + Math.sin(q * Math.PI) * 0.9); g.fx.parts.emit({ n: 4, at: A, spread: 0.12, speed: [0.1, 0.9], size: [0.05, 0.13], life: [0.5, 1.2], color: DUSK, color2: PETAL, shape: 'dot' }); if (was < 1 && this.slip >= 1) { this.slip = -1; this.next.copy(this.from); g.fx.streaks.star(A.copy(this.pos).setY(W.high), 1.3, DUSK, 0.35); } }
-    const on = this.st === 'up' ? smooth(0, W.rise, this.t) : 1 - smooth(0, W.fall, this.t), seen = this.found ? 1 : k; this.show = damp(this.show, seen, 9, dt); const u = g.shared.uWard.value; u.z = W.radius * (this.st === 'up' ? 0.7 + 0.3 * on : this.broken ? 1 + 0.3 * smooth(0, W.fall, this.t) : 1); u.w = on * (this.broken ? 1.3 : lerp(W.hint, 1, k) + Math.max(0, this.flareT) * 1.4);
-    e.uT.value = (e.uT.value + dt) % 100; e.uA.value = this.st === 'up' ? on * this.show : (this.broken ? Math.max(0, 1 - this.t * 6) : on * this.show); e.uHurt.value = damp(e.uHurt.value, 0, 9, dt); e.uOpen.value = damp(e.uOpen.value, this.slip >= 0 ? 0 : this.found ? 1 : this.near ? 0.45 : 0.06, 7, dt); e.uAt.value.copy(this.pos).setY(W.high + Math.sin(this.t * 1.6) * 0.05 + (this.slip >= 0 ? Math.sin(smooth(0, 1, this.slip) * Math.PI) * 0.9 : 0)); this.eye.mesh.visible = e.uA.value > 0.004;
+    if (this.st === 'ours') this.hold(dt); const mine = this.turned, on = this.st === 'up' ? smooth(0, W.rise, this.t) : this.st === 'ours' ? 1 : 1 - smooth(0, W.fall, this.t), seen = this.found ? 1 : k; this.show = damp(this.show, seen, 9, dt); const u = g.shared.uWard.value; u.z = W.radius * (this.st === 'up' ? 0.7 + 0.3 * on : 1); u.w = on * (mine ? (this.st === 'ours' ? lerp(1.3, 0.8, smooth(0, W.turn, this.t)) : 0.8) : lerp(W.hint, 1, k) + Math.max(0, this.flareT) * 1.4);
+    e.uT.value = (e.uT.value + dt) % 100; e.uA.value = this.st === 'up' ? on * this.show : mine ? (this.st === 'ours' ? Math.max(0, 1 - this.t * 6) : 0) : on * this.show; e.uHurt.value = damp(e.uHurt.value, 0, 9, dt); e.uOpen.value = damp(e.uOpen.value, this.slip >= 0 ? 0 : this.found ? 1 : this.near ? 0.45 : 0.06, 7, dt); e.uAt.value.copy(this.pos).setY(W.high + Math.sin(this.t * 1.6) * 0.05 + (this.slip >= 0 ? Math.sin(smooth(0, 1, this.slip) * Math.PI) * 0.9 : 0)); this.eye.mesh.visible = e.uA.value > 0.004;
     if (this.eye.mesh.visible) { const o = g.sense.focus ?? g.player.pos; A.set(o.x, 1, o.z).project(g.rig.cam); B.copy(e.uAt.value).project(g.rig.cam); const x = (A.x - B.x) * 3, y = (A.y - B.y) * 3, l = Math.max(1, Math.hypot(x, y)); e.uLook.value.x = damp(e.uLook.value.x, x / l, 8, dt); e.uLook.value.y = damp(e.uLook.value.y, y / l, 8, dt); }
     if (this.alive && !this.seal) { this.seal = g.fx.decals.add('rune', this.pos.x, this.pos.z, 1.05, GLOW, 1, { hold: true, alpha: 0 }); this.seal.t = 0.5; } if (this.seal) this.seal.alpha = 0.75 * on * this.show;
-    if (this.st !== 'up') { if (this.t >= W.fall) { const b = this.broken; this.clear(); this.broken = b; } return; }
+    if (this.st === 'ours') return; if (this.st !== 'up') { if (this.t >= W.fall) { const b = this.broken; this.clear(); this.broken = b; } return; }
     // [ref 53.6 s] short pale strokes on the wind, seen by the spirit; the body sees a petal now and then
     const rate = (4 + 34 * k) * on / Math.max(0.35, g.sense.pace); this.wind += dt * rate; while (this.wind > 1) { this.wind--; const a = rng.range(0, TAU), d = Math.sqrt(rng.next()) * W.radius; A.set(this.at.x + Math.cos(a) * d, rng.range(0.25, 2.2), this.at.z + Math.sin(a) * d); B.set(1, 0.16, 0.42); if (rng.next() < k) g.fx.parts.emit({ n: 1, at: A, dir: B, cone: 0.12, speed: [1.1, 2.6], size: [0.035, 0.06], life: [0.8, 1.7], color: PALE, shape: 'spark', stretch: 6, drag: 0.2 }); else g.fx.parts.emit({ n: 1, at: A, dir: B, cone: 0.3, speed: [0.5, 1.3], size: [0.04, 0.08], life: [1, 2.2], color: PETAL, color2: DUSK, shape: 'petal', drag: 0.3, grav: 0.25 }); }
   } private wind = 0;
+  /** It is the hero's: blue runs out from where the eye was, and the rim runs down like a clock. */
+  private hold(dt: number) {
+    const g = this.g, W = WARD, u = g.shared.uTurn.value, was = u.z; u.z = (this.t / W.turn) * 1.9; u.w = 1 - this.t / W.ours; if (was < 1.9 && u.z >= 1.9) { g.fx.decals.add('shock', this.at.x, this.at.z, W.radius, OURS, 0.7); g.sound.play('find'); }
+    this.wind += dt * 16; while (this.wind > 1) { this.wind--; const a = rng.range(0, TAU), d = Math.sqrt(rng.next()) * W.radius; A.set(this.at.x + Math.cos(a) * d, 0.15, this.at.z + Math.sin(a) * d); if (Math.hypot(A.x - this.at.x - u.x * W.radius, A.z - this.at.z - u.y * W.radius) < u.z * W.radius) g.fx.parts.emit({ n: 1, at: A, dir: UP, cone: 0.15, speed: [0.5, 1.6], size: [0.035, 0.08], life: [0.8, 1.8], color: FROST, color2: OURS, shape: 'dot', drag: 0.3 }); }
+    this.cling += dt; if (this.cling > 0.11) { this.cling = 0; for (const f of g.foes) if (this.drag(f) < 1) { A.copy(f.pos).setY(0.25); g.fx.parts.emit({ n: 1, at: A, spread: 0.4 * f.radius + 0.2, speed: [0.1, 0.5], up: 0.35, size: [0.07, 0.15], life: [0.4, 0.8], color: OURS, color2: FROST, shape: 'dot', drag: 2 }); } }
+    if (this.t >= W.ours) { this.st = 'gone'; this.t = 0; }
+  } private cling = 0;
 }

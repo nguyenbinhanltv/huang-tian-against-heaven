@@ -128,6 +128,7 @@ export const en: Words = {
     sense: ['Spirit herbs grow here', 'Press V to leave your body and look for them.'],
     senseTouch: ['Spirit herbs grow here', 'Tap Sense to leave your body and look for them.'],
     ward: ['A formation shelters them', 'Press V: only your spirit can see its eye.'],
+    wardOurs: ['The formation is yours', 'It slows the foes inside. Every chain you release there gives back one charge.'],
     drill: ['The soldiers fall in', 'Parry every beat and their line breaks.'],
     wardTouch: ['A formation shelters them', 'Tap Sense: only your spirit can see its eye.'],
   },

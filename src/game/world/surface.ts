@@ -4,15 +4,15 @@ import * as THREE from 'three';
 export interface Shared {
   [k: string]: THREE.IUniform;
   uTime: { value: number }; tNoise: { value: THREE.Texture }; uGobo: { value: number }; uFogLow: { value: THREE.Vector3 };
-  uWind: { value: number }; uPush: { value: THREE.Vector4[] }; uShock: { value: THREE.Vector4 }; /** Chest of the hero, so foliage in front of it can thin out. */ uHero: { value: THREE.Vector3 }; uMist: { value: THREE.Color }; /** The formation on the ground: x, z, radius, how plainly it shows. */ uWard: { value: THREE.Vector4 }; tWard: { value: THREE.Texture };
+  uWind: { value: number }; uPush: { value: THREE.Vector4[] }; uShock: { value: THREE.Vector4 }; /** Chest of the hero, so foliage in front of it can thin out. */ uHero: { value: THREE.Vector3 }; uMist: { value: THREE.Color }; /** The formation on the ground: x, z, radius, how plainly it shows. */ uWard: { value: THREE.Vector4 }; /** Once it is the hero's: where the eye was, in radii from the middle, how far the blue has come from there, how much of its time is left. */ uTurn: { value: THREE.Vector4 }; tWard: { value: THREE.Texture };
 }
 export const makeShared = (noise: THREE.Texture, ward: THREE.Texture): Shared => ({
   uTime: { value: 0 }, tNoise: { value: noise }, uGobo: { value: 1 }, uFogLow: { value: new THREE.Vector3(-16, 3, 0) }, uWind: { value: 1 },
-  uPush: { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, -99, 0, 0)) }, uShock: { value: new THREE.Vector4(0, 0, 0, 0) }, uHero: { value: new THREE.Vector3() }, uMist: { value: new THREE.Color('#888') }, uWard: { value: new THREE.Vector4(0, 0, 1, 0) }, tWard: { value: ward },
+  uPush: { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, -99, 0, 0)) }, uShock: { value: new THREE.Vector4(0, 0, 0, 0) }, uHero: { value: new THREE.Vector3() }, uMist: { value: new THREE.Color('#888') }, uWard: { value: new THREE.Vector4(0, 0, 1, 0) }, uTurn: { value: new THREE.Vector4(0, 0, 0, 1) }, tWard: { value: ward },
 });
 
 export const COMMON = /* glsl */ `
-uniform sampler2D tNoise; uniform float uTime; uniform float uGobo; uniform vec3 uFogLow; uniform vec3 uMist; uniform vec4 uWard; uniform sampler2D tWard;
+uniform sampler2D tNoise; uniform float uTime; uniform float uGobo; uniform vec3 uFogLow; uniform vec3 uMist; uniform vec4 uWard; uniform vec4 uTurn; uniform sampler2D tWard;
 varying vec3 vHtW;
 // Dappled canopy light sliding slowly over the ground.
 float htGobo(vec2 p){ vec2 d=vec2(uTime*.0035,uTime*.0021); float old=step(1.01,uGobo), a=texture2D(tNoise,p*mix(.041,.030,old)+d+old*vec2(.62,.18)).r, b=texture2D(tNoise,p*.12-d*1.7).a, c=texture2D(tNoise,p*.022+.4).r;
@@ -21,7 +21,10 @@ float htGobo(vec2 p){ vec2 d=vec2(uTime*.0035,uTime*.0021); float old=step(1.01,
 // [ref X-ExsgwHKQ8 53.6 s] The diagram of a formation, in the light of a sunset that is not there. It lies on whatever stands in it, up to a man's height, and its edges are as ragged as what they lie on.
 vec3 htWard(vec3 c){ if(uWard.w<.003) return c; vec2 d=(vHtW.xz-uWard.xy)/uWard.z; float r=length(d); if(r>1.) return c;
   vec4 a=texture2D(tNoise,vHtW.xz*.27), b=texture2D(tNoise,vHtW.xz*1.9+vHtW.y*.7); float m=texture2D(tWard,d*.5+.5+(a.rg-.5)*.020).r, ink=smoothstep(.26,.62,m+(b.a-.5)*.40), l=dot(c,vec3(.3,.59,.11));
-  float k=(ink*(.80+.20*sin(uTime*1.7-r*7.))+.10*(1.-r)*a.b)*uWard.w*smoothstep(1.,.93,r)*smoothstep(2.7,.9,vHtW.y); return mix(c,mix(vec3(1.02,.27,.17),vec3(1.12,.46,.29),b.r)*(.14+.60*uWard.w+l*1.5),clamp(k,0.,1.)); }
+  float k=(ink*(.80+.20*sin(uTime*1.7-r*7.))+.10*(1.-r)*a.b)*uWard.w*smoothstep(1.,.93,r)*smoothstep(2.7,.9,vHtW.y); vec3 lit=mix(vec3(1.02,.27,.17),vec3(1.12,.46,.29),b.r);
+  if(uTurn.z>0.){ float far=uTurn.z-length(d-uTurn.xy)+(a.r-.5)*.22, t=smoothstep(0.,.10,far), rim=smoothstep(.905,.92,r)*smoothstep(.985,.97,r)*step(1.-uTurn.w,fract(atan(d.x,-d.y)/6.2832)); // ours now: the colour turns, and what is lit of the rim is the time left
+    float low=smoothstep(1.25,.45,vHtW.y); k=mix(k,(k*1.15+(.12+.09*a.b)*uWard.w*smoothstep(1.,.96,r))*low,t); /* it keeps to the ground, and the ground takes its colour */ lit=mix(lit,mix(vec3(.05,.24,1.25),vec3(.22,.62,1.55),ink*(.55+.45*b.r)),t)+vec3(.5,.8,1.1)*(1.-smoothstep(0.,.13,abs(far-.05)))*step(uTurn.z,1.89); k=max(k,rim*t*.95*uWard.w*(.7+.3*b.a)*low); }
+  return mix(c,lit*(.14+.60*uWard.w+l*1.5),clamp(k,0.,1.)); }
 vec3 htBump(vec3 N, float h, float s){ vec3 px=dFdx(-vViewPosition), py=dFdy(-vViewPosition); float hx=dFdx(h)*s, hy=dFdy(h)*s; vec3 r1=cross(py,N), r2=cross(N,px); float det=dot(px,r1); return normalize(abs(det)*N-sign(det)*(hx*r1+hy*r2)); }
 vec4 htTri(vec3 p, vec3 n, float s){ vec3 w=pow(abs(n),vec3(4.)); w/=w.x+w.y+w.z; return texture2D(tNoise,p.zy*s)*w.x+texture2D(tNoise,p.xz*s)*w.y+texture2D(tNoise,p.xy*s)*w.z; }
 `;
