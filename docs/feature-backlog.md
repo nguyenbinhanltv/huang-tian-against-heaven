@@ -5,7 +5,7 @@ Mỗi vòng thêm 1 đến 2 đề xuất, chọn việc cao điểm nhất đ�
 - **Tác động** (1 đến 5): cảm giác chơi và độ giống trailer.
 - **Giá** (1 đến 5): draw call, ms mỗi khung hình, công sức, rủi ro.
 - **Điểm** = tác động × 2 − giá.
-- **Ngân sách**: 60 khung hình/giây ở 1080p trên Apple M1 (16,7 ms). Bài đo tốc độ đang cho 53 đến 60. Hiệu ứng mới nên giữ dưới 5 draw call và 0,5 ms.
+- **Ngân sách**: 60 khung hình/giây ở 1080p trên Apple M1 (16,7 ms). Đo ngày 24/12/2026, với nhân vật mới: 48 đến 60; thấp nhất là lúc boss tung màn mực liên tục (48) và khu gờ đá (50). Hiệu ứng mới nên giữ dưới 5 draw call và 0,5 ms.
 
 ## Đang mở
 
