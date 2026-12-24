@@ -9,7 +9,7 @@ interface Bolt { x: number; z: number; r: number; t: number; at: number; dmg: nu
 /** [ref] Heavenly tribulation: a counted barrage. Bolts are telegraphed, hurt everyone, and can be parried to steal their power. */
 export class Tribulation {
   active = false; left = 0; struck = 9; /** Distance from the player to the last strike. */ struckAt = 0; private far = 0; pending: Bolt[] = []; private next = 0; private n = 0; private done: (() => void) | null = null; absorbed = 0;
-  /** How far the storm has worked itself up: 0 without one, 1 at the last strike. */ fury = 0; /** Seconds of drift the clouds are ahead of the clock. */ race = 0; /** A flash inside the clouds: where on the sky, how strong. */ sheet = new THREE.Vector3(0, -3, 0); /** Seconds a borrowed strike stays in the weapon yet. */ held = 0; private total = 1; private reds = 0; private flash = 0; private spark = 0; private told = false;
+  /** How far the storm has worked itself up: 0 without one, 1 at the last strike. */ fury = 0; /** Seconds of drift the clouds are ahead of the clock. */ race = 0; /** A flash inside the sea of clouds: where, how strong. */ sheet = new THREE.Vector3(); /** Seconds a borrowed strike stays in the weapon yet. */ held = 0; private total = 1; private reds = 0; private flash = 0; private spark = 0; private told = false;
   constructor(private g: Game) {}
   start(count: number, done: () => void) { this.active = true; this.left = count; this.n = 0; this.next = 1.6; this.done = done; this.absorbed = 0; this.total = Math.max(1, count); this.reds = 0; this.told = false; this.g.hud.trib(true, count); }
   /** Red strikes are among the blue ones by now. */
@@ -31,7 +31,7 @@ export class Tribulation {
   loose(t: Target) { if (this.held <= 0) return; const g = this.g, H = STORM.held; this.held = 0; this.leap(g.player.h.tip.clone(), H, H.dmg * g.mods.spell, false, t); g.sound.play('bolt'); g.rig.shake(0.2); g.fx.onLight(0.4); }
   private weather(dt: number) {
     const w = this.active ? 0.2 + 0.8 * (1 - this.left / this.total) : 0, [a, b] = STORM.race as [number, number]; this.fury = this.active || this.fury > 0.004 ? damp(this.fury, w, this.active ? 1.4 : 2.2, dt) : 0; if (this.fury > 0) this.race += dt * Math.min(1, this.fury * 5) * (a + (b - a) * this.fury);
-    this.sheet.z = this.sheet.z > 0.004 ? this.sheet.z * Math.exp(-7 * dt) : 0; if (this.active && (this.flash -= dt) <= 0) { this.flash = rng.range(0.25, 1.5) * (1.25 - 0.8 * this.fury); if (this.sheet.z < 0.15 || rng.next() < 0.5) { const c = rng.range(-2.35, -0.8), q = rng.range(2.4, 4.2); this.sheet.set(Math.cos(c) * q, Math.sin(c) * q, 0); } this.sheet.z = rng.range(0.45, 0.8) + 0.45 * this.fury; }
+    this.sheet.z = this.sheet.z > 0.004 ? this.sheet.z * Math.exp(-7 * dt) : 0; if (this.active && (this.flash -= dt) <= 0) { this.flash = rng.range(0.25, 1.5) * (1.25 - 0.8 * this.fury); if (this.sheet.z < 0.15 || rng.next() < 0.5) { const a = rng.range(-0.62, 0.62), q = rng.range(55, 110), at = this.g.player.pos; this.sheet.set(at.x + Math.sin(a) * q, at.z - Math.cos(a) * q, 0); /* on the sea of clouds beyond the rim: the camera looks down there, and never up at the sky */ } this.sheet.z = rng.range(0.45, 0.8) + 0.45 * this.fury; }
     if (this.held > 0) { this.held = Math.max(0, this.held - dt); const g = this.g, h = g.player.h; if ((this.spark -= dt) <= 0 && this.held > 0) { this.spark = this.held < 1.2 ? 0.16 : 0.07; g.fx.crackle(h.base, h.tip); } }
   }
   update(dt: number) {

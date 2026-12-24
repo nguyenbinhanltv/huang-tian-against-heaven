@@ -142,7 +142,7 @@ export class Lens {
       P.copy(p).setY(p.y + up).project(g.rig.cam); if (P.z >= 1) return; const c = this.pen, x = (P.x * 0.5 + 0.5) * this.w, y = (0.5 - P.y * 0.5) * this.h - 14 * lines.length, wide = Math.max(...lines.map((s) => c.measureText(s).width)) + 10;
       c.fillStyle = '#08070bc8'; c.fillRect(x - wide / 2, y - 3, wide, 14 * lines.length + 3); if (hot) { c.fillStyle = '#ffd24a'; c.fillRect(x - wide / 2, y - 3, 3, 14 * lines.length + 3); } c.textAlign = 'center'; lines.forEach((s, i) => { c.fillStyle = i ? '#9fb0c0' : '#e8f0ff'; c.fillText(s, x, y + i * 14); }); c.textAlign = 'left';
     };
-    for (const f of g.foes) if (f.st !== 'gone') say(f.pos, f.height + 0.7, [`${f.kind} ${f.st}${f.st === 'wind' ? ` ${f.kind !== 'beast' && f.long ? 'long ' : ''}${f.move.slice(2)} ${n(f.strikeAt - f.t)}` : ''}`, [f.token ? 'token' : '', f.stunT > 0 ? `stun ${n(f.stunT)}` : `cd ${n(Math.max(0, f.kind === 'beast' ? f['cd'] : f['cd']))}`].filter(Boolean).join('  ')], f.token);
+    for (const f of g.foes) if (f.st !== 'gone') say(f.pos, (f.kind === 'beast' ? f.height : f.top) + 0.7, [`${f.kind} ${f.st}${f.st === 'wind' ? ` ${f.kind !== 'beast' && f.long ? 'long ' : ''}${f.move.slice(2)} ${n(f.strikeAt - f.t)}` : ''}`, [f.token ? 'token' : '', f.stunT > 0 ? `stun ${n(f.stunT)}` : `cd ${n(Math.max(0, f.kind === 'beast' ? f['cd'] : f['cd']))}`].filter(Boolean).join('  ')], f.token);
     const b = g.boss; if (b.st !== 'gone' && b.st !== 'intro') say(b.pos, b.height + 0.7, [`boss ${b.st} ${b.nextStrike < 9 ? n(b.nextStrike) : ''}`.trim(), `act ${b.phase}  posture ${n(b.posture)}`], b.nextStrike < 9);
   }
   /** On the left, clear of the dial under it and the name of the place above. */

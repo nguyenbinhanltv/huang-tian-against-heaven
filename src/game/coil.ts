@@ -33,7 +33,7 @@ export class Coil {
   private pass(u: number) {
     const g = this.g, C = COIL; for (const f of g.foes) {
       if (!f.alive || f.st === 'enter' || this.met.has(f) || coilAlong(f.pos.x, f.pos.z) > u) continue; this.met.add(f); A.copy(f.pos).setY(1); g.fx.streaks.column(A, 4.5, 0.5, MOON, 0.45); g.fx.streaks.star(A, 1.1, SILVER, 0.25); f.openT = Math.max(f.openT, C.open);
-      f.takeHit({ dmg: C.dmg * g.mods.counter, dir: B.copy(f.pos).setY(0).normalize().clone(), kind: 'counter', heavy: true, knock: C.knock, posture: 1, ang: rng.range(-0.8, 0.8), tint: MOON, quiet: true }); if (f.alive) f.stunT = Math.max(f.stunT, f.elite ? C.stun * 0.7 : C.stun);
+      f.takeHit({ dmg: C.dmg * g.mods.counter, dir: B.copy(f.pos).setY(0).normalize().clone(), kind: 'counter', heavy: true, fells: true, knock: C.knock, posture: 1, ang: rng.range(-0.8, 0.8), tint: MOON, quiet: true }); if (f.alive) f.stunT = Math.max(f.stunT, f.elite ? C.stun * 0.7 : C.stun);
     }
   }
   update(dt: number) {

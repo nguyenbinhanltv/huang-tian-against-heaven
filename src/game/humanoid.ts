@@ -11,6 +11,9 @@ type Chain = { id: string; segs: Seg[]; lean: 'chest' | 'hips' | 'head' };
 const DRAPE = [0.95, -0.42, -0.28];
 const SHARE = [0.36, 0.28, 0.21, 0.15], STIFF = [95, 62, 42, 30];
 const q1 = new THREE.Quaternion(), e1 = new THREE.Euler(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), qi = new THREE.Quaternion(), M1 = new THREE.Matrix4();
+/** How a blow runs through a body: what share of it each joint takes, and how much the head stays behind while the chest is thrown. It is furthest after 0.12 s, when the white of the blow has gone and there is something to see. */
+const JOLT = { stiff: 100, damp: 9, push: 6.4, most: 0.62, joints: [['spine', 0.34], ['chest', 0.5], ['head', 0.3]] as const, lag: 0.05 };
+interface Joint { bone: THREE.Object3D; k: number; p: THREE.Quaternion; pi: THREE.Quaternion; was: THREE.Quaternion; head: boolean }
 export interface PlayOpts { speed?: number; fade?: number; loop?: boolean; at?: number }
 
 /** One rigged character: clip playback, weapon sockets, spring-driven cloth and hit/dissolve uniforms. */
@@ -20,6 +23,7 @@ export class Humanoid {
   private actions = new Map<string, THREE.AnimationAction>(); private cur: THREE.AnimationAction | null = null; private chains: Chain[] = []; private lastYaw = 0; private yawRate = 0; private flashDecay = 9; private own: { dispose(): void }[] = []; private t = Math.random() * 9;
   private tipN: THREE.Object3D | null = null; private baseN: THREE.Object3D | null = null;
 
+  private joints: Joint[] = []; private bend = new THREE.Vector3(); private bendV = new THREE.Vector3(); private bent = false; private turn = 1;
   private moves: Moves; private lead = false; private hipsRest = new THREE.Quaternion(); private still = { chest: 0, hips: 0 };
   constructor(kit: Kit, model: string, weapon: string | null, shared: Shared, res: Disposer, o: { scale: number; rim: string; rimK: number; trail: string; trailK?: number; tint?: string; /** Blows light it up from inside, brightest at its outline, instead of whitening it. */ outline?: boolean }) {
     this.lead = model === 'hero'; this.moves = this.lead ? kit.moves.hero : kit.moves.foes; this.model = cloneSkinned(kit.gltf[model]!.scene); this.model.scale.setScalar(o.scale); this.root.add(this.model); this.uniforms = makeCharUniforms(o.rim, o.rimK, o.tint); this.steel = { ...this.uniforms, uFlash: { value: new THREE.Vector4(1, 1, 1, 0) } };
@@ -31,6 +35,7 @@ export class Humanoid {
       m.material = mt; m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; this.meshes.push(m);
     });
     if (skel) this.own.push(skel); this.mixer = new THREE.AnimationMixer(this.model); this.root.updateMatrixWorld(true);
+    for (const [n, k] of JOLT.joints) { const b = this.bones.get(n); if (b) { const p = b.parent!.getWorldQuaternion(new THREE.Quaternion()); this.joints.push({ bone: b, k, p, pi: p.clone().invert(), was: b.quaternion.clone(), head: n === 'head' }); } }
     if (weapon) { this.equip(kit.gltf.weapons!.scene.getObjectByName(weapon)!, weapon, shared); this.wield(weapon); }
     this.bones.get('hips')?.getWorldQuaternion(this.hipsRest).invert(); this.trail = new Trail(res, shared.tNoise.value, new THREE.Color(o.trail).multiplyScalar(o.trailK ?? 1.6));
     for (const [id, n, lean] of [['cape_a', 4, 'chest'], ['cape_b', 4, 'chest'], ['cape_c', 4, 'chest'], ['skirt_f', 3, 'hips'], ['skirt_k', 3, 'hips'], ['skirt_l', 3, 'hips'], ['skirt_r', 3, 'hips'], ['hair', 3, 'head']] as const) {
@@ -75,10 +80,21 @@ export class Humanoid {
   /** The weapon alone glows `c` for `secs`, whatever the body does. */
   heat(c: THREE.Color, secs: number) { this.hot.set(c.r, c.g, c.b, secs); }
   flash(c: THREE.Color, k = 1, decay = 9) { this.uniforms.uFlash.value.set(c.r, c.g, c.b, k); this.flashDecay = decay; }
+  /** A blow along `dir` (in the world) runs through chest and head, on top of whatever move he is in and without touching it. `k` 1 is a heavy one. */
+  jolt(dir: THREE.Vector3, k: number) {
+    const c = Math.cos(this.root.rotation.y), s = Math.sin(this.root.rotation.y), l = Math.hypot(dir.x, dir.z) || 1, x = (dir.x * c - dir.z * s) / l, z = (dir.x * s + dir.z * c) / l; this.turn = -this.turn;
+    v1.set(z, this.turn * 0.55, -x).multiplyScalar(k); this.bendV.addScaledVector(v1, JOLT.push); this.bend.addScaledVector(v1, 0.1); /* some of it at once, for time often stops on the very frame */
+  }
+  /** Give the joints back to the clip: the mixer writes only what has changed since it last wrote. */
+  private unbend() { if (!this.bent) return; this.bent = false; for (const j of this.joints) j.bone.quaternion.copy(j.was); }
+  private flex(dt: number) {
+    const b = this.bend, v = this.bendV; if (b.lengthSq() + v.lengthSq() < 1e-6) return; for (let left = Math.min(dt, 0.1); left > 0; left -= 1 / 120) { const h = Math.min(left, 1 / 120); v.addScaledVector(b, -JOLT.stiff * h).multiplyScalar(Math.exp(-JOLT.damp * h)); b.addScaledVector(v, h); } b.clampLength(0, JOLT.most); if (b.lengthSq() + v.lengthSq() < 1e-5) { b.set(0, 0, 0); v.set(0, 0, 0); return; }
+    this.bent = true; for (const j of this.joints) { j.was.copy(j.bone.quaternion); v1.copy(b).multiplyScalar(j.k); if (j.head) v1.addScaledVector(v, -JOLT.lag * 0.5); const a = v1.length(); if (a > 1e-5) j.bone.quaternion.premultiply(j.p).premultiply(q1.setFromAxisAngle(v1.divideScalar(a), a)).premultiply(j.pi); }
+  }
   socket(name: string, out: THREE.Vector3) { return this.bones.get('socket_' + name)!.getWorldPosition(out); }
 
   update(dt: number) {
-    this.t += dt; this.mixer.update(dt); const f = this.uniforms.uFlash.value, e = this.steel.uFlash.value; f.w = Math.max(0, f.w - dt * this.flashDecay); if (this.hot.w > 0) { this.hot.w -= dt; e.set(this.hot.x, this.hot.y, this.hot.z, 0.94 * clamp(this.hot.w / 0.18)); } else e.copy(f);
+    this.t += dt; this.unbend(); this.mixer.update(dt); this.flex(dt); const f = this.uniforms.uFlash.value, e = this.steel.uFlash.value; f.w = Math.max(0, f.w - dt * this.flashDecay); if (this.hot.w > 0) { this.hot.w -= dt; e.set(this.hot.x, this.hot.y, this.hot.z, 0.94 * clamp(this.hot.w / 0.18)); } else e.copy(f);
     const yaw = this.root.rotation.y; if (dt > 0) this.yawRate = damp(this.yawRate, clamp(wrapAngle(yaw - this.lastYaw) / dt, -9, 9), 14, dt); this.lastYaw = yaw;
     this.root.updateMatrixWorld(true); this.cloth(Math.min(dt, 0.034));
     if (this.tipN && this.baseN) { this.tipN.getWorldPosition(this.tip); this.baseN.getWorldPosition(this.base); this.trail.push(this.base, this.tip, dt); }
@@ -127,7 +143,7 @@ export class Humanoid {
       }
     }
   }
-  reset() { this.uniforms.uDissolve.value = this.uniforms.uForm.value = 0; this.uniforms.uFlash.value.w = this.hot.w = 0; this.trail.clear(); this.mixer.stopAllAction(); this.cur = null; this.clip = ''; this.vel.set(0, 0, 0); this.lastYaw = this.root.rotation.y; for (const c of this.chains) for (const s of c.segs) { s.p = s.r = s.vp = s.vr = 0; } }
+  reset() { this.unbend(); this.bend.set(0, 0, 0); this.bendV.set(0, 0, 0); this.uniforms.uDissolve.value = this.uniforms.uForm.value = 0; this.uniforms.uFlash.value.w = this.hot.w = 0; this.trail.clear(); this.mixer.stopAllAction(); this.cur = null; this.clip = ''; this.vel.set(0, 0, 0); this.lastYaw = this.root.rotation.y; for (const c of this.chains) for (const s of c.segs) { s.p = s.r = s.vp = s.vr = 0; } }
   dispose() { this.mixer.stopAllAction(); this.mixer.uncacheRoot(this.model); for (const o of this.own) o.dispose(); this.root.removeFromParent(); this.trail.mesh.removeFromParent(); }
 }
 
