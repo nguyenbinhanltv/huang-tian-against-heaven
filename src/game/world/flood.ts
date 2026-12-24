@@ -16,9 +16,9 @@ export class Flood {
   /** 1 while the camera sits at water level, where the sea must read as dark chop instead of a mirror. */ readonly low = { value: 0 };
   readonly glint = { value: new THREE.Color('#ffffff') };
   private ri = 0;
-  constructor(shared: Shared, res: Disposer, shades: Shades) {
-    const g = res.add(new THREE.PlaneGeometry(260, 260, 280, 280)); g.rotateX(-Math.PI / 2);
-    { const a = g.attributes.position!; const w = (v: number) => { const u = Math.abs(v) / 130; return Math.sign(v) * (130 * Math.pow(u, 1.65) + 620 * Math.pow(u, 14)); }; for (let i = 0; i < a.count; i++) a.setXYZ(i, w(a.getX(i)), 0, w(a.getZ(i))); } // cells shrink toward the arena, so crests keep a clean outline
+  constructor(shared: Shared, res: Disposer, shades: Shades, lean: THREE.Texture) {
+    const g = res.add(new THREE.PlaneGeometry(2, 2, 200, 200)); g.rotateX(-Math.PI / 2);
+    { const a = g.attributes.position!; const w = (v: number) => { const u = Math.abs(v); return Math.sign(v) * (30 * (Math.exp(2.05 * u) - 1) + 550 * Math.pow(u, 14)); }; for (let i = 0; i < a.count; i++) a.setXYZ(i, w(a.getX(i)), 0, w(a.getZ(i))); } // cells grow from 0.6 m in the arena to 1.5 m at its far side, so crests keep a clean outline and none is smaller than it need be
     const m = res.add(new THREE.MeshStandardMaterial({ color: '#17171a', roughness: 0.3, metalness: 0.0 }));
     const H = /* glsl */ `
       uniform vec4 uCut; uniform vec2 uAge; uniform vec3 uSea,uMound; float htSwell(vec2 p){ float t=uTime; return sin(p.x*.16+p.y*.31+t*.9)*.05+sin(p.x*-.23+p.y*.19+t*.7)*.045+(texture2D(tNoise,p*.013+t*.008).r-.5)*.34; }
@@ -32,21 +32,22 @@ export class Flood {
         float roll=pow(.5+.5*sin(q.y*.20+q.x*.035+t*.75),2.2)*1.7+pow(.5+.5*sin(q.y*.13-q.x*.075+t*.55+1.7),2.6)*1.5; h+=roll*smoothstep(12.,34.,length(a));
         return h*uSea.z*mix(.05,1.,smoothstep(1.5,9.,length(p-uSea.xy))); }`;
     m.onBeforeCompile = (s) => {
-      Object.assign(s.uniforms, shared, { uCut: this.cutLine, uAge: this.cutAge, uMound: this.mound, uRip: this.ripples, uGlint: this.glint, uSea: this.sea, uBody: this.bodies, uLow: this.low, uGlass: this.glass, tShade: { value: shades.rt.texture } });
+      Object.assign(s.uniforms, shared, { uCut: this.cutLine, uAge: this.cutAge, uMound: this.mound, uRip: this.ripples, uGlint: this.glint, uSea: this.sea, uBody: this.bodies, uLow: this.low, uGlass: this.glass, tShade: { value: shades.rt.texture }, tLean: { value: lean } });
       injectVaryings(s);
       s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nuniform sampler2D tNoise; uniform float uTime,uLow; varying float vCrest; varying vec2 vBig;${H}`)
         .replace('#include <begin_vertex>', `#include <begin_vertex>\n { vec2 p=(modelMatrix*vec4(position,1.)).xz; float td=htGroove(p), hv=htHeave(p); vCrest=hv; vBig=uSea.z<.003?vec2(0.):vec2(htHeave(p+vec2(.4,0.))-hv,htHeave(p+vec2(0.,.4))-hv)/.4; transformed.y+=htSwell(p)*smoothstep(6.,40.,length(p))*1.6+td+hv+uLow*((texture2D(tNoise,p*vec2(.045,.09)+uTime*vec2(.006,.02)).r-.42)*.62+(texture2D(tNoise,p*vec2(.13,.21)-uTime*vec2(.01,.03)).r-.45)*.22)*smoothstep(40.,8.,length(p-vec2(0.,-3.))); }`);
-      s.fragmentShader = s.fragmentShader.replace('varying vec3 vHtN;', `varying vec3 vHtN; varying float vCrest; varying vec2 vBig; float rings; uniform vec4 uRip[10]; uniform vec3 uGlint; uniform vec3 uBody[4]; uniform float uLow,uGlass; uniform sampler2D tShade; ${H}
+      s.fragmentShader = s.fragmentShader.replace('varying vec3 vHtN;', `varying vec3 vHtN; varying float vCrest; varying vec2 vBig; float rings; uniform vec4 uRip[10]; uniform vec3 uGlint; uniform vec3 uBody[4]; uniform float uLow,uGlass; uniform sampler2D tShade,tLean; ${H}
         // [ref] Wind fibres: thin slivers lying up and to the right. They bend the normal directly, so they stay crisp at any height scale.
         vec2 htFibre(vec2 p){ float t=uTime; vec2 w=texture2D(tNoise,p*.018-t*.005).rg-.5; float al=p.x*.93-p.y*.36, ac=p.x*.36+p.y*.93+w.x*5.; vec2 q=vec2(al*.36+w.y,ac*1.30+w.y*1.5);
           return vec2(texture2D(tNoise,q+vec2(-t*.02,t*.05)).r,texture2D(tNoise,q*vec2(1.7,1.9)+vec2(t*.03,t*.09)).r)-.5; }
         // [ref 113 s] Fine relief of the storm sea: strands combed along the wind and down the faces.
         vec3 htComb(vec2 p){ return vec3((texture2D(tNoise,p*.011+uTime*.002).rg-.5),.45+.9*smoothstep(.25,.75,texture2D(tNoise,p*.021+3.1).r)); } // slow warp, and where the sea is lively
-        float htStrand(vec2 p,vec3 k){ vec2 q=vec2(p.x*.96-p.y*.28,p.x*.28+p.y*.96)+k.xy*vec2(9.,8.), q2=vec2(p.x*.80+p.y*.60,-p.x*.60+p.y*.80)+k.xy*vec2(-3.,3.); float t=uTime;
-          return texture2D(tNoise,q*vec2(.016,.060)+vec2(t*.004,t*.010)).r*1.75+(texture2D(tNoise,q*vec2(.045,.17)+vec2(-t*.007,t*.018)).r*.66+texture2D(tNoise,q2*vec2(.10,.27)+vec2(t*.012,t*.02)).r*.35)*k.z; }
+        float htStrand(vec2 p,vec3 k,out vec2 s){ vec2 q=vec2(p.x*.96-p.y*.28,p.x*.28+p.y*.96)+k.xy*vec2(9.,8.), q2=vec2(p.x*.80+p.y*.60,-p.x*.60+p.y*.80)+k.xy*vec2(-3.,3.); float t=uTime;
+          vec3 a=texture2D(tLean,q*vec2(.016,.060)+vec2(t*.004,t*.010)).rgb, b=texture2D(tLean,q*vec2(.045,.17)+vec2(-t*.007,t*.018)).rgb, c=texture2D(tLean,q2*vec2(.10,.27)+vec2(t*.012,t*.02)).rgb;
+          vec2 g=a.yz*vec2(.028,.105)+b.yz*vec2(.0297,.1122)*k.z, h=c.yz*vec2(.035,.0945)*k.z; s=vec2(g.x*.96+g.y*.28+h.x*.80-h.y*.60,g.y*.96-g.x*.28+h.x*.60+h.y*.80); return a.x*1.75+(b.x*.66+c.x*.35)*k.z; }
         // Backlit sea: level water mirrors the low sun, faces turned to the lens go dark and glow brown where they are thin, and haze swallows the far side.
         vec3 htStorm(vec2 p,vec3 wp){ vec3 tc=cameraPosition-wp; float D=length(tc); vec3 V=tc/D; float e=max(.05,D*.0016); float b0=vCrest, g0=htGroove(p); vec2 big=vBig+vec2(htGroove(p+vec2(e*4.,0.))-g0,htGroove(p+vec2(0.,e*4.))-g0)/(e*4.); b0+=g0;
-          vec2 u=p+vec2(b0*.5,-b0*1.3); vec3 comb=htComb(u); float h0=htStrand(u,comb); vec2 s=vec2(htStrand(u+vec2(e,0.),comb)-h0,htStrand(u+vec2(0.,e),comb)-h0)/e; s*=mix(1.,.45,smoothstep(45.,130.,D));
+          vec2 u=p+vec2(b0*.5,-b0*1.3); vec3 comb=htComb(u); vec2 s; float h0=htStrand(u,comb,s); s*=mix(1.,.45,smoothstep(45.,130.,D));
           vec3 n=normalize(vec3(-big.x-s.x,1.,-big.y-s.y)), R=reflect(-V,n); R.y=abs(R.y); float nv=max(dot(n,V),.0), F=.035+.965*pow(1.-nv,4.2); vec3 L=normalize(vec3(-.09,.32,-1.)); float g=max(dot(R,L),0.);
           float face=smoothstep(.0,.55,-big.y), thin=smoothstep(.6,5.2,b0)*face; vec3 body=mix(vec3(.030,.021,.016),vec3(.235,.135,.068),thin*smoothstep(.12,.85,.65*texture2D(tNoise,p*vec2(.05,.09)).r+.35*texture2D(tNoise,p*vec2(.17,.31)+3.).r)*smoothstep(.2,1.3,h0));
           vec3 env=uMist*mix(1.0,.22,smoothstep(.12,.70,R.y))+vec3(1.,.70,.42)*pow(g,9.)*.30; vec3 glint=vec3(1.,.80,.56)*(pow(g,30.)*.22+pow(g,200.)*1.05);
@@ -56,12 +57,13 @@ export class Flood {
         // [ours] A man seen only by his shadow: his picture, laid down from his feet toward the lens at twice his height. al runs along it, ac across, both in metres; it softens as it goes.
         ${Shades.glsl} float htMan(float al,float ac,float tile){ float s=al/(SHADE_WIN.y*2.); vec2 q=vec2(.5-ac/SHADE_WIN.x,s); if(q.x<.01||q.x>.99||s<0.||s>.995) return 0.; return texture2D(tShade,vec2((q.x+tile)*.5,q.y),.4+3.2*s).r*smoothstep(1.,.55,s)*(1.-.35*s); }
         // Long crests lying across the view, broken up by a slow warp, with finer chop riding on top.
-        float htChop(vec2 p,float far){ float t=uTime; vec2 w=(texture2D(tNoise,p*.011+t*.004).rg-.5); vec2 q=vec2(p.x*.55+p.y*.18,p.y)*.026+w*.11;
-          return texture2D(tNoise,q+vec2(t*.004,t*.011)).r*1.15+texture2D(tNoise,q*2.7+vec2(-t*.009,t*.016)).r*.36+texture2D(tNoise,q*7.3+vec2(t*.02,t*.026)).r*.085*far+texture2D(tNoise,q*15.+vec2(-t*.03,t*.05)).r*.060*far*uSea.z; }
-        float htSurf(vec2 p,float far){ float rise=htGroove(p)+htHeave(p); /* unrolled down the face that looks at the camera */ return htChop(p+vec2(rise*.25,-rise*1.1),far)*2.1*(1.+.5*uSea.z)+htSwell(p)*1.6+rise; }`)
+        float chop; vec2 chopLean; // its height, and how it leans
+        void htChop(vec2 p,float far){ float t=uTime; vec2 q=vec2(p.x*.55+p.y*.18,p.y)*.026+(texture2D(tNoise,p*.011+t*.004).rg-.5)*.11; vec3 a=texture2D(tLean,q+vec2(t*.004,t*.011)).rgb, b=texture2D(tLean,q*2.7+vec2(-t*.009,t*.016)).rgb, c=texture2D(tLean,q*7.3+vec2(t*.02,t*.026)).rgb*far;
+          chop=a.x*1.15+b.x*.36+c.x*.085; vec2 g=a.yz*1.15+b.yz*.972+c.yz*.6205; if(uSea.z>.003){ vec3 d=texture2D(tLean,q*15.+vec2(-t*.03,t*.05),1.).rgb*far*uSea.z; chop+=d.x*.06; g+=d.yz*.9; } chopLean=vec2(g.x*.55,g.x*.18+g.y)*.026; }
+        /* how the long swell leans; its height itself is asked for once */ vec2 htLean(vec2 p){ float a=cos(p.x*.16+p.y*.31+uTime*.9)*.05, b=cos(p.x*-.23+p.y*.19+uTime*.7)*.045; return vec2(a*.16-b*.23,a*.31+b*.19)*1.6; }`)
         .replace('#include <color_fragment>', `#include <color_fragment>
-        float far=1.-smoothstep(16.,48.,vFogDepth), e=max(.045,vFogDepth*.0035), hc=.8; rings=0.; vec2 P0=vHtW.xz, slope=vec2(0.); if(uSea.z<.45){ /* the storm has its own surface, and both are only worked out while they cross */ hc=htChop(vHtW.xz+vec2(vHtW.y*.25,-vHtW.y*1.1),far); float h0=htSurf(P0,far);
-        slope=vec2(htSurf(P0+vec2(e,0.),far)-h0,htSurf(P0+vec2(0.,e),far)-h0)/e;
+        float far=1.-smoothstep(16.,48.,vFogDepth), e=max(.045,vFogDepth*.0035), hc=.8; rings=0.; vec2 P0=vHtW.xz, slope=vec2(0.); if(uSea.z<.45){ /* the storm has its own surface, and both are only worked out while they cross */ float rise=vCrest, k=2.1*(1.+.5*uSea.z); vec2 up=vBig; if(uAge.y>.003){ float g0=htGroove(P0); rise+=g0; up+=vec2(htGroove(P0+vec2(e,0.))-g0,htGroove(P0+vec2(0.,e))-g0)/e; }
+        htChop(P0+vec2(rise*.25,-rise*1.1),far); /* unrolled down the face that looks at the camera */ hc=chop; float h0=chop*k+rise+htSwell(P0)*1.6; slope=chopLean*k+up*(1.+k*dot(chopLean,vec2(.25,-1.1)))+htLean(P0);
         float calm=1.-.93*uGlass; slope*=calm; /* a sea of glass, and on it every ring can be read */ for(int i=0;i<10;i++){ float a=uTime-uRip[i].z; if(a>0.&&a<2.4){ vec2 d=P0-uRip[i].xy; float L=length(d)+.001, x=L-a*mix(4.2,1.7,uGlass); float k=uRip[i].w*(1.-a/2.4); slope+=d/L*cos(x*4.6)*exp(-x*x*.8)*k*.9; if(uGlass>.01) rings=max(rings,k*(exp(-x*x*70.)+.55*exp(-(x+.42)*(x+.42)*90.))*smoothstep(0.,.25,a)); } }
         slope*=mix(.38,.8,far); float patch0=smoothstep(.41,.62,texture2D(tNoise,vec2(P0.x*.017+P0.y*.007,P0.y*.034)+vec2(uTime*.003,uTime*.006)).r+(hc-.8)*.22); // [ref] light gathers in drifts, with smooth dark water between
         float gather=mix(mix(.10,1.,patch0),.55+.45*patch0,uSea.z); vec2 fib=htFibre(P0+vec2(0.,-h0*1.1)); slope+=vec2(fib.y*.6,fib.x*1.15+fib.y*1.3)*mix(.25,1.,far)*gather*calm; slope*=mix(.62+.38*gather,1.,uSea.z); diffuseColor.rgb*=.55+.9*smoothstep(.55,1.05,hc);

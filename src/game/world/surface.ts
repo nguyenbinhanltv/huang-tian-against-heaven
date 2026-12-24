@@ -1,6 +1,10 @@
 import * as THREE from 'three';
 import { COIL, HEARTH } from '../tuning';
 
+/** three works every lamp out for every point of every surface, lit or not. Ours are out most of the time and reach 16 m when they burn, so a point asks first whether the lamp burns and whether its light gets there. */
+{ const C = THREE.ShaderChunk, name = 'lights_fragment_begin', take = 'getPointLightInfo( pointLight, geometryPosition, directLight );', use = 'RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );', at = C[name].indexOf(take), to = C[name].indexOf(use, at);
+  if (at < 0 || to < 0) console.warn('Lamps are not skipped: three.js changed its light loop'); else C[name] = C[name].slice(0, at) + `directLight.visible = false; if ( dot( pointLight.color, pointLight.color ) > 0. ) ${take}` + C[name].slice(at + take.length, to) + `if ( directLight.visible ) ${use}` + C[name].slice(to + use.length); }
+
 /** Uniforms shared by reference across every patched material: update once, applies everywhere. */
 export interface Shared {
   [k: string]: THREE.IUniform;

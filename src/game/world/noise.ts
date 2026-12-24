@@ -11,19 +11,26 @@ export function vnoise(x: number, y: number, per: number, seed: number) {
 }
 export function fbm(x: number, y: number, per: number, seed: number, oct = 4) { let s = 0, a = 0.5, n = 0; for (let i = 0; i < oct; i++) { s += a * vnoise(x, y, per, seed + i); n += a; x *= 2; y *= 2; per *= 2; a *= 0.5; } return s / n; }
 
-/** R: soft fbm, G: ridged cracks, B: cell noise, A: fine grain. */
+/** What a shader asks of the soft noise when it wants a slope: R its height, G and B how it leans along u and v. One look-up instead of three. The smaller pictures are made here, because not every card can shrink one of these itself. */
+function lean(h: Float32Array, size: number) {
+  let d = new Float32Array(size * size * 4); for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) { const at = (i: number, j: number) => h[((y + j + size) % size) * size + ((x + i + size) % size)]!, k = (y * size + x) * 4; d[k] = at(0, 0); d[k + 1] = (at(1, 0) - at(-1, 0)) * size / 2; d[k + 2] = (at(0, 1) - at(0, -1)) * size / 2; }
+  const mips: { data: Uint16Array<ArrayBuffer>; width: number; height: number }[] = []; for (let n = size; ; n >>= 1) { mips.push({ data: Uint16Array.from(d, (v) => THREE.DataUtils.toHalfFloat(v)), width: n, height: n }); if (n === 1) break; const s = n >> 1, q = new Float32Array(s * s * 4); for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) for (let c = 0; c < 3; c++) { const a = (y * 2 * n + x * 2) * 4 + c; q[(y * s + x) * 4 + c] = (d[a]! + d[a + 4]! + d[a + n * 4]! + d[a + n * 4 + 4]!) / 4; } d = q; }
+  const t = new THREE.DataTexture(mips[0]!.data, size, size, THREE.RGBAFormat, THREE.HalfFloatType); t.mipmaps = mips; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; t.name = 'lean'; t.needsUpdate = true; return t;
+}
+
+/** R: soft fbm, G: ridged cracks, B: cell noise, A: fine grain. `lean` is made of R. */
 export function makeNoiseTexture(size = 256) {
-  const d = new Uint8Array(size * size * 4); const N = 8; const pts: [number, number][] = [];
+  const d = new Uint8Array(size * size * 4), soft = new Float32Array(size * size); const N = 8; const pts: [number, number][] = [];
   for (let i = 0; i < N * N; i++) pts.push([hash(i, 1, 9), hash(i, 2, 9)]);
   for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
     const u = x / size, v = y / size, k = (y * size + x) * 4;
-    d[k] = clamp((fbm(u * 4, v * 4, 4, 1, 5) - 0.2) / 0.6) * 255;
+    d[k] = (soft[k >> 2] = clamp((fbm(u * 4, v * 4, 4, 1, 5) - 0.2) / 0.6)) * 255;
     let r = 0, a = 0.6; for (let o = 0; o < 4; o++) { const p = 5 << o; r += a * (1 - Math.abs(vnoise(u * p, v * p, p, 20 + o) * 2 - 1)); a *= 0.45; } d[k + 1] = clamp((r - 0.35) / 0.75) * 255;
     let best = 9; const cx = Math.floor(u * N), cy = Math.floor(v * N);
     for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const gx = cx + i, gy = cy + j, q = pts[(((gy % N) + N) % N) * N + (((gx % N) + N) % N)]!; best = Math.min(best, Math.hypot(gx + q[0] - u * N, gy + q[1] - v * N)); }
     d[k + 2] = clamp(best) * 255; d[k + 3] = clamp((fbm(u * 24, v * 24, 24, 50, 3) - 0.2) / 0.6) * 255;
   }
-  const t = new THREE.DataTexture(d, size, size, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
+  const t = new THREE.DataTexture(d, size, size, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return { noise: t, lean: lean(soft, size) };
 }
 
 export const PLATFORM_R = 8.6;
