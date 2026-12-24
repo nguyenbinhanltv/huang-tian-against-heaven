@@ -64,7 +64,7 @@ export class Post {
         if(uHurt>.002){ // [ref UeINBNgiOGY 34.05 and 57.55 s] a narrow red frame, a tenth of the picture's height wide, stronger above and below and most of all where two sides meet
           vec2 e=pow(clamp(1.-min(uv,1.-uv)*vec2(uAsp/.09,1./.115),0.,1.),vec2(1.4,1.25)); c=mix(c,vec3(.78,.17,.10),1.-(1.-.26*e.x*uHurt)*(1.-.36*e.y*uHurt)); }
         c+=(fract(sin(dot(uv*vec2(913.,517.)+uTime,vec2(12.9898,78.233)))*43758.5453)-.5)*.022; c*=1.-uFade; c*=step(uLet,uv.y)*step(uLet,1.-uv.y); gl_FragColor=vec4(c,1.); }`,
-    })); this.composer.addPass(this.grade);
+    })); this.grade.needsSwap = false; /* it goes to the screen, so nobody needs the picture it was made from again; with a swap the composer took a second one just as large, by turns */ this.composer.addPass(this.grade);
   }
   /** Draw another scene through the same chain. */
   look(scene: THREE.Scene, cam: THREE.Camera) { this.pass.scene = scene; this.pass.camera = cam; }
