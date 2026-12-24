@@ -68,7 +68,7 @@ export class Sense {
     const ox = this.pos.x - p.pos.x, oz = this.pos.z - p.pos.z, l = Math.hypot(ox, oz) || 1, out = (this.vel.x * ox + this.vel.z * oz) / l; if (out > 0) { const h = out * smooth(S.tether - 2.5, S.tether, l); this.vel.x -= (ox / l) * h; this.vel.z -= (oz / l) * h; }
     this.pos.x += this.vel.x * dt; this.pos.z += this.vel.z * dt; this.pos.y = S.high + Math.sin(this.t * 2.3) * 0.06; const R = g.edge, d = Math.hypot(this.pos.x, this.pos.z); if (d > R) { this.pos.x *= R / d; this.pos.z *= R / d; }
     if ((this.keep -= dt) <= 0 || !this.read || Math.hypot(this.read.x - this.pos.x, this.read.z - this.pos.z) > S.read * 1.4) this.read = g.herbs.nearest(this.pos, S.read, true) ?? g.herbs.nearest(this.pos, S.read * 0.7);
-    const h = g.herbs.nearest(this.pos, S.take, true); if (h) this.gather(h);
+    const h = g.herbs.nearest(this.pos, S.take, true); if (h) this.gather(h); g.ward.seek(this.pos, dt);
     let best = 1; this.near = null; for (const f of g.foes) { if (!f.alive || f.robbed || f.st === 'enter') continue; const q = Math.hypot(f.pos.x - this.pos.x, f.pos.z - this.pos.z) / (S.reach + f.radius); if (q < best) { best = q; this.near = f; } } if (this.near && inp.take('break')) this.steal(this.near);
   }
   /** [ref 202.8 s] Flown through, a herb is in the storage ring: its dot flares into a star and the plate says so. */

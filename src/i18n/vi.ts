@@ -122,6 +122,8 @@ export const vi: Words = {
     partTouch: ['Có khí phôi mới', 'Tạm dừng rồi vào lò rèn để lắp.'],
     sense: ['Quanh đây có linh thảo', 'Nhấn V để hồn rời xác mà tìm.'],
     senseTouch: ['Quanh đây có linh thảo', 'Chạm nút Thần để hồn rời xác mà tìm.'],
+    ward: ['Có trận pháp che chở cho chúng', 'Nhấn V: chỉ hồn mới thấy mắt trận.'],
+    wardTouch: ['Có trận pháp che chở cho chúng', 'Chạm nút Thần: chỉ hồn mới thấy mắt trận.'],
   },
   notes: {
     seal: ['Phong ấn đã phá', 'Hồi sinh lực, linh châu đầy lại'],
@@ -152,6 +154,12 @@ export const vi: Words = {
     veiled: 'Không nhìn thấu',
     steal: 'Đoạt khí',
     rest: 'Thần thức chưa hồi',
+  },
+  ward: {
+    grade: (n) => `Trận pháp cấp ${['một', 'hai', 'ba'][n - 1]}`,
+    name: 'Lạc Hà Trận',
+    rule: (n) => `Ráng chiều giấu mắt trận. Đánh trúng ${{ 4: 'bốn', 6: 'sáu', 8: 'tám' }[n] ?? n} đòn, trận tự tan.`,
+    broken: 'Phá trận',
   },
   draft: {
     title: 'Chọn một truyền thừa',

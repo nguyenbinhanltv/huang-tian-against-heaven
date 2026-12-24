@@ -38,8 +38,8 @@ export class Brink {
     if (!this.on || dt <= 0) return; const g = this.g, p = g.player; if (p.state === 'dead' || p.state === 'rite') { this.over(); return; } this.t += dt; const { lost, fell } = this.count(); this.owed = Math.min(this.owed + lost * BRINK.leech, p.maxHp * BRINK.safe); if (this.t > BRINK.rise && this.owed > 0) { const q = Math.min(this.owed, p.maxHp * BRINK.rate * dt); this.owed -= q; p.heal(q); } if (fell) this.win(BRINK.kill * fell);
     const hurry = Math.max(0, (this.t - BRINK.hurry) / (BRINK.time - BRINK.hurry)), was = this.turn; if (this.t > BRINK.first) this.turn += dt / (BRINK.beat + (BRINK.last - BRINK.beat) * hurry); if (Math.floor(this.turn + 0.12) > Math.floor(was + 0.12) || (was === 0 && this.turn > 0)) g.sound.play('beat');
     this.beat = this.t < BRINK.first ? 1 : 0.5 + 0.5 * Math.cos(this.turn * Math.PI * 2); g.post.pulse = BRINK.red * this.beat; g.fx.threads.strain(this.left / BRINK.time, this.beat);
-    const safe = p.hp >= p.maxHp * BRINK.safe, alone = !g.targets().length && !g.tribulation.active && !g.shots.list.some((s) => s.hostile); // nobody left to strike, and nothing left to fear
-    if (safe || (alone && this.t > BRINK.rise)) this.save(); else if (this.t >= BRINK.time) { if (g.targets().length) { this.snap(); p.fall(); } else this.save(); }
+    const safe = p.hp >= p.maxHp * BRINK.safe, alone = !g.targets().some((t) => !t.thing) && !g.tribulation.active && !g.shots.list.some((s) => s.hostile); // nobody left to strike, and nothing left to fear
+    if (safe || (alone && this.t > BRINK.rise)) this.save(); else if (this.t >= BRINK.time) { if (g.targets().some((t) => !t.thing)) { this.snap(); p.fall(); } else this.save(); }
   }
   clear() { if (this.on) this.over(); this.g.post?.heal(); }
 }

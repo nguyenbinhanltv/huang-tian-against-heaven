@@ -202,6 +202,15 @@
           "foeRealmUp": 0.0833,
           "returnSeconds": 0.33
         },
+        "formationEye": {
+          "_": "53.6 s, frame of 1920 x 1080; shares of the frame, measured from the middle of the bar",
+          "blows": 6,
+          "barWidth": 0.1052,
+          "starHeight": 0.0241,
+          "nameUp": 0.037,
+          "gradeUp": 0.0648,
+          "ruleDown": 0.037
+        },
         "tornRing": {
           "ropeGoneSeconds": 0.4,
           "dustGoneSeconds": 0.75,
@@ -1985,6 +1994,50 @@
               {
                 "hex": "#7484a6",
                 "share": 0.04
+              }
+            ]
+          }
+        },
+        {
+          "id": "sense-ward",
+          "t": 53.6,
+          "beat": "spirit sense",
+          "camera": "same",
+          "lighting": "same",
+          "vfx": [
+            "diagram of peach light on grass, stone and dead trees, some 9 m wide: broken and whole bars, ladders, hooks, lines that wander like rivers",
+            "short pale strokes drifting aslant",
+            "over its eye: grade, name, a bar of six stars and a rule in one line"
+          ],
+          "use": "a formation whose eye only the spirit can see",
+          "timecode": "00:53.60",
+          "frame": "refs/huang-tian/X-ExsgwHKQ8/frames/sense-ward.jpg",
+          "palette": {
+            "meanLuma": 0.185,
+            "colors": [
+              {
+                "hex": "#1a1e2e",
+                "share": 0.23
+              },
+              {
+                "hex": "#101420",
+                "share": 0.2
+              },
+              {
+                "hex": "#292b3d",
+                "share": 0.18
+              },
+              {
+                "hex": "#454c66",
+                "share": 0.18
+              },
+              {
+                "hex": "#35394f",
+                "share": 0.17
+              },
+              {
+                "hex": "#606885",
+                "share": 0.05
               }
             ]
           }

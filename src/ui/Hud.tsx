@@ -40,6 +40,7 @@ export const Hud = memo(function Hud({ hud }: { hud: HudBridge }) {
       {Array.from({ length: PLATES.herbs }, (_, i) => <div key={i} className="hb" ref={b('herb' + i)}><p ref={b(`herb${i}n`)} /><b /><em>{S.got}</em><em className="red">{S.marked}</em></div>)}
       {Array.from({ length: PLATES.souls }, (_, i) => <div key={i} className="fp" ref={b('soul' + i)}><small ref={b(`soul${i}r`)} /><p ref={b(`soul${i}n`)} /><i /></div>)}
       <div className="rd" ref={b('read')}><b /><em ref={b('readf')} /><small ref={b('readr')} /><p className="who" ref={b('readn')} /><div className="lines"><span ref={b('reada')} /><span ref={b('readb')} /></div><div className="stir"><span ref={b('reads')} /><span ref={b('readk')} /><u /></div></div>
+      <div className="wd" ref={b('ward')}><small ref={b('wardg')} /><p ref={b('wardn')} /><div className="stars"><Flourish /><span><b /><i /><u /></span><Flourish flip /></div><em ref={b('wardr')} /></div>
       <div className="collect steal" ref={b('steal')} data-act="break"><p>{S.steal}</p><kbd>F</kbd></div>
       <div className="bossbar" ref={b('boss')}>
         <div className="bossname">{T.boss}</div>

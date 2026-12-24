@@ -65,6 +65,10 @@ export class HudBridge {
   soul(i: number, on: boolean, x = 0, y = 0, kind: EnemyKind = 'spear', hot = false, open = 0) {
     const k = 'soul' + i; this.cls(k, 'on', on); if (!on) return; const W = words(), R = READ[kind]; this.put(k, x, y); this.text(k + 'r', R ? W.realms[R] : W.sense.veiled); this.text(k + 'n', W.sense.foes[kind]); this.cls(k, 'hot', hot); this.cls(k, 'open', open > 0); this.css(k, '--left', Math.max(0, open / SENSE.open).toFixed(2));
   }
+  /** [ref X-ExsgwHKQ8 53.6 s] Over the eye of a formation: a star for every blow it still bears. `open`: the spirit is close enough to read its grade, its name and its rule. */
+  ward(on: boolean, x = 0, y = 0, left = 0, of = 1, grade = 1, open = false, hit = false) {
+    this.cls('ward', 'on', on); if (!on) return; const W = words().ward; this.put('ward', x, y); this.css('ward', '--n', String(of)); this.css('ward', '--f', (left / of).toFixed(4)); this.cls('ward', 'open', open); this.cls('ward', 'hit', hit); this.text('wardg', W.grade(grade)); this.text('wardn', W.name); this.text('wardr', W.rule(of));
+  }
   private plate(k: 'collect' | 'greet' | 'steal', on: boolean, x: number, y: number) { this.cls(k, 'on', on); if (on) this.css(k, 'transform', `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) translate(-50%,0)`); }
   boss(on: boolean, frac = 0, lag = 0, posture = 0, phase = 1) {
     this.cls('boss', 'on', on); if (!on) return;
@@ -80,7 +84,7 @@ export class HudBridge {
     const left = { toast: this.toastT, line: this.lineT, place: this.placeT }; for (const [k, say] of this.said) { this.speak(k, say); this.cls(k, 'on', left[k] > 0); }
     for (const [k, g] of this.signs) this.glyph(k, g); this.act(this.doing);
     // Plates that are put away keep no words of the old language; those in use are written again by `Game.plates`.
-    for (let i = 0; i < PLATES.herbs; i++) this.text(`herb${i}n`, ''); for (let i = 0; i < PLATES.souls; i++) { this.text(`soul${i}r`, ''); this.text(`soul${i}n`, ''); } for (const c of 'rnabfsk') this.text('read' + c, '');
+    for (let i = 0; i < PLATES.herbs; i++) this.text(`herb${i}n`, ''); for (let i = 0; i < PLATES.souls; i++) { this.text(`soul${i}r`, ''); this.text(`soul${i}n`, ''); } for (const c of 'rnabfsk') this.text('read' + c, ''); for (const c of 'gnr') this.text('ward' + c, '');
   }
   toast(say: Say, color = '#cfd2ff') { this.speak('toast', say); this.css('toast', '--c', color); this.toastT = 1.1; }
   line(say: Say, secs = 3.4) { this.speak('line', say); this.lineT = secs; }

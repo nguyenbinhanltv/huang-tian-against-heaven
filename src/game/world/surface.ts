@@ -4,24 +4,29 @@ import * as THREE from 'three';
 export interface Shared {
   [k: string]: THREE.IUniform;
   uTime: { value: number }; tNoise: { value: THREE.Texture }; uGobo: { value: number }; uFogLow: { value: THREE.Vector3 };
-  uWind: { value: number }; uPush: { value: THREE.Vector4[] }; uShock: { value: THREE.Vector4 }; /** Chest of the hero, so foliage in front of it can thin out. */ uHero: { value: THREE.Vector3 }; uMist: { value: THREE.Color };
+  uWind: { value: number }; uPush: { value: THREE.Vector4[] }; uShock: { value: THREE.Vector4 }; /** Chest of the hero, so foliage in front of it can thin out. */ uHero: { value: THREE.Vector3 }; uMist: { value: THREE.Color }; /** The formation on the ground: x, z, radius, how plainly it shows. */ uWard: { value: THREE.Vector4 }; tWard: { value: THREE.Texture };
 }
-export const makeShared = (noise: THREE.Texture): Shared => ({
+export const makeShared = (noise: THREE.Texture, ward: THREE.Texture): Shared => ({
   uTime: { value: 0 }, tNoise: { value: noise }, uGobo: { value: 1 }, uFogLow: { value: new THREE.Vector3(-16, 3, 0) }, uWind: { value: 1 },
-  uPush: { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, -99, 0, 0)) }, uShock: { value: new THREE.Vector4(0, 0, 0, 0) }, uHero: { value: new THREE.Vector3() }, uMist: { value: new THREE.Color('#888') },
+  uPush: { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, -99, 0, 0)) }, uShock: { value: new THREE.Vector4(0, 0, 0, 0) }, uHero: { value: new THREE.Vector3() }, uMist: { value: new THREE.Color('#888') }, uWard: { value: new THREE.Vector4(0, 0, 1, 0) }, tWard: { value: ward },
 });
 
 export const COMMON = /* glsl */ `
-uniform sampler2D tNoise; uniform float uTime; uniform float uGobo; uniform vec3 uFogLow; uniform vec3 uMist;
+uniform sampler2D tNoise; uniform float uTime; uniform float uGobo; uniform vec3 uFogLow; uniform vec3 uMist; uniform vec4 uWard; uniform sampler2D tWard;
 varying vec3 vHtW;
 // Dappled canopy light sliding slowly over the ground.
 float htGobo(vec2 p){ vec2 d=vec2(uTime*.0035,uTime*.0021); float old=step(1.01,uGobo), a=texture2D(tNoise,p*mix(.041,.030,old)+d+old*vec2(.62,.18)).r, b=texture2D(tNoise,p*.12-d*1.7).a, c=texture2D(tNoise,p*.022+.4).r;
   float leaf=smoothstep(mix(.46,.475,old),mix(.60,.63,old),mix(a*.62+b*.38,a*.80+b*.20,old)); // above 1: old trees, whose crowns let through fewer, larger pools of sun
   return mix(1., mix(.46,1.70,leaf)*mix(.70,1.12,smoothstep(.35,.65,c)), uGobo); }
+// [ref X-ExsgwHKQ8 53.6 s] The diagram of a formation, in the light of a sunset that is not there. It lies on whatever stands in it, up to a man's height, and its edges are as ragged as what they lie on.
+vec3 htWard(vec3 c){ if(uWard.w<.003) return c; vec2 d=(vHtW.xz-uWard.xy)/uWard.z; float r=length(d); if(r>1.) return c;
+  vec4 a=texture2D(tNoise,vHtW.xz*.27), b=texture2D(tNoise,vHtW.xz*1.9+vHtW.y*.7); float m=texture2D(tWard,d*.5+.5+(a.rg-.5)*.020).r, ink=smoothstep(.26,.62,m+(b.a-.5)*.40), l=dot(c,vec3(.3,.59,.11));
+  float k=(ink*(.80+.20*sin(uTime*1.7-r*7.))+.10*(1.-r)*a.b)*uWard.w*smoothstep(1.,.93,r)*smoothstep(2.7,.9,vHtW.y); return mix(c,mix(vec3(1.02,.27,.17),vec3(1.12,.46,.29),b.r)*(.14+.60*uWard.w+l*1.5),clamp(k,0.,1.)); }
 vec3 htBump(vec3 N, float h, float s){ vec3 px=dFdx(-vViewPosition), py=dFdy(-vViewPosition); float hx=dFdx(h)*s, hy=dFdy(h)*s; vec3 r1=cross(py,N), r2=cross(N,px); float det=dot(px,r1); return normalize(abs(det)*N-sign(det)*(hx*r1+hy*r2)); }
 vec4 htTri(vec3 p, vec3 n, float s){ vec3 w=pow(abs(n),vec3(4.)); w/=w.x+w.y+w.z; return texture2D(tNoise,p.zy*s)*w.x+texture2D(tNoise,p.xz*s)*w.y+texture2D(tNoise,p.xy*s)*w.z; }
 `;
 const FOG = /* glsl */ `
+gl_FragColor.rgb = htWard(gl_FragColor.rgb);
 #ifdef USE_FOG
   float htf = 1. - exp(-fogDensity*fogDensity*vFogDepth*vFogDepth);
   float low = 1. - smoothstep(uFogLow.x, uFogLow.y, vHtW.y);

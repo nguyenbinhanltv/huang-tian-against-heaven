@@ -1,5 +1,5 @@
 /** Small synthesised sound set (no audio files). Created on the first user gesture. */
-type Sfx = 'swing' | 'heave' | 'draw' | 'hit' | 'heavy' | 'parry' | 'dash' | 'bolt' | 'cast' | 'blade' | 'fire' | 'hurt' | 'soul' | 'break' | 'wave' | 'ui' | 'forge' | 'quench' | 'growl' | 'roar' | 'leave' | 'home' | 'find' | 'steal' | 'sear' | 'erupt' | 'brink' | 'beat' | 'snap' | 'mend' | 'spun' | 'gleam' | 'lance' | 'swords' | 'loose' | 'clash';
+type Sfx = 'swing' | 'heave' | 'draw' | 'hit' | 'heavy' | 'parry' | 'dash' | 'bolt' | 'cast' | 'blade' | 'fire' | 'hurt' | 'soul' | 'break' | 'wave' | 'ui' | 'forge' | 'quench' | 'growl' | 'roar' | 'leave' | 'home' | 'find' | 'steal' | 'sear' | 'erupt' | 'brink' | 'beat' | 'snap' | 'mend' | 'spun' | 'gleam' | 'lance' | 'swords' | 'loose' | 'clash' | 'ward' | 'unweave';
 export class Sound {
   private ctx: AudioContext | null = null; private out!: GainNode; /** Past the veil that muffles the world while the spirit is out. */ private clear!: GainNode; private veil!: BiquadFilterNode; private noise!: AudioBuffer; private lastAt = new Map<Sfx, number>();
   muted = false;
@@ -63,6 +63,8 @@ export class Sound {
       case 'lance': this.hiss(t, 0.3, 7800, 700, 0.8, 0.85); this.tone(t, 0.24, 210, 48, 0.7); this.tone(t, 0.6, 1320, 1296, 0.12, 'triangle'); break;
       case 'spun': for (const [i, f] of [440, 659, 988].entries()) this.tone(t + i * 0.05, 0.6, f, f * 1.002, 0.07, 'triangle'); this.hiss(t, 0.3, 900, 3600, 2, 0.12); break;
       case 'mend': for (const [i, f] of [294, 440, 587, 880].entries()) this.tone(t + i * 0.06, 1.1, f, f * 1.002, 0.1, 'triangle', this.clear); this.hiss(t, 0.5, 300, 4200, 1, 0.3); break;
+      case 'ward': for (const f of [622, 932, 1397]) this.tone(t, 0.42, f, f * 0.94, 0.13, 'triangle'); this.hiss(t, 0.14, 4200, 900, 1.2, 0.55); this.tone(t, 0.16, 170, 62, 0.6); break;
+      case 'unweave': for (const [i, f] of [1397, 1109, 831, 622, 415].entries()) this.tone(t + i * 0.075, 1.1, f, f * 0.96, 0.11, 'triangle'); this.hiss(t, 1.3, 6200, 240, 0.6, 0.7); this.tone(t, 0.7, 120, 32, 0.9); break; // it comes apart from the top down
       case 'ui': this.tone(t, 0.12, 660, 880, 0.12, 'triangle'); break;
     }
   }

@@ -124,6 +124,8 @@ export const en: Words = {
     partTouch: ['A new weapon part', 'Pause to fit it at the forge.'],
     sense: ['Spirit herbs grow here', 'Press V to leave your body and look for them.'],
     senseTouch: ['Spirit herbs grow here', 'Tap Sense to leave your body and look for them.'],
+    ward: ['A formation shelters them', 'Press V: only your spirit can see its eye.'],
+    wardTouch: ['A formation shelters them', 'Tap Sense: only your spirit can see its eye.'],
   },
   notes: {
     seal: ['Seal broken', 'Life and chain slots restored'],
@@ -154,6 +156,12 @@ export const en: Words = {
     veiled: 'Beyond your sight',
     steal: 'Steal its breath',
     rest: 'Your spirit needs rest',
+  },
+  ward: {
+    grade: (n) => `${['First', 'Second', 'Third'][n - 1]}-grade formation`,
+    name: 'Fallen Sunset Formation',
+    rule: (n) => `Its eye hides in the glow. ${{ 4: 'Four', 6: 'Six', 8: 'Eight' }[n] ?? n} blows, and it falls apart.`,
+    broken: 'Formation broken',
   },
   draft: {
     title: 'Choose one inheritance',

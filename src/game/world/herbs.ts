@@ -41,7 +41,7 @@ export class Herbs {
         .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal=normalize(mix(normal,(viewMatrix*vec4(0.,1.,0.,0.)).xyz,.35));')
         // u of the model says which parts shine; the sense wakes them, and being gathered makes the whole plant flare
         .replace('#include <opaque_fragment>', `float beat=.8+.2*sin(uTime*2.1+vHerb.y); outgoingLight+=tint*(.05+vHerb.x*(.25+1.5*uSee*beat))+vHue*vHerb.x*uSee*beat*.9+vHue*vHerb.w*(.35+1.4*vHerb.x)*(.4+.6*vHerb.z);\n#include <opaque_fragment>`)
-        .replace('#include <fog_fragment>', '#ifdef USE_FOG\n float hf=1.-exp(-fogDensity*fogDensity*vFogDepth*vFogDepth); gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,hf*(1.-.6*uSee*vHerb.x));\n#endif');
+        .replace('#include <fog_fragment>', 'gl_FragColor.rgb=htWard(gl_FragColor.rgb);\n#ifdef USE_FOG\n float hf=1.-exp(-fogDensity*fogDensity*vFogDepth*vFogDepth); gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,hf*(1.-.6*uSee*vHerb.x));\n#endif');
     };
     mat.customProgramCacheKey = () => 'herbs'; this.mesh = new THREE.Mesh(g, mat); this.mesh.receiveShadow = true; this.mesh.frustumCulled = false; this.mesh.name = 'herbs';
   }

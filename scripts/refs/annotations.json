@@ -509,6 +509,19 @@
         "use": "spirit leaving the body"
       },
       {
+        "id": "sense-ward",
+        "t": 53.6,
+        "beat": "spirit sense",
+        "camera": "same",
+        "lighting": "same",
+        "vfx": [
+          "diagram of peach light on grass, stone and dead trees, some 9 m wide: broken and whole bars, ladders, hooks, lines that wander like rivers",
+          "short pale strokes drifting aslant",
+          "over its eye: grade, name, a bar of six stars and a rule in one line"
+        ],
+        "use": "a formation whose eye only the spirit can see"
+      },
+      {
         "id": "sense-foe",
         "t": 56.2,
         "beat": "spirit sense",
@@ -717,6 +730,15 @@
         "foeNameUp": 0.0556,
         "foeRealmUp": 0.0833,
         "returnSeconds": 0.33
+      },
+      "formationEye": {
+        "_": "53.6 s, frame of 1920 x 1080; shares of the frame, measured from the middle of the bar",
+        "blows": 6,
+        "barWidth": 0.1052,
+        "starHeight": 0.0241,
+        "nameUp": 0.037,
+        "gradeUp": 0.0648,
+        "ruleDown": 0.037
       },
       "tornRing": {
         "ropeGoneSeconds": 0.4,
