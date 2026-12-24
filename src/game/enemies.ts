@@ -37,9 +37,9 @@ export class Foe implements Target {
   private scatter() { this.form = false; if (this.kind === 'elder') this.g.shots.drop(this); if (this.st === 'gather') this.g.fx.blood.stop(this.pos); }
   /** The long thrust. */
   lance() { this.begin('e_thrust', this.h.hitTime('e_thrust') / LANCE.tell); this.long = true; this.lockYaw = this.yaw; Foe.next = this.g.time + LANCE.gap; this.lanceCd = LANCE.cooldown + rng.range(0, 3); this.g.fx.gleam(this.pos); this.g.sound.play('gleam'); }
-  /** Blood art: gather needles, flow to the target as a crimson shape, then thrust. */
   /** Away from the hero, or along the water's edge where there is no room behind him. */
   private slip(dx: number, dz: number) { const d = Math.hypot(dx, dz) || 1, r = Math.hypot(this.pos.x, this.pos.z), ox = this.pos.x / (r || 1), oz = this.pos.z / (r || 1), out = r > 4 ? Math.max(0, -(dx * ox + dz * oz) / d) * 1.12 : 0; this.away.set(-dx / d - ox * out, 0, -dz / d - oz * out); if (this.away.lengthSq() < 0.04) this.away.set(oz * this.orbit, 0, -ox * this.orbit); this.away.normalize(); this.st = 'slip'; this.t = 0; this.slipCd = SLIP.cooldown; this.h.play('run', { fade: 0.08, speed: 1.2, loop: true }); this.g.sound.play('dash'); }
+  /** Blood art: gather needles, flow to the target as a crimson shape, then thrust. */
   bloodArt() { this.st = 'gather'; this.t = 0; this.form = false; this.bloodCd = BLOOD.cooldown + rng.range(0, 3); this.side = rng.sign(); this.h.play('e_cast', { speed: 1.25, fade: 0.12 }); this.g.fx.blood.gather(this.pos, BLOOD.gather); this.g.sound.play('cast'); }
   /** Leaves off the branch, hung in a fan behind him. Each turns with the hero until a moment before it goes. */
   private volley() { this.bloodCd = VOLLEY.cooldown + rng.range(0, 1.6); this.begin('e_cast', 1.15); this.fan(this.strikeAt); }
