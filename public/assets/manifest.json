@@ -6,9 +6,9 @@
    "id": "hero",
    "url": "assets/hero.glb",
    "skin": "assets/hero.webp",
-   "bytes": 1736084,
-   "hash": "cdb420397a0a75b3",
-   "skinHash": "49e6626ccda3c16b",
+   "bytes": 1730154,
+   "hash": "4575ef977f118860",
+   "skinHash": "0e28a402c20998aa",
    "nodes": [
     "hero"
    ],
@@ -47,7 +47,7 @@
     "death"
    ],
    "kind": "character",
-   "tris": 29490,
+   "tris": 29487,
    "sockets": [
     "socket_weapon_R",
     "socket_weapon_L",

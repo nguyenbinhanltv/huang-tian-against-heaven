@@ -2,9 +2,9 @@
 
   blender -b --factory-startup -P scripts/blender/intake.py -- <character folder of the workshop> <folder with the swatches> <scratch folder>
 
-Reads work/assembly.blend (painted parts), work/weighted.blend (weights) and project.json (placement, part list). Writes scripts/blender/hero/inner.npz and hero/atlas.webp,
-which are all that hero.py needs. What happens on the way, in this order: place the parts, take the weights over to the bones of the game, drop what the outer layer or the body hides,
-rebuild the neck, close the hands, thin the mesh, pack the pictures."""
+Reads work/assembly.blend (painted parts), work/character.blend (the finished figure: weights, seat of the head, neck, pictures) and project.json (placement, part list). Writes scripts/blender/hero/inner.npz and hero/atlas.webp,
+which are all that hero.py needs. What happens on the way, in this order: place the parts, take the weights over to the bones of the game, seat head and neck as on the finished figure,
+drop what the outer layer or the body hides, close the hands, thin the mesh, pack the pictures."""
 import bpy, bmesh, sys, os, json, math
 import numpy as np
 from mathutils import Vector, Matrix, Quaternion
@@ -17,7 +17,8 @@ smooth = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(max(0., min(1., (x - a)
 
 # ---------------------------------------------------------------- the parts, placed in metres: soles at 0, he faces -Y, arms out
 raw = json.load(open(char + '/project.json')); parts = raw['production']['components']; place = raw.get('placements') or raw['production']['placements']
-bpy.ops.wm.open_mainfile(filepath=char + '/work/weighted.blend')
+bpy.ops.wm.open_mainfile(filepath=char + '/work/character.blend')
+done = {k: [bpy.data.objects[k.title()].matrix_world @ v.co for v in bpy.data.objects[k.title()].data.vertices] for k in ('body', 'head', 'hair')}
 src = bpy.data.objects['Body']; names = {g.index: g.name for g in src.vertex_groups}
 VRM = dict(hips='hips', spine='spine', upperChest='chest', neck='neck', head='head', eye='head', shoulder='shoulder_', upper_arm='upperarm_', lower_arm='forearm_', hand='hand_', upper_leg='thigh_', lower_leg='shin_', foot='foot_', toes='foot_')
 def to_game(n):
@@ -55,6 +56,13 @@ def spot(k):
 ob = {o.name.split('.')[0].lower(): o for o in bpy.data.objects if o.type == 'MESH'}
 of = lambda s: [c for c in parts if c['source'] == s]
 got = dict(body=pull(ob['body'], Matrix.Translation((0, -.03, 0)) @ Matrix.Diagonal((G, G, G, 1)), of('body')), head=pull(ob['head'], spot('head'), of('head')), hair=pull(ob['hair'], spot('hair'), of('head')))
+# Head, hair and neck stand as on the finished figure, where the head was seated anew after the parts were placed. The rest of the body keeps its first shape: the joints in bind.py were measured on it.
+to_metres = lambda p: Vector((p.x * g, p.y * g - .03, p.z * g)); SEAT = None
+for k in ('head', 'hair'):
+    a, b = np.array(got[k][0]), np.array([to_metres(p) for p in done[k]]); A, B = a - a.mean(0), b - b.mean(0); s = (A * B).sum() / (A * A).sum(); q = np.array([s, *(b.mean(0) - a.mean(0) * s)])     # one size and one shift for all of it
+    assert np.abs(a * s + q[1:] - b).max() < 5e-4 and (SEAT is None or np.abs(q - SEAT).max() < 5e-4), (k, q); SEAT = q; got[k] = ([Vector(p) for p in b], got[k][1])
+stub = {i for t in got['body'][1] if t[3] == 'body_00012' for i in t[0]}; got['body'] = ([to_metres(done['body'][i]) if i in stub else p for i, p in enumerate(got['body'][0])], got['body'][1])
+print('SEAT of the head: size', SEAT[0].round(4), 'shift', SEAT[1:].round(4).tolist(), '| neck', len(stub), 'vertices, top', round(max(got['body'][0][i].z for i in stub), 3))
 V, W, FG, F = [], [], [], []
 for k, (co, tris) in got.items():
     n = len(V); V += co; W += weights if k == 'body' else [{'head': 1}] * len(co); FG += fingers if k == 'body' else [{}] * len(co); F += [(tuple(i + n for i in t), uv, pic, tag) for t, uv, pic, tag in tris]
@@ -80,15 +88,6 @@ def hidden(f):
     if tag == 'body_00013' and p.z > .99: return True
     return False
 F = [f for f in F if not hidden(f)]
-
-# ---------------------------------------------------------------- neck: the stub of the body ends flat under the chin, broad and too far in front. Drawn in and run up into the skull.
-stub = {i for f in F if f[3] == 'body_00012' for i in f[0]}; top = max(V[i].z for i in stub); ring = [V[i] for i in stub if V[i].z > top - .012]; cx = [(min(p[a] for p in ring) + max(p[a] for p in ring)) / 2 for a in (0, 1)]; hx = [(max(p[a] for p in ring) - min(p[a] for p in ring)) / 2 for a in (0, 1)]
-print('NECK ring', [round(v, 3) for v in cx + hx], round(top, 3))
-for i in stub:
-    p = V[i]; t = smooth(1.535, top, p.z)
-    if t <= 0: continue
-    q = Vector((p.x * .052 / hx[0], .030 + (p.y - cx[1]) * .054 / hx[1], p.z + .045 * t)); V[i] = p.lerp(q, t)
-    s = smooth(1.545, 1.62, V[i].z); h = smooth(1.60, 1.66, V[i].z); W[i] = {'chest': 1 - s, 'neck': s * (1 - h), 'head': s * h}
 
 # ---------------------------------------------------------------- hands: the skeleton of the game has no fingers, so the grip is part of the shape. Right: a fist round the hilt. Left: half open, wide enough for a shaft.
 def bend(side, curl, thumb):
@@ -148,7 +147,7 @@ for key in TARGET:
             row.append(vid[c])
         out['f'].append(row); out['m'].append(t.material_index); out['part'].append(list(TARGET).index(key))
     print('PART', key.ljust(9), len(q), '->', len(m.loop_triangles))
-np.savez_compressed(os.path.join(OUT, 'inner.npz'), p=np.array(out['p'], np.float32), uv=np.array(out['uv'], np.float32), w=(np.array(out['w']) * 255).round().astype(np.uint8), f=np.array(out['f'], np.uint16), m=np.array(out['m'], np.uint8), part=np.array(out['part'], np.uint8), bones=np.array(bones), mats=np.array(MATS), parts=np.array(list(TARGET)), env=env)
+np.savez_compressed(os.path.join(OUT, 'inner.npz'), p=np.array(out['p'], np.float32), uv=np.array(out['uv'], np.float32), w=(np.array(out['w']) * 255).round().astype(np.uint8), f=np.array(out['f'], np.uint16), m=np.array(out['m'], np.uint8), part=np.array(out['part'], np.uint8), bones=np.array(bones), mats=np.array(MATS), parts=np.array(list(TARGET)), env=env, seat=np.array(SEAT, np.float32))
 print('OUT', len(out['p']), 'vertices', len(out['f']), 'triangles', os.path.getsize(os.path.join(OUT, 'inner.npz')) // 1024, 'KB')
 
 # ---------------------------------------------------------------- one picture for everything
@@ -165,7 +164,7 @@ def dye(a, colour, gain=1.0):
     """The weave and folds of one cloth in another colour (sRGB hex)."""
     g = a @ np.array([.3, .6, .1], np.float32); g = g / g.mean(); return np.clip(np.array([int(colour[i:i + 2], 16) / 255 for i in (1, 3, 5)], np.float32) * (g[..., None] ** gain), 0, 1)
 for i in list(bpy.data.images): bpy.data.images.remove(i)
-bpy.ops.wm.open_mainfile(filepath=char + '/work/assembly.blend'); os.makedirs(tmp, exist_ok=True); tex = {}
+bpy.ops.wm.open_mainfile(filepath=char + '/work/character.blend'); os.makedirs(tmp, exist_ok=True); tex = {}
 for i in bpy.data.images:
     if i.name.endswith('_basecolor'): a = np.empty(i.size[0] * i.size[1] * 4, np.float32); i.pixels.foreach_get(a); tex[i.name[:-10]] = a.reshape(i.size[1], i.size[0], 4)[::-1, :, :3]
 sw = {k: load(f'{swatches}/{k}.png') for k in ('coat', 'skirt', 'fur', 'silver', 'hair', 'braid')}

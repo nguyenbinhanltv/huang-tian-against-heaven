@@ -217,9 +217,10 @@ for i in range(7):
 # ---------------------------------------------------------------- long hair, from under the knot to the V of the fur
 HAIR = (1.64, 1.395, 1.145); rnd = random.Random(8)
 def hair_w(z): k = smooth(1.66, 1.76, z); return mix((k, {'head': 1}), (1 - k, along('hair', HAIR, z)))
+def seated(*p): p = Vector(p); return p.lerp(p * float(IN['seat'][0]) + Vector([float(x) for x in IN['seat'][1:]]), smooth(1.47, 1.70, p.z))     # its root goes with the head, the length down the back stays on the fur
 for i, (x, y, L, r) in enumerate(((0, .012, .66, .036), (-.030, .006, .60, .034), (.030, .006, .61, .034), (-.056, -.004, .50, .030), (.056, -.004, .52, .030), (-.016, .026, .52, .027), (.018, .026, .56, .027), (-.044, .018, .44, .024), (.044, .018, .42, .024))):
     z0 = 1.775 - .9 * abs(x) * .5; s = rnd.uniform(-1, 1); tip = 1.775 - L
-    start = len(P); rope([(x * .75, .072 + y * .6, z0), (x * 1.18, .112 + y, 1.700), (x * 1.38, .160 + y, 1.585), (x * 1.36 + .006 * s, .212 + y, 1.470), (x * 1.12 - .008 * s, .232 + y, lerp(1.47, tip, .36)), (x * .72 + .008 * s, .240 + y, lerp(1.47, tip, .70)), (x * .30, .244 + y * .6, tip)],
+    start = len(P); rope([seated(x * .75, .072 + y * .6, z0), seated(x * 1.18, .112 + y, 1.700), seated(x * 1.38, .160 + y, 1.585), (x * 1.36 + .006 * s, .212 + y, 1.470), (x * 1.12 - .008 * s, .232 + y, lerp(1.47, tip, .36)), (x * .72 + .008 * s, .240 + y, lerp(1.47, tip, .70)), (x * .30, .244 + y * .6, tip)],
          lambda t, r=r: r * (min(1, .55 + 2.6 * t) * (1 - max(0, (t - .55) / .45) ** 1.5) + .02), 'tail', lambda t, z0=z0, tip=tip: hair_w(lerp(z0, tip, t)), 'cloth', 6, 11, .46, (0, 1, 0), at_v=(.02, .97)); HULL.update((q, Vector((P[q].x * 9, 1, .25))) for q in range(start, len(P)))       # one mass of hair in the light, not nine sticks
 
 # ---------------------------------------------------------------- three rings of the demon's light on the bracer, laid straight on the painted arm

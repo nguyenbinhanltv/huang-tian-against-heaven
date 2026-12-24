@@ -259,8 +259,8 @@ Làm lại một bước thì phải chạy lại mọi bước sau nó, nếu k
 | Bước | Ở đâu | Ra gì |
 | --- | --- | --- |
 | 1. Mesh, texture, tỉ lệ | Xưởng nhân vật, dự án "Against Heaven" | Lớp trong đứng dang tay, đã tô |
-| 2. Khớp xương, trọng số da, cổ | Xưởng: skeleton, bones, weights, springs, finish | Tệp của xưởng |
-| 3. Nhập lớp trong | `intake.py` | `hero/inner.npz`, `hero/atlas.webp` |
+| 2. Khớp xương, trọng số da, cổ, chỗ đặt đầu | Xưởng: skeleton, bones, weights, springs, finish | Tệp của xưởng |
+| 3. Nhập lớp trong, đúng dáng đã hoàn tất ở xưởng | `intake.py` | `hero/inner.npz`, `hero/atlas.webp` |
 | 4. Lớp ngoài, chuỗi vải, socket | `hero.py`, `bind.py` | |
 | 5. Động tác | `hero_moves.py`, thời lượng và lúc trúng đòn lấy từ `rig.py` | |
 | 6. Đóng gói | `pnpm assets:build --only hero` | `hero.glb`, `hero.webp`, `manifest.json` |
