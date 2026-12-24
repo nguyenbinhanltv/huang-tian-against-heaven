@@ -3,6 +3,7 @@ import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { PICTURES } from '../ui/pictures';
 import { grab } from './fetch';
+import { unpack } from './unpack';
 import type { Quality } from './device';
 import type { Disposer } from './util';
 
@@ -23,7 +24,7 @@ export async function loadKit(res: Disposer, quality: Quality, later: ReadonlySe
   /** The picture a model wears. Weak machines get it at half the size. */
   const worn = async (f: string) => { const o: ImageBitmapOptions = { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }; if (quality === 'low') Object.assign(o, { resizeWidth: 1024, resizeHeight: 1024, resizeQuality: 'high' }); const t = res.add(new THREE.Texture(await createImageBitmap(new Blob([await file(f)], { type: 'image/webp' }), o))); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true; return t; };
   const gltf: Record<string, GLTF> = {}, relieved = {} as Kit['relief'], foes: Moves = { clips: new Map(), info: { ...man.assets.moves!.clips, ...man.assets.beast!.clips } };
-  const model = async (a: AssetEntry) => { const [g, map] = await Promise.all([file(a.url).then((b) => loader.parseAsync(b, '')), a.skin && worn(a.skin)]); gltf[a.id] = g; res.addTree(g.scene); if (a.id === 'moves' || a.id === 'beast') for (const c of g.animations) foes.clips.set(c.name, c); if (map) g.scene.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined; if (m && m.name !== 'glow') { m.map = map; m.needsUpdate = true; } }); };
+  const model = async (a: AssetEntry) => { const [g, map] = await Promise.all([file(a.url).then(unpack).then((b) => loader.parseAsync(b, '')), a.skin && worn(a.skin)]); gltf[a.id] = g; res.addTree(g.scene); if (a.id === 'moves' || a.id === 'beast') for (const c of g.animations) foes.clips.set(c.name, c); if (map) g.scene.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined; if (m && m.name !== 'glow') { m.map = map; m.needsUpdate = true; } }); };
   await Promise.all(list.map(model));
   for (const f of Object.values(PICTURES)) new Image().src = f; // the stylesheet uses these; fetching early keeps the first inheritance screen from popping in
   const reliefs: Kit['reliefs'] = {}, bring = async (id: string) => { const a = man.assets[id]!; if (!a.files) { await model(a); return; } reliefs[id] = await Promise.all(a.files.map(relief)); a.files.forEach((f, i) => { relieved[RELIEF.find((k) => f.includes(k))!] = reliefs[id]![i]!; }); };

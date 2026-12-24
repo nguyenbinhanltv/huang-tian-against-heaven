@@ -3,7 +3,8 @@ dist
 refs
 artifacts
 docs
-scripts
+scripts/*
+!scripts/pack.ts
 .git
 .claude
 .assets-cache
