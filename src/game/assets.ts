@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { PICTURES } from '../ui/pictures';
+import { Casts } from './plain';
 import { grab } from './fetch';
 import { unpack } from './unpack';
 import type { Quality } from './device';
@@ -12,7 +13,7 @@ export interface AssetEntry { id: string; kind?: string; files?: string[]; url: 
 export interface Smith { mounts: NonNullable<AssetEntry['mounts']>; parts: NonNullable<AssetEntry['parts']>; sheet: readonly number[] }
 /** What somebody can do: the clips by name, and how long each runs and when its blow lands. */
 export interface Moves { clips: Map<string, THREE.AnimationClip>; info: Record<string, { duration: number; hit: number | null }> }
-export interface Kit { gltf: Record<string, GLTF>; /** The hero moves in his own way; everyone else shares theirs. */ moves: { hero: Moves; foes: Moves }; colliders: number[][]; peakColliders: number[][]; dellColliders: number[][]; ledge: AssetEntry; court: AssetEntry; altar: AssetEntry; smith: Smith; /** Height maps, row 0 on the far side. */ relief: Record<'paving' | 'seal' | 'strata' | 'cloud', THREE.Texture>; /** The well's pictures, fetched after the menu is up. */ well: AssetEntry; picture(file: string): Promise<ImageBitmap>; /** Fetch one of those left for later. */ bring(id: string): Promise<void>; /** The height maps again, under the entry they came with, for whoever hands them to the graphics card. */ reliefs: Record<string, THREE.Texture[]> }
+export interface Kit { gltf: Record<string, GLTF>; /** Who throws shadows, and how. */ casts: Casts; /** The hero moves in his own way; everyone else shares theirs. */ moves: { hero: Moves; foes: Moves }; colliders: number[][]; peakColliders: number[][]; dellColliders: number[][]; ledge: AssetEntry; court: AssetEntry; altar: AssetEntry; smith: Smith; /** Height maps, row 0 on the far side. */ relief: Record<'paving' | 'seal' | 'strata' | 'cloud', THREE.Texture>; /** The well's pictures, fetched after the menu is up. */ well: AssetEntry; picture(file: string): Promise<ImageBitmap>; /** Fetch one of those left for later. */ bring(id: string): Promise<void>; /** The height maps again, under the entry they came with, for whoever hands them to the graphics card. */ reliefs: Record<string, THREE.Texture[]> }
 
 const RELIEF = ['paving', 'seal', 'strata', 'cloud'] as const;
 /** Fetch and unpack everything but the entries in `later`, which `bring` gets one by one. */
@@ -28,7 +29,7 @@ export async function loadKit(res: Disposer, quality: Quality, later: ReadonlySe
   await Promise.all(list.map(model));
   for (const f of Object.values(PICTURES)) new Image().src = f; // the stylesheet uses these; fetching early keeps the first inheritance screen from popping in
   const reliefs: Kit['reliefs'] = {}, bring = async (id: string) => { const a = man.assets[id]!; if (!a.files) { await model(a); return; } reliefs[id] = await Promise.all(a.files.map(relief)); a.files.forEach((f, i) => { relieved[RELIEF.find((k) => f.includes(k))!] = reliefs[id]![i]!; }); };
-  return { gltf, moves: { hero: { clips: new Map(gltf.hero!.animations.map((c) => [c.name, c])), info: man.assets.hero!.clips! }, foes }, colliders: man.assets.arena!.colliders ?? [], peakColliders: man.assets.peak!.colliders ?? [], dellColliders: man.assets.dell!.colliders ?? [], ledge: man.assets.ledge!, court: man.assets.court!, altar: man.assets.altar!, smith: { mounts: man.assets.weapons!.mounts!, parts: man.assets.arms!.parts!, sheet: man.assets.arms!.sheet! }, relief: relieved, reliefs, bring, well: man.assets.well!, picture: async (f) => createImageBitmap(new Blob([await grab(base + f)], { type: 'image/webp' }), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }) };
+  return { gltf, casts: new Casts(res), moves: { hero: { clips: new Map(gltf.hero!.animations.map((c) => [c.name, c])), info: man.assets.hero!.clips! }, foes }, colliders: man.assets.arena!.colliders ?? [], peakColliders: man.assets.peak!.colliders ?? [], dellColliders: man.assets.dell!.colliders ?? [], ledge: man.assets.ledge!, court: man.assets.court!, altar: man.assets.altar!, smith: { mounts: man.assets.weapons!.mounts!, parts: man.assets.arms!.parts!, sheet: man.assets.arms!.sheet! }, relief: relieved, reliefs, bring, well: man.assets.well!, picture: async (f) => createImageBitmap(new Blob([await grab(base + f)], { type: 'image/webp' }), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }) };
 }
 
 /** Flatten a node into one float geometry (undoing mesh quantisation) for instancing. */

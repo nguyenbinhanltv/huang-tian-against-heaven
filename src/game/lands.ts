@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { plainly } from './plain';
+import { SHADE } from './plain';
 import { ui } from './store';
 import type { Game } from './Game';
 import type { EnemyKind, Stage } from './tuning';
@@ -23,8 +23,8 @@ const LANDS: readonly Land[] = [
 /** What the menu does not wait for. */
 export const LATER: ReadonlySet<string> = new Set(LANDS.flatMap((l) => l.needs));
 
-/** Seen by nothing but the small camera that shows new things to the graphics card. */
-const HIDDEN = 31;
+/** Seen by nothing but the small camera that shows new things to the graphics card, and what only the sun sees of them by nothing but its own. */
+const HIDDEN = 31, DARK = 30;
 /** Milliseconds of work in one frame, and what is handed to the graphics card in one, in kilobytes of shapes and in pixels of a picture: with a fight on, and with nobody in danger. */
 const PACE = { fight: { ms: 2, kb: 200, px: 2.6e5 }, calm: { ms: 9, kb: 2400, px: 1.6e6 } } as const;
 
@@ -56,7 +56,7 @@ export class Lands {
       await got[i]; if (dead()) return; for (const k of l.needs) for (const t of g.kit.reliefs[k] ?? []) { await this.pour(t, dead); if (dead()) return; } await this.frame(); if (dead()) return; const { roots, sow } = l.build(g, this.grass, this.q); for (const o of roots) if (!o.parent) { o.visible = false; g.scene.add(o); }
       if (sow) { this.from = performance.now(); while (!sow.next().done) { await this.breathe(); if (dead()) return; } } g.beds.add(roots[0]!);
       const born = l.foes.map((k) => g.breed(k)); for (const f of born) roots.push(f.h.root, f.h.trail.mesh);
-      this.from = performance.now(); for (const o of roots) for (const _ of plainly(o)) { await this.breathe(); if (dead()) return; }
+      this.from = performance.now(); for (const o of roots) for (const _ of g.kit.casts.under(o)) { await this.breathe(); if (dead()) return; }
       if (!(await this.show(roots, dead))) return; for (const f of born) g.keep(f); this.open.add(l.at);
     }
     this.eye.dispose(); this.eye = null; this.done = true;
@@ -78,7 +78,7 @@ export class Lands {
   /** The first sight of a thing is dear: its program is compiled, the driver builds a pipeline for it, and its shapes cross over to the graphics card. All of that happens here, a little in each frame, on a target nobody sees. */
   private async show(roots: THREE.Object3D[], dead: () => boolean) {
     const g = this.g, r = g.renderer, first: THREE.Mesh[] = [], rest: THREE.Mesh[] = [], seen = new Set<string>();
-    for (const root of roots) root.traverse((o) => { const m = o as THREE.Mesh; if (!m.geometry) return; const kind = `${(m.material as THREE.Material).uuid} ${o.type} ${Object.entries(m.geometry.attributes).map(([k, a]) => `${k}${a.array.constructor.name}${a.itemSize}`).join()}`; if (seen.has(kind)) rest.push(m); else { seen.add(kind); first.push(m); } });
+    for (const root of roots) root.traverse((o) => { const m = o as THREE.Mesh; if (!m.geometry) return; const kind = `${(m.material as THREE.Material).uuid} ${o.type} ${Object.entries(m.geometry.attributes).map(([k, a]) => `${k}${a.array.constructor.name}${a.itemSize}`).join()}`; if (seen.has(kind) || m.layers.mask === 1 << SHADE) rest.push(m); else { seen.add(kind); first.push(m); } });
     for (let i = 0; i < first.length; ) {
       const some = first.slice(i, (i += this.pace === PACE.calm ? 6 : 1)); await this.frame(); if (dead()) return false;
       r.setRenderTarget(this.eye); const made = some.map((m) => r.compileAsync(m, this.cam, g.scene)); r.setRenderTarget(null); await soon(Promise.all(made)); if (dead()) return false; await this.frame(); if (dead()) return false; await this.draw(some); if (dead()) return false;
@@ -87,8 +87,8 @@ export class Lands {
     return true;
   }
   private async draw(list: THREE.Mesh[]) {
-    const r = this.g.renderer, undo: (() => void)[] = [], t = this.eye!;
-    for (const m of list) { bare(m, undo); m.layers.enable(HIDDEN); undo.push(() => m.layers.disable(HIDDEN)); for (let o: THREE.Object3D | null = m; o; o = o.parent) if (!o.visible) { const p = o; p.visible = true; undo.push(() => { p.visible = false; }); } }
+    const r = this.g.renderer, undo: (() => void)[] = [], t = this.eye!, sun = this.g.sun.shadow.camera.layers, was = sun.mask; sun.set(HIDDEN); sun.enable(DARK); undo.push(() => { sun.mask = was; }); // the sun looks at the new things alone, not at the whole meadow again
+    for (const m of list) { const on = m.layers.isEnabled(SHADE) ? DARK : HIDDEN; bare(m, undo); m.layers.enable(on); undo.push(() => m.layers.disable(on)); for (let o: THREE.Object3D | null = m; o; o = o.parent) if (!o.visible) { const p = o; p.visible = true; undo.push(() => { p.visible = false; }); } }
     try { r.setRenderTarget(t); r.render(this.g.scene, this.cam); } finally { r.setRenderTarget(null); for (const f of undo) f(); }
     await soon(r.readRenderTargetPixelsAsync(t, 0, 0, 1, 1, new Uint16Array(4))); // comes back when the graphics card is done, so the pieces never pile up
   }
