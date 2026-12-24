@@ -2,6 +2,14 @@
   "name": "against-heaven",
   "private": true,
   "version": "0.1.0",
+  "description": "A browser action RPG slice in Three.js, React and TypeScript, with models built by headless Blender scripts. A fan study of the Huang Tian: Against Heaven gameplay trailer.",
+  "homepage": "https://huang-tian.alandev.io.vn",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nguyenbinhanltv/huang-tian-against-heaven.git"
+  },
+  "bugs": "https://github.com/nguyenbinhanltv/huang-tian-against-heaven/issues",
+  "license": "MIT",
   "type": "module",
   "packageManager": "pnpm@9.15.9",
   "engines": {
