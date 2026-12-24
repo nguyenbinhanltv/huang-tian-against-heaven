@@ -93,7 +93,7 @@ Weave all four elements into one chain and, as its last spell goes off, three hu
 
 In the valley nothing stirs until you step onto the burning seal. Breaking it restores a quarter of your life and every chain slot, and calls the next wave.
 
-The beast of the ledge fights with its tails: it coils, then whips right round, and everything between its body and the tips is caught. It also slams the ground in front of it, and rolls down a marked lane at anyone who keeps away. All three can be parried or dodged. The orange ring beside its bar fills with every parry and heavy blow; when it is full the beast falls on its side and takes 45% more. Parrying the roll throws it at once.
+The beast of the ledge fights with its tails: it coils, then whips right round, and everything between its body and the tips is caught. It also slams the ground in front of it, and rolls down a marked lane at anyone who keeps away. Staying close does not spare you the roll: once a third of its life is gone, and again at two thirds, it springs back to where it has room and comes from there. All three can be parried or dodged. The orange ring beside its bar fills with every parry and heavy blow; when it is full the beast falls on its side and takes 45% more. Parrying the roll throws it at once.
 
 The old man on the cloud court only wants to talk. Walk up and press `F`; `W` `S` or the arrows choose an answer, `F`, `Enter` or `Space` gives it (or finishes a line that is still being written), `1` and `2` answer directly, and `X` walks away. A civil answer ends in a storage ring. The answer with red ink in it ends in a fight for a better one: he slides out of reach and hangs five leaves in the air that come one after another, and each can be parried back at him.
 

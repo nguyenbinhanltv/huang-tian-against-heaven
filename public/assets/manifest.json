@@ -1447,8 +1447,8 @@
   "beast": {
    "id": "beast",
    "url": "assets/beast.glb",
-   "bytes": 949972,
-   "hash": "13131debde60b6ba",
+   "bytes": 975328,
+   "hash": "e9db4886d1a0d664",
    "nodes": [
     "beast"
    ],
@@ -1467,6 +1467,7 @@
     "q_ball",
     "q_brink",
     "q_heave",
+    "q_spring",
     "q_open",
     "q_roar",
     "q_hit",
@@ -1506,6 +1507,10 @@
     },
     "q_heave": {
      "duration": 0.9,
+     "hit": null
+    },
+    "q_spring": {
+     "duration": 0.6333333333333333,
      "hit": null
     },
     "q_open": {

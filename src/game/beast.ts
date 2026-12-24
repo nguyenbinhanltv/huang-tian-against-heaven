@@ -8,7 +8,7 @@ import { ABYSS, BEAST, HIT, REEL, SENSE, TELL } from './tuning';
 import { clamp, damp, dampAngle, rng, wrapAngle } from './util';
 
 const V = new THREE.Vector3(), W = new THREE.Vector3(), F = new THREE.Vector3();
-type St = 'enter' | 'stalk' | 'wind' | 'roll' | 'open' | 'stun' | 'cling' | 'heave' | 'dead' | 'gone';
+type St = 'enter' | 'stalk' | 'wind' | 'roll' | 'open' | 'stun' | 'cling' | 'heave' | 'spring' | 'dead' | 'gone';
 type Move = 'q_sweep' | 'q_slam' | 'q_curl';
 
 /** [ref 130.5 to 136.5 s] The scaled beast of the broken ledge. It fights with its tails: a coil, one whip right round, and a crimson crescent that hangs in the air.
@@ -16,10 +16,10 @@ type Move = 'q_sweep' | 'q_slam' | 'q_curl';
 export class Beast implements Target {
   readonly kind = 'beast'; h: Humanoid; pos = new THREE.Vector3(); radius: number = BEAST.radius; height: number = BEAST.height; alive = true; hp = 1; max = 1; elite = true; markT = 0; burnT = 0; flareT = 0; stunT = 0; openT = 0; robbed = false; st: St = 'gone'; vel = new THREE.Vector3(); yaw = 0; token = false; move: Move = 'q_sweep'; strikeAt = 0; t = 0;
   /** 0 to 1: how close it is to losing its footing. */ posture = 0;
-  private struck = false; private cd = 1; private dmg = 1; private lock = 0; private again = 0; private last: Move | '' = ''; private burnTick = 0; private flinch = 0; private dustT = 0; private spd = 1; private told = false; private mark: Decal | null = null; /** Which way it goes over the brink, and whether it is on its way there. */ private way = new THREE.Vector3(); private sail = false; private fell = false; /** Metres above the ground, how fast it rises, and how far beyond the last step it may still be. */ private y = 0; private vy = 0; private loose = 0;
+  private struck = false; private cd = 1; private dmg = 1; private lock = 0; private again = 0; private last: Move | '' = ''; private burnTick = 0; private flinch = 0; private dustT = 0; private spd = 1; private told = false; private mark: Decal | null = null; /** Which way it goes over the brink, and whether it is on its way there. */ private way = new THREE.Vector3(); private sail = false; private fell = false; /** Springs still to come, by how much life was left when it was last counted. */ private leaps = 0; /** Metres above the ground, how fast it rises, and how far beyond the last step it may still be. */ private y = 0; private vy = 0; private loose = 0;
   constructor(private g: Game) { this.h = new Humanoid(g.kit, 'beast', null, g.shared, g.res, { scale: BEAST.scale, rim: '#8f9db0', rimK: 0.22, tint: '#8d868b', trail: '#ff4a2a', outline: true }); this.h.root.visible = false; g.scene.add(this.h.root, this.h.trail.mesh); }
   spawn(x: number, z: number, scale: number) {
-    this.pos.set(x, 0, z); this.alive = true; this.max = this.hp = BEAST.hp * scale; this.dmg = BEAST.dmg * (0.85 + 0.15 * scale); this.robbed = false; this.markT = this.burnT = this.flareT = this.stunT = this.openT = this.posture = this.flinch = this.again = 0; this.last = ''; this.sail = this.fell = false; this.y = this.vy = this.loose = 0; this.vel.set(0, 0, 0); this.cd = 0.7; this.told = false; this.yaw = Math.atan2(this.g.player.pos.x - x, this.g.player.pos.z - z); this.h.root.rotation.y = this.yaw; this.h.root.position.copy(this.pos); this.h.reset(); this.h.uniforms.uDissolve.value = 1; this.h.root.visible = true; this.go('enter'); this.h.play('q_roar', { fade: 0 });
+    this.pos.set(x, 0, z); this.alive = true; this.max = this.hp = BEAST.hp * scale; this.dmg = BEAST.dmg * (0.85 + 0.15 * scale); this.robbed = false; this.markT = this.burnT = this.flareT = this.stunT = this.openT = this.posture = this.flinch = this.again = 0; this.last = ''; this.sail = this.fell = false; this.leaps = 0; this.y = this.vy = this.loose = 0; this.vel.set(0, 0, 0); this.cd = 0.7; this.told = false; this.yaw = Math.atan2(this.g.player.pos.x - x, this.g.player.pos.z - z); this.h.root.rotation.y = this.yaw; this.h.root.position.copy(this.pos); this.h.reset(); this.h.uniforms.uDissolve.value = 1; this.h.root.visible = true; this.go('enter'); this.h.play('q_roar', { fade: 0 });
   }
   get committed() { return this.st === 'roll' || (this.st === 'wind' && !this.struck); }
   /** Seconds until its blow lands on somebody at `p`, or 99. A rolling beast lands whenever it arrives. */
@@ -66,7 +66,7 @@ export class Beast implements Target {
     switch (this.st) {
       case 'enter': u.value = Math.max(0, 1 - this.t / 0.7); this.yaw = dampAngle(this.yaw, face, 2, dt); if (!this.told && this.t > 0.7) { this.told = true; g.sound.play('roar'); g.rig.shake(0.5); g.post.kick(0.35, 0.5); g.shock(this.pos, 1.4); g.fx.dust(this.pos, 18, 2.4); } if (this.t > this.h.duration('q_roar')) { u.value = 0; this.rest(0.5); } break;
       case 'stalk': {
-        this.cd -= dt; this.yaw = dampAngle(this.yaw, face, 2.6, dt); const go = d > 3.1 ? 1 : d < 1.7 ? -0.5 : 0, sp = B.speed * (d > 7 ? 1.5 : 1), k = go * sp * Math.max(0.2, Math.cos(off)); this.vel.x = damp(this.vel.x, Math.sin(this.yaw) * k, 5, dt); this.vel.z = damp(this.vel.z, Math.cos(this.yaw) * k, 5, dt);
+        if (this.hp < this.max * (B.spring.at[this.leaps] ?? 0) && p.state !== 'dead' && p.state !== 'rite') { this.spring(); break; } this.cd -= dt; this.yaw = dampAngle(this.yaw, face, 2.6, dt); const go = d > 3.1 ? 1 : d < 1.7 ? -0.5 : 0, sp = B.speed * (d > 7 ? 1.5 : 1), k = go * sp * Math.max(0.2, Math.cos(off)); this.vel.x = damp(this.vel.x, Math.sin(this.yaw) * k, 5, dt); this.vel.z = damp(this.vel.z, Math.cos(this.yaw) * k, 5, dt);
         if (this.h.clip !== 'q_hit' || this.t > 0.42) { const v = Math.hypot(this.vel.x, this.vel.z); if (v > 0.4 || off > 0.5) this.h.play('q_walk', { loop: true, fade: 0.2, speed: clamp(v / 2.1, 0.75, 2) }); else this.h.play('q_idle', { loop: true, fade: 0.25 }); }
         if (this.cd <= 0 && p.state !== 'dead' && p.state !== 'rite') this.choose(d, off); break; }
       case 'wind': {
@@ -80,6 +80,7 @@ export class Beast implements Target {
         const R = B.roll; V.set(Math.sin(this.yaw), 0, Math.cos(this.yaw)); if (!this.sail) this.yaw += clamp(wrapAngle(face - this.yaw), -1, 1) * (V.x * dx + V.z * dz > 0 ? R.steer : 0) * dt; const k = Math.min(1, this.t / 0.18); this.vel.copy(V).multiplyScalar(R.speed * k);
         if ((this.dustT -= dt) <= 0) { this.dustT = 0.05; g.fx.dust(this.pos, 4, 1.8); g.fx.scrape(W.copy(this.pos).setY(0.1), F.copy(V).negate()); } if (!this.struck && d < B.roll.width + 0.45) { this.struck = true; if (p.hurt(this.dmg * 1.15, this.pos, true, this) === 'hit') g.rig.shake(0.3); if ((this.st as St) !== 'roll') break; }
         if (this.sail) { if (g.over(this.pos.x, this.pos.z)) this.hold(); else if (this.t > R.time + 0.8) this.stay(); /* a rock was in the way */ else break; } const l = Math.hypot(this.pos.x, this.pos.z), wall = l > g.edge - this.radius - 0.3 && this.pos.x * V.x + this.pos.z * V.z > 0; if (wall && this.ends()) { this.sail = true; this.loose = 99; this.way.copy(V); break; } if (this.t > R.time || wall) { this.go('open'); this.h.play('q_open', { fade: 0.05 }); if (wall) { g.rig.shake(0.35); g.fx.dust(this.pos, 16, 2.2); g.sound.play('heavy'); } } break; }
+      case 'spring': { const T = B.spring, k = clamp((this.t - 0.13) / (T.time - 0.25)); this.yaw = dampAngle(this.yaw, face, 9, dt); this.vel.copy(this.way).multiplyScalar(k > 0 && k < 1 ? this.bound / (T.time - 0.25) : 0); this.y = T.high * 4 * k * (1 - k); if (k >= 1 && !this.struck) { this.struck = true; g.fx.dust(this.pos, 16, 2.4); g.rig.shake(0.3); g.sound.play('heavy'); } if (this.t > T.time) { this.y = 0; this.vel.set(0, 0, 0); this.begin('q_curl', this.hp < this.max / 2 ? 1.15 : 1); } break; }
       case 'open': this.vel.multiplyScalar(Math.exp(-6 * dt)); if (this.t > this.h.duration('q_open') + 0.25) this.rest(1.1); break;
       case 'stun': this.vel.multiplyScalar(Math.exp(-6 * dt)); if (this.stunT <= 0) this.rest(0.6); break;
       case 'cling': this.y = damp(this.y, -ABYSS.sag, 14, dt); if (this.stunT <= 0) { this.go('heave'); this.h.play('q_heave', { fade: 0.08 }); g.sound.play('heave'); } break;
@@ -87,7 +88,17 @@ export class Beast implements Target {
       case 'dead': if (this.fell) { const was = this.y; this.vy -= ABYSS.drop * 0.8 * dt; this.y += this.vy * dt; this.vel.multiplyScalar(Math.exp(-0.8 * dt)); if (was > g.haze && this.y <= g.haze) g.fx.swallow(this.pos, g.haze); u.value = clamp((this.t - 0.75) / 0.5); if (this.t >= 0.5 && this.t - dt < 0.5) g.fx.soulsFrom(W.copy(this.pos).addScaledVector(this.way, -2.5), 22, BEAST.qi); if (this.t > 2.7) { this.st = 'gone'; this.h.root.visible = false; } break; }
         this.vel.multiplyScalar(Math.exp(-5 * dt)); u.value = Math.max(0, (this.t - 1.3) / 1.3); if (this.t >= 0.5 && this.t - dt < 0.5) g.fx.soulsFrom(this.pos, 22, BEAST.qi); if (this.t > 1.2 && this.t < 2.4) g.fx.parts.emit({ n: 4, at: W.copy(this.pos).setY(0.6), spread: 1.4, speed: [0.1, 0.6], up: 1.6, size: [0.05, 0.13], life: [0.5, 1.2], color: PAL.emberDeep, color2: PAL.gold, shape: 'dot' }); if (this.t > 2.7) { this.st = 'gone'; this.h.root.visible = false; } break;
     }
-    this.stunT -= dt; this.pos.addScaledVector(this.vel, dt); if (this.loose && this.st === 'stalk') this.loose = Math.max(0, this.loose - 5 * dt); if (this.alive) { g.confine(this.pos, this.radius, this.loose); this.shove(); } const r = this.h.root; r.position.copy(this.pos); r.position.y += this.y; r.rotation.y = this.yaw; this.h.vel.copy(this.vel); this.h.update(dt);
+    if (this.y > 0 && this.st !== 'spring' && !this.fell) this.y = Math.max(0, this.y - 7 * dt); /* struck down in the middle of a spring */ this.stunT -= dt; this.pos.addScaledVector(this.vel, dt); if (this.loose && this.st === 'stalk') this.loose = Math.max(0, this.loose - 5 * dt); if (this.alive) { g.confine(this.pos, this.radius, this.loose); this.shove(); } const r = this.h.root; r.position.copy(this.pos); r.position.y += this.y; r.rotation.y = this.yaw; this.h.vel.copy(this.vel); this.h.update(dt);
+  }
+  /** Metres the spring in hand will carry it. */ private bound = 0;
+  /** Away from the hero to where there is room to come rolling from: best with him between itself and the brink. */
+  private spring() {
+    const g = this.g, p = g.player.pos, R = g.edge - this.radius - 0.4, away = Math.atan2(this.pos.x - p.x, this.pos.z - p.z); let best = -1; this.leaps = BEAST.spring.at.filter((k) => this.hp < this.max * k).length; /* a blow that takes it past both marks costs it one */ this.go('spring');
+    for (const a of [0, 0.5, -0.5, 1, -1, 1.5, -1.5]) {
+      const x = Math.sin(away + a), z = Math.cos(away + a); let q = 0; while (q < BEAST.spring.far && Math.hypot(this.pos.x + x * (q + 0.4), this.pos.z + z * (q + 0.4)) < R && !g.solids.some((c) => Math.hypot(this.pos.x + x * (q + 0.4) - c[0]!, this.pos.z + z * (q + 0.4) - c[1]!) < c[2]! + this.radius)) q += 0.4;
+      const tx = p.x - this.pos.x - x * q, tz = p.z - this.pos.z - z * q, l = Math.hypot(tx, tz) || 1; let brink = 0; for (let s = 1; s < 9 && !brink; s++) if (g.over(p.x + (tx / l) * s, p.z + (tz / l) * s)) brink = 1; const k = Math.min(l, 9) + brink * 2.5 - Math.abs(a) * 0.4; if (k > best) { best = k; this.way.set(x, 0, z); this.bound = q; }
+    }
+    this.posture *= 0.5; this.flinch = 0; this.h.play('q_spring', { fade: 0.06 }); g.sound.play('growl'); g.fx.dust(this.pos, 10, 2);
   }
   /** Not over the brink after all. */
   private stay() { this.sail = false; this.loose = this.g.beyond(this.pos, this.radius); }
