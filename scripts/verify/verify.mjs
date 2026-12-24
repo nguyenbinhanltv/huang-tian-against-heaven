@@ -97,8 +97,8 @@ const parts = {
   },
   // A line that hangs, or fails outright, must not leave anybody on the loading screen.
   async network() {
-    const s = await open(browser, 'about:blank', { width: 640, height: 360 }), seen = {}; await s.page.route(/assets\/(arena|hero|seal)/, (r) => { const k = /assets\/(\w+)/.exec(r.request().url())[1], n = (seen[k] = (seen[k] ?? 0) + 1); if (n > 1) return r.continue(); if (k === 'hero') return r.abort(); /* and the others are never answered */ });
-    const t = Date.now(); await s.page.goto(at(), { waitUntil: 'commit' }); const up = await ready(s.page).then(() => true, () => false); check('network', 'the game loads although two files hang and one is refused', up && seen.arena === 2 && seen.hero === 2 && seen.seal === 2, `${((Date.now() - t) / 1000).toFixed(1)} s, asked ${JSON.stringify(seen)}`); await s.ctx.close();
+    const s = await open(browser, 'about:blank', { width: 640, height: 360 }), seen = {}; await s.page.route(/assets\/(arena|hero|seal)/, (r) => { const [, id, kind] = /assets\/(\w+)-[\w-]+\.(\w+)/.exec(r.request().url()), k = `${id} ${kind}`, n = (seen[k] = (seen[k] ?? 0) + 1); if (n > 1) return r.continue(); if (id === 'hero') return r.abort(); /* and the others are never answered */ });
+    const t = Date.now(); await s.page.goto(at(), { waitUntil: 'commit' }); const up = await ready(s.page).then(() => true, () => false); check('network', 'the game loads although two files hang and the hero, body and picture, is refused', up && Object.keys(seen).sort().join() === 'arena bin,hero bin,hero webp,seal webp' && Object.values(seen).every((n) => n === 2), `${((Date.now() - t) / 1000).toFixed(1)} s, asked ${JSON.stringify(seen)}`); await s.ctx.close();
   },
   // The game must also be losable, and the death and draft screens must work.
   async skill() {
