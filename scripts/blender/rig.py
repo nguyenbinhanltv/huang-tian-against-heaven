@@ -220,13 +220,20 @@ def clips():
 ORDER = [b[0] for b in bone_table() if not b[0].startswith(('cape', 'skirt', 'hair', 'sleeve', 'socket', 'root'))]
 
 
-def bake_actions(arm):
+# Who plays what. Both share the skeleton; each gets a file of its own, so his moves can change without touching theirs.
+HERO = 'idle run dash atk1 atk2 atk3 atk4 h_idle h_run h_atk1 h_atk2 h_atk3 p_idle p_run p_atk1 p_atk2 p_atk3 p_atk4 parry cast chain_cast take meditate sense hit death'.split()
+FOES = 'walk run hit death atk1 atk2 atk3 chain_cast e_idle e_thrust e_sweep e_cast b_slam b_charge b_rise b_reveal o_idle o_bow o_draw o_salute'.split()
+
+
+def bake_actions(arm, names):
     """Key every clip as its own NLA track. Pose angles are about character axes in the parent's rest frame."""
     bpy.context.scene.render.fps = FPS
     rest = {b.name: b.matrix_local.to_3x3() for b in arm.data.bones}
     ad = arm.animation_data_create()
     meta = {}
-    for name, (keys, hit) in clips().items():
+    table = clips()
+    for name in names:
+        keys, hit = table[name]
         act = bpy.data.actions.new(name); ad.action = act
         prev = {}
         for fr, pose in keys:

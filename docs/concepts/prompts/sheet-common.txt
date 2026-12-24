@@ -1,0 +1,6 @@
+RULES FOR EVERY WORKING PICTURE: it will be measured by a script and turned into a 3D model, so accuracy beats beauty.
+- Orthographic, no perspective, camera level. Plain flat light grey background (#e6e6e6), no shadow on the ground, no text, no labels, no border.
+- Premium stylised game character art, grown-up and grave, hand-painted materials with soft gradients inside clear areas, even neutral light, no rim light, no glow. Outlines are thin and in the darker colour of the material itself, never black, above all on arms, hands and face.
+- The attached concept of the same man is the only authority for face, hair, clothes and colours. Left and right are HIS left and right.
+- Bare skin is painted as bare skin, cloth as cloth: no doubt about which is which at the neck, the wrists and the hands.
+- No weapon, no text, original design only.

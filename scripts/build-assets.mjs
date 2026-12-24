@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // pnpm assets:build [--force] [--only a,b]
 // Runs the Blender scripts (one process per asset, in parallel), optimises the GLBs and writes public/assets/manifest.json.
+// `skin` is a picture kept with the scripts that the model wears; it ships beside the model.
 // `images` jobs make pictures instead of exporting a model: for the interface, or (kind `relief`) height maps for the game's shaders, or (kind `late`) textures fetched after the menu is up.
 // Assets whose scripts have not changed are reused from .assets-cache.
 import { spawn } from 'node:child_process';
@@ -18,7 +19,9 @@ const args = process.argv.slice(2), force = args.includes('--force');
 const only = args.includes('--only') ? args[args.indexOf('--only') + 1].split(',') : null;
 mkdirSync(CACHE, { recursive: true }); mkdirSync(OUT, { recursive: true });
 const JOBS = [
-  ...['hero', 'soldier', 'captain', 'boss', 'elder'].map((k) => ({ id: k, script: 'character.py', args: [k], deps: ['htlib.py', 'rig.py', 'costume.py'] })),
+  { id: 'hero', script: 'hero.py', args: [], deps: ['htlib.py', 'rig.py', 'hero_moves.py', 'bind.py', 'hero/inner.npz'], skin: 'hero/atlas.webp', sleeves: true }, // his sleeves swing with the moves they were made for
+  { id: 'moves', script: 'moves.py', args: [], deps: ['htlib.py', 'rig.py'] },
+  ...['soldier', 'captain', 'boss', 'elder'].map((k) => ({ id: k, script: 'character.py', args: [k], deps: ['htlib.py', 'rig.py', 'costume.py'] })),
   { id: 'weapons', script: 'weapons.py', args: [], deps: ['htlib.py', 'armoury.py'] },
   { id: 'arena', script: 'arena.py', args: [], deps: ['htlib.py'] },
   { id: 'peak', script: 'peak.py', args: [], deps: ['htlib.py'] },
@@ -42,7 +45,7 @@ const JOBS = [
 const BLENDER = [process.env.BLENDER_BIN, '/opt/homebrew/bin/blender', '/usr/bin/blender', '/usr/local/bin/blender', '/Applications/Blender.app/Contents/MacOS/Blender'].find((p) => p && existsSync(p)) ?? 'blender';
 const sha = (s) => createHash('sha256').update(s).digest('hex').slice(0, 16);
 const made = (j) => (j.images ?? [j.id + '.glb']).every((f) => existsSync(join(CACHE, f)));
-const keyOf = (j) => sha([j.script, ...j.deps].map((f) => readFileSync(join(S, f), 'utf8')).join('\0') + j.args.join());
+const keyOf = (j) => sha([j.script, ...j.deps].map((f) => readFileSync(join(S, f), f.endsWith('.npz') ? 'latin1' : 'utf8')).join('\0') + j.args.join());
 
 function blender(j) {
   return new Promise((ok, bad) => {
@@ -53,21 +56,23 @@ function blender(j) {
   });
 }
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
+const times = (a, b) => Array.from({ length: 16 }, (_, k) => { const c = k >> 2, r = k & 3; return a[r] * b[c * 4] + a[r + 4] * b[c * 4 + 1] + a[r + 8] * b[c * 4 + 2] + a[r + 12] * b[c * 4 + 3]; }); // columns first
 const PROCEDURAL = /^(cape|skirt|hair|sleeve|socket)_/; // driven at runtime, so their baked tracks are dropped
 
 async function finish(j) {
   if (j.images) { for (const f of j.images) copyFileSync(join(CACHE, f), join(OUT, f)); const all = j.images.map((f) => readFileSync(join(OUT, f))), about = join(CACHE, j.id + '.meta.json'); return { ...(existsSync(about) ? JSON.parse(readFileSync(about, 'utf8')) : {}), id: j.id, kind: j.kind ?? 'image', url: `assets/${j.images[0]}`, files: j.images.map((f) => `assets/${f}`), bytes: all.reduce((n, b) => n + b.length, 0), hash: sha(Buffer.concat(all)) }; }
-  const doc = await io.read(join(CACHE, j.id + '.glb'));
+  const doc = await io.read(join(CACHE, j.id + '.glb')), { bind, ...meta } = JSON.parse(readFileSync(join(CACHE, j.id + '.meta.json'), 'utf8'));
   const r = doc.getRoot();
+  if (bind) for (const [a, s] of new Map(r.listSkins().map((s) => [s.getInverseBindMatrices(), s]))) { const m = []; s.listJoints().forEach((b, i) => { const d = bind[b.getName()]; if (d) a.setElement(i, times(a.getElement(i, m), d)); }); } // a mesh modelled in another pose than the skeleton rests in: see scripts/blender/bind.py
   for (const an of r.listAnimations()) for (const ch of an.listChannels()) {
     const n = ch.getTargetNode()?.getName() ?? '', path = ch.getTargetPath();
-    if (PROCEDURAL.test(n) || path === 'scale' || (path === 'translation' && n !== 'hips')) { const s = ch.getSampler(); ch.dispose(); s?.dispose(); }
+    if ((PROCEDURAL.test(n) && !(j.sleeves && n.startsWith('sleeve_'))) || path === 'scale' || (path === 'translation' && n !== 'hips')) { const s = ch.getSampler(); ch.dispose(); s?.dispose(); }
   }
   await doc.transform(dedup(), resample(), prune({ keepLeaves: true, keepAttributes: true }), quantize({ quantizePosition: 14, quantizeNormal: 10, quantizeColor: 8, quantizeTexcoord: 16, quantizeWeight: 8 }));
   const file = join(OUT, j.id + '.glb');
   await io.write(file, doc);
-  const meta = JSON.parse(readFileSync(join(CACHE, j.id + '.meta.json'), 'utf8'));
-  return { id: j.id, url: `assets/${j.id}.glb`, bytes: statSync(file).size, hash: sha(readFileSync(file)), nodes: r.listNodes().filter((n) => n.getMesh()).map((n) => n.getName()), materials: r.listMaterials().map((m) => m.getName()), animations: r.listAnimations().map((a) => a.getName()), ...meta };
+  const skin = j.skin && `${j.id}.webp`; if (skin) copyFileSync(join(S, j.skin), join(OUT, skin));
+  return { id: j.id, url: `assets/${j.id}.glb`, ...(skin && { skin: `assets/${skin}` }), bytes: statSync(file).size + (skin ? statSync(join(OUT, skin)).size : 0), hash: sha(readFileSync(file)), ...(skin && { skinHash: sha(readFileSync(join(OUT, skin))) }), nodes: r.listNodes().filter((n) => n.getMesh()).map((n) => n.getName()), materials: r.listMaterials().map((m) => m.getName()), animations: r.listAnimations().map((a) => a.getName()), ...meta };
 }
 const t0 = Date.now(), jobs = JOBS.filter((j) => !only || only.includes(j.id)), entries = {};
 const prev = existsSync(join(OUT, 'manifest.json')) ? JSON.parse(readFileSync(join(OUT, 'manifest.json'), 'utf8')).assets : {};

@@ -1,0 +1,2 @@
+TASK: paint a flat TEXTURE for a 3D model of the attached character's outer clothes. The picture IS the surface: the material fills the whole picture from edge to edge, seen exactly straight on. No object, no silhouette, no background, no border, no text.
+Style and colours exactly as in the attached detail sheet: premium stylised game art, hand-painted, soft gradients inside clear areas, a few well-placed darker folds, even neutral light with no cast shadow and no direction. Quiet large areas, no busy pattern: it is seen from far away.
