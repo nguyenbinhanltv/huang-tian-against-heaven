@@ -1,65 +1,67 @@
-# Tính năng: đề xuất, chấm điểm, trạng thái
+# Features: proposals, scores, status
 
-Mỗi vòng thêm 1 đến 2 đề xuất, chọn việc cao điểm nhất để làm, xong thì ghi kết quả vào bảng.
+Every round adds one or two proposals, builds the one with the highest score and writes the result into the table.
 
-- **Tác động** (1 đến 5): cảm giác chơi và độ giống trailer.
-- **Giá** (1 đến 5): draw call, ms mỗi khung hình, công sức, rủi ro.
-- **Điểm** = tác động × 2 − giá.
-- **Ngân sách**: 60 khung hình/giây ở 1080p trên Apple M1 (16,7 ms). Đo ngày 24/12/2026, với nhân vật mới: 48 đến 60; thấp nhất là lúc boss tung màn mực liên tục (48) và khu gờ đá (50). Hiệu ứng mới nên giữ dưới 5 draw call và 0,5 ms.
+- **Impact** (1 to 5): how the game feels and how close it comes to the trailer.
+- **Cost** (1 to 5): draw calls, milliseconds per frame, effort, risk.
+- **Score** = impact × 2 − cost.
+- **Budget**: 60 frames a second at 1080p on an Apple M1 (16.7 ms). Measured on 2026-12-24 with the new hero: 48 to 60, lowest while the boss throws one curtain of ink after another (48) and on the broken ledge (50). A new effect should stay under 5 draw calls and 0.5 ms.
 
-## Đang mở
+"The trailer" is the [gameplay trailer](https://www.youtube.com/watch?v=X-ExsgwHKQ8). "The PV" is the [first combat PV](https://www.youtube.com/watch?v=c3yhmKDMYcw).
 
-| Mã | Tính năng | Vì sao | Tác động | Giá | Điểm | Trạng thái |
+## Open
+
+| Code | Feature | Why | Impact | Cost | Score | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| FORM | Trận pháp có mắt trận: đánh trúng mắt sáu lần thì vỡ | Trailer 53 s, 落霞阵; mắt trận chỉ thấy bằng thần thức | 4 | 3 | 5 | Đề xuất |
-| TELL | Thiên binh báo đòn theo đội hình, boss thêm một pha | Trận đánh dễ đọc hơn, boss dài hơi hơn | 4 | 3 | 5 | Đề xuất |
-| CLASH | Đối đao (破刃 拼刀): nhát chém của mình gặp đòn của địch đúng lúc thì hai lưỡi bật nhau, cả hai cùng khựng | Nhà phát triển mô tả hệ này trong [bài giới thiệu](https://nichegamer.com/huang-tian-against-heaven-mixes-xianxia-cultivation-with-roguelike-combat/); chưa đo trong phim | 3 | 1 | 5 | Đề xuất |
-| LOAD | Vào game nhanh: tải đồng cỏ trước, các khu sau tải ngầm | Lần mở đầu tải khoảng 16 MB, trong đó 7 MB là năm khu chưa cần tới ngay. Người chơi điện thoại chờ lâu nhất | 4 | 3 | 5 | Đề xuất |
-| WALL | Khu mới: mặt thành đổ trong bão cát vàng, rồi trời quang | Nửa đầu PV, và trailer 29 s nhìn từ xa | 4 | 4 | 4 | Đề xuất |
-| PILLAR | Trụ sáng trời giáng: bụi vàng 0,75 s báo trước, rồi cột sáng và đĩa sáng | PV 65 s và 75 s; chiêu cho thiên binh cầm phép | 3 | 2 | 4 | Đề xuất |
-| STORM | Kiếp vân đổi thời tiết, tia sét nối giữa các vật | Độ kiếp hiện chỉ có sét đánh xuống | 3 | 2 | 4 | Đề xuất |
-| REMNANT | Kiếm tàn: kiếm trận tan thì hơn chục thanh còn cắm lại quanh đó, nhát kết của một chuỗi chém hất chúng vào địch gần nhất | Nối kiếm trận với đánh tay, trận đánh không đứt nhịp sau chiêu lớn; dùng lại 300 thanh kiếm đã có | 3 | 2 | 4 | Đề xuất |
-| SHEATH | Vỏ kiếm Lôi Ngân: phá thế địch thì sét giáng xuống | PV 50 s có thẻ vật phẩm 雷痕剑鞘 ghi đúng luật này; sau đó sét giáng thật ở 62 s, 72 s, 86 s | 2 | 1 | 3 | Đề xuất |
-| ECHO | Bóng lưu lại theo chuỗi chiêu, không chỉ khi lướt | Đã có `Ghosts`, chỉ thêm chỗ gọi | 2 | 1 | 3 | Đề xuất |
-| MARSH | Khu mới: đầm lau xanh ngọc, đêm, có sương | Trailer 72 đến 76 s; nơi kiếm trận diễn ra trong phim | 3 | 4 | 2 | Đề xuất |
-| TREE | Cây ghép phù và chuỗi ấn, người chơi tự kết công thức | Chuỗi ấn đang có 9 công thức cố định | 3 | 4 | 2 | Đề xuất |
-| REPLAY | Xem lại trận đánh, tua chậm để soi khung hình | Tiện cho việc đối chiếu trailer hơn là cho người chơi | 2 | 4 | 0 | Đề xuất |
+| FORM | A formation with an eye: strike the eye six times and it breaks | Trailer 53 s, 落霞阵; only spirit sense shows the eye | 4 | 3 | 5 | Proposed |
+| TELL | Heavenly soldiers announce their blows as a formation, and the boss gets one more phase | Fights are easier to read, and the boss lasts longer | 4 | 3 | 5 | Proposed |
+| CLASH | Blade clash (破刃 拼刀): when your cut meets a foe's blow at the right moment, the blades bounce off each other and both of you stagger | The developers describe it in [this introduction](https://nichegamer.com/huang-tian-against-heaven-mixes-xianxia-cultivation-with-roguelike-combat/); not yet measured in the film | 3 | 1 | 5 | Proposed |
+| LOAD | Get into the game sooner: load the meadow first, the other areas in the background | The first visit downloads about 17 MB, 7 MB of it for five areas nobody needs yet. Phone players wait longest | 4 | 3 | 5 | Proposed |
+| WALL | New area: a ruined city wall in a storm of yellow sand, then under a clear sky | First half of the PV, and the trailer at 29 s from afar | 4 | 4 | 4 | Proposed |
+| PILLAR | A pillar of light from the sky: golden dust warns for 0.75 s, then the pillar and a disc of light | PV 65 s and 75 s; a spell for the talisman envoys | 3 | 2 | 4 | Proposed |
+| STORM | Tribulation clouds change the weather, and lightning arcs from one thing to another | For now a tribulation is only lightning striking down | 3 | 2 | 4 | Proposed |
+| REMNANT | Leftover swords: when a sword formation dissolves, a dozen swords stay in the ground nearby, and the finisher of a weapon combo flings them at the nearest foe | Ties the formation to the hand-to-hand fight, so the rhythm holds after the big spell; reuses the 300 swords already there | 3 | 2 | 4 | Proposed |
+| SHEATH | The Thunder-scarred Scabbard: breaking a foe's stance brings lightning down | PV 50 s shows an item card, 雷痕剑鞘, with exactly this rule; the lightning then strikes at 62 s, 72 s and 86 s | 2 | 1 | 3 | Proposed |
+| ECHO | Afterimages along a weapon combo, not only in a dash | `Ghosts` exists already; it only needs more places that call it | 2 | 1 | 3 | Proposed |
+| MARSH | New area: a jade reed marsh at night, in mist | Trailer 72 to 76 s; where the sword formation takes place in the film | 3 | 4 | 2 | Proposed |
+| TREE | A tree for combining talismans and chains, where players work out their own recipes | Chains have nine fixed recipes today | 3 | 4 | 2 | Proposed |
+| REPLAY | Watch a fight again, slowed down to study the frames | Helps with comparing against the trailer more than it helps players | 2 | 4 | 0 | Proposed |
 
-## Phần của trailer còn thiếu
+## What the trailer shows and the game lacks
 
-| Giây | Cảnh | Ghi chú |
+| Seconds | Scene | Notes |
 | --- | --- | --- |
-| 53 đến 57 | Đồng cỏ đêm xanh | Ánh sáng đêm; phần thần thức dùng lại được |
-| 68,6 đến 72,3 | Bãi nước sương, gờ đá nhạt | Kèm vệt chém xanh nhạt rất lớn |
-| 72,3 đến 75,9 | Đầm lau xanh ngọc | Kiếm trận đã có (SWORDS), khu đầm thì chưa: MARSH |
-| 128 đến 130 | Hoa văn khảm vàng lớn dưới đất, cỏ bốc cháy quanh chỗ nện | Vòng sợi bện quanh đại đao đã có (FRACT); hoa văn và cỏ cháy thì chưa |
-| 174,5 đến 178,6 | Rừng trúc, lối vào thung lũng ẩn | Chấm "空间波动" chỉ thấy bằng thần thức |
-| 219 đến 224 | Đình trước hành tinh lớn | |
+| 53 to 57 | A blue meadow at night | Night light; what spirit sense uses can serve again |
+| 68.6 to 72.3 | Misty shallows, a pale rock ledge | With a huge pale blue slash |
+| 72.3 to 75.9 | A jade reed marsh | The sword formation is in (SWORDS), the marsh is not: MARSH |
+| 128 to 130 | A large pattern inlaid in gold on the ground, grass catching fire round the impact | The ring of braided threads round the great blade is in (FRACT); the pattern and the burning grass are not |
+| 174.5 to 178.6 | A bamboo grove, the way into a hidden valley | The point marked "空间波动" shows only to spirit sense |
+| 219 to 224 | A pavilion before a huge planet | |
 
-## Phần của PV còn thiếu
+## What the PV shows and the game lacks
 
-PV chiến đấu đầu tiên (`c3yhmKDMYcw`) là bản đang phát triển: khung hình ghi rõ máy quay được kéo cao để khoe cảnh và HUD là bản cũ. Vì vậy PV chỉ dùng cho hiệu ứng và địa điểm. Khung hình, tỉ lệ nhân vật và HUD vẫn theo trailer chính.
+The first combat PV (`c3yhmKDMYcw`) shows the game in development: a caption in the picture says that the camera was raised to show off the scenery and that the HUD is an old one. So the PV is used only for effects and places. Framing, character scale and HUD still follow the main trailer.
 
-| Giây | Cảnh | Ghi chú |
+| Seconds | Scene | Notes |
 | --- | --- | --- |
-| 5 đến 16 | Bay dọc mặt thành đổ trong bão cát | WALL |
-| 17 đến 29 | Đấu tay đôi trên mặt thành, trời vàng | WALL |
-| 30 đến 49 | Vẫn mặt thành đó, trời quang, nắng thấp | WALL |
-| 50 đến 51 | Thẻ vật phẩm trên nền đen, có luật và chuyện kể | Game đã có bảng đồ trong nhẫn, chưa có thẻ riêng; SHEATH |
-| 52 đến 86 | Bãi đá nứt cuối bức thành, rễ xanh phát sáng, nắng xiên | |
-| 62, 72, 86 | Đỡ đúng nhịp phá thế địch, sét mảnh giáng xuống địch | SHEATH |
-| 65, 75 | Trụ sáng trời giáng xuống nhân vật chính | PILLAR |
+| 5 to 16 | A flight along the ruined wall in a sandstorm | WALL |
+| 17 to 29 | A duel on top of the wall under a yellow sky | WALL |
+| 30 to 49 | The same wall, clear sky, low sun | WALL |
+| 50 to 51 | An item card on black, with a rule and a story | The game lists what a ring holds but has no card of its own for an item; SHEATH |
+| 52 to 86 | Cracked rock at the end of the wall, glowing blue roots, slanting sun | |
+| 62, 72, 86 | A timed parry breaks the foe's stance and thin lightning strikes it | SHEATH |
+| 65, 75 | A pillar of light comes down on the hero | PILLAR |
 
-Trailer thứ hai (`_aq-Wb1Dlec`) chưa đối chiếu được: chưa có tệp video. Lưu video về máy rồi chạy `pnpm refs:ingest <tệp mp4> --id _aq-Wb1Dlec`.
+The second trailer (`_aq-Wb1Dlec`) has not been compared, because there is no video file yet. Save the video locally, then run `pnpm refs:ingest <video.mp4> --id _aq-Wb1Dlec`.
 
-## Đã làm
+## Done
 
-| Ngày | Mã | Kết quả |
+| Date | Code | Result |
 | --- | --- | --- |
-| 24/12/2026 | SENSE | Phím V, chuột giữa hoặc nút Thần. Hồn rời xác thành vệt sáng, trời đất tối xanh, sáu loại linh thảo cùng một linh mạch ở đồng cỏ, thung lũng và gờ đá, bảng tên theo đúng khổ trailer. 19 số đo khớp trailer: tối sau 0,25 s, về xác 0,32 s, bay 0,70 bề ngang khung hình mỗi giây (trailer khoảng 0,6). Thêm khoảng 4 draw call; tắt thử từng phần (màu đêm, vòng sáng, vệt hồn, linh thảo) thì mỗi khung hình chênh chưa tới 0,1 ms. |
-| 24/12/2026 | STEAL | Khi có địch, thời gian chậm còn 35%, hồn ở ngoài được 3,5 s rồi nghỉ 6 s. Chạm vào địch thì viền đỏ, F lấy một linh châu và ít linh khí; địch chịu thêm 25% sát thương trong 6 s. Mỗi địch một lần. |
-| 24/12/2026 | FRACT | Lính chém rộng để lại vết vàng rực, nguội thành mực, 3 giây mới tan. Cú nện làm nứt đất, đại đao xới đất thành vòng sợi cháy, kiếm viết ba nét mực. Đòn quét của thủ lĩnh để lại rãnh lửa, 1,5 giây sau phụt sáu lần dọc theo rãnh; đỡ không được, phải bước ra hoặc lướt qua. Gạt trúng đòn quét, đánh gãy thế lúc lưỡi còn đang rạch, hoặc hạ thủ lĩnh trước thì rãnh tắt. Mặt nước không giữ dấu. 18 số đo khớp ba video. Mọi dấu nằm trong 1 draw call; bật tắt thử không thấy tốn thêm, nhưng lúc đo máy đang bận nên chỉ chắc tới cỡ 1 ms. |
-| 24/12/2026 | STRUCK | Trúng đòn thì mép khung hình đỏ lên rồi nhạt dần, một viên ngọc sáng khép quanh người trong 0,42 s, lưỡi vũ khí đỏ rực 0,55 s. Đòn làm cạn thanh máu thì năm sợi chỉ đỏ căng từ người lên trời, sợi cuối tắt sau 1,1 s. Sửa một chỗ hiểu sai: trong phim các sợi đỏ chỉ có ở đòn làm cạn máu, không phải ở mọi đòn nặng. 18 số đo khớp phim. Mỗi lúc thêm 1 draw call; bật tắt thử, mỗi khung hình chênh chưa tới 0,2 ms. |
-| 24/12/2026 | THREAD | Mạng treo sợi chỉ. Ba lần đỡ đúng nhịp se được một sợi, treo ở đầu trái thanh máu; lướt xuyên qua một đòn tính nửa lần. Có sợi trọn thì đòn chí mạng chỉ để lại thanh máu rỗng và 8 giây: một phần tư sát thương gây ra trở lại thành máu, đỡ được 8%, hạ một địch được 15%. Lấy lại đủ 25% máu, hoặc không còn địch, thì sống tiếp. Luật này là của riêng game, dựng trên hình ảnh của phim. Bản đầu cho không một sợi mỗi cảnh giới; thử bằng máy tự chơi thì người không bao giờ đỡ cũng thắng 7 trên 12 lượt, nên đổi thành phải tự se. 2 số đo khớp phim (nhịp viền đỏ lúc thanh máu rỗng). |
-| 24/12/2026 | LANCE | Lính thương đứng cách 3,3 đến 7 m có thể đâm xa: sao trắng báo trước 0,57 s, trục sáng dài 7,2 m, vòng trắng và vòng vàng bay ngược về phía hắn, rồi hắn đứng trơ 1,3 s. Bước sang bên, lướt qua hoặc đỡ đều được. Sửa một chỗ hiểu sai: đây là đòn của địch, không phải của nhân vật chính. 7 số đo khớp phim. Máy tự chơi ở mức khá gặp 31 cú trong 8 lượt, trúng 5, và vẫn thắng cả 8. Thêm 1 draw call, thời gian không đo ra khác biệt. |
-| 24/12/2026 | SWORDS | Chuỗi đủ bốn hệ gọi 300 thanh kiếm mọc từ đất lên quanh đám địch, ánh vàng chạy qua, rồi tất cả lao vào giữa. Ấn cuối chọn thế: Kiếm trút mười nhịp nhanh, Lôi cho sét chạy từ thanh này sang thanh kia, Hỏa quay vòng kiếm thành bánh xe lửa, Phù làm lính đứng sững tại chỗ rồi giáng ba đòn nặng. Lính không ra được khỏi vòng; tướng và boss ra được nhưng kiếm đuổi theo trong 14 m. Nhân vật giơ tay điều kiếm khi đứng yên, và luôn được phép bỏ đi, chém hoặc lướt. 10 số đo khớp trailer: đứng đủ sau 0,7 s, đi sau 1,3 s, trúng đòn đầu sau 1,73 s, dồn dập 1,08 s (phim 1,1), vòng rộng 2,8 đến 5,7 m (phim 6), máy quay lại gần 1,29 lần rồi lùi ra 1,78 lần (phim 1,3 và 1,84). Kiếm chỉ thêm 1 draw call và 0,1 đến 0,4 ms. Lúc máy lùi ra ở đồng cỏ, mỗi khung hình nặng thêm khoảng 30% trong 1,5 s; cỏ được vẽ thưa đi lúc đó, không thì là 40%. Sửa kèm một lỗi có từ trước: nền sân đình đứt ngang ở mép nam, đứng gần đó thấy khoảng trống xám. |
+| 2026-12-24 | SENSE | V, the middle mouse button or the Sense button. The spirit leaves the body as a streak of light, the world turns dark blue, and six kinds of herb and one spirit vein appear in the meadow, the valley and on the ledge, with name plates in the trailer's proportions. 19 numbers match the trailer: dark after 0.25 s, back in the body in 0.32 s, flying 0.70 frame widths a second (trailer about 0.6). Adds about 4 draw calls; switching the parts off one by one (night colours, ring of light, spirit trail, herbs) changes a frame by less than 0.1 ms. |
+| 2026-12-24 | STEAL | With foes about, time slows to 35%, the spirit can stay out for 3.5 s and then rests for 6 s. A foe it touches gets a red rim, and F takes one spell charge and a little qi; that foe takes 25% more damage for 6 s. Once per foe. |
+| 2026-12-24 | FRACT | A soldier's wide cut leaves a glowing gold mark that cools to ink and fades only after 3 seconds. A slam cracks the ground, the great blade ploughs it into a ring of burning threads, the sword writes three strokes of ink. A captain's sweep leaves a groove of fire that erupts six times along its length 1.5 seconds later; it cannot be parried, only stepped out of or dashed through. Parrying the sweep, breaking the captain's stance while the blade still cuts, or felling him first puts the groove out. Water keeps no marks. 18 numbers match the three videos. All marks share 1 draw call; switching them on and off showed no extra cost, but the machine was busy at the time, so that is only certain to about 1 ms. |
+| 2026-12-24 | STRUCK | A hit turns the edge of the picture red and lets it fade, closes a bright pearl round the hero for 0.42 s and makes his blade glow red for 0.55 s. A blow that empties the life bar draws five red threads taut from him to the sky, the last of them gone after 1.1 s. One misreading put right: in the film the red threads belong only to the blow that empties the bar, not to every heavy blow. 18 numbers match the film. Each adds 1 draw call while it shows; switching them on and off changes a frame by less than 0.2 ms. |
+| 2026-12-24 | THREAD | A life hanging by a thread. Three timed parries spin a thread, which hangs at the left end of the life bar; dashing through a blow counts as half a parry. With a whole thread, a fatal blow only leaves an empty bar and 8 seconds: a quarter of the damage dealt comes back as life, a parry gives 8%, a kill 15%. Win back 25% of your life, or have no foe left, and you live on. The rule is this game's own, built on what the film shows. The first version gave one free thread per realm; in trials with the bot a player who never parried still won 7 runs out of 12, so now it has to be spun. 2 numbers match the film (the pulse of the red edge while the bar is empty). |
+| 2026-12-24 | LANCE | A spearman 3.3 to 7 m away may thrust from there: a white star warns for 0.57 s, a shaft of light runs 7.2 m, a white and a gold ring fly back towards him, and then he stands open for 1.3 s. Stepping aside, dashing through and parrying all work. One misreading put right: this is a foe's blow, not the hero's. 7 numbers match the film. A fairly skilled bot met 31 thrusts in 8 runs, was hit by 5 and still won all 8. Adds 1 draw call and no measurable time. |
+| 2026-12-24 | SWORDS | A chain of all four elements calls 300 swords out of the ground round the foes; gold light runs through them, then all of them fly inwards. The last node picks the form: Blade pours them in over ten quick beats, Thunder sends lightning from sword to sword, Flame spins the ring into a wheel of fire, Talisman freezes the soldiers where they stand and lands three heavy blows. Soldiers cannot leave the ring; captains and the boss can, but the swords follow them for 14 m. The hero leads the swords with raised hands while he stands still, and is always free to walk away, cut or dash. 10 numbers match the trailer: all swords up after 0.7 s, off after 1.3 s, first hit after 1.73 s, the storm lasting 1.08 s (film 1.1), a ring 2.8 to 5.7 m wide (film 6), the camera closing in 1.29 times and then drawing back 1.78 times (film 1.3 and 1.84). The swords add only 1 draw call and 0.1 to 0.4 ms. While the camera is drawn back in the meadow, a frame costs about 30% more for 1.5 s; the grass is drawn thinner meanwhile, or it would be 40%. Also fixed, a defect from before: the floor of the cloud court broke off at its south rim and showed grey emptiness to anyone standing near it. |
