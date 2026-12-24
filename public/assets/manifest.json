@@ -179,8 +179,8 @@
   "moves": {
    "id": "moves",
    "url": "assets/moves.glb",
-   "bytes": 221748,
-   "hash": "be2eb42b0fc7c840",
+   "bytes": 233948,
+   "hash": "686fe1be1cf05ab3",
    "nodes": [],
    "materials": [],
    "animations": [
@@ -203,6 +203,8 @@
     "e_kneel_s",
     "e_knelt_s",
     "e_rise_s",
+    "e_slam",
+    "e_slam_s",
     "b_slam",
     "b_charge",
     "b_rise",
@@ -289,6 +291,14 @@
     },
     "e_rise_s": {
      "duration": 0.5666666666666667,
+     "hit": null
+    },
+    "e_slam": {
+     "duration": 0.8333333333333334,
+     "hit": null
+    },
+    "e_slam_s": {
+     "duration": 0.8333333333333334,
      "hit": null
     },
     "b_slam": {

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { casts, plain } from './plain';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import type { Kit, Moves } from './assets';
 import { clamp, damp, wrapAngle, type Disposer } from './util';
@@ -32,7 +33,7 @@ export class Humanoid {
       this.bones.set(n.name, n); const m = n as THREE.SkinnedMesh; if (!m.isSkinnedMesh) return;
       if (!skel) skel = m.skeleton; else if (m.skeleton !== skel) { const s = m.skeleton; m.bind(skel, m.bindMatrix); if (s !== skel) s.dispose(); }
       const src = m.material as THREE.MeshStandardMaterial; let mt = mats.get(src) as THREE.MeshStandardMaterial | undefined; if (!mt) { mt = src.clone(); patchCharacter(mt, shared, this.uniforms, o.outline); mats.set(src, mt); this.own.push(mt); }
-      m.material = mt; m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; this.meshes.push(m);
+      m.material = mt; casts(m); m.receiveShadow = true; m.frustumCulled = false; this.meshes.push(m);
     });
     if (skel) this.own.push(skel); this.mixer = new THREE.AnimationMixer(this.model); this.root.updateMatrixWorld(true);
     for (const [n, k] of JOLT.joints) { const b = this.bones.get(n); if (b) { const p = b.parent!.getWorldQuaternion(new THREE.Quaternion()); this.joints.push({ bone: b, k, p, pi: p.clone().invert(), was: b.quaternion.clone(), head: n === 'head' }); } }
@@ -46,7 +47,7 @@ export class Humanoid {
     if (this.lead) { qi.identity(); this.still = { chest: this.leanOf('chest'), hips: this.leanOf('hips') }; this.cover(this.still.chest, this.still.hips); }
   }
   private equip(src: THREE.Object3D, name: string, shared: Shared) {
-    const w = src.clone(true); w.position.set(0, 0, 0); w.visible = false; this.held.set(name, w); w.traverse((n) => { const m = n as THREE.Mesh; if (m.isMesh) { m.material = this.metal(m.material as THREE.MeshStandardMaterial, shared); m.castShadow = true; } });
+    const w = src.clone(true); w.position.set(0, 0, 0); w.visible = false; this.held.set(name, w); w.traverse((n) => { const m = n as THREE.Mesh; if (m.isMesh) { m.material = this.metal(m.material as THREE.MeshStandardMaterial, shared); casts(m); } });
     this.bones.get('socket_weapon_R')!.add(w);
   }
   private held = new Map<string, THREE.Object3D>();
@@ -57,7 +58,7 @@ export class Humanoid {
   /** Put a weapon together from its parts, each hung at its height along the shaft. Called again whenever one is traded at the forge: meshes and metals are shared, so there is nothing new to dispose. */
   assemble(name: string, parts: readonly { src: THREE.Object3D; y: number; k: number }[], shared: Shared) {
     let w = this.held.get(name); if (!w) { w = new THREE.Group(); w.visible = false; w.rotation.y = -Math.PI / 2; /* the edge on the side of the knuckles */ this.held.set(name, w); this.bones.get('socket_weapon_R')!.add(w); } w.clear();
-    for (const { src, y, k } of parts) { const at = new THREE.Group(), p = src.clone(true); at.position.y = y; at.scale.setScalar(k); p.traverse((n) => { const m = n as THREE.Mesh; if (m.isMesh) { m.material = this.metal(m.material as THREE.MeshStandardMaterial, shared); m.castShadow = true; } }); at.add(p); w.add(at); }
+    for (const { src, y, k } of parts) { const at = new THREE.Group(), p = src.clone(true); at.position.y = y; at.scale.setScalar(k); p.traverse((n) => { const m = n as THREE.Mesh; if (m.isMesh) { m.material = this.metal(m.material as THREE.MeshStandardMaterial, shared); casts(m); } }); at.add(p); w.add(at); } plain(w);
     if (this.weapon === w) this.wield(name);
   }
   private metals = new Map<THREE.Material, THREE.Material>(); private hot = new THREE.Vector4(0, 0, 0, 0);
