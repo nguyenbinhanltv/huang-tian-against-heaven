@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { plainly } from './plain';
 import { ui } from './store';
 import type { Game } from './Game';
 import type { EnemyKind, Stage } from './tuning';
@@ -55,6 +56,7 @@ export class Lands {
       await got[i]; if (dead()) return; for (const k of l.needs) for (const t of g.kit.reliefs[k] ?? []) { await this.pour(t, dead); if (dead()) return; } await this.frame(); if (dead()) return; const { roots, sow } = l.build(g, this.grass, this.q); for (const o of roots) if (!o.parent) { o.visible = false; g.scene.add(o); }
       if (sow) { this.from = performance.now(); while (!sow.next().done) { await this.breathe(); if (dead()) return; } } g.beds.add(roots[0]!);
       const born = l.foes.map((k) => g.breed(k)); for (const f of born) roots.push(f.h.root, f.h.trail.mesh);
+      this.from = performance.now(); for (const o of roots) for (const _ of plainly(o)) { await this.breathe(); if (dead()) return; }
       if (!(await this.show(roots, dead))) return; for (const f of born) g.keep(f); this.open.add(l.at);
     }
     this.eye.dispose(); this.eye = null; this.done = true;

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // End-to-end check of the production build in headless Chromium with real WebGL. `pnpm verify` runs every part in parallel.
-//   --only scenes,input,touch,screens,journey,loop,skill,forge,tree,beast,parley,sense,ward,coil,storm,drill,reel,shade,words,tongues,desk,lifecycle,perf,dist   run some parts      --url <base>   test a running deployment instead of ./dist
+//   --only scenes,input,touch,screens,journey,loop,skill,forge,tree,beast,parley,sense,ward,coil,storm,drill,reel,plain,shade,words,tongues,desk,lifecycle,perf,dist   run some parts      --url <base>   test a running deployment instead of ./dist
 //   --engine webkit   run `screens` in Safari's engine
 //   --share 1/2   only every second scene, screen, size or frame-rate row, so that two runs can split them
 import { createHash } from 'node:crypto';
@@ -20,6 +20,7 @@ import { ward } from './ward.mjs';
 import { coil } from './coil.mjs';
 import { storm } from './storm.mjs';
 import { reel } from './reel.mjs';
+import { plain } from './plain.mjs';
 import { drill } from './drill.mjs';
 import { shade } from './shade.mjs';
 import { desk, tongues, words } from './tongues.mjs';
@@ -81,6 +82,8 @@ const parts = {
   async coil() { await coil({ browser, at, check, clean }); },
   async storm() { await storm({ browser, at, check, clean }); },
   async reel() { await reel({ browser, at, check, clean }); },
+  // What the shadow pass draws in place of the shapes themselves.
+  async plain() { await plain({ browser, at, check, clean }); },
   async drill() { await drill({ browser, at, check, clean }); },
   async shade() { await shade({ browser, at, check, clean }); },
   // What cuts leave on the ground, and the captain's groove, which goes off a moment later.
