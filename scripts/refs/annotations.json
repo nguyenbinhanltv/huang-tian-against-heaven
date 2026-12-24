@@ -56,14 +56,31 @@
       },
       {
         "id": "blade-rain",
-        "t": 73,
-        "beat": "spell",
-        "camera": "high 3/4",
-        "lighting": "deep blue",
+        "t": 73.55,
+        "beat": "sword formation, standing",
+        "camera": "high 3/4, a quarter closer than before",
+        "lighting": "night blue, violet on the ground inside",
         "vfx": [
-          "ring of falling spirit blades"
+          "hundreds of swords risen out of the ground round the foes, point up, open toward the hero",
+          "gold runs through a third of them, with thin level flares",
+          "lightning from sword to sword",
+          "mist in the middle"
         ],
-        "use": "blade node"
+        "use": "chain of all four elements"
+      },
+      {
+        "id": "sword-fall",
+        "t": 74.83,
+        "beat": "sword formation, let go",
+        "camera": "nearly twice as far back, lower",
+        "lighting": "night blue, violet haze",
+        "vfx": [
+          "swords fly in from their places and out of the sky as white streaks",
+          "a turning star of two or three thin rays on every foe",
+          "a red line and a red glow with the first hit",
+          "white hairs of light thrown up in the middle"
+        ],
+        "use": "chain of all four elements"
       },
       {
         "id": "elite-duel",
@@ -705,6 +722,18 @@
         "ropeGoneSeconds": 0.4,
         "dustGoneSeconds": 0.75,
         "splintersLastSeconds": 1.0
+      },
+      "swordFormation": {
+        "riseSeconds": 0.7,
+        "goSeconds": 1.3,
+        "firstHitSeconds": 1.73,
+        "drainSeconds": 1.1,
+        "innerMetres": 2.8,
+        "outerMetres": 6,
+        "closer": 1.3,
+        "fartherThanBefore": 1.84,
+        "redGlowSeconds": 0.55,
+        "starMetres": 3.5
       }
     }
   },
