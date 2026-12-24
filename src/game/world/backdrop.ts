@@ -18,10 +18,12 @@ export class Backdrop {
     for (let i = 0; i < 15; i++) { const a = -Math.PI * 0.98 + (i / 14) * Math.PI * 1.12, r = rng.range(52, 118), s = rng.range(0.6, 1.25); this.put(this.field, 'karst_' + (1 + (i % 3)), Math.cos(a) * r, -30 * s + rng.range(-8, 4), Math.sin(a) * r, s, rng.range(0, 6), 0.42 + (r - 52) / 150); }
     this.put(this.field, 'colossus', 6, -6, -128, 2.1, 0, 0.66); for (const [x, y, z, ry, s] of [[-46, 24, -96, 0.9, 1.25], [52, 33, -110, -0.7, 1.4], [-86, 40, -122, 1.2, 1.3], [96, 22, -92, -1.1, 1.1], [22, 46, -140, 0.4, 1.1]] as const) this.put(this.field, 'army_ship', x, y, z, s, ry, 0.6 + (z + 92) / -220, true);
     for (let i = 0; i < 7; i++) this.put(this.field, 'army_rank', (i - 3) * 23 + rng.range(-3, 3), 7 + Math.abs(i - 3) * 2.2, -74 - (i % 2) * 14, 1.35, (3 - i) * 0.13, 0.6, true);
-    // [ref] Dark stacks close behind the summit, paler ones further out, open cloud to the right.
-    for (const [n, x, y, z, s, ry, k] of [[2, -8, -17, -38, 0.95, 0.4, 0.22], [1, 5, -21, -44, 0.9, 2.1, 0.30], [3, -21, -22, -48, 1.0, 1.2, 0.34], [1, -42, -20, -60, 1.3, 3.3, 0.46], [3, 17, -27, -78, 1.0, 0.9, 0.56], [2, 40, -26, -92, 1.3, 2.7, 0.68], [2, -70, -22, -104, 1.7, 4.0, 0.68], [3, 25, -19, -16, 0.42, 1.0, 0.10], [1, 32, -20, -29, 0.5, 3.0, 0.20], [2, -31, -19, -6, 0.75, 2.0, 0.10]] as const) this.put(this.peak, 'stack_' + n, x, y, z, s, ry, k, false, 'peak');
     for (const [x, y, z, ry, s] of [[-52, 30, -128, 0.9, 1.3], [60, 38, -140, -0.7, 1.5]] as const) this.put(this.peak, 'army_ship', x, y, z, s, ry, 0.8, true);
     this.tower = this.put(this.flood, 'pagoda', 1, 0, -74, 1.42, 0.35, 0.80, false, 'backdrop', 0.36); for (const [x, z, k, ry, h] of [[-13, -52, 1.25, 1.1, 0.80], [-27, -42, 1.7, 0.6, 0.66], [38, -36, 1.2, 2.4, 0.62], [-44, -70, 2.2, 4.1, 0.78]] as const) this.trees.push(this.put(this.flood, 'drowned_tree', x, -1, z, k, ry, h)); this.stump = this.put(this.flood, 'drowned_tree', 26, -0.6, -27, 0.55, 2.0, 0.42); this.stump.rotation.z = -0.5; this.far = this.put(this.flood, 'pagoda', -70, -9, -110, 1.3, 1.1, 0.86);
+  }
+  /** [ref] Dark stacks close behind the summit, paler ones further out, open cloud to the right. They are cut from the summit's own model, so they wait for it. */
+  stacks() {
+    for (const [n, x, y, z, s, ry, k] of [[2, -8, -17, -38, 0.95, 0.4, 0.22], [1, 5, -21, -44, 0.9, 2.1, 0.30], [3, -21, -22, -48, 1.0, 1.2, 0.34], [1, -42, -20, -60, 1.3, 3.3, 0.46], [3, 17, -27, -78, 1.0, 0.9, 0.56], [2, 40, -26, -92, 1.3, 2.7, 0.68], [2, -70, -22, -104, 1.7, 4.0, 0.68], [3, 25, -19, -16, 0.42, 1.0, 0.10], [1, 32, -20, -29, 0.5, 3.0, 0.20], [2, -31, -19, -6, 0.75, 2.0, 0.10]] as const) this.put(this.peak, 'stack_' + n, x, y, z, s, ry, k, false, 'peak');
   }
   /** `up` is how much of the haze a tall shape sheds toward its top, so it stands out against a bright sky. */
   private mat(k: number, glow: boolean, up: number) {

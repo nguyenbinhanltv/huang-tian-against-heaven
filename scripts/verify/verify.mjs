@@ -12,6 +12,7 @@ import { launch, open, ready } from './browser.mjs';
 import { brink } from './brink.mjs';
 import { lance } from './lance.mjs';
 import { clash } from './clash.mjs';
+import { lands } from './lands.mjs';
 import { swords } from './swords.mjs';
 import { scars } from './scars.mjs';
 import { sense } from './sense.mjs';
@@ -74,6 +75,7 @@ const parts = {
   async brink() { await brink({ browser, at, check, clean, shots }); },
   async lance() { await lance({ browser, at, check, clean, shots }); },
   async clash() { await clash({ browser, at, check, clean, shots }); },
+  async lands() { await lands({ browser, at, check, clean, shots }); },
   async swords() { await swords({ browser, at, check, clean, shots }); },
   async scars() { await scars({ browser, at, check, clean, shots }); },
   async words() { await words({ check, root }); },

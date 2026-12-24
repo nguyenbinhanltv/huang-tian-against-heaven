@@ -14,7 +14,7 @@ export async function open(browser, url, o = {}) {
   const ctx = await browser.newContext({ viewport: { width: o.width ?? 1280, height: o.height ?? 720 }, deviceScaleFactor: o.dpr ?? 1 }), page = await ctx.newPage(), problems = [], warnings = []; if (o.init) await page.addInitScript(o.init);
   page.on('console', (m) => { if (m.type() === 'error') problems.push('console: ' + m.text()); else if (m.type() === 'warning') warnings.push(m.text()); });
   page.on('pageerror', (e) => problems.push('page: ' + e.message));
-  page.on('requestfailed', (r) => { if (!r.failure()?.errorText.includes('ERR_ABORTED')) problems.push('request: ' + r.url() + ' ' + r.failure()?.errorText); });
+  page.on('requestfailed', (r) => { if (!/ERR_ABORTED|^cancelled$/.test(r.failure()?.errorText ?? '')) /* given up by the page itself; WebKit has its own word for it */ problems.push('request: ' + r.url() + ' ' + r.failure()?.errorText); });
   await page.goto(url, { waitUntil: 'load' });
   return { page, ctx, problems, warnings };
 }

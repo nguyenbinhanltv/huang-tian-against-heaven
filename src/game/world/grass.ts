@@ -39,16 +39,20 @@ export class Grass {
     };
     mat.customProgramCacheKey = () => 'grass';
   }
-  scatter(group: THREE.Group, rnd: Rng, o: Patch) {
+  scatter(group: THREE.Group, rnd: Rng, o: Patch) { for (const _ of this.scattering(group, rnd, o)); }
+  /** The same, stopping for breath now and then. */
+  *scattering(group: THREE.Group, rnd: Rng, o: Patch): Generator<void> {
     // Bucket tufts into cells so off-screen grass is culled.
     const cell = 6.5, cells = new Map<string, { m: THREE.Matrix4; v: number[] }[]>(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), P = new THREE.Vector3(), S = new THREE.Vector3();
     for (let i = 0; i < o.count; i++) {
+      if (i % 500 === 499) yield;
       const a = rnd.range(0, TAU), R = o.radius * Math.sqrt(rnd.next()), x = Math.cos(a) * R, z = Math.sin(a) * R, d = o.density(x, z); if (rnd.next() > d) continue;
       let hit = false; for (const c of o.colliders) if (Math.hypot(x - c[0]!, z - c[1]!) < c[2]! * 0.8) { hit = true; break; } if (hit) continue;
       const h = o.height(x, z, d), w = rnd.range(0.9, 1.5), m = new THREE.Matrix4().compose(P.set(x, -0.02, z), q.setFromAxisAngle(up, rnd.range(0, TAU)), S.set(w, h, w)), key = `${Math.floor(x / cell)},${Math.floor(z / cell)}`;
       let list = cells.get(key); if (!list) cells.set(key, (list = [])); list.push({ m, v: [rnd.next(), rnd.next(), rnd.next() < o.rust(x, z) ? rnd.range(0.6, 1) : 0, o.dusk] });
     }
     for (const list of cells.values()) {
+      yield;
       const g = this.res.add(new THREE.BufferGeometry()); g.index = this.tuft.index; g.setAttribute('position', this.tuft.getAttribute('position')); g.setAttribute('normal', this.tuft.getAttribute('normal')); g.setAttribute('aVar', new THREE.InstancedBufferAttribute(new Float32Array(list.flatMap((l) => l.v)), 4));
       const im = this.res.add(new THREE.InstancedMesh(g, this.mat, list.length)); list.forEach((l, i) => im.setMatrixAt(i, l.m)); im.receiveShadow = true; im.computeBoundingSphere(); im.boundingSphere!.radius += 1; im.name = 'grass'; group.add(im);
     }

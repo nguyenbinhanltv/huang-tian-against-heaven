@@ -112,11 +112,11 @@ export class Well {
   }
 
   /** The pictures come after the menu is up: nobody should wait for them to start a run. */
-  async load(kit: Kit, r: THREE.WebGLRenderer, dead: () => boolean) {
+  async load(kit: Kit, r: THREE.WebGLRenderer, pour: (t: THREE.Texture, dead: () => boolean) => Promise<void>, dead: () => boolean) {
     const [wall, depth, slip] = await Promise.all(kit.well.files!.map(kit.picture)); if (dead() || !wall || !depth || !slip) { for (const b of [wall, depth, slip]) b?.close(); return; }
-    const tex = (b: ImageBitmap | HTMLCanvasElement, srgb: boolean) => { const t = this.res.add(new THREE.Texture(b)); t.flipY = false; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 4; t.needsUpdate = true; r.initTexture(t); return t; };
+    const tex = (b: ImageBitmap | HTMLCanvasElement, srgb: boolean) => { const t = this.res.add(new THREE.Texture(b)); t.flipY = false; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 4; return t; };
     this.blank = slip; this.res.add({ dispose: () => slip.close() }); const c = document.createElement('canvas'); c.width = SHEET.w * ARTS.length; c.height = SHEET.h; this.letter(c);
-    this.tWall.value = tex(wall, true); this.tDepth.value = tex(depth, false); this.tSlip.value = tex(c, true); this.ready = true;
+    const [w, d, s] = [tex(wall, true), tex(depth, false), tex(c, true)]; await pour(w, dead); await pour(d, dead); if (dead()) return; s.needsUpdate = true; r.initTexture(s); this.tWall.value = w; this.tDepth.value = d; this.tSlip.value = s; this.ready = true;
   }
   private blank?: ImageBitmap;
   /** The language changed. */

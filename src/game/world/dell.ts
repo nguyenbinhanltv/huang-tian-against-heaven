@@ -20,13 +20,14 @@ export class Dell {
   group = new THREE.Group(); /** Obstacles on the court, x z r. */ colliders: number[][];
   /** 0 to 1: how brightly the seal burns, and what it is moving toward. */
   private lit = { value: 0 }; private want = 0; private age = { value: 9 }; private light: THREE.Mesh; private crown: THREE.Mesh;
-  constructor(kit: Kit, shared: Shared, grass: Grass, res: Disposer, quality: number) {
-    const root = kit.gltf.dell!.scene, models = new THREE.Group(); for (const k of PLANTS) models.add(root.getObjectByName(k)!); this.group.add(root); this.colliders = [...kit.dellColliders, ...GROVE.map(([k, x, z, s]) => [x, z, trunkOf(k) * s])];
+  private models = new THREE.Group();
+  constructor(kit: Kit, private shared: Shared, private res: Disposer) {
+    const root = kit.gltf.dell!.scene, models = this.models; for (const k of PLANTS) models.add(root.getObjectByName(k)!); this.group.add(root); this.colliders = [...kit.dellColliders, ...GROVE.map(([k, x, z, s]) => [x, z, trunkOf(k) * s])];
     root.traverse((o) => {
       const m = o as THREE.Mesh; if (!m.isMesh) return; const mt = m.material as THREE.MeshStandardMaterial, n = mt.name; m.receiveShadow = true; m.castShadow = n === 'dale' || n === 'tile'; /* the trunks would rule straight bars across the court: their crowns are out of frame */
       if (n === 'court') this.carve(mt, shared, kit.relief.paving, false); else if (n === 'seal') this.carve(mt, shared, kit.relief.seal, true); else patchDiorama(mt, shared, n === 'bark' ? 'bark' : 'dale');
     });
-    this.sow(models, shared, grass, res, quality); this.light = this.flame(shared, res); this.crown = this.splash(shared, res);
+    this.light = this.flame(shared, res); this.crown = this.splash(shared, res);
   }
   /** Carved stone. The relief gives colour, cavity and slope; the seal's own light rakes across all three. */
   private carve(mat: THREE.MeshStandardMaterial, shared: Shared, relief: THREE.Texture, seal: boolean) {
@@ -57,17 +58,17 @@ export class Dell {
     };
     mat.customProgramCacheKey = () => 'dell-' + (seal ? 'seal' : 'court');
   }
-  private sow(models: THREE.Group, shared: Shared, grass: Grass, res: Disposer, quality: number) {
+  *sow(grass: Grass, quality: number): Generator<void> {
     const rnd = new Rng(37), spots: Spot[] = GROVE.map(([kind, x, z, s]) => ({ kind, x, z, s })), blocked = (x: number, z: number) => this.colliders.some((c) => Math.hypot(x - c[0]!, z - c[1]!) < c[2]! * 0.9), patch = (x: number, z: number, seed: number) => fbm(x * 0.24 + seed, z * 0.24 + 7, 4096, seed, 3);
     const sow = (kind: Kind, tries: number, lo: number, hi: number, R: number, chance: (x: number, z: number, r: number) => number) => { for (let i = 0; i < tries * quality; i++) { const a = rnd.range(0, TAU), r = R * Math.sqrt(rnd.next()), x = Math.cos(a) * r, z = Math.sin(a) * r; if (rnd.next() < chance(x, z, r) && !blocked(x, z)) spots.push({ kind, x, z, s: rnd.range(lo, hi) }); } };
     sow('weed', 620, 0.55, 1.1, 17, (x, z, r) => smooth(0.52, 0.62, patch(x, z, 21)) * smooth(4, 6, r) * 0.7 + 0.25 * smooth(13, 15, r));
     sow('rosette', 170, 0.75, 1.2, 15.5, (x, z, r) => smooth(4, 5, r) * (0.12 + 0.4 * smooth(0.5, 0.6, patch(x, z, 21))));
     sow('litter', 420, 0.8, 1.2, 16, (x, z, r) => smooth(0.52, 0.62, patch(x, z, 58)) * (r < 1.4 ? 0 : 0.8) + 0.02);
-    new Planter(shared, res).plant(this.group, models, spots, rnd);
+    yield* new Planter(this.shared, this.res).planting(this.group, this.models, spots, rnd);
     // [ref] Short stiff grass in separate clumps, a few of them rooted in the cracks of the seal.
     const clumps: number[][] = []; for (let i = 0; i < 620; i++) { const a = rnd.range(0, TAU), r = 16.4 * Math.sqrt(rnd.next()), x = Math.cos(a) * r, z = Math.sin(a) * r; if (r > 1.6 && rnd.next() < (r < SEAL_R + 0.2 ? 0.42 : 0.16 + 0.84 * smooth(0.46, 0.58, patch(x, z, 21)) + 0.4 * smooth(13, 15, r)) && !blocked(x, z)) clumps.push([x, z, rnd.range(0.10, 0.24)]); }
     const near = new Map<string, number[][]>(); for (const c of clumps) for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const k = `${Math.floor(c[0]!) + i},${Math.floor(c[1]!) + j}`; near.set(k, [...(near.get(k) ?? []), c]); }
-    grass.scatter(this.group, rnd, { count: Math.round(110000 * quality), radius: 16.6, colliders: this.colliders, dusk: 2, rust: () => 0, height: (_x, _z, d) => rnd.range(0.17, 0.30) * (0.55 + 0.6 * d),
+    yield* grass.scattering(this.group, rnd, { count: Math.round(110000 * quality), radius: 16.6, colliders: this.colliders, dusk: 2, rust: () => 0, height: (_x, _z, d) => rnd.range(0.17, 0.30) * (0.55 + 0.6 * d),
       density: (x, z) => { let d = 0; for (const c of near.get(`${Math.floor(x)},${Math.floor(z)}`) ?? []) d = Math.max(d, 1 - Math.hypot(x - c[0]!, z - c[1]!) / c[2]!); return d > 0 ? 0.35 + 0.65 * d : 0; } });
   }
   /** One upright sheet at the heart: two white flames and their haze while the seal burns, then the torn column of light that carries it off. */

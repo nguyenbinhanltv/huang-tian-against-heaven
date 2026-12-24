@@ -100,6 +100,7 @@ export const zh: Words = {
   },
   lines: {
     storm: '劫云漫天',
+    road: '前方天地尚在成形……',
     seal: '踏入法阵',
     beast: '它嗅到了你身上的雷',
     demon: '他们先说你死了，又说你是天魔',

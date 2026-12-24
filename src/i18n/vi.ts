@@ -110,6 +110,7 @@ export const vi: Words = {
   },
   lines: {
     storm: 'Kiếp vân đang tụ',
+    road: 'Cảnh vật phía trước đang dần hiện ra…',
     seal: 'Bước vào pháp trận đang cháy.',
     beast: 'Nó đánh hơi thấy sấm sét trên người ngươi.',
     demon: 'Thoạt đầu chúng nói ngươi đã chết. Rồi chúng gọi ngươi là thiên ma.',

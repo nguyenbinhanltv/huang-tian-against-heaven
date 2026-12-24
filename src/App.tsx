@@ -11,7 +11,7 @@ import { Overlays } from './ui/Overlays';
 import { RefInspector } from './ui/RefInspector';
 import { Touch, Turn } from './ui/Touch';
 
-declare global { interface Window { __HT__?: { game: Game; ui: typeof ui; lastDispose: unknown; ready: boolean } } }
+declare global { interface Window { __HT__?: { game: Game; ui: typeof ui; lastDispose: unknown; /** Every land stands and nothing more is on its way. The menu is up before that. */ ready: boolean } } }
 const q = new URLSearchParams(location.search);
 
 export function App() {
@@ -22,8 +22,8 @@ export function App() {
     window.__HT__ = { game: g, ui, lastDispose: window.__HT__?.lastDispose ?? null, ready: false };
     const boot = setTimeout(() => {
       g.init().then(async () => {
-        if (window.__HT__?.game !== g) return; setGame(g); g.speed = Math.min(8, Number(q.get('speed')) || 1); if (bot) { off = Bot.autopick(g); g.startRun(Number(q.get('seed')) || 7); }
-        const s = q.get('scene') as SceneName | null; if (s && SCENES.includes(s)) { await g.late; if (window.__HT__?.game !== g) return; g.manual = true; g.step(g.scene_(s)); }
+        if (window.__HT__?.game !== g) return; setGame(g); g.speed = Math.min(8, Number(q.get('speed')) || 1); await g.late; if (window.__HT__?.game !== g) return; if (bot) { off = Bot.autopick(g); g.startRun(Number(q.get('seed')) || 7); }
+        const s = q.get('scene') as SceneName | null; if (s && SCENES.includes(s)) { g.manual = true; g.step(g.scene_(s)); }
         window.__HT__.ready = true;
       }).catch((e: unknown) => { console.error(e); ui.set({ phase: 'error', error: e instanceof Error ? e.message : String(e) }); });
     }, 0); // StrictMode mounts twice; the first pass is cancelled before it touches the GPU.

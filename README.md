@@ -14,7 +14,7 @@ A browser action RPG slice built with Three.js, React and TypeScript, with model
 | What you can play | A whole run, from the menu to the duel with Cheng Ying, then harder cycles |
 | Plays on | Desktop with keyboard and mouse, tablets and phones by touch. Tested in Chromium and in WebKit, Safari's engine; not yet measured on real phones |
 | Languages | Vietnamese, Chinese, English |
-| First visit | Downloads about 17 MB; after that the models come from the browser's cache |
+| First visit | About 7 MB until the menu; the other 10 MB, for the areas further on, come while you play. After that the models come from the browser's cache |
 | Speed | 48 to 60 frames a second at 1920 × 1080 on an Apple M1 |
 | Built with | Three.js, React, TypeScript, Vite; models by Blender scripts; tests by Playwright |
 | Runs on | Nginx in a container, one replica on k3s, released by GitHub Actions and Argo CD |
@@ -97,12 +97,14 @@ URL options: `?lang=vi`, `zh` or `en` picks the language, `?touch=1` or `?touch=
 | `pnpm refs:ingest <video.mp4>` | Extracts keyframes and contact sheets to `refs/` and writes `docs/reference-manifest.json`. With no file it only refreshes the notes from `scripts/refs/annotations.json`. A film it already knows is not scanned again; `--rescan` forces it |
 | `pnpm assets:build` | Runs the Blender scripts and writes `public/assets/*.glb`, six rendered interface pictures, three relief maps and three pictures of the meridian well (`*.webp`) and `manifest.json`. `--force` rebuilds, `--only hero,boss` limits |
 | `pnpm typecheck`, `pnpm build` | Type check; type check and bundle to `dist/` |
-| `pnpm verify` | Tests `dist/` in headless Chromium: staged scenes, real input, multi-touch, every screen in all three languages at four desktop sizes (`desk`) and seven phone and tablet sizes (`screens`), changing the language in the middle of a run, the spirit sense tick by tick (`sense`), the marks blades leave and the groove that erupts (`scars`), the life thread (`brink`), the spearmen's long thrust (`lance`), blades that meet (`clash`), the sword formation (`swords`), a whole climb by touch, full bot runs, leaks, React idleness, frame rate. Writes `artifacts/`. `--only screens --engine webkit` repeats the screens in Safari's engine (`npx playwright install webkit` first) |
+| `pnpm verify` | Tests `dist/` in headless Chromium: staged scenes, real input, multi-touch, every screen in all three languages at four desktop sizes (`desk`) and seven phone and tablet sizes (`screens`), changing the language in the middle of a run, the spirit sense tick by tick (`sense`), the marks blades leave and the groove that erupts (`scars`), the life thread (`brink`), the spearmen's long thrust (`lance`), blades that meet (`clash`), the areas that arrive while you play (`lands`), the sword formation (`swords`), a whole climb by touch, full bot runs, leaks, React idleness, frame rate. Writes `artifacts/`. `--only screens --engine webkit` repeats the screens in Safari's engine (`npx playwright install webkit` first) |
 | `node scripts/icons.mjs` | Draws the home-screen icons again |
 | `node scripts/verify/parity.mjs` | Measures framing, cadence and palette against the trailer; writes `docs/parity.json` (needs `pnpm dev`) |
 | `pnpm deploy` | See below. Use `pnpm run deploy`, because pnpm has its own `deploy` command |
 
 The build renames every model, relief map and well picture in `dist/` after its content (`arena-3db84670.bin`), so browsers and Cloudflare keep them for good. The loader asks again when a download hangs for five seconds and races a second request after twelve.
+
+The menu waits only for the meadow. `src/game/lands.ts` fetches and builds the other five areas behind it, in the order a run reaches them, a few milliseconds of work per frame, so that a fight keeps its frame rate. A run that gets somewhere first waits in the dark, where nothing can hurt the hero, until that area stands. In tests, `window.__HT__.ready` means that everything is there; the menu is up before that.
 
 ## Deploy
 

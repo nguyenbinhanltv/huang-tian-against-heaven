@@ -48,13 +48,15 @@ export class Flora {
 /** Turns a list of spots into culled, instanced cells, one model per kind. */
 export class Planter {
   constructor(private shared: Shared, private res: Disposer) {}
-  plant(group: THREE.Group, root: THREE.Object3D, spots: Spot[], rnd: Rng) {
+  plant(group: THREE.Group, root: THREE.Object3D, spots: Spot[], rnd: Rng) { for (const _ of this.planting(group, root, spots, rnd)); }
+  /** The same, stopping for breath now and then. */
+  *planting(group: THREE.Group, root: THREE.Object3D, spots: Spot[], rnd: Rng): Generator<void> {
     const cell = 9, up = new THREE.Vector3(0, 1, 0), P = new THREE.Vector3(), S = new THREE.Vector3(), q = new THREE.Quaternion(), m = new THREE.Matrix4(), c = new THREE.Color();
     for (const kind of (Object.keys(KIND) as Kind[]).filter((k) => spots.some((s) => s.kind === k))) {
       /* wrapped, because quantisation keeps the real size in the node's own transform */ const geo = bakeGeometry(new THREE.Group().add(root.getObjectByName(kind)!.clone()), this.res), mat = this.material(kind), cells = new Map<string, Spot[]>();
       for (const s of spots) if (s.kind === kind) { const k = `${Math.floor(s.x / cell)},${Math.floor(s.z / cell)}`; let l = cells.get(k); if (!l) cells.set(k, (l = [])); l.push(s); }
       for (const l of cells.values()) {
-        const im = this.res.add(new THREE.InstancedMesh(geo, mat, l.length));
+        yield; const im = this.res.add(new THREE.InstancedMesh(geo, mat, l.length));
         l.forEach((s, i) => { im.setMatrixAt(i, m.compose(P.set(s.x, -0.03, s.z), q.setFromAxisAngle(up, rnd.range(0, TAU)), S.set(s.s * rnd.range(0.9, 1.15), s.s * rnd.range(0.88, 1.12), s.s * rnd.range(0.9, 1.15)))); const k = rnd.range(0.78, 1.22); im.setColorAt(i, c.setRGB(k * rnd.range(0.94, 1.06), k, k * rnd.range(0.94, 1.08))); });
         im.castShadow = KIND[kind].cast; im.receiveShadow = true; im.computeBoundingSphere(); im.boundingSphere!.radius += 0.6; im.name = kind; group.add(im);
       }

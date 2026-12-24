@@ -7,7 +7,7 @@ Stick, buttons, layouts for small screens, automatic graphics level, landscape o
 Still open:
 
 - **Measure on real devices.** There are no frame rates or loading times from real phones and tablets yet, only from Playwright's Chromium and WebKit. The first visit may take longer there, because the browser has to compile the shaders.
-- **A lighter first visit.** It downloads about 17 MB (measured on the live site, compressed). The way to go: load the first area up front and the others in the background.
+- **Lighter models.** The menu no longer waits for the whole download (LOAD in [`feature-backlog.md`](feature-backlog.md)), but the models themselves could still shrink: see PACK there.
 - **Foes under the right thumb.** The buttons can cover a foe in the bottom right corner. Consider shifting the picture to the left when one stands there.
 
 ## Done 2026-12-24: three languages

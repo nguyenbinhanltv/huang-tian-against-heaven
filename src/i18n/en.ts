@@ -112,6 +112,7 @@ export const en: Words = {
   },
   lines: {
     storm: 'Tribulation clouds gather',
+    road: 'The land ahead is still taking shape…',
     seal: 'Step onto the burning seal.',
     beast: 'It smells the thunder on you.',
     demon: 'First they said you had died. Then they called you a demon.',

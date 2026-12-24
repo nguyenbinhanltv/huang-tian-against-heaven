@@ -50,7 +50,7 @@ export interface Words {
   realms: Record<RealmId, string>;
   waves: Record<WaveId, string>;
   places: Record<PlaceId, Two>;
-  lines: Record<'storm' | 'seal' | 'beast' | 'demon' | 'why', string> & Record<'tide' | 'life' | 'brink' | 'part' | 'partTouch' | 'sense' | 'senseTouch', Two>;
+  lines: Record<'storm' | 'seal' | 'beast' | 'demon' | 'why' | /** Said in the dark while the next land is still being fetched. */ 'road', string> & Record<'tide' | 'life' | 'brink' | 'part' | 'partTouch' | 'sense' | 'senseTouch', Two>;
   notes: { seal: Two; /** Enough blows turned aside to spin a whole one. */ thread: string; life: (from: number, to: number) => string; slots: (from: number, to: number) => string; shards: (n: number) => string; stones: (n: number) => string; kept: string };
   /** What the spirit reads once it is out of the body. */
   sense: {
