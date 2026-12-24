@@ -81,7 +81,7 @@ export class Planter {
         .replace('#include <color_fragment>', '#include <color_fragment>\n vec3 tint=diffuseColor.rgb; diffuseColor.rgb*=mix(.42,1.,smoothstep(0.,.45,vK))*mix(1.,htGobo(vHtW.xz+vHtW.y*.4),.8);')
         .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal=normalize(mix(normal,(viewMatrix*vec4(0.,1.,0.,0.)).xyz,.45));')
         .replace('#include <opaque_fragment>', 'outgoingLight+=tint*uSway.w*smoothstep(.25,1.,vK);\n#include <opaque_fragment>')
-        .replace('#include <fog_fragment>', 'gl_FragColor.rgb=htWard(gl_FragColor.rgb);\n#ifdef USE_FOG\n float hf=1.-exp(-fogDensity*fogDensity*vFogDepth*vFogDepth); gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,hf);\n#endif');
+        .replace('#include <fog_fragment>', 'gl_FragColor.rgb=htWard(gl_FragColor.rgb+tint*1.6*htHearth(vec3(0.),.5,vK));\n#ifdef USE_FOG\n float hf=1.-exp(-fogDensity*fogDensity*vFogDepth*vFogDepth); gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,hf);\n#endif');
     };
     mat.customProgramCacheKey = () => 'flora'; return mat;
   }

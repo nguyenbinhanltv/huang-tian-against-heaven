@@ -50,7 +50,7 @@ export interface Words {
   realms: Record<RealmId, string>;
   waves: Record<WaveId, string>;
   places: Record<PlaceId, Two>;
-  lines: Record<'storm' | 'seal' | 'beast' | 'demon' | 'why' | /** Said in the dark while the next land is still being fetched. */ 'road', string> & Record<'tide' | 'shade' | 'life' | 'brink' | 'part' | 'partTouch' | 'sense' | 'senseTouch' | /** The first blow a formation softens. */ 'ward' | 'wardTouch' | /** The formation has changed sides. */ 'wardOurs' | 'drill', Two>;
+  lines: Record<'storm' | 'seal' | 'beast' | 'demon' | 'why' | /** Said in the dark while the next land is still being fetched. */ 'road', string> & Record<'tide' | 'shade' | 'life' | 'brink' | 'part' | 'partTouch' | 'sense' | 'senseTouch' | /** The first blow a formation softens. */ 'ward' | 'wardTouch' | /** The formation has changed sides. */ 'wardOurs' | /** The first of the dragon's lengths shines. */ 'coil' | 'drill', Two>;
   notes: { seal: Two; /** Enough blows turned aside to spin a whole one. */ thread: string; life: (from: number, to: number) => string; slots: (from: number, to: number) => string; shards: (n: number) => string; stones: (n: number) => string; kept: string };
   /** What the spirit reads once it is out of the body. */
   sense: {
@@ -63,6 +63,8 @@ export interface Words {
   };
   /** What hangs over the eye of a formation. */
   ward: { grade: (n: number) => string; name: string; /** How many blows put the eye out. */ rule: (blows: number) => string; broken: string };
+  /** The dragon in the meadow's ground. */
+  coil: { wakes: string };
   draft: { title: string; /** Stamped in red before how often a slip may be taken. */ seal: string; held: (n: number, of: number) => string; stacks: (n: number) => string; once: string; redraw: string; carry: (stones: number) => string; how: (n: number) => string; tap: string };
   cards: Record<CardId, { name: string; /** Two lines, one to a slip: at most 28 letters each. */ verse: Two; text: string }>;
   /** What each number is called where a card or a treasure shows it before and after. */

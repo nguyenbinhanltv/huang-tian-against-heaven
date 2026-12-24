@@ -129,6 +129,7 @@ export const en: Words = {
     senseTouch: ['Spirit herbs grow here', 'Tap Sense to leave your body and look for them.'],
     ward: ['A formation shelters them', 'Press V: only your spirit can see its eye.'],
     wardOurs: ['The formation is yours', 'It slows the foes inside. Every chain you release there gives back one charge.'],
+    coil: ['The stones in the grass took the light', 'Strike sparks all along the dragon to wake it.'],
     drill: ['The soldiers fall in', 'Parry every beat and their line breaks.'],
     wardTouch: ['A formation shelters them', 'Tap Sense: only your spirit can see its eye.'],
   },
@@ -168,6 +169,7 @@ export const en: Words = {
     rule: (n) => `Its eye hides in the glow. ${{ 4: 'Four', 6: 'Six', 8: 'Eight' }[n] ?? n} blows, and it falls apart.`,
     broken: 'Formation broken',
   },
+  coil: { wakes: 'The dragon wakes' },
   draft: {
     title: 'Choose one inheritance',
     seal: '',

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { Disposer, Rng, TAU, smooth } from '../util';
 import { MASK_SIZE, fbm, grassDensity, rustMask } from './noise';
+import { coilBed, makeDragonTexture } from './dragon';
 import { Grass } from './grass';
 import { injectVaryings, type Shared } from './surface';
 
@@ -19,12 +20,12 @@ export class Field {
     for (let s = 0; s < seg; s++) idx.push(0, 1 + ((s + 1) % seg), 1 + s);
     for (let r = 0; r < rings - 1; r++) for (let s = 0; s < seg; s++) { const a = 1 + r * seg + s, b = 1 + r * seg + ((s + 1) % seg); idx.push(a, b, a + seg, b, b + seg, a + seg); }
     const gg = res.add(new THREE.BufferGeometry()); gg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); gg.setIndex(idx); gg.computeVertexNormals();
-    const gm = res.add(new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.95 }));
+    const gm = res.add(new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.95 })), dragon = res.add(makeDragonTexture());
     gm.onBeforeCompile = (s) => {
-      Object.assign(s.uniforms, shared, { tMask: { value: mask } }); injectVaryings(s);
-      s.fragmentShader = s.fragmentShader.replace('varying vec3 vHtN;', 'varying vec3 vHtN; uniform sampler2D tMask;')
+      Object.assign(s.uniforms, shared, { tMask: { value: mask }, tDragon: { value: dragon } }); injectVaryings(s);
+      s.fragmentShader = s.fragmentShader.replace('varying vec3 vHtN;', 'varying vec3 vHtN; uniform sampler2D tMask,tDragon;')
         .replace('#include <color_fragment>', `#include <color_fragment>
-          float htH; { vec2 p=vHtW.xz; vec4 m=texture2D(tMask,p/${MASK_SIZE.toFixed(1)}+.5);
+          float htH, inlay, along, htGrain; { vec2 p=vHtW.xz; vec4 m=texture2D(tMask,p/${MASK_SIZE.toFixed(1)}+.5);
           vec4 a=texture2D(tNoise,p*.047), b=texture2D(tNoise,p*.21), c=texture2D(tNoise,p*.83);
           float cr=smoothstep(.70,.92,b.g*.7+a.g*.3)*(1.-m.r);
           // [ref] Rain-cut rills: long shallow ridges running down the bare path.
@@ -34,8 +35,10 @@ export class Field {
           vec3 cl=mix(dirt,turf,smoothstep(.12,.55,m.r+(c.a-.5)*.35)); cl=mix(cl,cl*vec3(.34,.30,.33),cr);
           float cliff=1.-smoothstep(.55,.9,normalize(vHtN).y); cl=mix(cl,vec3(.075,.068,.08)*(.4+1.4*texture2D(tNoise,vec2(p.x+p.y,vHtW.y*2.)*.09).g),cliff);
           float leaf=smoothstep(.80,.86,texture2D(tNoise,p*1.7).a)*smoothstep(.5,.7,a.b); cl=mix(cl,vec3(.42,.20,.08),leaf*.6);
-          diffuseColor.rgb=cl*m.b*htGobo(p); htH=b.r*.35+c.a*.30+texture2D(tNoise,p*2.3).a*.10-cr*.8-cut*.75; }`)
-        .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n normal=htBump(normal,htH,.085);');
+          vec2 du=htCoil(p); inlay=texture2D(tDragon,vec2(du.x,du.y*.5+.5)).r*step(abs(du.y),1.)*step(.004,min(du.x,1.-du.x)); /* the seam in the angle falls between tail and head */ inlay*=smoothstep(.14,.46,b.a*.45+c.r*.35+a.r*.35)*(1.-.75*cliff); along=du.x+(c.a-.5)*.03; htGrain=smoothstep(.25,.7,c.r*.6+b.a*.4);
+          cl=mix(cl,vec3(.60,.62,.56)*(.62+.55*c.a)*mix(1.,.80,m.r),inlay*.92); diffuseColor.rgb=cl*m.b*htGobo(p); htH=inlay*.30+b.r*.35+c.a*.30+texture2D(tNoise,p*2.3).a*.10-cr*.8-cut*.75; }`)
+        .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n normal=htBump(normal,htH,.085);')
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n if(uCoilRun.x>.003){ float l=htCoilLit(along,0.); l=l*2.6/(1.+.55*l); totalEmissiveRadiance+=mix(vec3(.06,.13,.42),vec3(.30,.44,.80),inlay*inlay)*inlay*l*(.45+.55*htGrain); }');
     };
     gm.customProgramCacheKey = () => 'ground';
     const ground = new THREE.Mesh(gg, gm); ground.receiveShadow = true; ground.name = 'ground'; this.group.add(ground);
@@ -56,6 +59,6 @@ export class Field {
   private plant(grass: Grass, colliders: number[][], quality: number) {
     // [ref] Clumps of long lavender blades with short turf between them; colour drifts come from the plants in flora.ts.
     const rnd = new Rng(6), clump = (x: number, z: number) => smooth(0.40, 0.66, fbm(x * 0.55 + 3, z * 0.55, 4096, 77, 3));
-    grass.scatter(this.group, rnd, { count: Math.round(62000 * quality), radius: 29.5, colliders, density: grassDensity, height: (x, z, d) => rnd.range(0.24, 0.36) * (0.55 + 0.45 * d) * (1 + 1.05 * clump(x, z)), rust: (x, z) => rustMask(x, z) * 0.07 + 0.008, dusk: 0 });
+    grass.scatter(this.group, rnd, { count: Math.round(62000 * quality), radius: 29.5, colliders, density: grassDensity, height: (x, z, d) => rnd.range(0.24, 0.36) * (0.55 + 0.45 * d) * (1 + 1.05 * clump(x, z)) * (1 - 0.8 * coilBed(x, z)) /* it lies bare enough to be seen */, rust: (x, z) => rustMask(x, z) * 0.07 + 0.008, dusk: 0 });
   }
 }

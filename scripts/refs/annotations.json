@@ -615,6 +615,20 @@
         "left": 0.026,
         "gap": 0.0221
       },
+      "litGrass": {
+        "at": [126.4, 128.9],
+        "note": "Grass lit from inside by a blow, mean colour of a box of 150 x 100 pixels at 1110, 330 (frame of 1920 x 1080), 127.60 s on, every second frame: 216 192 165, 201 160 120, 175 123 84, 130 94 75, 87 72 67, 83 70 66; at rest 81 71 67. The grass does not burn: the same blades stand there afterwards.",
+        "greenOverRed": 0.796,
+        "blueOverRed": 0.597,
+        "laterGreenOverRed": 0.703,
+        "halfSeconds": 0.173,
+        "goneSeconds": 0.27
+      },
+      "groundDragon": {
+        "at": [126, 130],
+        "note": "A dragon of pale stone lies in the ground of this arena, about 12 m wide: segmented plates between double lines, hooks off the back, a round eye. It is there before the blow and after it, half overgrown.",
+        "widthMetres": 12
+      },
       "bloodArtSeconds": 1.31,
       "hitStreakSeconds": 0.2,
       "burstSmearSeconds": 0.35,

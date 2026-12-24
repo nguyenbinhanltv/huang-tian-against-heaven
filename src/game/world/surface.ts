@@ -1,18 +1,22 @@
 import * as THREE from 'three';
+import { COIL, HEARTH } from '../tuning';
 
 /** Uniforms shared by reference across every patched material: update once, applies everywhere. */
 export interface Shared {
   [k: string]: THREE.IUniform;
   uTime: { value: number }; tNoise: { value: THREE.Texture }; uGobo: { value: number }; uFogLow: { value: THREE.Vector3 };
   uWind: { value: number }; uPush: { value: THREE.Vector4[] }; uShock: { value: THREE.Vector4 }; /** Chest of the hero, so foliage in front of it can thin out. */ uHero: { value: THREE.Vector3 }; uMist: { value: THREE.Color }; /** The formation on the ground: x, z, radius, how plainly it shows. */ uWard: { value: THREE.Vector4 }; /** Once it is the hero's: where the eye was, in radii from the middle, how far the blue has come from there, how much of its time is left. */ uTurn: { value: THREE.Vector4 }; tWard: { value: THREE.Texture };
+  /** Light struck low among the blades, one for each of the flashes in `fx`: x, z, how far it carries, how hot it still is. */ uHearth: { value: THREE.Vector4[] }; uHearthC: { value: THREE.Color[] }; /** The hottest of them; nothing is worked out while it is 0. */ uHot: { value: number };
+  /** The dragon in the ground: how brightly each of its lengths shines. */ uCoil: { value: number[] }; /** Whether any does, where the light that runs along it has got to (0 tail, 1 head), how strong that is. */ uCoilRun: { value: THREE.Vector3 };
 }
 export const makeShared = (noise: THREE.Texture, ward: THREE.Texture): Shared => ({
   uTime: { value: 0 }, tNoise: { value: noise }, uGobo: { value: 1 }, uFogLow: { value: new THREE.Vector3(-16, 3, 0) }, uWind: { value: 1 },
   uPush: { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, -99, 0, 0)) }, uShock: { value: new THREE.Vector4(0, 0, 0, 0) }, uHero: { value: new THREE.Vector3() }, uMist: { value: new THREE.Color('#888') }, uWard: { value: new THREE.Vector4(0, 0, 1, 0) }, uTurn: { value: new THREE.Vector4(0, 0, 0, 1) }, tWard: { value: ward },
+  uHearth: { value: Array.from({ length: HEARTH.count }, () => new THREE.Vector4(0, 0, 1, 0)) }, uHearthC: { value: Array.from({ length: HEARTH.count }, () => new THREE.Color()) }, uHot: { value: 0 }, uCoil: { value: Array.from({ length: COIL.lengths }, () => 0) }, uCoilRun: { value: new THREE.Vector3() },
 });
 
 export const COMMON = /* glsl */ `
-uniform sampler2D tNoise; uniform float uTime; uniform float uGobo; uniform vec3 uFogLow; uniform vec3 uMist; uniform vec4 uWard; uniform vec4 uTurn; uniform sampler2D tWard;
+uniform sampler2D tNoise; uniform float uTime; uniform float uGobo; uniform vec3 uFogLow; uniform vec3 uMist; uniform vec4 uWard; uniform vec4 uTurn; uniform sampler2D tWard; uniform vec4 uHearth[${HEARTH.count}]; uniform vec3 uHearthC[${HEARTH.count}]; uniform float uHot; uniform float uCoil[${COIL.lengths}]; uniform vec3 uCoilRun;
 varying vec3 vHtW;
 // Dappled canopy light sliding slowly over the ground.
 float htGobo(vec2 p){ vec2 d=vec2(uTime*.0035,uTime*.0021); float old=step(1.01,uGobo), a=texture2D(tNoise,p*mix(.041,.030,old)+d+old*vec2(.62,.18)).r, b=texture2D(tNoise,p*.12-d*1.7).a, c=texture2D(tNoise,p*.022+.4).r;
@@ -25,6 +29,15 @@ vec3 htWard(vec3 c){ if(uWard.w<.003) return c; vec2 d=(vHtW.xz-uWard.xy)/uWard.
   if(uTurn.z>0.){ float far=uTurn.z-length(d-uTurn.xy)+(a.r-.5)*.22, t=smoothstep(0.,.10,far), rim=smoothstep(.905,.92,r)*smoothstep(.985,.97,r)*step(1.-uTurn.w,fract(atan(d.x,-d.y)/6.2832)); // ours now: the colour turns, and what is lit of the rim is the time left
     float low=smoothstep(1.25,.45,vHtW.y); k=mix(k,(k*1.15+(.12+.09*a.b)*uWard.w*smoothstep(1.,.96,r))*low,t); /* it keeps to the ground, and the ground takes its colour */ lit=mix(lit,mix(vec3(.05,.24,1.25),vec3(.22,.62,1.55),ink*(.55+.45*b.r)),t)+vec3(.5,.8,1.1)*(1.-smoothstep(0.,.13,abs(far-.05)))*step(uTurn.z,1.89); k=max(k,rim*t*.95*uWard.w*(.7+.3*b.a)*low); }
   return mix(c,lit*(.14+.60*uWard.w+l*1.5),clamp(k,0.,1.)); }
+// The dragon in the ground: how far along its body, how far beside it (-1 to 1), and how brightly it shines there. j frays the seams between its lengths.
+vec2 htCoil(vec2 p){ float a=atan(p.y,p.x); return vec2(a/6.28318+.5,(length(p)-(${COIL.mid.toFixed(2)}${COIL.sway.map(([n, p, k]) => `+${k.toFixed(3)}*sin(a*${n.toFixed(1)}+${p.toFixed(2)})`).join('')}))/${COIL.half.toFixed(2)}); }
+float htCoilLit(float u,float j){ float d=(u-uCoilRun.y)*14., e=(u-uCoilRun.y)*60.; return uCoil[int(clamp(u*${COIL.lengths.toFixed(1)}+j,0.,${(COIL.lengths - 0.01).toFixed(2)}))]*(.72+.28*sin(u*230.-uTime*2.6))+uCoilRun.z*(1.6*exp(-d*d)+2.2*exp(-e*e)); }
+// [ref X-ExsgwHKQ8 126.4 to 128.6 s] A blow lights the meadow from inside: the light sits at the roots, so the blades round it burn from the ground up, those farther out only at the tips, and every blade takes it in its own measure. own: what sets this blade apart, k: how far up it.
+vec3 htHearth(vec3 c,float own,float k){ if(uHot+uCoilRun.x<.003) return c; vec3 s=vec3(0.); float q=0.;
+  if(uCoilRun.x>.003){ vec2 u=htCoil(vHtW.xz); float w=1.-u.y*u.y*.42; if(w>0.){ float l=htCoilLit(u.x,(own-.5)*.5)*w*w*(1.15-.75*k); q+=l*.5; s+=vec3(.20,.30,.46)*l; } } // the blades over it stand in its light
+  if(uHot>.003) for(int i=0;i<${HEARTH.count};i++){ vec4 h=uHearth[i]; if(h.w<.003) continue; float r=length(vHtW.xz-h.xy)/h.z; if(r>1.) continue; float f=1.-r*r; f*=f*h.w; q+=f; s+=uHearthC[i]*f*mix(1.30-.60*k,.25+.85*k,smoothstep(.05,.65,r)); }
+  if(q<.003) return c; // in so much light nothing keeps its own colour
+  return mix(c,dot(c,vec3(.3,.59,.11))*s/max(max(s.r,s.g),s.b),min(q*1.1,.85))+s*(.22+.95*own*own)*(.35+1.15*texture2D(tNoise,vHtW.xz*.9+vHtW.y*.5).a); }
 vec3 htBump(vec3 N, float h, float s){ vec3 px=dFdx(-vViewPosition), py=dFdy(-vViewPosition); float hx=dFdx(h)*s, hy=dFdy(h)*s; vec3 r1=cross(py,N), r2=cross(N,px); float det=dot(px,r1); return normalize(abs(det)*N-sign(det)*(hx*r1+hy*r2)); }
 vec4 htTri(vec3 p, vec3 n, float s){ vec3 w=pow(abs(n),vec3(4.)); w/=w.x+w.y+w.z; return texture2D(tNoise,p.zy*s)*w.x+texture2D(tNoise,p.xz*s)*w.y+texture2D(tNoise,p.xy*s)*w.z; }
 `;

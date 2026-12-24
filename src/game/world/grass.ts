@@ -35,7 +35,7 @@ export class Grass {
           vec3 rootC=vec3(.034,.038,.085); vec3 tip=mix(vec3(.140,.190,.46),vec3(.34,.42,.74),vVar.x); tip=mix(tip,vec3(.095,.115,.33),step(.70,vVar.y)); tip=mix(tip,mix(vec3(.42,.15,.05),vec3(.60,.36,.17),vVar.x),vVar.z);
           float gold=step(1.5,vVar.w), dusk=vVar.w*(1.-gold); tip=mix(tip,mix(vec3(dot(tip,vec3(.33))),tip,.45)*.40,dusk); rootC*=1.-.45*dusk; tip=mix(tip,mix(vec3(.150,.175,.020),vec3(.44,.42,.075),vVar.x*.7+.3*vVar.y),gold); rootC=mix(rootC,vec3(.030,.034,.007),gold); diffuseColor.rgb=mix(rootC,tip,smoothstep(.02,.95,vK))*htGobo(vHtW.xz); diffuseColor.rgb+=tip*.16*pow(vK,3.);`)
         .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal=normalize(vNormal);')
-        .replace('#include <fog_fragment>', 'gl_FragColor.rgb=htWard(gl_FragColor.rgb);\n#ifdef USE_FOG\n float hf=1.-exp(-fogDensity*fogDensity*vFogDepth*vFogDepth); gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,hf);\n#endif');
+        .replace('#include <fog_fragment>', 'gl_FragColor.rgb=htWard(htHearth(gl_FragColor.rgb,vVar.x,vK));\n#ifdef USE_FOG\n float hf=1.-exp(-fogDensity*fogDensity*vFogDepth*vFogDepth); gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,hf);\n#endif');
     };
     mat.customProgramCacheKey = () => 'grass';
   }
