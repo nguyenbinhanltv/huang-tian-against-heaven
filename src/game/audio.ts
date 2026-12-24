@@ -1,5 +1,5 @@
 /** Small synthesised sound set (no audio files). Created on the first user gesture. */
-type Sfx = 'swing' | 'heave' | 'draw' | 'hit' | 'heavy' | 'parry' | 'dash' | 'bolt' | 'cast' | 'blade' | 'fire' | 'hurt' | 'soul' | 'break' | 'wave' | 'ui' | 'forge' | 'quench' | 'growl' | 'roar' | 'leave' | 'home' | 'find' | 'steal' | 'sear' | 'erupt' | 'brink' | 'beat' | 'snap' | 'mend' | 'spun' | 'gleam' | 'lance' | 'swords' | 'loose' | 'clash' | 'ward' | 'unweave' | 'ranks' | 'drum' | 'answer';
+type Sfx = 'swing' | 'heave' | 'draw' | 'hit' | 'heavy' | 'parry' | 'dash' | 'bolt' | 'cast' | 'blade' | 'fire' | 'hurt' | 'soul' | 'break' | 'wave' | 'ui' | 'forge' | 'quench' | 'growl' | 'roar' | 'leave' | 'home' | 'find' | 'steal' | 'sear' | 'erupt' | 'brink' | 'beat' | 'snap' | 'mend' | 'spun' | 'gleam' | 'lance' | 'swords' | 'loose' | 'clash' | 'ward' | 'unweave' | 'ranks' | 'drum' | 'answer' | 'drop' | 'vanish';
 export class Sound {
   private ctx: AudioContext | null = null; private out!: GainNode; /** Past the veil that muffles the world while the spirit is out. */ private clear!: GainNode; private veil!: BiquadFilterNode; private noise!: AudioBuffer; private lastAt = new Map<Sfx, number>();
   muted = false;
@@ -21,11 +21,11 @@ export class Sound {
     f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur); a.gain.setValueAtTime(0.0001, t); a.gain.exponentialRampToValueAtTime(g, t + 0.008); a.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     s.connect(f).connect(a).connect(into); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.02);
   }
-  private tone(t: number, dur: number, f0: number, f1: number, g: number, type: OscillatorType = 'sine', into = this.out) {
+  private tone(t: number, dur: number, f0: number, f1: number, g: number, type: OscillatorType = 'sine', into: AudioNode = this.out) {
     const c = this.ctx!, o = c.createOscillator(), a = c.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
     a.gain.setValueAtTime(g, t); a.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(a).connect(into); o.start(t); o.stop(t + dur + 0.02);
   }
-  /** `n` counts, for sounds that climb. */
+  /** `n` counts, for sounds that climb; for the drop it says where it falls, from -1 on the left to 1 on the right. */
   play(s: Sfx, n = 1) {
     const c = this.ctx; if (!c || this.muted || c.state !== 'running') return; const t = c.currentTime; if (t - (this.lastAt.get(s) ?? -1) < 0.035) return; this.lastAt.set(s, t);
     switch (s) {
@@ -69,6 +69,8 @@ export class Sound {
       case 'answer': { const f = 740 * Math.pow(2, [0, 2, 4, 7, 9][Math.min(4, n - 1)]! / 12); this.tone(t, 0.6, f, f * 0.995, 0.2, 'triangle'); this.tone(t, 0.45, f * 2, f * 1.99, 0.09, 'triangle'); break; } // one step higher each time
       case 'ward': for (const f of [622, 932, 1397]) this.tone(t, 0.42, f, f * 0.94, 0.13, 'triangle'); this.hiss(t, 0.14, 4200, 900, 1.2, 0.55); this.tone(t, 0.16, 170, 62, 0.6); break;
       case 'unweave': for (const [i, f] of [1397, 1109, 831, 622, 415].entries()) this.tone(t + i * 0.075, 1.1, f, f * 0.96, 0.11, 'triangle'); this.hiss(t, 1.3, 6200, 240, 0.6, 0.7); this.tone(t, 0.7, 120, 32, 0.9); break; // it comes apart from the top down
+      case 'drop': { const w = c.createStereoPanner(); w.pan.value = Math.max(-1, Math.min(1, n)); w.connect(this.clear); const f = 900 + Math.random() * 160; this.tone(t, 0.09, f, f * 1.7, 0.16, 'sine', w); this.tone(t + 0.07, 0.5, f * 2.02, f * 2, 0.045, 'sine', w); break; } // one drop on still water
+      case 'vanish': this.hiss(t, 0.9, 4200, 180, 0.7, 0.45); this.tone(t, 1.6, 392, 389, 0.07, 'triangle'); this.tone(t + 0.1, 1.5, 588, 580, 0.045, 'triangle'); break;
       case 'ui': this.tone(t, 0.12, 660, 880, 0.12, 'triangle'); break;
     }
   }

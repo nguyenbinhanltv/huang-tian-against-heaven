@@ -12,6 +12,7 @@ export const CAMERA = {
   boss: { dist: 20.6, pitch: 47, lift: 0.8, lead: 0.4 }, // [ref] player about 11% of frame height
   tidal: { dist: 55, pitch: 17.5, lift: 1.4, lead: 16 }, // [ref 113 s] hero 6% of frame height at 66% down, horizon right under the top edge
   omen: { dist: 17, pitch: 6, lift: 3.4, lead: 14 }, // looks up at the heavenly host before a tribulation
+  still: { dist: 23, pitch: 50, lift: 0.8, lead: 0.2 }, // [ours] the third act: room for the shadows all round the hero
   reveal: { dist: 11.5, pitch: -9.5, lift: 2.75, lead: 0 }, // [ref] water-level, tilted up; boss about 35% of frame height under the pagoda
   menu: { dist: 7.2, pitch: 7, lift: 1.7, lead: 3 },
 } as const;
@@ -145,7 +146,11 @@ export const BEAST = {
   sweep: { wind: 0.6, reach: 5.45, inner: 2.45, arc: 4.71, hold: 0.3, tear: 0.3 }, slam: { reach: 2.9, arc: 1.9 }, roll: { wind: 0.62, speed: 14.5, time: 0.95, width: 1.05, steer: 0.55 },
 };
 
-export const BOSS = { hp: 5600, dmg: 58, scale: 1.24, speed: 4.4, posture: 4, stagger: 3.6, phase2: 0.55 };
+export const BOSS = { hp: 5600, dmg: 58, scale: 1.24, speed: 4.4, posture: 4, stagger: 3.6, /** [ref 99.5 to 109.5 s] Seconds he stays open once his stance is broken: the white ring under his bar runs out in exactly this time. */ open: 10, phase2: 0.55, phase3: 0.33 };
+/** [ours] The third act. Chengying is the sword of which only the shadow is ever seen (Liezi, "The Questions of Tang"). He is gone in `fade` seconds, the sea lies down, and three shadows walk round the hero on an oval `wide` by `deep`, a little `up` the picture so that all of them stay in it, `turn` radians a second. Only the true one stirs the water, every `stir` seconds.
+ *  After a wait one of them comes on for `glide` seconds. A false one runs through the hero and does nothing. The true one stops `stand` short of him; his blade glints `lead` before it lands, as ever, and he is seen for the last `show` seconds and `rest` seconds after. Then he is gone again and his shadow parts in three.
+ *  `cuts` of his own, `feints` between them, never two feints in a row, the last always his. Turn every cut aside, or strike the true shadow while he is hidden, and his stance is broken. */
+export const SHADE = { fade: 0.95, wide: 7.6, deep: 4.3, up: 1.4, turn: 0.55, stir: 0.42, wait: [1.25, 1.9] as const, soon: [0.3, 0.6] as const, cuts: 3, feints: 2, glide: 0.72, stand: 2.9, past: 6, lead: 0.32, show: 0.24, reach: 4.6, rest: 0.4, gone: 0.26, dmg: 0.95 };
 /** [ref 105.05 to 105.4 s] `lead` from the fan of light to contact; the step in between crosses any distance. `stand` is where he stops short of the hero. */
 export const SEVER = { lead: 0.35, wind: 0.62, step: 0.19, stand: 3.6, reach: 5.2, dmg: 0.95, rest: 0.42 };
 /** [ref 107.05 to 107.4 s] Sparks gather on him, then the sea stands up round the hero. */

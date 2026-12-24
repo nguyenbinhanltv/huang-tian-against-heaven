@@ -45,7 +45,7 @@ export const Hud = memo(function Hud({ hud }: { hud: HudBridge }) {
       <div className="bossbar" ref={b('boss')}>
         <div className="bossname">{T.boss}</div>
         <div className="bosshp"><i className="lag" /><i className="fill" /></div>
-        <div className="bosspips"><span /><span /></div>
+        <div className="bossmarks">{['burn', 'seal', 'broken'].map((k) => <span key={k} className={'m-' + k}><svg viewBox="-10 -10 20 20"><circle r="6.6" />{[0, 90, 180, 270].map((a) => <path key={a} d="M0-6.4C3.6-6.2 5.9-3.2 5.2.2 4.4-2.6 2.4-4 0-3.6" transform={`rotate(${a})`} />)}</svg></span>)}</div>
       </div>
       <div className="trib" ref={b('trib')}><span className="omen">{T.omen}</span><p>{T.bolts[0]} <strong ref={b('tribn')}>0</strong> {T.bolts[1]}</p></div>
       <div className="line" ref={b('line')}><p ref={b('linea')} /><small ref={b('lineb')} /></div>

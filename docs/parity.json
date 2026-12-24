@@ -1,5 +1,5 @@
 {
-  "when": "2026-12-24T14:25:55.926Z",
+  "when": "2026-12-24T15:13:08.677Z",
   "measurements": [
     {
       "what": "Field: player height, share of frame",
@@ -515,7 +515,7 @@
     {
       "what": "Cut of the hero: red until, seconds",
       "target": 0.25,
-      "got": 0.333,
+      "got": 0.3,
       "within": true,
       "tolerance": 0.12
     },
@@ -634,7 +634,7 @@
     {
       "what": "Sword formation: camera farther as they go, times",
       "target": 1.84,
-      "got": 1.783,
+      "got": 1.785,
       "within": true,
       "tolerance": 0.1
     },
@@ -690,7 +690,7 @@
     {
       "what": "A blow: edge at the top, none left by",
       "target": 0.115,
-      "got": 0.108,
+      "got": 0.107,
       "within": true,
       "tolerance": 0.015
     },
@@ -725,28 +725,28 @@
     {
       "what": "Fatal blow: thread 1, degrees off the upright",
       "target": -25.6,
-      "got": -26.252,
+      "got": -26.126,
       "within": true,
       "tolerance": 3
     },
     {
       "what": "Fatal blow: thread 2, degrees off the upright",
       "target": -4.6,
-      "got": -4.543,
+      "got": -4.477,
       "within": true,
       "tolerance": 3
     },
     {
       "what": "Fatal blow: thread 3, degrees off the upright",
       "target": 16.4,
-      "got": 16.362,
+      "got": 16.379,
       "within": true,
       "tolerance": 3
     },
     {
       "what": "Fatal blow: thread 4, degrees off the upright",
       "target": 32.4,
-      "got": 32.476,
+      "got": 32.478,
       "within": true,
       "tolerance": 3
     },
@@ -767,7 +767,7 @@
     {
       "what": "Fatal blow: the knot, in hero heights",
       "target": 1.05,
-      "got": 1.011,
+      "got": 1.009,
       "within": true,
       "tolerance": 0.12
     },
@@ -879,14 +879,14 @@
     {
       "what": "Spirit sense: median brightness meanwhile",
       "target": 0.153,
-      "got": 0.148,
+      "got": 0.147,
       "within": true,
       "tolerance": 0.025
     },
     {
       "what": "Spirit sense: blue over red meanwhile",
       "target": 1.51,
-      "got": 1.54,
+      "got": 1.541,
       "within": true,
       "tolerance": 0.12
     },
@@ -973,6 +973,41 @@
       "got": 0.08,
       "within": true,
       "tolerance": 0.006
+    },
+    {
+      "what": "Marks under his bar: broken stance lasts, seconds",
+      "target": 10,
+      "got": 10,
+      "within": true,
+      "tolerance": 0.1
+    },
+    {
+      "what": "Marks under his bar: centre, from top",
+      "target": 0.108,
+      "got": 0.111,
+      "within": true,
+      "tolerance": 0.008
+    },
+    {
+      "what": "Marks under his bar: right ring, height",
+      "target": 0.0343,
+      "got": 0.035,
+      "within": true,
+      "tolerance": 0.004
+    },
+    {
+      "what": "Marks under his bar: left ring, height",
+      "target": 0.026,
+      "got": 0.027,
+      "within": true,
+      "tolerance": 0.004
+    },
+    {
+      "what": "Marks under his bar: between the two, share of width",
+      "target": 0.0221,
+      "got": 0.019,
+      "within": true,
+      "tolerance": 0.004
     },
     {
       "what": "Eye of a formation: blows it bears",
@@ -1262,12 +1297,12 @@
         ]
       },
       "game": {
-        "luma": 0.302,
-        "sat": 0.234,
+        "luma": 0.3,
+        "sat": 0.235,
         "rgb": [
           84,
-          74,
-          87
+          73,
+          86
         ]
       }
     },
@@ -1284,7 +1319,7 @@
         ]
       },
       "game": {
-        "luma": 0.355,
+        "luma": 0.356,
         "sat": 0.062,
         "rgb": [
           93,
@@ -1310,8 +1345,8 @@
         "sat": 0.247,
         "rgb": [
           68,
-          67,
-          80
+          66,
+          79
         ]
       }
     },
@@ -1331,7 +1366,7 @@
         "luma": 0.638,
         "sat": 0.054,
         "rgb": [
-          166,
+          167,
           162,
           158
         ]
@@ -1350,8 +1385,8 @@
         ]
       },
       "game": {
-        "luma": 0.441,
-        "sat": 0.171,
+        "luma": 0.44,
+        "sat": 0.172,
         "rgb": [
           121,
           109,
@@ -1421,7 +1456,7 @@
         "rgb": [
           58,
           49,
-          73
+          72
         ]
       }
     },
@@ -1482,8 +1517,8 @@
         ]
       },
       "game": {
-        "luma": 0.376,
-        "sat": 0.215,
+        "luma": 0.378,
+        "sat": 0.214,
         "rgb": [
           108,
           92,
@@ -1504,8 +1539,8 @@
         ]
       },
       "game": {
-        "luma": 0.281,
-        "sat": 0.471,
+        "luma": 0.28,
+        "sat": 0.473,
         "rgb": [
           79,
           71,
@@ -1526,12 +1561,12 @@
         ]
       },
       "game": {
-        "luma": 0.487,
-        "sat": 0.208,
+        "luma": 0.483,
+        "sat": 0.215,
         "rgb": [
-          130,
-          124,
-          109
+          129,
+          123,
+          108
         ]
       }
     },
@@ -1571,7 +1606,7 @@
       },
       "game": {
         "luma": 0.274,
-        "sat": 0.228,
+        "sat": 0.229,
         "rgb": [
           81,
           66,
@@ -1615,7 +1650,7 @@
       },
       "game": {
         "luma": 0.314,
-        "sat": 0.17,
+        "sat": 0.172,
         "rgb": [
           80,
           79,
@@ -1636,10 +1671,10 @@
         ]
       },
       "game": {
-        "luma": 0.132,
-        "sat": 0.219,
+        "luma": 0.131,
+        "sat": 0.22,
         "rgb": [
-          34,
+          33,
           33,
           40
         ]
@@ -1681,7 +1716,7 @@
       },
       "game": {
         "luma": 0.169,
-        "sat": 0.304,
+        "sat": 0.305,
         "rgb": [
           43,
           42,
@@ -1746,12 +1781,12 @@
         ]
       },
       "game": {
-        "luma": 0.404,
-        "sat": 0.191,
+        "luma": 0.398,
+        "sat": 0.192,
         "rgb": [
-          110,
-          99,
-          118
+          108,
+          98,
+          116
         ]
       }
     },
@@ -1768,12 +1803,12 @@
         ]
       },
       "game": {
-        "luma": 0.333,
-        "sat": 0.197,
+        "luma": 0.332,
+        "sat": 0.196,
         "rgb": [
-          91,
+          90,
           82,
-          97
+          96
         ]
       }
     },

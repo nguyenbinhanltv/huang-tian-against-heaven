@@ -77,6 +77,18 @@
           "slips": 12
         },
         "bossSunderSeconds": 1.99,
+        "bossMarks": {
+          "at": [
+            95.5,
+            110
+          ],
+          "note": "Two round marks under the boss bar. The right ring fills red in steps as he is struck, turns white when it is full (99.5 s), runs out clockwise and is gone at 109.5 s. The left one keeps an orange quarter all along. Sizes are shares of the frame height, the gap between their centres a share of its width.",
+          "openSeconds": 10,
+          "centreY": 0.108,
+          "right": 0.0343,
+          "left": 0.026,
+          "gap": 0.0221
+        },
         "bloodArtSeconds": 1.31,
         "hitStreakSeconds": 0.2,
         "burstSmearSeconds": 0.35,

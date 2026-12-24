@@ -2,6 +2,7 @@ import type { Glyph } from '../i18n';
 import type { PlaceId } from './director';
 import { words, type Say } from './store';
 import { ELEMENTS, SENSE, type Element, type EnemyKind, type RealmId } from './tuning';
+import { clamp } from './util';
 import { HERBS, type HerbId } from './world/herbs';
 
 type Deed = 'collect' | 'talk' | 'break' | 'steal';
@@ -70,9 +71,10 @@ export class HudBridge {
     this.cls('ward', 'on', on); if (!on) return; const W = words().ward; this.put('ward', x, y); this.css('ward', '--n', String(of)); this.css('ward', '--f', (left / of).toFixed(4)); this.cls('ward', 'open', open); this.cls('ward', 'hit', hit); this.text('wardg', W.grade(grade)); this.text('wardn', W.name); this.text('wardr', W.rule(of));
   }
   private plate(k: 'collect' | 'greet' | 'steal', on: boolean, x: number, y: number) { this.cls(k, 'on', on); if (on) this.css(k, 'transform', `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) translate(-50%,0)`); }
-  boss(on: boolean, frac = 0, lag = 0, posture = 0, phase = 1) {
+  /** Under the bar hang the marks he carries. [ref 95 to 110 s] The red ring fills blow by blow; once full it turns white, runs out while he stands open, and is gone. */
+  boss(on: boolean, frac = 0, lag = 0, phase = 1, posture = 0, open = 0, burn = 0, seal = 0) {
     this.cls('boss', 'on', on); if (!on) return;
-    this.css('boss', '--fill', (frac * 100).toFixed(2) + '%'); this.css('boss', '--lag', (lag * 100).toFixed(2) + '%'); this.css('boss', '--posture', posture.toFixed(3)); this.cls('boss', 'p2', phase > 1);
+    this.css('boss', '--fill', (frac * 100).toFixed(2) + '%'); this.css('boss', '--lag', (lag * 100).toFixed(2) + '%'); this.cls('boss', 'has-broken', posture > 0 || open > 0); this.cls('boss', 'has-open', open > 0); this.css('boss', '--broken', clamp(open > 0 ? open : posture).toFixed(3)); this.cls('boss', 'has-burn', burn > 0); if (burn > 0) this.css('boss', '--burn', clamp(burn).toFixed(2)); this.cls('boss', 'has-seal', seal > 0); if (seal > 0) this.css('boss', '--seal', clamp(seal).toFixed(2)); this.cls('boss', 'p2', phase > 1); this.cls('boss', 'pale', phase > 2); /* the still sea is bright */
   }
   trib(on: boolean, left = 0) { this.cls('trib', 'on', on); if (on) this.text('tribn', String(left)); }
   /** A sign in the present language: a character, or nothing for the style sheet to draw over. */
