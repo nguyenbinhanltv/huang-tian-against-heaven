@@ -8,13 +8,13 @@ import { COIL, HEARTH } from '../tuning';
 /** Uniforms shared by reference across every patched material: update once, applies everywhere. */
 export interface Shared {
   [k: string]: THREE.IUniform;
-  uTime: { value: number }; /** Seconds of drift a storm has driven the clouds ahead of the clock. */ uRace: { value: number }; tNoise: { value: THREE.Texture }; uGobo: { value: number }; uFogLow: { value: THREE.Vector3 };
+  uTime: { value: number }; /** Seconds of drift a storm has driven the clouds ahead of the clock. */ uRace: { value: number }; /** A flash inside the sea of clouds: where (x, z in the world) and how strong. */ uSheet: { value: THREE.Vector3 }; tNoise: { value: THREE.Texture }; uGobo: { value: number }; uFogLow: { value: THREE.Vector3 };
   uWind: { value: number }; uPush: { value: THREE.Vector4[] }; uShock: { value: THREE.Vector4 }; /** Chest of the hero, so foliage in front of it can thin out. */ uHero: { value: THREE.Vector3 }; uMist: { value: THREE.Color }; /** The formation on the ground: x, z, radius, how plainly it shows. */ uWard: { value: THREE.Vector4 }; /** Once it is the hero's: where the eye was, in radii from the middle, how far the blue has come from there, how much of its time is left. */ uTurn: { value: THREE.Vector4 }; tWard: { value: THREE.Texture };
   /** Light struck low among the blades, one for each of the flashes in `fx`: x, z, how far it carries, how hot it still is. */ uHearth: { value: THREE.Vector4[] }; uHearthC: { value: THREE.Color[] }; /** The hottest of them; nothing is worked out while it is 0. */ uHot: { value: number };
   /** The dragon in the ground: how brightly each of its lengths shines. */ uCoil: { value: number[] }; /** Whether any does, where the light that runs along it has got to (0 tail, 1 head), how strong that is. */ uCoilRun: { value: THREE.Vector3 };
 }
 export const makeShared = (noise: THREE.Texture, ward: THREE.Texture): Shared => ({
-  uTime: { value: 0 }, uRace: { value: 0 }, tNoise: { value: noise }, uGobo: { value: 1 }, uFogLow: { value: new THREE.Vector3(-16, 3, 0) }, uWind: { value: 1 },
+  uTime: { value: 0 }, uRace: { value: 0 }, uSheet: { value: new THREE.Vector3() }, tNoise: { value: noise }, uGobo: { value: 1 }, uFogLow: { value: new THREE.Vector3(-16, 3, 0) }, uWind: { value: 1 },
   uPush: { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, -99, 0, 0)) }, uShock: { value: new THREE.Vector4(0, 0, 0, 0) }, uHero: { value: new THREE.Vector3() }, uMist: { value: new THREE.Color('#888') }, uWard: { value: new THREE.Vector4(0, 0, 1, 0) }, uTurn: { value: new THREE.Vector4(0, 0, 0, 1) }, tWard: { value: ward },
   uHearth: { value: Array.from({ length: HEARTH.count }, () => new THREE.Vector4(0, 0, 1, 0)) }, uHearthC: { value: Array.from({ length: HEARTH.count }, () => new THREE.Color()) }, uHot: { value: 0 }, uCoil: { value: Array.from({ length: COIL.lengths }, () => 0) }, uCoilRun: { value: new THREE.Vector3() },
 });
