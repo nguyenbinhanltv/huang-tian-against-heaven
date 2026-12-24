@@ -13,7 +13,7 @@ pnpm dev            # http://127.0.0.1:5173
 | --- | --- |
 | WASD or arrows, mouse | Move, aim |
 | Left click or J | Weapon combo (three or four hits, the last is a finisher) |
-| Right click or K | Parry. A timed parry stops time, smears the screen and bursts outward |
+| Right click or K | Parry. A timed parry stops time, smears the screen and bursts outward. Three of them spin a life thread |
 | Space or Shift | Dash with afterimages |
 | Q or the mouse wheel | Trade weapons: iron sword, great blade, thorned spear. It works between blows, keeps the combo going, and the next cut lands 35% harder |
 | 1 2 3 4 | Weave a talisman, blade, thunder or flame node. Each costs one charge |
@@ -45,6 +45,10 @@ V lets the spirit leave the body. The world goes dark and blue, sounds are muffl
 
 Blades mark the ground. A soldier's wide cut glows gold for half a second and lies there as ink for three; a slam cracks the stone; the great blade tears it up. A captain's sweep is the one to watch: it leaves a molten groove that goes off along its whole length a second and a half later. No parry stops that, so step off it or dash through. Parry the sweep itself, stagger the captain while his blade still cuts, or fell him first, and the groove goes cold. Water keeps no mark.
 
+A spearman who stands three to seven metres away may thrust from there. A white star lights up on him a little over half a second before; then light runs seven metres out along the spear. Step aside, dash through or parry. Once he has thrust he stays in his lunge for more than a second, open to anybody who can reach him.
+
+Three parries spin a life thread, the red cord under the left end of the life bar; slipping through a blow counts as half of one. With a whole thread, the blow that should have killed you leaves an empty bar and eight seconds instead. A quarter of the damage you deal then comes back as life, a parry is worth 8 in 100 and a kill 15. At a quarter of your life the thread is drawn in and you live on, and so you do when nobody is left to fight. If the time runs out, or a blow takes back what you have won, it snaps.
+
 In the valley nothing stirs until you step onto the burning seal. Breaking it restores a quarter of your life and every chain slot, and calls the next wave.
 
 The beast of the ledge fights with its tails: it coils, then whips right round, and everything between its body and the tips is caught. It also slams the ground in front of it, and rolls down a marked lane at anyone who keeps away. All three can be parried or dodged. The orange ring beside its bar fills with every parry and heavy blow; when it is full the beast falls on its side and takes 45% more. Parrying the roll throws it at once.
@@ -57,7 +61,7 @@ Each of the three weapons is put together from a blade, a guard, a grip and a po
 
 The meridian tree is what stays between runs. Four vessels grow round the mouth of a well with 157 points on them, and 15 bamboo slips lead to techniques with circuits of their own: a dash that cuts, a full chain at every wave, a second life. Three insight shards are there to start with, two more come with every breakthrough and four with the duel. Point beside an open spot and hold the mouse button, or walk there with the arrows and hold Enter; dragging and the wheel move the view. Q keeps up to three sets, W gives every shard back, E lists what is in effect. The tree is saved in the browser. With nothing open a run plays as it did before.
 
-URL options: `?lang=vi`, `zh` or `en` picks the language, `?touch=1` or `?touch=0` shows or hides the touch buttons, `?q=high`, `medium` or `low` sets the graphics, `?ref=1` compares trailer frames with the matching staged scene (dev server only), `?scene=<name>` stages one moment (`stance combo dash parry chain bladerain tribulation breakthrough reveal boss tidal sunder sever spires elite needles bloodstep inheritance greatblade spear armoury forging ring loot dell unseal ledge tailsweep thornburst court parley dare volley sense herbs steal well meridians knot gouge erupt ink torn`), `?bot=1` plays by itself, and `?debug=1`, `?q=low`, `?seed=<n>`, `?speed=<n>` do what they say.
+URL options: `?lang=vi`, `zh` or `en` picks the language, `?touch=1` or `?touch=0` shows or hides the touch buttons, `?q=high`, `medium` or `low` sets the graphics, `?ref=1` compares trailer frames with the matching staged scene (dev server only), `?scene=<name>` stages one moment (`stance combo dash parry chain bladerain tribulation breakthrough reveal boss tidal sunder sever spires elite needles bloodstep inheritance greatblade spear armoury forging ring loot dell unseal ledge tailsweep thornburst court parley dare volley sense herbs steal well meridians knot gouge erupt ink torn wound brink thread lance`), `?bot=1` plays by itself, and `?debug=1`, `?q=low`, `?seed=<n>`, `?speed=<n>` do what they say.
 
 ## Commands
 
@@ -67,7 +71,7 @@ URL options: `?lang=vi`, `zh` or `en` picks the language, `?touch=1` or `?touch=
 | `pnpm refs:ingest <video.mp4>` | Extracts keyframes and contact sheets to `refs/` and writes `docs/reference-manifest.json`. With no file it only refreshes the notes from `scripts/refs/annotations.json`. A film it already knows is not scanned again; `--rescan` forces it |
 | `pnpm assets:build` | Runs the Blender scripts and writes `public/assets/*.glb`, six rendered interface pictures, three relief maps and three pictures of the meridian well (`*.webp`) and `manifest.json`. `--force` rebuilds, `--only hero,boss` limits |
 | `pnpm typecheck`, `pnpm build` | Type check; type check and bundle to `dist/` |
-| `pnpm verify` | Tests `dist/` in headless Chromium: staged scenes, real input, multi-touch, every screen in all three languages at four desktop sizes (`desk`) and seven phone and tablet sizes (`screens`), changing the language in the middle of a run, the spirit sense tick by tick (`sense`), the marks blades leave and the groove that erupts (`scars`), a whole climb by touch, full bot runs, leaks, React idleness, frame rate. Writes `artifacts/`. `--only screens --engine webkit` repeats the screens in Safari's engine (`npx playwright install webkit` first) |
+| `pnpm verify` | Tests `dist/` in headless Chromium: staged scenes, real input, multi-touch, every screen in all three languages at four desktop sizes (`desk`) and seven phone and tablet sizes (`screens`), changing the language in the middle of a run, the spirit sense tick by tick (`sense`), the marks blades leave and the groove that erupts (`scars`), the life thread (`brink`), the spearmen's long thrust (`lance`), a whole climb by touch, full bot runs, leaks, React idleness, frame rate. Writes `artifacts/`. `--only screens --engine webkit` repeats the screens in Safari's engine (`npx playwright install webkit` first) |
 | `node scripts/icons.mjs` | Draws the home-screen icons again |
 | `node scripts/verify/parity.mjs` | Measures framing, cadence and palette against the trailer; writes `docs/parity.json` (needs `pnpm dev`) |
 | `pnpm deploy` | See below. Use `pnpm run deploy`, because pnpm has its own `deploy` command |
@@ -107,7 +111,7 @@ To roll back, revert the commit on `main`, or revert the last commit on `deploy`
 ## Layout
 
 - `scripts/blender/` rig, poses, costumes (`costume.py`: hero, soldier, captain, boss), weapons (`armoury.py`: the parts the hero forges with; `arms.py`: their pictures, cold and red hot; `forge.py`: the slab they lie on), what storage rings hold (`trove.py`), spirit herbs (`herbs.py`), the wall of the meridian tree (`well.py`), arena, meadow plants, tribulation summit, breakthrough mound (`altar.py`) and backdrop generators
-- `src/game/` engine: `Game.ts` (loop), `tuning.ts` (all trailer-derived numbers, marked `[ref]`), `director.ts` (encounters), `arts.ts` and `well.ts` (the meridian tree and the well it grows in), `sense.ts` (the spirit out of the body), `rifts.ts` (the groove a captain leaves behind), `vfx/`, `world/`. It holds ids, numbers and colours, no words
+- `src/game/` engine: `Game.ts` (loop), `tuning.ts` (all trailer-derived numbers, marked `[ref]`), `director.ts` (encounters), `arts.ts` and `well.ts` (the meridian tree and the well it grows in), `sense.ts` (the spirit out of the body), `rifts.ts` (the groove a captain leaves behind), `brink.ts` (the life thread), `vfx/`, `world/`. It holds ids, numbers and colours, no words
 - `src/i18n/` everything the game says, once in each language
 - `src/ui/` React shell. The HUD mounts once; `hud.ts` writes to it directly, so combat causes no React renders
 - `docs/feature-backlog.md` ideas with their scores, what is being built and what came of it (in Vietnamese)
