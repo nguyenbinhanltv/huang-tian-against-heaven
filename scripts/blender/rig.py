@@ -214,6 +214,13 @@ def clips():
         C['e_slam' + w] = ([(0, flat(0)), (3, flat(.25)), (7, M(flat(1), loc=(0, .10, -.17), spine=(-2, 0, 0), chest=(2, 0, 0), head=(20, 0, 6))), (13, M(knee(2.2, w), loc=(0, .02, -.40), head=(34, 0, -6))), (18, knee(2.2, w)), (25, knee(0, w))], None)
         C['e_knelt' + w] = ([(0, knee(0, w)), (18, knee(1, w)), (36, knee(0, w))], None)
         C['e_rise' + w] = ([(0, knee(0, w)), (5, M(knee(0, w), loc=(0, -.10, -.36), spine=(22, 0, 4), chest=(22, 0, 8), thigh_L=(-84, -8, 0), shin_L=(82, 0, 0), foot_L=(-4, 0, 0), thigh_R=(-6, 9, 0), shin_R=(86, 0, 0), foot_R=(10, 0, 0))), (11, M(GUARD, loc=(0, -.04, -.16), chest=(12, 0, 6), head=(6, 0, 4))), (17, GUARD)], None)
+    # Over the edge: on his back in the air, arms and legs beating at nothing. Or, if he gets a hand on it, held by his elbows on the brink with his feet looking for a hold; then up onto one knee.
+    air = lambda s: dict(loc=(0, 0, 0), hips=(-8, 5 * s, 0), spine=(-10, 0, 5 * s), chest=(-16, 0, 6 * s), neck=(8, 0, 0), head=(16, 0, 0), upperarm_R=(-96 + 34 * s, 46, 0), forearm_R=(-34, 0, 0), hand_R=(10, 0, 0), upperarm_L=(-96 - 34 * s, -46, 0), forearm_L=(-34, 0, 0),
+                         thigh_L=(-52 + 26 * s, -8, 0), shin_L=(62 - 24 * s, 0, 0), foot_L=(18, 0, 0), thigh_R=(-52 - 26 * s, 8, 0), shin_R=(62 + 24 * s, 0, 0), foot_R=(18, 0, 0))
+    C['e_fall'] = ([(0, air(0)), (5, air(1)), (10, air(0)), (15, air(-1)), (20, air(0))], None)
+    up = dict(loc=(0, 0, -.12), hips=(20, 0, 0), spine=(22, 0, 0), chest=(20, 0, 0), neck=(-6, 0, 0), head=(-14, 0, 0), upperarm_R=(-34, 24, 0), forearm_R=(-64, 0, 0), hand_R=(30, 0, 0), upperarm_L=(-34, -24, 0), forearm_L=(-64, 0, 0), hand_L=(50, 0, 0), thigh_L=(-30, -8, 0), shin_L=(58, 0, 0), foot_L=(20, 0, 0), thigh_R=(6, 6, 0), shin_R=(30, 0, 0), foot_R=(30, 0, 0))
+    C['e_hang'] = ([(k * 6, M(up, loc=(.02 * s, 0, -.12), chest=(20, 0, 5 * s), head=(-22, 0, -8 * s), thigh_L=(-18 - 22 * s, -6, 0), thigh_R=(-18 + 22 * s, 6, 0), shin_L=(44 + 18 * s, 0, 0), shin_R=(44 - 18 * s, 0, 0))) for k, s in enumerate((0, 1, 0, -1, 0))], None)
+    C['e_climb'] = ([(0, up), (6, M(up, loc=(0, -.04, -.30), thigh_L=(-96, -10, 0), shin_L=(104, 0, 0), foot_L=(-6, 0, 0))), (13, knee(2.2)), (18, knee(0))], None)
     bl = M(STANCE, loc=(0, 0, .5), spine=(-16, 0, 0), chest=(-20, 0, 0), upperarm_R=(-176, 8, 0), forearm_R=(-40, 0, 0), hand_R=(10, 0, 0), upperarm_L=(-160, -8, 0), forearm_L=(-40, 0, 0), thigh_L=(-60, 0, 0), shin_L=(90, 0, 0), thigh_R=(-10, 0, 0), shin_R=(80, 0, 0))
     C['b_slam'] = ([(0, STANCE), (7, M(STANCE, loc=(0, 0, -.3), thigh_L=(-60, 0, 0), shin_L=(80, 0, 0), thigh_R=(-30, 0, 0), shin_R=(90, 0, 0))), (15, bl), (21, bl), (25, s3), (34, s3), (48, STANCE)], 24)
     C['b_charge'] = ([(0, STANCE), (10, w4), (22, w4), (25, s4), (32, s4), (44, STANCE)], 24)
@@ -240,7 +247,7 @@ ORDER = [b[0] for b in bone_table() if not b[0].startswith(('cape', 'skirt', 'ha
 
 # Who plays what. Both share the skeleton; each gets a file of its own, so his moves can change without touching theirs.
 HERO = 'idle run dash atk1 atk2 atk3 atk4 h_idle h_run h_atk1 h_atk2 h_atk3 p_idle p_run p_atk1 p_atk2 p_atk3 p_atk4 parry cast chain_cast take meditate sense hit death'.split()
-FOES = 'walk run hit death atk1 atk2 atk3 chain_cast e_idle e_thrust e_sweep e_cast e_stagger e_kneel e_knelt e_rise e_kneel_s e_knelt_s e_rise_s e_slam e_slam_s b_slam b_charge b_rise b_reveal o_idle o_bow o_draw o_salute'.split()
+FOES = 'walk run hit death atk1 atk2 atk3 chain_cast e_idle e_thrust e_sweep e_cast e_stagger e_kneel e_knelt e_rise e_kneel_s e_knelt_s e_rise_s e_slam e_slam_s e_fall e_hang e_climb b_slam b_charge b_rise b_reveal o_idle o_bow o_draw o_salute'.split()
 
 
 def bake_actions(arm, names):

@@ -85,6 +85,7 @@ export const zh: Words = {
     attained: (realm) => realm,
     broken: '破势',
     caught: '破影',
+    verge: '命悬一线',
     line: '破其行伍',
     held: '命不该绝',
     wave: '踏浪',

@@ -82,6 +82,7 @@ export const en: Words = {
     attained: (realm) => `${realm} attained`,
     broken: 'Posture broken',
     caught: 'Shadow caught',
+    verge: 'Clinging to the edge',
     line: 'Line broken',
     held: 'The thread held',
     wave: 'Wave Step',

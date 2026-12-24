@@ -7,7 +7,7 @@ reset(63)
 summit = material('summit', .96); rock = material('rock', .95); crag_m = material('crag', .95); wood = material('wood', .95); leaf = material('leaf', .95, double=True); stone = material('stone', .85)
 PLAY = 13.0
 DK, MD, LT, WARM = hexc('#2f2d33'), hexc('#4c484d'), hexc('#8a8078'), hexc('#5c463c')
-colliders, tri = [], {}
+colliders, walls, tri = [], [], {}
 
 
 def solid(x, y, r):
@@ -88,7 +88,9 @@ def crag(deg, r, h, w, n, seed, out=.10):
     rnd = random.Random(seed); cx, cy = polar(deg, r); d = Vector((cx, cy, 0)).normalized(); t = Vector((-d.y, d.x, 0)); order = [rnd.uniform(.34, 1.0) for _ in range(n)]; order[rnd.randrange(n)] = 1.05
     for i in range(n):
         q = (i - (n - 1) / 2) / max(1, n - 1) * 2 if n > 1 else 0; p = Vector((cx, cy, 0)) + t * q * w * .62 + d * rnd.uniform(-.6, 1.9); k = order[i]
-        shard(p.x, p.y, h * k, rnd.uniform(.9, 1.5) * w / n ** .5 * .92, d * out * rnd.uniform(.3, 1.6) + t * rnd.uniform(-.10, .10), seed * 10 + i, 40 if h > 5 else 28, yaw=rnd.uniform(0, 3), flat=rnd.uniform(.62, .95), step=.46 if h < 8 else .6)
+        wide = rnd.uniform(.9, 1.5) * w / n ** .5 * .92
+        if h * k > 1.1: walls.append([round(p.x, 2), round(-p.y, 2), round(wide * .8, 2)])  # too far out to walk into, but one can be thrown against it
+        shard(p.x, p.y, h * k, wide, d * out * rnd.uniform(.3, 1.6) + t * rnd.uniform(-.10, .10), seed * 10 + i, 40 if h > 5 else 28, yaw=rnd.uniform(0, 3), flat=rnd.uniform(.62, .95), step=.46 if h < 8 else .6)
 
 
 # Left wall and back horns stand tall; the right side stays low so the cloud sea shows past it.
@@ -168,4 +170,4 @@ for q in range(4):  # drifting cloud scrolls between the rings
     a0 = q * TAU / 4 + .4
     b.tube([C + Vector((math.cos(a0 + t * .11) * (2.5 + .30 * math.sin(t * .9)), math.sin(a0 + t * .11) * (2.5 + .30 * math.sin(t * .9)), .03)) for t in range(10)], [.03 + .06 * math.sin(math.pi * t / 9) for t in range(10)], GOLD * .8, {}, stone, 5, flat=.35)
 b.build('peak_mosaic', 40); tri['mosaic'] = b.tris
-export('peak', dict(kind='diorama', tris=sum(tri.values()), parts=tri, colliders=colliders, radius=PLAY))
+export('peak', dict(kind='diorama', tris=sum(tri.values()), parts=tri, colliders=colliders, walls=walls, radius=PLAY, brink=[round(edge(TAU * i / 48), 2) for i in range(48)]))  # how far the floor goes, by direction, against the clock seen from above

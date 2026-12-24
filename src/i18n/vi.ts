@@ -80,6 +80,7 @@ export const vi: Words = {
     attained: (realm) => `Bước vào ${realm}`,
     broken: 'Phá thế',
     caught: 'Bắt được bóng',
+    verge: 'Treo bên bờ vực',
     line: 'Đội hình tan',
     held: 'Mệnh chưa tuyệt',
     wave: 'Đạp Lãng',

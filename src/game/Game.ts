@@ -153,7 +153,16 @@ export class Game {
   get edge() { return stageRadius(this.stage); }
   /** What stands in the way on this ground: x, z and radius of each. */
   get solids(): readonly number[][] { return this.stage === 'field' ? this.kit.colliders : this.stage === 'peak' ? this.kit.peakColliders : this.stage === 'dell' ? this.dell.colliders : this.stage === 'ledge' ? this.ledge.colliders : this.stage === 'court' ? this.court.colliders : NONE; }
-  confine(p: THREE.Vector3, r: number) { const R = this.edge - r, l = Math.hypot(p.x, p.z); if (l > R) { p.x *= R / l; p.z *= R / l; } if (this.stage === 'court') p.z = Math.max(p.z, r + 0.25 - this.court.rim(p.x)); for (const c of this.solids) { const dx = p.x - c[0]!, dz = p.z - c[1]!, m = c[2]! + r, d = Math.hypot(dx, dz); if (d < m && d > 1e-4) { p.x += (dx / d) * (m - d); p.z += (dz / d) * (m - d); } } }
+  /** What one can be thrown against. */
+  get walls(): readonly number[][] { return this.stage === 'peak' ? this.kit.peakWalls : this.solids; }
+  /** How deep the mist lies below the edge. */
+  get haze() { return this.stage === 'court' ? -0.46 : this.stage === 'ledge' ? -3.2 : -8; }
+  /** Nothing underfoot any more. */
+  over(x: number, z: number) { if (this.stage === 'ledge') return x > this.ledge.edge(z) + 0.6; if (this.stage === 'court') return z < -this.court.rim(x) - 1.2; if (this.stage !== 'peak') return false; const b = this.kit.peakBrink, n = b.length, q = (Math.atan2(-z, x) / (Math.PI * 2)) * n; return n > 0 && Math.hypot(x, z) > b[((Math.round(q) % n) + n) % n]!; }
+  /** How far somebody stands beyond where feet may go. */
+  beyond(p: THREE.Vector3, r: number) { return Math.max(0, Math.hypot(p.x, p.z) + r - this.edge, this.stage === 'court' ? r + 0.25 - this.court.rim(p.x) - p.z : 0); }
+  /** Keep whoever is `r` metres wide where feet may go, or no more than `loose` metres beyond it. */
+  confine(p: THREE.Vector3, r: number, loose = 0) { const R = this.edge + loose - r, l = Math.hypot(p.x, p.z); if (l > R) { p.x *= R / l; p.z *= R / l; } if (this.stage === 'court') p.z = Math.max(p.z, r + 0.25 - loose - this.court.rim(p.x)); for (const c of this.solids) { const dx = p.x - c[0]!, dz = p.z - c[1]!, m = c[2]! + r, d = Math.hypot(dx, dz); if (d < m && d > 1e-4) { p.x += (dx / d) * (m - d); p.z += (dz / d) * (m - d); } } }
   /** Time stands still under a blow. */ get still() { return this.freeze > 0; }
   stopTime(s: number) { this.freeze = Math.max(this.freeze, s); } slow(k: number, s: number) { this.slowK = k; this.slowT = s; }
   shock(p: THREE.Vector3, k: number) { const u = this.shared.uShock.value; u.x = p.x; u.y = p.z; this.shockT = 0; this.shockK = k; } ripple(p: THREE.Vector3, k: number) { this.fx.onRipple(p.x, p.z, k); }

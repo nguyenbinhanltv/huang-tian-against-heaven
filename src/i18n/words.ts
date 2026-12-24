@@ -39,7 +39,7 @@ export interface Words {
     boss: string; collect: string; talk: string; rise: string; /** With the key that does it. */ riseKey: string;
     omen: string; /** Before and after the number of bolts to come. */ bolts: Two; /** Under them, once red strikes fall too. */ red: string;
     gained: string; attained: (realm: string) => string;
-    broken: string; /** The true shadow was struck, or every cut out of the dark turned aside. */ caught: string; /** Every beat of a drill was answered. */ line: string; /** The thread bore him. */ held: string; wave: string; borrowed: string;
+    broken: string; /** The true shadow was struck, or every cut out of the dark turned aside. */ caught: string; /** Somebody thrown over the edge got a hand on it. */ verge: string; /** Every beat of a drill was answered. */ line: string; /** The thread bore him. */ held: string; wave: string; borrowed: string;
   };
   /** The buttons under the thumbs. A label may be empty where the sign says it. */
   pad: { attack: string; dash: string; parry: string; release: string; labels: boolean; weave: (element: string) => string; swap: string; /** Short: it stands under the sign. */ sense: string; pause: string; turn: string };
