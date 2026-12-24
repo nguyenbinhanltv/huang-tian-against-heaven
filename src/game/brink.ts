@@ -19,7 +19,7 @@ export class Brink {
   /** The hero has just run out of life. True if the thread bears him. */
   hold() {
     const g = this.g, p = g.player; if (this.on || !this.ready) return false; this.spun = 0; this.on = true; this.t = this.turn = this.owed = 0; this.beat = 1; this.seen.clear(); this.count(); p.hp = 0; p.kneel(BRINK.rise, BRINK.guard);
-    g.stopTime(0.1); g.rig.shake(0.5); g.fx.brink(p.pos, g.rig.yaw); g.sound.play('brink'); g.hud.line((W) => W.lines.brink, 3.4); return true;
+    g.stopTime(0.05); /* the film does not hold here */ g.rig.shake(0.5); g.fx.brink(p.pos, g.rig.yaw); g.sound.play('brink'); g.hud.line((W) => W.lines.brink, 3.4); return true;
   }
   /** Some of his life comes back: a share of the whole. */
   win(share: number) { if (this.on) this.g.player.heal(this.g.player.maxHp * share); }

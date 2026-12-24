@@ -41,7 +41,7 @@ export class Threads {
   /** [ref 75.2 to 76.2 s] Five threads stand between the wound and the sky, fanned out from the one that bears him, over a knot of red that stays where the blow fell. `yaw` is the camera's. */
   snare(p: THREE.Vector3, yaw: number) {
     const o = p.clone().setY(p.y + 0.95), cx = Math.cos(yaw), cz = -Math.sin(yaw), up = 13; // lean from the vertical, half width, where it can first be seen, when it goes
-    for (const [deg, w, low, gone] of [[-18.5, 0.050, 0.115, 0.72], [-3, 0.088, 0, 1.12], [-6.5, 0.070, 0.10, 0.85], [11.6, 0.046, 0.12, 0.7], [23.8, 0.048, 0.125, 0.75]] as const) {
+    for (const [deg, w, low, gone] of [[-16.8, 0.050, 0.115, 0.72], [-1.8, 0.088, 0, 1.06], [-5.4, 0.070, 0.10, 0.85], [12, 0.046, 0.12, 0.7], [23.6, 0.048, 0.125, 0.75]] as const) {
       const a = (deg * Math.PI) / 180; this.add(gone, (r, t) => { const s = Math.sin(a) * up; r.a.copy(o); r.b.set(o.x + s * cx, o.y + Math.cos(a) * up, o.z + s * cz); r.c.setRGB(0.155, 0.010, 0.020); r.w = w * (1.15 - 0.45 * smooth(0.1, gone, t)); r.to = 1; r.near = low ? 0 : 0.7; r.from = low + (low ? 0 : 0.3 * smooth(0.78, gone, t)); r.soft = 0.05; r.solid = 0.95; r.k = 1 - smooth(gone * 0.45, gone, t) * 0.96; r.stray = 0.22; });
     }
     { const x = rng.range(-0.05, 0.05); this.add(1.15, (r, t) => { r.a.set(o.x + (x - 0.62) * cx, o.y - 0.25, o.z + (x - 0.62) * cz); r.b.set(o.x + (x + 0.62) * cx, o.y - 0.25, o.z + (x + 0.62) * cz); r.w = 0.66; r.c.setRGB(0.075, 0.003, 0.010); r.solid = 0.9; r.soft = 0.42; r.near = 0.8; r.wear = 0.12 + 0.7 * smooth(0.45, 1.1, t); r.k = 0.8 * (1 - smooth(0.7, 1.15, t)); }); } // a red dusk in the middle of it
