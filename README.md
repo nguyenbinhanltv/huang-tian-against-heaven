@@ -149,4 +149,4 @@ To roll back, revert the commit on `main`, or revert the last commit on `deploy`
 Two things to know:
 
 - **Huang Tian: Against Heaven is somebody else's game.** This is an unofficial fan study made to learn from its trailer, with no ties to its developer or publisher. The licence does not cover that game's name, characters, footage or art, which belong to their owners.
-- **The hero's inner layer was generated with [Tripo](https://www.tripo3d.ai/)** (`scripts/blender/hero/`, and as part of `public/assets/hero.glb` and `hero.webp`), so Tripo's terms apply to it as well.
+- **The hero's inner layer was generated with [Tripo](https://www.tripo3d.ai/)** (`scripts/blender/hero/`, and as part of `public/assets/hero.glb` and `hero.webp`) and is covered by this licence like the rest. [Tripo's terms](https://www.tripo3d.ai/terms) may still limit some uses, such as training other AI models.
