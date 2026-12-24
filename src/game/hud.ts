@@ -76,7 +76,7 @@ export class HudBridge {
     this.cls('boss', 'on', on); if (!on) return;
     this.css('boss', '--fill', (frac * 100).toFixed(2) + '%'); this.css('boss', '--lag', (lag * 100).toFixed(2) + '%'); this.cls('boss', 'has-broken', posture > 0 || open > 0); this.cls('boss', 'has-open', open > 0); this.css('boss', '--broken', clamp(open > 0 ? open : posture).toFixed(3)); this.cls('boss', 'has-burn', burn > 0); if (burn > 0) this.css('boss', '--burn', clamp(burn).toFixed(2)); this.cls('boss', 'has-seal', seal > 0); if (seal > 0) this.css('boss', '--seal', clamp(seal).toFixed(2)); this.cls('boss', 'p2', phase > 1); this.cls('boss', 'pale', phase > 2); /* the still sea is bright */
   }
-  trib(on: boolean, left = 0) { this.cls('trib', 'on', on); if (on) this.text('tribn', String(left)); }
+  trib(on: boolean, left = 0, red = false) { this.cls('trib', 'on', on); this.cls('trib', 'red', red); if (on) this.text('tribn', String(left)); }
   /** A sign in the present language: a character, or nothing for the style sheet to draw over. */
   private glyph(k: string, g: Glyph | '') { this.signs.set(k, g); this.attr(k, 'data-g', g); this.text(k, g ? (words().glyph[g] ?? '') : ''); }
   private toastT = 0; private lineT = 0; private placeT = 0; private said = new Map<'toast' | 'line' | 'place', Say>(); private signs = new Map<string, Glyph | ''>(); private doing: Deed | '' = '';

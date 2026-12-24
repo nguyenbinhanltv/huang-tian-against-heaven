@@ -98,6 +98,9 @@ export type RealmId = (typeof REALMS)[number]['id'];
 export const SEGMENT_HP = 100;
 
 export const TRIBULATION = { rate: 2.6, telegraph: 0.85, heavyTelegraph: 1.15, radius: 1.7, heavyRadius: 2.9, dmg: 42, heavyDmg: 70 }; // [ref] 25 to 17 strikes in 3 s
+/** [ref X-ExsgwHKQ8 190.6 to 193.8 s] The storm works itself up. At 19 of 25 the counter gets a red line under it, and red strikes fall among the blue ones from then on; the clouds race (`race` seconds of drift in each second, at the start and at the end); every strike opens a dome of pale light, `dome` metres from its middle to its rim.
+ * [ours] `leap`: what lands runs on to the nearest foe, and from him to the next, `keep` of its force each time. `held`: a strike turned aside stays in the weapon for `secs`, and the next blow that lands lets it go. */
+export const STORM = { red: 0.76, every: 4, race: [5, 16], rain: 1.2, wind: 0.6, dome: 1.95, gap: 0.075, leap: { reach: 5.5, most: 3, keep: 0.6, dmg: 0.6 }, held: { secs: 6, reach: 6.5, most: 4, keep: 0.75, dmg: 64, bind: 0.7 } };
 
 export const HIT = { streak: 0.2, flare: 0.28 }; // [ref]
 /** [ref X-ExsgwHKQ8 126.4 to 128.6 s] A blow lights the meadow from inside. Measured at the middle of such a patch: the grass stands at 81 71 67, jumps to 216 192 165 as the blow lands, and then, 0.07 s apart, 201 160 120, 175 123 84, 130 94 75, 87 72 67: it holds, then goes out at once, redder the further it has died.

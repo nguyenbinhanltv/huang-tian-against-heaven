@@ -586,7 +586,13 @@
             17
           ]
         ],
-        "boltsPerSecond": 2.6
+        "boltsPerSecond": 2.6,
+        "redFrom": 19,
+        "domeDiameter": 0.26,
+        "domeBlueOverRed": 1.4,
+        "domeHeart": 0.07,
+        "strokesFrom": 0.185,
+        "strokesTo": 0.4
       },
       "bossFanSeconds": 0.35,
       "rite": {

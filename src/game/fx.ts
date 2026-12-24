@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { CLASH, GROOVE, HEARTH, HIT, TELL, WEB } from './tuning';
+import { CLASH, GROOVE, HEARTH, HIT, STORM, TELL, WEB } from './tuning';
 import { clamp, col, lerp, rng, smooth, type Disposer } from './util';
 import { Particles } from './vfx/particles';
 import { Blood } from './vfx/blood';
@@ -17,7 +17,7 @@ import type { Shared } from './world/surface';
 
 export const PAL = {
   violet: col('#7f6bff', 1.9), violetSoft: col('#8d86ff', 0.9), white: col('#e8e6ff', 1.8), blood: col('#6a0a0e', 0.55), bloodHot: col('#d3121c', 1.5), red: col('#ff1f1a', 2.2), redSoft: col('#c4141a', 0.9), gold: col('#ffc45c', 1.7), goldSoft: col('#e8a648', 0.8),
-  ember: col('#ff6a1e', 2.4), emberDeep: col('#d92f08', 1.6), blue: col('#5f8bff', 1.9), smoke: col('#57535f', 0.35), dust: col('#8d7f70', 0.3), grit: col('#cfc8bd', 0.62), spray: col('#c9c6c1', 0.55), jade: col('#7ef0c6', 1.4), blueSoft: col('#6f8cff', 0.8), bolt: col('#7d97ff', 1.7), crimson: col('#c4232c', 1.05), paleGold: col('#efc67a', 1.15), glint: col('#ffdca0', 1.15), wisp: col('#b9b2ff', 0.8), glass: col('#cfcbe4', 0.95), mote: col('#ff5a58', 1.7), sear: col('#ff3a1c', 2.6), flare: new THREE.Color(1.35, 0.9, 0.4),
+  ember: col('#ff6a1e', 2.4), emberDeep: col('#d92f08', 1.6), blue: col('#5f8bff', 1.9), smoke: col('#57535f', 0.35), dust: col('#8d7f70', 0.3), grit: col('#cfc8bd', 0.62), spray: col('#c9c6c1', 0.55), jade: col('#7ef0c6', 1.4), blueSoft: col('#6f8cff', 0.8), bolt: col('#7d97ff', 1.7), crimson: col('#c4232c', 1.05), paleGold: col('#efc67a', 1.15), glint: col('#ffdca0', 1.15), wisp: col('#b9b2ff', 0.8), glass: col('#cfcbe4', 0.95), mote: col('#ff5a58', 1.7), sear: col('#ff3a1c', 2.6), flare: new THREE.Color(1.35, 0.9, 0.4), dome: col('#3f5cff', 1.5), domeRed: col('#e0444c', 1.1), shaft: col('#d8d3b4', 0.95),
 };
 const U = new THREE.Vector3(0, 1, 0), A = new THREE.Vector3(), B = new THREE.Vector3();
 interface Soul { p: THREE.Vector3; v: THREE.Vector3; t: number; val: number }
@@ -107,13 +107,23 @@ export class Fx {
   /** Seconds as the player lives them: a blow that stops time does not stop these. */ wall = 0;
   /** [ref UeINBNgiOGY 32.07 to 32.7 s] Two blades meet at `at`; `cam` is where the camera stands and how it is turned. */
   clash(at: THREE.Vector3, cam: THREE.Matrix4) { this.threads.clash(at, new THREE.Vector3().setFromMatrixColumn(cam, 0), new THREE.Vector3().setFromMatrixColumn(cam, 1), CLASH.hold, () => this.wall); this.light(at, PAL.paleGold, 34, 0.3); }
-  /** [ref] Tribulation strike: violet-white bolt, soft column, ground burst with shards of light. */
-  strike(p: THREE.Vector3, r: number, heavy: boolean) {
+  /** [ref] Tribulation strike: violet-white bolt, soft column, ground burst with shards of light. `sky`: 0 when the hero called it, 1 when heaven did, 2 when it comes down in a shaft of pale gold. */
+  strike(p: THREE.Vector3, r: number, heavy: boolean, sky: 0 | 1 | 2 = 0) {
     const c = heavy ? PAL.red : PAL.bolt; B.set(p.x + rng.range(-1.3, 1.3), 24, p.z - rng.range(0, 3)); A.set(p.x, 0.05, p.z);
-    this.bolts.strike(B, A, PAL.bolt, { width: heavy ? 0.26 : 0.18, life: heavy ? 0.55 : 0.42, amp: 0.26 }); if (heavy) this.bolts.strike(B.clone().add(U), A, PAL.red, { width: 0.12, life: 0.4, amp: 0.5 });
-    this.streaks.column(A, 15, heavy ? 1.5 : 0.95, heavy ? PAL.redSoft : PAL.violetSoft, 0.5); this.streaks.star(A.clone().setY(0.35), heavy ? 3.4 : 2.3, heavy ? PAL.red : PAL.white, 0.32); this.decals.add('shock', p.x, p.z, r * 1.5, c, 0.45);
+    this.bolts.strike(B, A, PAL.bolt, { width: heavy ? 0.26 : sky ? 0.15 : 0.18, life: heavy ? 0.55 : 0.42, amp: sky ? 0.17 : 0.26, branch: sky ? 2 : 4, bead: sky ? 1 : 0 }); if (heavy) this.bolts.strike(B.clone().add(U), A, PAL.red, { width: 0.12, life: 0.4, amp: sky ? 0.32 : 0.5, branch: sky ? 1 : 4 });
+    if (sky) this.streaks.dome(A.clone().setY(0.25), STORM.dome * (heavy ? 1.25 : 1), heavy ? PAL.domeRed : PAL.dome, 0.46);
+    this.streaks.column(A, 15, heavy ? 1.5 : sky === 2 ? 1.25 : 0.95, heavy ? PAL.redSoft : sky === 2 ? PAL.shaft : PAL.violetSoft, 0.5); if (!sky || heavy) this.streaks.star(A.clone().setY(0.35), heavy ? 3.4 : 2.3, heavy ? PAL.red : PAL.white, 0.32); this.decals.add('shock', p.x, p.z, r * 1.5, c, 0.45);
     if (this.wet) this.onRipple(p.x, p.z, 2.4); else this.decals.add('scorch', p.x, p.z, r * 0.95, c, 5); if (heavy) this.decals.add('pool', p.x, p.z, r * 1.7, PAL.redSoft, 1.6, { alpha: 0.8 });
-    const at = A.clone().setY(0.2); this.parts.emit({ n: heavy ? 34 : 20, at, spread: 0.2, dir: U, cone: 1.1, speed: [4, 15], size: [0.05, 0.12], life: [0.2, 0.65], color: PAL.white, color2: c, shape: 'spark', stretch: 3.5, drag: 2.5, grav: 14 }); this.parts.emit({ n: 7, at, spread: 0.4, speed: [0.6, 2.2], up: 1, size: [0.6, 1.3], life: [0.5, 1.1], color: PAL.smoke, shape: 'smoke', add: 0.15, grow: 1.4, drag: 2 }); this.streaks.glow(A.clone().setY(0.5), heavy ? 3.4 : 2.7, PAL.blueSoft, 0.4); this.streaks.glow(A.clone().setY(0.4), 1.2, PAL.white, 0.3); this.light(at, c, heavy ? 190 : 120, 0.28); this.onLight(heavy ? 0.9 : 0.55);
+    const at = A.clone().setY(0.2); this.parts.emit({ n: heavy ? 34 : 20, at, spread: 0.2, dir: U, cone: 1.1, speed: [4, 15], size: [0.05, 0.12], life: [0.2, 0.65], color: PAL.white, color2: c, shape: 'spark', stretch: 3.5, drag: 2.5, grav: 14 }); this.parts.emit({ n: 7, at, spread: 0.4, speed: [0.6, 2.2], up: 1, size: [0.6, 1.3], life: [0.5, 1.1], color: PAL.smoke, shape: 'smoke', add: 0.15, grow: 1.4, drag: 2 }); this.streaks.glow(A.clone().setY(0.5), heavy ? 3.4 : sky ? 2.2 : 2.7, sky && !heavy ? PAL.dome : PAL.blueSoft, 0.4); this.streaks.glow(A.clone().setY(0.4), sky ? 0.6 : 1.2, PAL.white, 0.3); this.light(at, c, heavy ? 190 : 120, 0.28); this.onLight(heavy ? 0.9 : 0.55);
+  }
+  /** [ours] The current jumps from one body to the next. */
+  leap(a: THREE.Vector3, b: THREE.Vector3, red = false) {
+    const c = red ? PAL.red : PAL.bolt; this.bolts.strike(a, b, c, { width: 0.12, life: 0.34, amp: 0.62, branch: 2, bead: 1 }); this.streaks.glow(b, 1.15, red ? PAL.redSoft : PAL.blueSoft, 0.3); this.streaks.star(b, 0.9, red ? PAL.red : PAL.white, 0.16); this.light(b, c, 30, 0.2);
+    this.parts.emit({ n: 10, at: b, spread: 0.25, speed: [2, 8], size: [0.03, 0.07], life: [0.15, 0.4], color: PAL.white, color2: c, shape: 'spark', stretch: 3, drag: 3, grav: 9 });
+  }
+  /** [ours] Lightning held in a weapon runs about on it, from hilt to point. */
+  crackle(a: THREE.Vector3, b: THREE.Vector3) {
+    const u = rng.range(0, 0.6), v = u + rng.range(0.25, 0.4), j = () => rng.range(-0.09, 0.09), p = a.clone().lerp(b, u).add(A.set(j(), j(), j())), q = a.clone().lerp(b, v).add(A.set(j(), j(), j())); this.bolts.strike(p, q, PAL.bolt, { width: 0.045, life: 0.11, amp: 1.1, branch: 1 }); this.streaks.glow(q, 0.42, PAL.blueSoft, 0.14);
   }
   /** [ref] Flame petals thrown outward from a blue-white core. */
   burst(p: THREE.Vector3, r: number) {

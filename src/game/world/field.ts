@@ -48,8 +48,8 @@ export class Field {
     this.cloud = res.add(new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, uniforms: { ...shared, uA: { value: new THREE.Color('#5d6377') }, uB: { value: new THREE.Color('#aab0c2') }, uFog: { value: new THREE.Color('#555') } },
       vertexShader: 'varying vec3 vHtW; void main(){ vec4 w=modelMatrix*vec4(position,1.); vHtW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }',
-      fragmentShader: `uniform sampler2D tNoise; uniform float uTime; uniform vec3 uA,uB,uFog; varying vec3 vHtW;
-        void main(){ vec2 p=vHtW.xz*.0042; float t=uTime*.0035; vec2 w=texture2D(tNoise,p*.7+t).rg-.5; float a=texture2D(tNoise,p+w*.14+vec2(t,0.)).r, b=texture2D(tNoise,p*2.7-w*.2-vec2(t*1.6,t)).r, c=texture2D(tNoise,p*7.+w*.3).a;
+      fragmentShader: `uniform sampler2D tNoise; uniform float uTime,uRace; uniform vec3 uA,uB,uFog; varying vec3 vHtW;
+        void main(){ vec2 p=vHtW.xz*.0042; float t=(uTime+uRace)*.0035; vec2 w=texture2D(tNoise,p*.7+t).rg-.5; float a=texture2D(tNoise,p+w*.14+vec2(t,0.)).r, b=texture2D(tNoise,p*2.7-w*.2-vec2(t*1.6,t)).r, c=texture2D(tNoise,p*7.+w*.3).a;
         float d=a*.58+b*.30+c*.12; vec3 col=mix(uA*.55,uB,smoothstep(.30,.72,d)); float r=length(vHtW.xz)/260.; col=mix(col,uFog,smoothstep(.25,1.,r)); gl_FragColor=vec4(col,smoothstep(.12,.42,d+r)); }`,
     }));
     for (const [y, k] of [[-15, 0], [-11.5, 1]] as const) { const m = new THREE.Mesh(res.add(new THREE.CircleGeometry(k ? 200 : 420, 48)), this.cloud); m.rotation.x = -Math.PI / 2; m.position.y = y; m.renderOrder = -5 + k; this.sea.add(m); }

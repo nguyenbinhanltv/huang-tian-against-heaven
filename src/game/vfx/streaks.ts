@@ -13,13 +13,16 @@ export class Streaks {
       transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
       vertexShader: `attribute vec4 iP,iS; attribute vec3 iC; varying vec2 vU; varying vec3 vC,vK; // iP pos, angle; iS len wid t kind
         void main(){ vU=position.xy; vC=iC; vK=vec3(iS.zw,iP.w); vec4 c;
-        if((iS.w>1.5&&iS.w<2.5)||iS.w>7.5){ vec3 r=normalize(vec3(viewMatrix[0][0],0.,viewMatrix[2][0])); vec3 w=iP.xyz+r*position.x*iS.y+vec3(0.,(position.y*.5+.5)*iS.x,0.); c=viewMatrix*vec4(w,1.); }
+        if((iS.w>1.5&&iS.w<2.5)||(iS.w>7.5&&iS.w<8.5)){ vec3 r=normalize(vec3(viewMatrix[0][0],0.,viewMatrix[2][0])); vec3 w=iP.xyz+r*position.x*iS.y+vec3(0.,(position.y*.5+.5)*iS.x,0.); c=viewMatrix*vec4(w,1.); }
         else { c=viewMatrix*vec4(iP.xyz,1.); vec2 q=position.xy*iS.xy; float k=iS.w>5.5?1.:cos(iP.w), s=iS.w>5.5?0.:sin(iP.w); c.xy+=vec2(q.x*k-q.y*s,q.x*s+q.y*k); } gl_Position=projectionMatrix*c; }`,
       fragmentShader: `varying vec2 vU; varying vec3 vC,vK; void main(){ float t=vK.x; vec3 c;
         if(vK.y<.5){ float x=abs(vU.x), env=pow(max(1.-x,0.),1.35); float w=.17*env*(1.-t*.75); float y=abs(vU.y); float core=smoothstep(w,w*.15,y)*step(x,1.); float halo=exp(-y*y*26.)*pow(max(1.-x,0.),2.2)*.45; float g=pow(1.-t,1.4); c=(vec3(1.35)*core*1.7+vC*halo*1.8+vC*core*.6)*g; }
         else if(vK.y<1.5){ float r=length(vU); float s=pow(max(1.-abs(vU.x),0.),3.)*exp(-abs(vU.y)*34.)+pow(max(1.-abs(vU.y),0.),3.)*exp(-abs(vU.x)*34.); vec2 q=vec2(vU.x+vU.y,vU.x-vU.y)*.7071; s+=.5*(pow(max(1.-abs(q.x)*1.7,0.),3.)*exp(-abs(q.y)*40.)+pow(max(1.-abs(q.y)*1.7,0.),3.)*exp(-abs(q.x)*40.)); c=(vC*(s*2.2+pow(max(1.-r,0.),5.)*1.1)+vec3(1.)*pow(max(1.-r*2.4,0.),3.)*1.6)*pow(1.-t,1.3); }
         else if(vK.y<2.5){ float x=abs(vU.x), y=vU.y*.5+.5; c=vC*exp(-x*x*9.)*smoothstep(1.,.75,x)*pow(1.-y,.8)*pow(1.-t,1.5)*.8; }
         else if(vK.y<3.5){ float r=length(vU); c=vC*pow(max(1.-r,0.),2.6)*pow(1.-t,1.2); }
+        else if(vK.y>8.5){ // [ref X-ExsgwHKQ8 190.6 s] where lightning meets the ground: a white heart in a dome of pale light, combed by rays as fine as hair, its rim broken
+          float r=length(vU), a=atan(vU.y,vU.x), z=vK.z*4., R=.60+.32*(1.-pow(1.-t,3.)), ray=.5+.5*sin(a*61.+z*7.)*sin(a*37.-z*3.), lump=sin(a*3.+z)*.045+sin(a*7.-z*2.)*.03+sin(a*13.+z*5.)*.02, e=r/(R+lump);
+          float body=smoothstep(1.,.66,e)*(.34+.30*exp(-e*e*3.4)), comb=mix(1.,.45+.95*ray,smoothstep(.12,.55,e)), rim=smoothstep(.70,.86,e)*smoothstep(1.02,.90,e)*(.35+.65*ray); c=vC*(body*comb+rim*.16+pow(max(1.-r,0.),3.)*.28)*pow(1.-t,1.15)*1.25+vec3(1.2,1.22,1.4)*pow(max(1.-r*(2.7+t*2.4),0.),1.8)*(.7+.5*ray)*pow(1.-t,1.5)*1.25; }
         else if(vK.y>7.5){ // [ref UeINBNgiOGY 4.6 to 5.1 s] two ribbons of flame wound about each other, broad where they face the lens, inside a shaft of light twice as tall that outlasts them
           float x=vU.x, Y=clamp(vU.y*.5+.5,0.,1.), y=Y*1.8, hi=1.-pow(1.-min(t*3.4,1.),2.), lo=clamp(t*2.7-.55,0.,1.), q=clamp((y-lo*hi)/max(hi*(1.-lo),.02),0.,1.); c=vec3(0.);
           for(int i=0;i<2;i++){ float f=float(i), k=clamp(q*(1.+.35*f)-.12*f,0.,1.), th=y*(5.2+f)+vK.z+t*4.2+f*2.7, A=(.50-.10*f)*(1.-.45*min(y,1.)), w=(.022+(.150-.045*f)*abs(sin(th)))*pow(max(sin(3.1416*k),0.),.75), d=x-A*cos(th); c+=vC*smoothstep(w,w*.40,abs(d))*step(.004,w)*(.66+.34*sin(d*85.+y*9.+f*2.))*(.66+.34*sin(th)); }
@@ -51,6 +54,7 @@ export class Streaks {
   line(p: THREE.Vector3, len: number, wid: number, c: THREE.Color, life = 0.5, ang = 0) { this.put(0, p, ang, len, wid, c, life); }
   petals(p: THREE.Vector3, size: number, c: THREE.Color, life = 0.5) { this.put(7, p, Math.random() * 6, size, size, c, life); }
   twist(p: THREE.Vector3, h: number, w: number, c: THREE.Color, life = 0.5) { this.put(8, p, Math.random() * 6, h, w, c, life); }
+  dome(p: THREE.Vector3, r: number, c: THREE.Color, life = 0.45) { this.put(9, p, Math.random() * 6, r, r, c, life); }
   arc(p: THREE.Vector3, ang: number, size: number, c: THREE.Color, life = 0.3) { this.put(4, p, ang, size, size, c, life); }
   update(dt: number) {
     let n = 0; const [P, S, C] = this.a.map((q) => q.array as Float32Array) as [Float32Array, Float32Array, Float32Array];

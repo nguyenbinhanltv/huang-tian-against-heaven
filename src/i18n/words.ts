@@ -37,7 +37,7 @@ export interface Words {
   end: { won: Two; lost: string; reached: (realm: string) => string; kills: string; parries: string; clashes: string; chains: string; time: string; higher: (cycle: number) => string; fresh: string; again: string; menu: string };
   hud: {
     boss: string; collect: string; talk: string; rise: string; /** With the key that does it. */ riseKey: string;
-    omen: string; /** Before and after the number of bolts to come. */ bolts: Two;
+    omen: string; /** Before and after the number of bolts to come. */ bolts: Two; /** Under them, once red strikes fall too. */ red: string;
     gained: string; attained: (realm: string) => string;
     broken: string; /** The true shadow was struck, or every cut out of the dark turned aside. */ caught: string; /** Every beat of a drill was answered. */ line: string; /** The thread bore him. */ held: string; wave: string; borrowed: string;
   };
@@ -50,7 +50,7 @@ export interface Words {
   realms: Record<RealmId, string>;
   waves: Record<WaveId, string>;
   places: Record<PlaceId, Two>;
-  lines: Record<'storm' | 'seal' | 'beast' | 'demon' | 'why' | /** Said in the dark while the next land is still being fetched. */ 'road', string> & Record<'tide' | 'shade' | 'life' | 'brink' | 'part' | 'partTouch' | 'sense' | 'senseTouch' | /** The first blow a formation softens. */ 'ward' | 'wardTouch' | /** The formation has changed sides. */ 'wardOurs' | /** The first of the dragon's lengths shines. */ 'coil' | 'drill', Two>;
+  lines: Record<'storm' | 'seal' | 'beast' | 'demon' | 'why' | /** Said in the dark while the next land is still being fetched. */ 'road' | /** A strike turned aside sits in the weapon. */ 'held', string> & Record<'tide' | 'shade' | 'life' | 'brink' | 'part' | 'partTouch' | 'sense' | 'senseTouch' | /** The first blow a formation softens. */ 'ward' | 'wardTouch' | /** The formation has changed sides. */ 'wardOurs' | /** The first of the dragon's lengths shines. */ 'coil' | 'drill', Two>;
   notes: { seal: Two; /** Enough blows turned aside to spin a whole one. */ thread: string; life: (from: number, to: number) => string; slots: (from: number, to: number) => string; shards: (n: number) => string; stones: (n: number) => string; kept: string };
   /** What the spirit reads once it is out of the body. */
   sense: {

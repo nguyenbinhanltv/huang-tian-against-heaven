@@ -29,6 +29,10 @@ const FRAY = 'polygon(6% 3%, 12% 0, 17% 4%, 24% 1%, 31% 5%, 39% 0, 46% 3%, 55% 1
 function Flourish({ flip }: { flip?: boolean }) {
   return <svg className={'flourish' + (flip ? ' flip' : '')} viewBox="0 0 40 28" aria-hidden><path d="M39 14 C33 13 32 6 26 5 C20 4 17 9 21 11 C24 13 26 9 23 8 M39 15 C32 16 31 22 24 22 C17 22 16 16 21 16 C24 16 25 19 22 20 M26 5 C22 0 14 1 13 6 C12 10 17 11 17 8 M24 22 C20 27 12 26 11 21 C10 17 15 16 15 19 M20 13.5 C14 11 9 12 6 14 C4 15.5 2 15 1 13 M13 6 C9 5 6 7 4 9 M11 21 C8 22 6 21 4 19" /></svg>;
 }
+/** [ref X-ExsgwHKQ8 190.6 s] A drift of cloud drawn in a few thin strokes, on either side of the count. */
+function Drift({ flip }: { flip?: boolean }) {
+  return <svg className={'drift' + (flip ? ' flip' : '')} viewBox="0 0 440 56" aria-hidden><path d="M2 39 C14 31 28 44 46 36 S70 30 88 38 S112 42 130 35 M16 46 C34 39 50 53 74 45 S108 50 122 44 S146 41 160 47 M58 52 C72 47 84 56 106 50 M130 9 C142 2 154 14 172 7 S198 3 214 12 M150 15 C166 8 180 21 202 13 S226 17 236 12 M178 24 C190 15 208 30 228 21 S256 16 272 25 S292 26 302 20 M186 33 C204 25 218 41 242 32 S276 27 296 35 S330 37 352 31 S396 25 438 30 M192 42 C206 35 222 49 246 40 S280 37 296 44 S312 44 320 41 M214 27 C230 32 242 22 262 29 S296 32 318 26 M232 49 C246 43 262 54 290 46" /></svg>;
+}
 /** Mounted once. Every changing value is written by HudBridge, so playing never re-renders this tree; only another language does. */
 export const Hud = memo(function Hud({ hud }: { hud: HudBridge }) {
   const b = hud.bind, { hud: T, sense: S } = useWords();
@@ -47,7 +51,7 @@ export const Hud = memo(function Hud({ hud }: { hud: HudBridge }) {
         <div className="bosshp"><i className="lag" /><i className="fill" /></div>
         <div className="bossmarks">{['burn', 'seal', 'broken'].map((k) => <span key={k} className={'m-' + k}><svg viewBox="-10 -10 20 20"><circle r="6.6" />{[0, 90, 180, 270].map((a) => <path key={a} d="M0-6.4C3.6-6.2 5.9-3.2 5.2.2 4.4-2.6 2.4-4 0-3.6" transform={`rotate(${a})`} />)}</svg></span>)}</div>
       </div>
-      <div className="trib" ref={b('trib')}><span className="omen">{T.omen}</span><p>{T.bolts[0]} <strong ref={b('tribn')}>0</strong> {T.bolts[1]}</p></div>
+      <div className="trib" ref={b('trib')}><Drift /><Drift flip /><span className="omen">{T.omen}</span><p>{T.bolts[0]} <strong ref={b('tribn')}>0</strong> {T.bolts[1]}</p><em>{T.red}</em></div>
       <div className="line" ref={b('line')}><p ref={b('linea')} /><small ref={b('lineb')} /></div>
       <div className="place" ref={b('place')}><p ref={b('placea')} /><span><svg viewBox="0 0 24 24" aria-hidden><path d="M3 5 L20 3 L21 20 L4 21 Z M7 8 C10 5 15 6 17 9 M7 12 C11 9 13 14 17 12 M8 17 C11 13 15 18 17 15 M12 5 L11 19" /></svg><b ref={b('placeb')} /></span></div>
       <div className="toast" ref={b('toast')}><strong ref={b('toasta')} /></div>
