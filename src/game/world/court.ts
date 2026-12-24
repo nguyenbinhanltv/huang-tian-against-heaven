@@ -26,8 +26,8 @@ export class Court {
       Object.assign(s.uniforms, shared, { tRelief: { value: relief } }); injectVaryings(s);
       s.fragmentShader = s.fragmentShader.replace('varying vec3 vHtN;', 'varying vec3 vHtN; uniform sampler2D tRelief; float htInk=0.;')
         .replace('#include <color_fragment>', `#include <color_fragment>
-          vec3 htP=vec3(0.); { vec3 mk=diffuseColor.rgb, N=normalize(vHtN); vec2 p=vHtW.xz, q=p/${span.toFixed(1)}+.5; vec4 a=texture2D(tNoise,p*.037), b=texture2D(tNoise,p*.16), c=texture2D(tNoise,p*.74); float in_=step(max(abs(q.x-.5),abs(q.y-.5)),.497), e=.00065, h=mix(.52,texture2D(tRelief,q).r,in_);
-          vec2 sl=vec2(texture2D(tRelief,q+vec2(e,0.)).r-texture2D(tRelief,q-vec2(e,0.)).r,texture2D(tRelief,q+vec2(0.,e)).r-texture2D(tRelief,q-vec2(0.,e)).r)*in_; float pl=step(.5,mk.r), flt=smoothstep(.45,.8,N.y);
+          vec3 htP=vec3(0.); { vec3 mk=diffuseColor.rgb, N=normalize(vHtN); vec2 p=vHtW.xz, m2=mod(p/${span.toFixed(1)}+.5,2.), q=1.-abs(1.-m2); /* beyond the carved map the stone goes on as its mirror image */ vec4 a=texture2D(tNoise,p*.037), b=texture2D(tNoise,p*.16), c=texture2D(tNoise,p*.74); float e=.00065, h=texture2D(tRelief,q).r;
+          vec2 sl=vec2(texture2D(tRelief,q+vec2(e,0.)).r-texture2D(tRelief,q-vec2(e,0.)).r,texture2D(tRelief,q+vec2(0.,e)).r-texture2D(tRelief,q-vec2(0.,e)).r)*(1.-2.*step(1.,m2)); float pl=step(.5,mk.r), flt=smoothstep(.45,.8,N.y);
           htInk=smoothstep(.30,.17,h)*(1.-pl);
           // Salt has dried on the open stone in blooms; the plates stay darker, worn bright only on the ridges.
           float bloom=smoothstep(.40,.66,b.r*.55+c.a*.30+a.r*.25), wear=smoothstep(.40,.86,h); vec3 st=mix(vec3(.066,.066,.078),vec3(.205,.203,.222),clamp(wear*.75+c.a*.3,0.,1.)); st=mix(st,vec3(.350,.348,.378),bloom*.66*(.45+.55*wear)); vec3 pt=mix(vec3(.028,.028,.036),vec3(.225,.224,.246),smoothstep(.42,.90,h))*mix(.75,1.15,b.a); st=mix(st,pt,pl*.85);

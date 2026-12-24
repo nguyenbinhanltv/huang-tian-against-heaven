@@ -102,7 +102,8 @@ def solid(x, y, r): colliders.append([round(x, 2), round(-y, 2), round(r, 2)])  
 
 
 # ---- the floor and the plates that stand out over the water ------------------------------------------------
-b = Builder(); m = b.mat(flag); xs = [-19 + .5 * i for i in range(80)]; back = [0, .3, .7, 1.2, 1.8, 2.5, 3.3, 4.2, 5.2, 6.4, 7.8, 9.4, 11.2, 13.2, 15.6, 18.4, 21.6, 25.2]; rows = []
+b = Builder(); m = b.mat(flag); xs = [-48, -41, -35, -30.5, -27, -24, -21.8, -20.2] + [-19 + .5 * i for i in range(80)] + [21.6, 23.2, 25.6, 29, 33.5, 39, 46]; rows = []
+back = [0, .3, .7, 1.2, 1.8, 2.5, 3.3, 4.2, 5.2, 6.4, 7.8, 9.4, 11.2, 13.2, 15.6, 18.4, 21.6, 25.2, 29.4, 34.4, 40, 46]  # far past where he can walk: the view looks this way
 for d in back:
     row = []
     for x in xs:

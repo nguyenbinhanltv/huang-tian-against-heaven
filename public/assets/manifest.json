@@ -1464,8 +1464,8 @@
   "court": {
    "id": "court",
    "url": "assets/court.glb",
-   "bytes": 3265816,
-   "hash": "49793ae2d8b4da09",
+   "bytes": 3287160,
+   "hash": "99b8935f32bffd3a",
    "nodes": [
     "court_bank",
     "court_beasts",
@@ -1483,9 +1483,9 @@
    ],
    "animations": [],
    "kind": "diorama",
-   "tris": 119060,
+   "tris": 120352,
    "parts": {
-    "floor": 46774,
+    "floor": 48066,
     "beasts": 6790,
     "bank": 28442,
     "rail": 11920,
