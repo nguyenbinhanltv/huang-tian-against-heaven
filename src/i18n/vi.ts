@@ -120,6 +120,7 @@ export const vi: Words = {
   lines: {
     storm: 'Kiếp vân đang tụ',
     road: 'Cảnh vật phía trước đang dần hiện ra…',
+    ripple: 'Lá trúc bay ra từ khoảng không.',
     seal: 'Bước vào pháp trận đang cháy.',
     beast: 'Nó đánh hơi thấy sấm sét trên người ngươi.',
     held: 'Sấm đã nằm trong binh khí. Nhát đánh tới sẽ thả nó ra.',
@@ -195,6 +196,7 @@ export const vi: Words = {
     grade: (tier) => `Linh tài ${tier.toLowerCase()}`,
     got: 'Đã thu',
     marked: 'Đã đánh dấu',
+    rift: 'Không gian dao động',
     stir: 'Linh khí',
     stirs: ['yếu', 'vừa', 'mạnh', 'cực mạnh'],
     spent: 'đã cạn',

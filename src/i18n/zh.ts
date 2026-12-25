@@ -110,6 +110,7 @@ export const zh: Words = {
   lines: {
     storm: '劫云漫天',
     road: '前方天地尚在成形……',
+    ripple: '竹叶自虚空中飘出',
     seal: '踏入法阵',
     beast: '它嗅到了你身上的雷',
     held: '劫雷已入兵刃，下一击便会放出。',
@@ -185,6 +186,7 @@ export const zh: Words = {
     grade: (tier) => `${tier}仙材`,
     got: '已收纳',
     marked: '已标明',
+    rift: '空间波动',
     stir: '灵气波动',
     stirs: ['弱', '平', '强', '极强'],
     spent: '已尽',

@@ -57,10 +57,10 @@ export class Director {
   }
   /** Set the hero down where the next fight is, with no fade: whoever calls this has already darkened the frame, or nothing is on screen yet. */
   private settle(s: 'field' | 'dell') { const g = this.g; if (s === 'dell') this.travel(s, 1.1, 5.4); else this.travel(s, 0, 5); g.setMood(s, 0); g.rig.setShot(s, 2, true); }
-  /** [ref 178.5 to 182.4 s] Down on the sealed valley floor. Nothing stirs until the hero steps onto the burning seal; then the light goes up, and the host comes for whoever let it out. */
+  /** [ref 174 to 182.4 s] Through the hole in the air, and down on the sealed valley floor. Nothing stirs until the hero steps onto the burning seal; then the light goes up, and the host comes for whoever let it out. */
   private descend(now = false): Step {
-    const g = this.g; let st = 0, t = 0, told = false, taught = false, hint = 7; return { at: 'dell', enter: () => { st = 0; t = 0; told = taught = false; hint = 7; g.inFight = false; ui.set({ wave: 'valley' }); if (!now) g.fadeTo = 1; }, update: (dt) => {
-      t += dt; if (st === 0 && (now || t > 0.7) && this.open('dell', dt)) { this.settle('dell'); g.player.yaw = Math.PI; g.dell.wake(true); st = 1; t = 0; }
+    const g = this.g; let st = 0, t = 0, told = false, taught = false, hint = 7; return { at: 'dell', enter: () => { st = 0; t = 0; told = taught = false; hint = 7; g.inFight = false; ui.set({ wave: 'valley' }); if (!now) g.grove.lay(); }, update: (dt) => {
+      t += dt; if (st === 0 && (now || g.grove.closed) && this.open('dell', dt)) { this.settle('dell'); g.player.yaw = Math.PI; g.dell.wake(true); st = 1; t = 0; if (!now) g.grove.part(); }
       else if (st === 1) { if (!told && t > 0.35) { told = true; g.hud.place('grotto'); } if (!taught && t > 2.4) { taught = true; if (!g.sense.used) { hint = 9; g.hud.line((W) => (ui.get().touch ? W.lines.senseTouch : W.lines.sense), 5); } } if (t > hint && !g.sense.on) { hint = t + 9; g.hud.line((W) => W.lines.seal, 4); } if (hyp(g.player.pos.x, g.player.pos.z) < 0.95) { this.unseal(); st = 2; t = 0; } }
       return st === 2 && t > 1.9; } };
   }

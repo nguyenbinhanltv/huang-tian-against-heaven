@@ -341,6 +341,27 @@
         "use": "storage ring screen"
       },
       {
+        "id": "grove-hole",
+        "t": 174.0,
+        "beat": "spirit sense",
+        "camera": "close over the bamboo, leaves right before the lens",
+        "lighting": "night blue, leaves in dark green with a paler rib",
+        "vfx": [
+          "a round hole of shadow in the leaves, a thin ring and a point of light in it",
+          "its name under it, written downwards: 空间波动"
+        ],
+        "use": "the way into the hidden valley"
+      },
+      {
+        "id": "grove-leaf",
+        "t": 177.0,
+        "beat": "transition",
+        "camera": "none: one leaf fills the frame",
+        "lighting": "an even dark green",
+        "vfx": [],
+        "use": "what the frame passes through instead of black"
+      },
+      {
         "id": "valley-seal",
         "t": 179.6,
         "beat": "arrival",
@@ -562,6 +583,15 @@
       }
     ],
     "measurements": {
+      "grove": {
+        "ring": 0.048,
+        "dark": 0.146,
+        "leaf": [
+          12,
+          28,
+          19
+        ]
+      },
       "pavilion": {
         "headX": 0.6875,
         "headTop": 0.7,

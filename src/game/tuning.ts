@@ -200,6 +200,9 @@ export const SPIRES = { wind: 1.0, radius: 6.5, count: 14, height: 6.4, dmg: 1.0
  *  `lane` is the half width that hurts; the line is fixed when the light breaks. `far`, `high`, `side` place him against the hero. */
 export const TIDE = { rise: 2.45, gather: 0.95, hold: 0.8, flash: 0.24, after: 1.3, cuts: 2, again: 0.3, lane: 1.9, dmg: 1.35, far: 15, high: 9.6, side: 12.5 };
 
+/** [ref X-ExsgwHKQ8 174 to 178 s] The hole in the air that leads to the hidden valley: it opens `far` metres from the hero, `high` over the ground, and lets through whoever comes within `near` metres. The air swims as far as `wide` heights of the frame round it. The curtain has `fans` fans of bamboo leaves, shuts in `shut` seconds and parts in `part`. The rest is ours: after `tell` seconds a line speaks of it, and after `come` seconds it comes to the hero. */
+export const GROVE = { far: 6.4, high: 1.25, near: 1.1, wide: 0.21, tell: 0.7, come: 14, shut: 1.15, part: 1.1, fans: 48 };
+
 /** [ref 51.2 to 58.4 and 199.6 to 205 s] The spirit leaves the body. Seconds, metres and metres a second.
  *  `dark` until the light is gone, `leave` until the spirit obeys, `back` until it is home. `tether` is how far it can go, `high` how high it flies, `hover` how high the body hangs. `read` unrolls a plate, `take` gathers, `reach` steals.
  *  In a fight the world runs at `pace` for no longer than `hold`, and `cooldown` follows. Whoever was robbed stays `open` for blows worth `openK`. */

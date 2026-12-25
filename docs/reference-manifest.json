@@ -20,6 +20,15 @@
         "burst": "Dash and parry smear the frame radially with RGB split for about 0.35 s."
       },
       "measurements": {
+        "grove": {
+          "ring": 0.048,
+          "dark": 0.146,
+          "leaf": [
+            12,
+            28,
+            19
+          ]
+        },
         "pavilion": {
           "headX": 0.6875,
           "headTop": 0.7,

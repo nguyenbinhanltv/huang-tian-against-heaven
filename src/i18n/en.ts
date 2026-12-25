@@ -122,6 +122,7 @@ export const en: Words = {
   lines: {
     storm: 'Tribulation clouds gather',
     road: 'The land ahead is still taking shape…',
+    ripple: 'Bamboo leaves are blowing out of the empty air.',
     seal: 'Step onto the burning seal.',
     beast: 'It smells the thunder on you.',
     held: 'The thunder is in your steel. Your next blow lets it go.',
@@ -197,6 +198,7 @@ export const en: Words = {
     grade: (tier) => `${tier} spirit herb`,
     got: 'Gathered',
     marked: 'Marked',
+    rift: 'Rippling Space',
     stir: 'Qi stir',
     stirs: ['faint', 'steady', 'strong', 'overwhelming'],
     spent: 'spent',
