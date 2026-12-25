@@ -28,9 +28,9 @@ export async function score({ browser, at, check, clean, share = [1, 1] }) {
       const s = await visit(), r = await s.page.evaluate(async () => {
         const { game: g, ui } = window.__HT__, out = {}, music = g.sound.music.bind(g.sound); let last = '', still = null; g.sound.music = (c, m) => { last = c; still = m; music(c, m); }; g.manual = true; const T = (n = 1) => { for (let i = 0; i < n; i++) g.tick(1 / 60); return last; }; g.input.clear(); g.input.virtual = { x: 0, y: 0 };
         out.menu = T(); ui.set({ phase: 'menu' }); g.openTree(); out.well = T(); g.closeTree(); g.startRun(7); g.player.god = true; g.player.hurt = () => 'none'; T(5); out.vanguard = T(200); g.clearRun(); g.inFight = true; g.spawn('captain', 4, 0, 1); out.captain = T(100); g.clearRun(); g.inFight = false; out.after = T(3);
-        for (const [k, sc] of [['trial', 'tribulation'], ['ledge', 'beast']]) { try { g.scene_(sc); out[k] = T(6); } catch (e) { out[k] = String(e); } }
+        g.scene_('tribulation'); out.trial = T(6); g.clearRun(); g.director.hold(); g.director.lair(); out.lair = T(3); const beast = g.director.rouse(); out.ledge = T(6); out.kind = beast.kind;
         g.clearRun(); g.director.duelStage(); g.director.duelFight(); for (let i = 0; i < 900 && g.boss.st === 'intro'; i++) T(); out.acts = [1, 2, 3].map((n) => { g.boss.phase = n; return T(); }); delete g.player.hurt; ui.set({ phase: 'dead' }); out.dead = T(); ui.set({ phase: 'victory' }); out.won = T(); g.sound.music = music; return out;
-      }); check('score', 'the music knows where in the story he is', j([r.menu, r.well, r.vanguard, r.captain, r.after, r.trial, r.ledge, r.acts, r.dead, r.won]) === j(['calm', 'well', 'fight', 'elite', 'calm', 'trial', 'elite', ['act1', 'act2', 'act3'], 'fallen', 'won']), j(r));
+      }); check('score', 'the music knows where in the story he is', j([r.menu, r.well, r.vanguard, r.captain, r.after, r.trial, r.lair, r.kind, r.ledge, r.acts, r.dead, r.won]) === j(['calm', 'well', 'fight', 'elite', 'calm', 'trial', 'calm', 'beast', 'elite', ['act1', 'act2', 'act3'], 'fallen', 'won']), j(r));
       clean('score: where he is', s); await s.ctx.close();
     },
     async () => { // the same run with the music and without it: its dice are its own. Each on a page of its own, because a second run on one page never goes like the first

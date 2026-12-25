@@ -240,7 +240,7 @@ export class Game {
   private cue(ph: Phase): Cue {
     if (ph === 'dead') return 'fallen'; if (ph === 'victory') return 'won'; if (ph === 'menu') return 'calm'; if (ph === 'loading' || ph === 'error') return 'none'; const b = this.boss;
     if (this.lesson.on) return 'night'; if (this.tribulation.active) return 'trial'; if (b.alive && b.st !== 'intro' && b.st !== 'gone') return b.phase === 1 ? 'act1' : b.phase === 2 ? 'act2' : 'act3';
-    if (!this.inFight) return 'calm'; return this.foes.some((f) => f.alive && (f.elite || f.kind === 'beast') && f.st !== 'guest') ? 'elite' : 'fight';
+    if (!this.inFight) return 'calm'; return this.foes.some((f) => f.alive && f.elite && f.st !== 'guest') ? 'elite' : 'fight';
   }
   private syncHud(rdt: number, phase: string) {
     const h = this.hud, p = this.player; h.cls('root', 'cine', this.boss.st === 'intro' || this.lesson.over); h.tick(rdt); h.arm(p.arm); h.lent(this.pillars.lent.left > 0); { const l = this.lesson; h.form(l.on && phase === 'run', l); } h.hp(p.hp / p.maxHp, (this.brink.on && this.brink.t > BRINK.rise ? Math.min(p.hp + this.brink.owed, p.maxHp * BRINK.safe) : p.lag) / p.maxHp, p.segments); h.thread(this.brink.spun, this.brink.on, this.brink.beat, this.brink.left / BRINK.time); h.gauge(p.gaugeMax === Infinity ? 1 : p.gauge / p.gaugeMax, p.ascendant); h.ember(this.stage === 'boss' && this.boss.phase === 2 && this.boss.alive); h.pips(p.slots, Math.floor(p.charge + 1e-3) + p.woven.length, p.woven, this.tribulation.rod.ready); const rise = phase === 'run' && this.director.mayBreak && !this.cache.near && !this.sense.on, touch = ui.get().touch; h.prompt(rise);
