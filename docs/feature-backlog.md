@@ -40,7 +40,6 @@ Every round adds one or two proposals, builds the one with the highest score and
 | --- | --- | --- |
 | 53 to 57 | A blue meadow at night | Night light; what spirit sense uses can serve again |
 | 68.6 to 72.3 | Misty shallows, a pale rock ledge | The place only; what the sweep leaves in the air there is in (CREST) |
-| 72.3 to 75.9 | A jade reed marsh | The sword formation is in (SWORDS), the marsh is not: MARSH |
 | 141 | A wheel of white mist whirls round the foes, webs of lightning run over the ground | Thunder three times in a row, the next part of (RIVER) |
 | 147 | A serpent of fire goes through the picture | Flame three times in a row, the part after that |
 | 159 | A round stone table with steps, among floating rocks | Where the forge stands; ours is a screen |
@@ -51,12 +50,9 @@ The first combat PV (`c3yhmKDMYcw`) shows the game in development: a caption in 
 
 | Seconds | Scene | Notes |
 | --- | --- | --- |
-| 5 to 16 | A flight along the ruined wall in a sandstorm | WALL |
-| 17 to 29 | A duel on top of the wall under a yellow sky | WALL |
-| 30 to 49 | The same wall, clear sky, low sun | WALL |
-| 50 to 51 | An item card on black, with a rule and a story | The game lists what a ring holds but has no card of its own for an item; SHEATH |
+| 5 to 16 | A flight along the ruined wall in a sandstorm | The wall is in (WALL), the flight is not: nobody flies in this game |
+| 50 to 51 | An item card on black, with a rule and a story | The item and its rule are in (SHEATH). The game lists what a ring holds but has no card of its own for an item |
 | 52 to 86 | Cracked rock at the end of the wall, glowing blue roots, slanting sun | |
-| 62, 72, 86 | A timed parry breaks the foe's stance and thin lightning strikes it | SHEATH |
 
 The second trailer (`_aq-Wb1Dlec`) has not been compared, because there is no video file yet. Save the video locally, then run `pnpm refs:ingest <video.mp4> --id _aq-Wb1Dlec`.
 
