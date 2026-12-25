@@ -30,8 +30,8 @@ export class Vow {
     const g = this.g; this.fate = g.stage; this.cold = K.cold; this.lamps.burn(0); this.lamps.rest(1); this.lamps.wick(A); g.fx.parts.emit({ n: 18, at: A, spread: 0.2, up: 0.8, speed: [0.3, 1.2], size: [0.12, 0.3], life: [0.6, 1.5], color: PAL.smoke, shape: 'smoke', grow: 1.6, drag: 1.2 }); g.sound.play('quench'); if (g.player.state !== 'dead') g.hud.line((W) => W.vow.out, 4);
   }
   /** What the last of them to fall leaves behind. */
-  leave(at: THREE.Vector3, grade: 0 | 1 | 2) {
-    const g = this.g, best = grade === 2; g.cache.drop(at, fill(this.on && !best ? ((grade + 1) as 1 | 2) : grade, g.relics, g.forge.owned, undefined, this.on && best ? 1 : 0), this.on); if (!this.on) return;
+  leave(at: THREE.Vector3, grade: 0 | 1 | 2, /** Whoever fell last had heaven's edict on him. */ sworn = false, /** So many treasures more, whatever else. */ more = 0) {
+    const g = this.g, up = (this.on ? 1 : 0) + (sworn ? 1 : 0), to = Math.min(2, grade + up) as 0 | 1 | 2; g.cache.drop(at, fill(to, g.relics, g.forge.owned, undefined, up - (to - grade) + more), this.on); if (!this.on) return;
     this.lamps.flare(LAST); this.lamps.wick(A); B.copy(g.cache.pos).setY(0.3).sub(A); const far = B.length() || 1, n = 34; g.fx.streaks.star(A, 1.5, PAL.gold, 0.35); g.sound.play('home'); g.hud.toast((W) => W.vow.ring, '#ffc27a');
     for (let i = 0; i < n; i++) { const k = i / n; g.fx.parts.emit({ n: 1, at: V.copy(B).multiplyScalar(k * 0.35).add(A).addScaledVector(UP, Math.sin(k * Math.PI) * 0.3), spread: 0.05, dir: B, cone: 0.05 + 0.1 * this.dice.next(), speed: [far * (0.9 + k), far * (1.1 + k)], size: [0.04, 0.09], life: [0.35, 0.7], color: PAL.flare, color2: PAL.gold, shape: 'spark', stretch: 2.4, drag: 0.8 }); }
   }

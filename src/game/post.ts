@@ -4,6 +4,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
+import { share } from './comfort';
 import { WOUND } from './tuning';
 import { clamp } from './util';
 import type { Mood } from './world/moods';
@@ -82,7 +83,7 @@ export class Post {
   kick(k: number, secs: number) { this.smear = Math.max(this.smear, k); this.smearRate = k / secs; }
   apply(m: Mood, t: number, rdt: number) {
     this.smear = Math.max(0, this.smear - this.smearRate * rdt); this.flash = Math.max(0, this.flash - rdt * 5); { const t = (this.woundT += rdt), s = clamp((t - 0.1) / 0.17); /* measured: full for 0.12 s, half at 0.2 s, a quarter at 0.35 s, then a long tail */ this.hurt = Math.max(this.pulse, t > 3 ? 0 : this.woundK * (0.6 * (1 - s * s * (3 - 2 * s)) + 0.4 * Math.exp(-2.2 * Math.max(0, t - WOUND.hold)))); } const u = this.grade.uniforms;
-    u.uSmear!.value = this.smear; u.uCen!.value.copy(this.center); u.uFlash!.value.set(this.flashCol.r, this.flashCol.g, this.flashCol.b, this.flash); u.uExp!.value = m.exposure * (1 - 0.76 * this.dim); this.dim = 0; u.uTint!.value.copy(m.tint); u.uSat!.value = m.sat; u.uCon!.value = m.contrast; u.uVig!.value = m.vignette; u.uTime!.value = t % 10; u.uHurt!.value = this.hurt; u.uFade!.value = this.fade; u.uLet!.value = this.letter; u.uSense!.value = this.sense; this.bloom.strength = m.bloom;
+    u.uSmear!.value = this.smear * share('shake'); u.uCen!.value.copy(this.center); u.uFlash!.value.set(this.flashCol.r, this.flashCol.g, this.flashCol.b, this.flash * share('flash')); u.uExp!.value = m.exposure * (1 - 0.76 * this.dim); this.dim = 0; u.uTint!.value.copy(m.tint); u.uSat!.value = m.sat; u.uCon!.value = m.contrast; u.uVig!.value = m.vignette; u.uTime!.value = t % 10; u.uHurt!.value = this.hurt; u.uFade!.value = this.fade; u.uLet!.value = this.letter; u.uSense!.value = this.sense; this.bloom.strength = m.bloom;
   }
   resize(w: number, h: number, dpr: number) { this.composer.setPixelRatio(dpr); this.composer.setSize(w, h); this.bloom.setSize((w * dpr) / 2, (h * dpr) / 2); this.grade.uniforms.uAsp!.value = w / h; }
   render() { this.composer.render(); }

@@ -2,7 +2,7 @@
 import { join } from 'node:path';
 import { open, ready } from './browser.mjs';
 
-const KEY = 'against-heaven.forms', NINE = ['flow', 'slip', 'parry', 'clash', 'trade', 'finish', 'weave', 'light', 'spirit'], PLACES = ['dell', 'ledge', 'court', 'peak', 'altar', 'boss'];
+const KEY = 'against-heaven.forms', NINE = ['flow', 'slip', 'parry', 'clash', 'trade', 'finish', 'weave', 'light', 'spirit'], PLACES = ['dell', 'wall', 'marsh', 'ledge', 'court', 'peak', 'altar', 'boss'];
 /** Put into every page before the game begins, but only once: what is kept from then on is the game's own. */
 const keep = ([key, forms]) => { if (!sessionStorage.getItem('put')) { sessionStorage.setItem('put', '1'); if (forms) localStorage.setItem(key, JSON.stringify(forms)); } };
 const hands = () => {

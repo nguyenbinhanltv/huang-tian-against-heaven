@@ -20,7 +20,7 @@ import type { Shared } from './world/surface';
 
 export const PAL = {
   violet: col('#7f6bff', 1.9), violetSoft: col('#8d86ff', 0.9), white: col('#e8e6ff', 1.8), blood: col('#6a0a0e', 0.55), bloodHot: col('#d3121c', 1.5), red: col('#ff1f1a', 2.2), redSoft: col('#c4141a', 0.9), gold: col('#ffc45c', 1.7), goldSoft: col('#e8a648', 0.8),
-  ember: col('#ff6a1e', 2.4), emberDeep: col('#d92f08', 1.6), blue: col('#5f8bff', 1.9), smoke: col('#57535f', 0.35), dust: col('#8d7f70', 0.3), grit: col('#cfc8bd', 0.62), spray: col('#c9c6c1', 0.55), jade: col('#7ef0c6', 1.4), blueSoft: col('#6f8cff', 0.8), river: col('#4a62ff', 2.1), riverDeep: col('#1d2bd8', 1.3), bolt: col('#7d97ff', 1.7), crimson: col('#c4232c', 1.05), paleGold: col('#efc67a', 1.15), glint: col('#ffdca0', 1.15), wisp: col('#b9b2ff', 0.8), glass: col('#cfcbe4', 0.95), mote: col('#ff5a58', 1.7), sear: col('#ff3a1c', 2.6), flare: new THREE.Color(1.35, 0.9, 0.4), dome: col('#3f5cff', 1.5), domeRed: col('#e0444c', 1.1), shaft: col('#d8d3b4', 0.95), crest: col('#a4dbea', 1.35),
+  ember: col('#ff6a1e', 2.4), emberDeep: col('#d92f08', 1.6), blue: col('#5f8bff', 1.9), smoke: col('#57535f', 0.35), dust: col('#8d7f70', 0.3), grit: col('#cfc8bd', 0.62), spray: col('#c9c6c1', 0.55), jade: col('#7ef0c6', 1.4), blueSoft: col('#6f8cff', 0.8), river: col('#4a62ff', 2.1), riverDeep: col('#1d2bd8', 1.3), bolt: col('#7d97ff', 1.7), crimson: col('#c4232c', 1.05), paleGold: col('#efc67a', 1.15), glint: col('#ffdca0', 1.15), ice: col('#8fd8ff', 1.15), wisp: col('#b9b2ff', 0.8), glass: col('#cfcbe4', 0.95), mote: col('#ff5a58', 1.7), sear: col('#ff3a1c', 2.6), flare: new THREE.Color(1.35, 0.9, 0.4), dome: col('#3f5cff', 1.5), domeRed: col('#e0444c', 1.1), shaft: col('#d8d3b4', 0.95), crest: col('#a4dbea', 1.35),
 };
 const U = new THREE.Vector3(0, 1, 0), A = new THREE.Vector3(), B = new THREE.Vector3();
 interface Soul { p: THREE.Vector3; v: THREE.Vector3; t: number; val: number }
@@ -38,6 +38,8 @@ export class Fx {
 
   /** [ref UeINBNgiOGY] The tall gold star on a blade that says: parry now. */
   tell(tip: THREE.Vector3, size = 1) { this.streaks.glint(tip, 1.9 * size, PAL.glint, TELL.glint); }
+  /** [ours] A blow held back: `k` of the way from the guard to the tip a cold light runs up the blade, and frost falls off it. */
+  hang(base: THREE.Vector3, tip: THREE.Vector3, k: number) { A.lerpVectors(base, tip, k); this.streaks.glow(A, 0.4, PAL.ice, 0.2); this.streaks.star(A, 0.55, PAL.ice, 0.12); this.parts.emit({ n: 2, at: A, spread: 0.06, speed: [0.1, 0.7], up: -0.6, size: [0.025, 0.06], life: [0.3, 0.6], color: PAL.ice, color2: PAL.blueSoft, shape: 'spark', drag: 3 }); }
   /** [ref c3yhmKDMYcw 36.9 to 37.2 s] A star stands on whoever is about to thrust from afar. */
   gleam(p: THREE.Vector3) { A.copy(p).setY(1.75); this.streaks.star(A, 0.8, PAL.white, 0.36); this.streaks.cut(A, Math.PI / 2, 0.85, PAL.white, 0.3); }
   /** [ref c3yhmKDMYcw 37.47 s] The long thrust itself, with a star where its point ends and splinters thrown along it. */
@@ -115,6 +117,10 @@ export class Fx {
     if (!this.wet && rng.next() < (heavy ? 1 : 0.4)) this.decals.add('splat', at.x + dir.x * 1.1, at.z + dir.z * 1.1, rng.range(0.7, heavy ? 1.6 : 1.1), PAL.blood, 9, { alpha: 0.85 }); this.light(at, tint, counter ? 14 : heavy ? 60 : 26, 0.16);
   }
   /** [ref] A hot lightning crescent with a glassy ghost outside it, slivers of light, a small core. The smear itself is a post effect. */
+  /** A blade on a shield: sparks back at whoever struck, and for a heavy one a flat ring. */
+  shield(at: THREE.Vector3, dir: THREE.Vector3, hard: boolean) { this.streaks.glow(at, hard ? 1.5 : 0.9, PAL.goldSoft, 0.14); if (hard) this.streaks.star(at, 1.3, PAL.glint, 0.16); this.parts.emit({ n: hard ? 16 : 8, at, spread: 0.12, dir: B.copy(dir).negate().setY(0.35), cone: 1, speed: [3, hard ? 11 : 7], size: [0.025, 0.06], life: [0.12, 0.34], color: PAL.goldSoft, color2: PAL.ember, shape: 'spark', stretch: 3.5, drag: 4, grav: 10 }); }
+  /** The shield is out of the way. */
+  unshield(at: THREE.Vector3) { this.streaks.star(at, 1.9, PAL.white, 0.24); this.parts.emit({ n: 14, at, spread: 0.3, speed: [2, 8], size: [0.03, 0.07], life: [0.2, 0.5], color: PAL.goldSoft, color2: PAL.emberDeep, shape: 'spark', stretch: 3, drag: 3, grav: 9 }); }
   parry(at: THREE.Vector3, ground: THREE.Vector3) {
     this.streaks.star(at, 0.7, PAL.goldSoft, 0.2); this.streaks.cut(at, 0.06, 1.1, PAL.goldSoft, 0.18); this.streaks.arc(at, rng.range(-0.5, 0.3), 3.3, PAL.gold, 0.46);
     this.parts.emit({ n: 40, at, spread: 0.55, speed: [5, 20], size: [0.035, 0.085], life: [0.2, 0.55], color: PAL.wisp, color2: PAL.violet, shape: 'spark', stretch: 3.4, drag: 5, grav: 6 }); this.parts.emit({ n: 10, at, speed: [1, 3], size: [0.5, 1], life: [0.3, 0.6], color: PAL.smoke, shape: 'smoke', add: 0.3, grow: 1.6, drag: 3 });

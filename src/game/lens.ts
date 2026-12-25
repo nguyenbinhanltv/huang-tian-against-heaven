@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { COMBO } from './boss';
 import type { Game } from './Game';
 import { ui } from './store';
-import { BEAST, ENEMY, GROOVE, LANCE, LENT, PILLAR, SEVER, SHADE, TIDE } from './tuning';
+import { BEAST, GROOVE, LANCE, LENT, PILLAR, POOL, SEVER, SHADE, TIDE } from './tuning';
 import { clamp, wrapAngle } from './util';
 
 /** Where a blow lands, flat on the ground. A fan opens `half` radians to each side of `yaw`, a lane is `half` metres wide to each side of it, a disc is all round. A rush is a body on its way: it covers `reach` metres and hits whoever comes within `half` of it. */
@@ -31,6 +31,7 @@ const rolled = (t: number) => BEAST.roll.speed * (t < 0.18 ? (t * t) / 0.36 : t 
 export function blows(g: Game): Blow[] {
   const out: Blow[] = [], p = g.player, b = g.boss;
   for (const f of g.foes) {
+    if (f.kind !== 'beast' && f.hollow) continue;
     if (f.kind === 'beast') {
       const { roll, slam, sweep } = BEAST, wide = roll.width + 0.45, left = f.strikeAt - f.t;
       if (f.st === 'roll') out.push(blow('rush', f.pos, f.yaw, Math.max(0, rolled(roll.time) - rolled(f.t)), wide, 0));
@@ -40,7 +41,7 @@ export function blows(g: Game): Blow[] {
       else out.push(blow('fan', f.pos, f['lock'], sweep.reach + 0.35, sweep.arc / 2 + 0.1, left));
     } else if (f.st === 'wind' && f.move !== 'e_cast') {
       if (f.long) out.push(blow('lane', f.pos, f.aimed, LANCE.reach, LANCE.wide, f.strikeAt - f.t, { back: 0.2 }));
-      else out.push(blow('fan', f.pos, f.aimed, ENEMY[f.kind].reach + 0.55, (f.move === 'e_sweep' ? 2.6 : 0.95) / 2 + 0.25, f.strikeAt - f.t));
+      else out.push(blow('fan', f.pos, f.aimed, f.span.reach, f.span.half, f.strikeAt - f.t));
     }
   }
   if (b.alive) {
@@ -53,9 +54,9 @@ export function blows(g: Game): Blow[] {
     if (b.st === 'tide') { const set = left <= TIDE.flash, at = set ? from : b.pos; out.push(blow('lane', at, set ? Math.atan2(dir.x, dir.z) : Math.atan2(p.pos.x - at.x, p.pos.z - at.z), 60, TIDE.lane, left, { back: 60 })); }
   }
   for (const s of g.shots.list) if (s.hostile && s.dmg > 0 && s.delay <= 0 && !s.gone) out.push(blow('disc', s.p, 0, 0.62, 0, 0));
-  for (const s of g.tribulation.pending) out.push(blow('disc', s, 0, s.r + 0.25, 0, s.at - s.t));
+  for (const s of g.tribulation.pending) { out.push(blow('disc', s, 0, s.r + 0.25, 0, s.at - s.t)); const w = s.kind === 'sword' ? null : g.pools.met(s.x, s.z, s.r); if (w) out.push(blow('disc', w, 0, g.pools.reach(w) - POOL.rim, 0, s.at - s.t)); }
   for (const q of g.rifts.list) if (!q.spent) for (let n = q.n; n < GROOVE.bursts; n++) out.push(blow('disc', g.rifts['vent'](q, n, P), 0, GROOVE.radius + 0.25, 0, GROOVE.wait + n * GROOVE.every - q.t));
-  const { list, way, lent } = g.pillars; for (const c of list) out.push(blow('disc', c.at, 0, PILLAR.r + 0.2, 0, PILLAR.tell - c.t));
+  const { list, way, lent } = g.pillars; for (const c of list) out.push(blow('disc', c.at, 0, PILLAR.r + 0.2, 0, PILLAR.tell + (c.late ?? 0) - c.t));
   if (way) { const x = way.goal.x - way.at.x, z = way.goal.z - way.at.z; out.push(blow('rush', way.at, Math.atan2(x, z), Math.max(0, Math.hypot(x, z) - 0.2), PILLAR.near, 0, { mine: true })); } // turned aside and on its way home, where it goes out a hand before him
   for (const f of lent.list) if (!f.down) out.push(blow('disc', f.at, 0, PILLAR.r, 0, LENT.tell - f.t, { mine: true }));
   if (p.state === 'attack') {

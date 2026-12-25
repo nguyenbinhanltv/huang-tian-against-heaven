@@ -8,7 +8,7 @@ import { Wisp } from './vfx/wisp';
 import { HERBS, type Herb, type HerbId } from './world/herbs';
 
 const A = new THREE.Vector3(), UP = new THREE.Vector3(), ax = { x: 0, y: 0 }, WHITE = col('#e4ecff', 1.9), HAZE = col('#7f9dff', 1.2), RAYS = col('#a9c4ff', 0.85), FIND = col('#7d7bff', 2), STEAL = col('#ff2a22', 1.8), REST = 0.76;
-const PLACES: readonly Stage[] = ['field', 'dell', 'ledge', 'court'];
+const PLACES: readonly Stage[] = ['field', 'dell', 'wall', 'marsh', 'ledge', 'court'];
 /** The moves only a body can make. Asking for one calls the spirit home, and it is made on landing. */
 const BODY = ['attack', 'parry', 'release'] as const;
 /** What each herb gives, in the unit its text names. */

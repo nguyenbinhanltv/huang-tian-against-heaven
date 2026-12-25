@@ -4,7 +4,7 @@ import { material, type Welds } from './whole';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import type { Kit, Moves } from './assets';
 import { clamp, damp, hyp, wrapAngle, type Disposer } from './util';
-import { makeCharUniforms, patchCharacter, type CharUniforms, type Shared } from './world/surface';
+import { ashen, makeCharUniforms, patchCharacter, type CharUniforms, type Shared } from './world/surface';
 import { Trail } from './vfx/trail';
 
 interface Seg { /** The way to its end in the rest pose, seen from the side: up, then forward; and how far behind the skirt that end lies. */ y: number; z: number; gap: number; bone: THREE.Bone; rest: THREE.Quaternion; w: THREE.Quaternion; wi: THREE.Quaternion; p: number; vp: number; r: number; vr: number }
@@ -16,7 +16,7 @@ const SHARE = [0.36, 0.28, 0.21, 0.15], SHORT = [0.52, 0.28, 0.2], STIFF = [95, 
 const LEG = new Float64Array(4), LINE = new Float64Array(16);
 /** How far forward the back of the skirt is at height `h`; `n` numbers of it are written. */
 const behind = (h: number, n: number) => { for (let i = 2; i < n; i += 2) { const y0 = LINE[i - 2]!, z0 = LINE[i - 1]!, y1 = LINE[i]!, z1 = LINE[i + 1]!; if (h <= y0 && h > y1) return z0 + ((z1 - z0) * (h - y0)) / (y1 - y0); } return h > LINE[0]! ? 9 : LINE[n - 1]!; };
-const q1 = new THREE.Quaternion(), e1 = new THREE.Euler(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), qi = new THREE.Quaternion(), M1 = new THREE.Matrix4();
+const UP = new THREE.Vector3(0, 1, 0), q2 = new THREE.Quaternion(), q1 = new THREE.Quaternion(), e1 = new THREE.Euler(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), qi = new THREE.Quaternion(), M1 = new THREE.Matrix4();
 /** How a blow runs through a body: what share of it each joint takes, and how much the head stays behind while the chest is thrown. It is furthest after 0.12 s, when the white of the blow has gone and there is something to see. */
 const JOLT = { stiff: 100, damp: 9, push: 6.4, most: 0.62, joints: [['spine', 0.34], ['chest', 0.5], ['head', 0.3]] as const, lag: 0.05 };
 interface Joint { bone: THREE.Object3D; k: number; p: THREE.Quaternion; pi: THREE.Quaternion; was: THREE.Quaternion; head: boolean }
@@ -31,7 +31,7 @@ export class Humanoid {
 
   private joints: Joint[] = []; private bend = new THREE.Vector3(); private bendV = new THREE.Vector3(); private bent = false; private turn = 1;
   private moves: Moves; private lead = false; private hipsRest = new THREE.Quaternion(); private still = { chest: 0, hips: 0 };
-  constructor(kit: Kit, model: string, weapon: string | null, shared: Shared, res: Disposer, o: { scale: number; rim: string; rimK: number; trail: string; trailK?: number; tint?: string; /** Blows light it up from inside, brightest at its outline, instead of whitening it. */ outline?: boolean }) {
+  constructor(kit: Kit, model: string, weapon: string | null, private shared: Shared, res: Disposer, o: { scale: number; rim: string; rimK: number; trail: string; trailK?: number; tint?: string; /** Blows light it up from inside, brightest at its outline, instead of whitening it. */ outline?: boolean }) {
     this.lead = model === 'hero'; this.moves = this.lead ? kit.moves.hero : kit.moves.foes; this.model = cloneSkinned(kit.gltf[model]!.scene); this.model.scale.setScalar(o.scale); this.root.add(this.model); this.welds = kit.welds; this.uniforms = makeCharUniforms(o.rim, o.rimK, o.tint); this.steel = { ...this.uniforms, uFlash: { value: new THREE.Vector4(1, 1, 1, 0) } };
     let skel: THREE.Skeleton | null = null;
     this.model.traverse((n) => {
@@ -61,12 +61,30 @@ export class Humanoid {
   wield(name: string) {
     const w = this.held.get(name); if (!w) return; for (const o of this.held.values()) o.visible = o === w; w.scale.setScalar(1); this.weapon = w; this.tipN = this.baseN = null; w.traverse((n) => { if (n.name.endsWith('_socket_tip')) this.tipN = n; else if (n.name.endsWith('_socket_base')) this.baseN = n; }); this.trail?.clear();
   }
+  /** The weapon leaves the hand for `world`, just as it is. */
+  let(world: THREE.Object3D) { const w = this.weapon; if (w) world.attach(w); return w; }
+  /** And is back in it. */
+  catch() { const w = this.weapon; if (!w) return; this.bones.get('socket_weapon_R')!.add(w); w.position.set(0, 0, 0); w.rotation.set(0, -Math.PI / 2, 0); w.scale.setScalar(1); this.trail.clear(); }
   /** Put a weapon together from its parts, each hung at its height along the shaft. Called again whenever one is traded at the forge: the shapes are shared, and the kit keeps count of them. */
   assemble(name: string, parts: readonly { src: THREE.Object3D; y: number; k: number }[], shared: Shared) {
     let w = this.held.get(name); if (!w) { w = new THREE.Group(); w.visible = false; w.rotation.y = -Math.PI / 2; /* the edge on the side of the knuckles */ this.held.set(name, w); this.bones.get('socket_weapon_R')!.add(w); } w.clear();
     for (const { src, y, k } of parts) { const at = new THREE.Group(), p = src.clone(true); at.position.y = y; at.scale.setScalar(k); at.add(p); w.add(at); } this.weld(name, w, shared); this.casts.now(w);
     if (this.weapon === w) this.wield(name);
   }
+  /** What he carries on the other arm. How that arm holds it is taken from the start of `clip`, where it stands upright `at` metres from his feet; `guard` says how much of that the arm does, whatever the rest of him is playing. */
+  shield: THREE.Object3D | null = null; guard = 0; private arm: { bone: THREE.Object3D; to: THREE.Quaternion; was: THREE.Quaternion }[] = []; private propped = false;
+  brace(name: string, src: THREE.Object3D, clip: string, at: THREE.Vector3) {
+    const w = new THREE.Group(), s = this.bones.get('socket_weapon_L')!; w.add(src.clone(true)).children[0]!.position.set(0, 0, 0); this.weld(name, w, this.shared); this.play(clip, { fade: 0 }); this.mixer.update(0); this.root.updateMatrixWorld(true);
+    for (const n of ['shoulder_L', 'upperarm_L', 'forearm_L', 'hand_L']) { const bone = this.bones.get(n)!; this.arm.push({ bone, to: bone.quaternion.clone(), was: bone.quaternion.clone() }); }
+    M1.copy(s.matrixWorld).invert().multiply(new THREE.Matrix4().makeTranslation(at).premultiply(this.model.matrixWorld)).decompose(w.position, w.quaternion, w.scale); s.add(w); this.shield = w; this.mixer.stopAllAction(); this.cur = null; this.clip = ''; this.casts.now(w);
+  }
+  /** However the body turns under it, the arm keeps the shield between him and whoever he looks at. */
+  private front(k: number) { const s = this.shield, a = this.arm[1]; if (!s || !a) return; s.updateWorldMatrix(true, false); const e = s.matrixWorld.elements, off = wrapAngle(Math.atan2(e[8]!, e[10]!) - this.root.rotation.y); if (Math.abs(off) < 0.02) return; a.bone.parent!.getWorldQuaternion(q1); a.bone.quaternion.premultiply(qi.copy(q1).invert().multiply(q2.setFromAxisAngle(UP, -clamp(off, -1.4, 1.4) * k)).multiply(q1)); }
+  /** Whether he throws a shadow. */
+  shaded(on: boolean) { if (this.dark === !on) return; this.dark = !on; this.root.traverse((o) => { if (o.name === 'shade') o.visible = on; }); } private dark = false;
+  private ash: THREE.Material | null = null;
+  /** He falls to ash, and his shadow with him; or he is whole again. */
+  crumble(on: boolean) { if (!on && !this.ash) return; this.root.traverse((o) => { const m = o as THREE.SkinnedMesh; if (!m.isSkinnedMesh || m.name !== 'shade') return; if (!this.ash) this.own.push((this.ash = ashen(this.shared, this.uniforms))); if (on) { m.userData.men ??= m.customDepthMaterial; m.customDepthMaterial = this.ash; } else if (m.userData.men) m.customDepthMaterial = m.userData.men; }); }
   private steels = new Map<string, { mat: THREE.MeshStandardMaterial; key?: string }>(); private hot = new THREE.Vector4(0, 0, 0, 0);
   /** Make one piece of all that `w` is put together from. */
   private weld(name: string, w: THREE.Object3D, shared: Shared) { let s = this.steels.get(name); if (!s) { const mat = material(); patchCharacter(mat, shared, this.steel); this.own.push(mat); this.steels.set(name, (s = { mat })); } s.key = this.welds.join(w, s.mat, s.key); }
@@ -94,7 +112,7 @@ export class Humanoid {
     v1.set(z, this.turn * 0.55, -x).multiplyScalar(k); this.bendV.addScaledVector(v1, JOLT.push); this.bend.addScaledVector(v1, 0.1); /* some of it at once, for time often stops on the very frame */
   }
   /** Give the joints back to the clip: the mixer writes only what has changed since it last wrote. */
-  private unbend() { if (!this.bent) return; this.bent = false; for (const j of this.joints) j.bone.quaternion.copy(j.was); }
+  private unbend() { if (this.propped) { this.propped = false; for (const a of this.arm) a.bone.quaternion.copy(a.was); } if (!this.bent) return; this.bent = false; for (const j of this.joints) j.bone.quaternion.copy(j.was); }
   private flex(dt: number) {
     const b = this.bend, v = this.bendV; if (b.lengthSq() + v.lengthSq() < 1e-6) return; for (let left = Math.min(dt, 0.1); left > 0; left -= 1 / 120) { const h = Math.min(left, 1 / 120); v.addScaledVector(b, -JOLT.stiff * h).multiplyScalar(Math.exp(-JOLT.damp * h)); b.addScaledVector(v, h); } b.clampLength(0, JOLT.most); if (b.lengthSq() + v.lengthSq() < 1e-5) { b.set(0, 0, 0); v.set(0, 0, 0); return; }
     this.bent = true; for (const j of this.joints) { j.was.copy(j.bone.quaternion); v1.copy(b).multiplyScalar(j.k); if (j.head) v1.addScaledVector(v, -JOLT.lag * 0.5); const a = v1.length(); if (a > 1e-5) j.bone.quaternion.premultiply(j.p).premultiply(q1.setFromAxisAngle(v1.divideScalar(a), a)).premultiply(j.pi); }
@@ -102,7 +120,7 @@ export class Humanoid {
   socket(name: string, out: THREE.Vector3) { return this.bones.get('socket_' + name)!.getWorldPosition(out); }
 
   update(dt: number) {
-    this.t += dt; this.unbend(); this.mixer.update(dt); this.flex(dt); const f = this.uniforms.uFlash.value, e = this.steel.uFlash.value; f.w = Math.max(0, f.w - dt * this.flashDecay); if (this.hot.w > 0) { this.hot.w -= dt; e.set(this.hot.x, this.hot.y, this.hot.z, 0.94 * clamp(this.hot.w / 0.18)); } else e.copy(f);
+    this.t += dt; this.unbend(); this.mixer.update(dt); if (this.guard > 0.001) { this.propped = true; for (const a of this.arm) { a.was.copy(a.bone.quaternion); a.bone.quaternion.slerp(a.to, this.guard); } this.front(this.guard); } this.flex(dt); const f = this.uniforms.uFlash.value, e = this.steel.uFlash.value; f.w = Math.max(0, f.w - dt * this.flashDecay); if (this.hot.w > 0) { this.hot.w -= dt; e.set(this.hot.x, this.hot.y, this.hot.z, 0.94 * clamp(this.hot.w / 0.18)); } else e.copy(f);
     const yaw = this.root.rotation.y; if (dt > 0) this.yawRate = damp(this.yawRate, clamp(wrapAngle(yaw - this.lastYaw) / dt, -9, 9), 14, dt); this.lastYaw = yaw;
     this.root.updateMatrixWorld(true); this.cloth(Math.min(dt, 0.034));
     if (this.tipN && this.baseN) { this.tipN.getWorldPosition(this.tip); this.baseN.getWorldPosition(this.base); this.trail.push(this.base, this.tip, dt); }
@@ -157,7 +175,7 @@ export class Humanoid {
 
 /** Afterimages: a fixed pool of posed copies that share the hero's geometry. */
 export class Ghosts {
-  group = new THREE.Group(); private pool: { root: THREE.Object3D; nodes: THREE.Object3D[]; mat: THREE.ShaderMaterial; t: number; life: number }[] = []; private src: THREE.Object3D[] = []; private i = 0;
+  group = new THREE.Group(); private pool: { root: THREE.Object3D; nodes: THREE.Object3D[]; mat: THREE.ShaderMaterial; t: number; life: number; fade: number }[] = []; private src: THREE.Object3D[] = []; private i = 0;
   constructor(hero: Humanoid, kit: Kit, res: Disposer, n = 8) {
     const robe = res.add(new THREE.BufferGeometry()), all = hero.meshes[0]!.geometry; robe.setIndex(all.index); for (const k of ['position', 'normal', 'skinIndex', 'skinWeight']) robe.setAttribute(k, all.getAttribute(k)); robe.setDrawRange(0, all.userData.cloth as number); // the same numbers, but only his clothes: they come first
     const names: string[] = []; hero.model.traverse((o) => { if ((o as THREE.Bone).isBone && !o.name.startsWith('socket')) { names.push(o.name); this.src.push(o); } });
@@ -169,13 +187,15 @@ export class Ghosts {
         fragmentShader: 'uniform float uA; uniform vec3 uC; varying vec3 vN; varying vec3 vV; void main(){ float f=1.-abs(dot(normalize(vN),normalize(vV))); gl_FragColor=vec4(uC*(.10+pow(f,1.8)*1.1)*uA,1.); }',
       }));
       root.traverse((o) => { by.set(o.name, o); const m = o as THREE.SkinnedMesh; if (!m.isSkinnedMesh) return; res.add(m.skeleton); m.geometry = robe; m.material = mat; m.frustumCulled = false; m.renderOrder = 15; });
-      root.visible = false; this.group.add(root); this.pool.push({ root, nodes: names.map((x) => by.get(x)!), mat, t: 1, life: 1 });
+      root.visible = false; this.group.add(root); this.pool.push({ root, nodes: names.map((x) => by.get(x)!), mat, t: 1, life: 1, fade: 1 });
     }
   }
-  /** `at` sets the image down somewhere else than on the hero. */
-  spawn(hero: Humanoid, c: THREE.Color, life = 0.34, at?: { x: number; z: number; yaw: number }) {
+  /** `at` sets the image down somewhere else than on the hero. With `fade` it stays as it is until that many seconds before its end. No more than `most` are in sight: the one that has nearly gone makes room. */
+  spawn(hero: Humanoid, c: THREE.Color, life = 0.34, at?: { x: number; z: number; yaw: number }, fade = life, most = 99) {
+    let n = 0, old: (typeof this.pool)[number] | undefined; for (const q of this.pool) if (q.root.visible) { n++; if (!old || q.life - q.t < old.life - old.t) old = q; } if (old && n >= most) old.root.visible = false;
     const g = this.pool[this.i]!; this.i = (this.i + 1) % this.pool.length; hero.model.updateWorldMatrix(true, false); g.root.matrix.copy(hero.model.matrixWorld); if (at) g.root.matrix.premultiply(M1.copy(hero.root.matrixWorld).invert()).premultiply(M1.makeRotationY(at.yaw).setPosition(at.x, 0, at.z)); g.root.matrixWorldNeedsUpdate = true;
-    this.src.forEach((s, k) => { const n = g.nodes[k]!; n.position.copy(s.position); n.quaternion.copy(s.quaternion); }); g.mat.uniforms.uC!.value.copy(c); g.t = 0; g.life = life; g.root.visible = true; g.root.updateMatrixWorld(true);
+    this.src.forEach((s, k) => { const n = g.nodes[k]!; n.position.copy(s.position); n.quaternion.copy(s.quaternion); }); g.mat.uniforms.uC!.value.copy(c); g.t = 0; g.life = life; g.fade = fade; g.root.visible = true; g.root.updateMatrixWorld(true);
   }
-  update(dt: number) { for (const g of this.pool) if (g.root.visible) { g.t += dt; const k = 1 - g.t / g.life; g.mat.uniforms.uA!.value = Math.max(0, k) * 0.8; if (k <= 0) g.root.visible = false; } }
+  update(dt: number) { for (const g of this.pool) if (g.root.visible) { g.t += dt; const k = Math.min(1, (g.life - g.t) / g.fade); g.mat.uniforms.uA!.value = Math.max(0, k) * 0.8; if (k <= 0) g.root.visible = false; } }
+  clear() { for (const g of this.pool) g.root.visible = false; }
 }

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { COIL, HEARTH } from '../tuning';
+import { COIL, HEARTH, POOL } from '../tuning';
 import { STUFFS } from '../whole';
 
 /** three works every lamp out for every point of every surface, lit or not. Ours are out most of the time and reach 16 m when they burn, so a point asks first whether the lamp burns and whether its light gets there. */
@@ -12,16 +12,17 @@ export interface Shared {
   uTime: { value: number }; /** Seconds of drift a storm has driven the clouds ahead of the clock. */ uRace: { value: number }; /** A flash inside the sea of clouds: where (x, z in the world) and how strong. */ uSheet: { value: THREE.Vector3 }; tNoise: { value: THREE.Texture }; uGobo: { value: number }; uFogLow: { value: THREE.Vector3 };
   uWind: { value: number }; uPush: { value: THREE.Vector4[] }; uShock: { value: THREE.Vector4 }; /** Chest of the hero, so foliage in front of it can thin out. */ uHero: { value: THREE.Vector3 }; uMist: { value: THREE.Color }; /** The formation on the ground: x, z, radius, how plainly it shows. */ uWard: { value: THREE.Vector4 }; /** Once it is the hero's: where the eye was, in radii from the middle, how far the blue has come from there, how much of its time is left. */ uTurn: { value: THREE.Vector4 }; tWard: { value: THREE.Texture };
   /** Light struck low among the blades, one for each of the flashes in `fx`: x, z, how far it carries, how hot it still is. */ uHearth: { value: THREE.Vector4[] }; uHearthC: { value: THREE.Color[] }; /** The hottest of them; nothing is worked out while it is 0. */ uHot: { value: number };
+  /** Rain on the ground: how wet the stone is, and how thick the drops fall on it. Nothing is worked out while it is dry. */ uWet: { value: THREE.Vector2 }; /** Water that stands on the summit: x, z, how far it reaches, how brightly it shines (below 0: red). */ uPool: { value: THREE.Vector4[] };
   /** The dragon in the ground: how brightly each of its lengths shines. */ uCoil: { value: number[] }; /** Whether any does, where the light that runs along it has got to (0 tail, 1 head), how strong that is. */ uCoilRun: { value: THREE.Vector3 };
 }
 export const makeShared = (noise: THREE.Texture, ward: THREE.Texture): Shared => ({
   uTime: { value: 0 }, uRace: { value: 0 }, uSheet: { value: new THREE.Vector3() }, tNoise: { value: noise }, uGobo: { value: 1 }, uFogLow: { value: new THREE.Vector3(-16, 3, 0) }, uWind: { value: 1 },
   uPush: { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, -99, 0, 0)) }, uShock: { value: new THREE.Vector4(0, 0, 0, 0) }, uHero: { value: new THREE.Vector3() }, uMist: { value: new THREE.Color('#888') }, uWard: { value: new THREE.Vector4(0, 0, 1, 0) }, uTurn: { value: new THREE.Vector4(0, 0, 0, 1) }, tWard: { value: ward },
-  uHearth: { value: Array.from({ length: HEARTH.count }, () => new THREE.Vector4(0, 0, 1, 0)) }, uHearthC: { value: Array.from({ length: HEARTH.count }, () => new THREE.Color()) }, uHot: { value: 0 }, uCoil: { value: Array.from({ length: COIL.lengths }, () => 0) }, uCoilRun: { value: new THREE.Vector3() },
+  uHearth: { value: Array.from({ length: HEARTH.count }, () => new THREE.Vector4(0, 0, 1, 0)) }, uHearthC: { value: Array.from({ length: HEARTH.count }, () => new THREE.Color()) }, uHot: { value: 0 }, uWet: { value: new THREE.Vector2() }, uPool: { value: Array.from({ length: POOL.count }, () => new THREE.Vector4()) }, uCoil: { value: Array.from({ length: COIL.lengths }, () => 0) }, uCoilRun: { value: new THREE.Vector3() },
 });
 
 export const COMMON = /* glsl */ `
-uniform sampler2D tNoise; uniform float uTime; uniform float uGobo; uniform vec3 uFogLow; uniform vec3 uMist; uniform vec4 uWard; uniform vec4 uTurn; uniform sampler2D tWard; uniform vec4 uHearth[${HEARTH.count}]; uniform vec3 uHearthC[${HEARTH.count}]; uniform float uHot; uniform float uCoil[${COIL.lengths}]; uniform vec3 uCoilRun;
+uniform sampler2D tNoise; uniform float uTime; uniform float uGobo; uniform vec3 uFogLow; uniform vec3 uMist; uniform vec4 uWard; uniform vec4 uTurn; uniform sampler2D tWard; uniform vec4 uHearth[${HEARTH.count}]; uniform vec3 uHearthC[${HEARTH.count}]; uniform float uHot; uniform vec2 uWet; uniform vec4 uPool[${POOL.count}]; uniform float uCoil[${COIL.lengths}]; uniform vec3 uCoilRun;
 varying vec3 vHtW;
 // Dappled canopy light sliding slowly over the ground.
 float htGobo(vec2 p){ vec2 d=vec2(uTime*.0035,uTime*.0021); float old=step(1.01,uGobo), a=texture2D(tNoise,p*mix(.041,.030,old)+d+old*vec2(.62,.18)).r, b=texture2D(tNoise,p*.12-d*1.7).a, c=texture2D(tNoise,p*.022+.4).r;
@@ -43,6 +44,9 @@ vec3 htHearth(vec3 c,float own,float k){ if(uHot+uCoilRun.x<.003) return c; vec3
   if(uHot>.003) for(int i=0;i<${HEARTH.count};i++){ vec4 h=uHearth[i]; if(h.w<.003) continue; float r=length(vHtW.xz-h.xy)/h.z; if(r>1.) continue; float f=1.-r*r; f*=f*h.w; q+=f; s+=uHearthC[i]*f*mix(1.30-.60*k,.25+.85*k,smoothstep(.05,.65,r)); }
   if(q<.003) return c; // in so much light nothing keeps its own colour
   return mix(c,dot(c,vec3(.3,.59,.11))*s/max(max(s.r,s.g),s.b),min(q*1.1,.85))+s*(.22+.95*own*own)*(.35+1.15*texture2D(tNoise,vHtW.xz*.9+vHtW.y*.5).a); }
+// Drops on wet stone: every cell of two grids has one that lands at its own place and moment and leaves a ring behind. Which way the water leans.
+vec2 htRings(vec2 p){ vec2 g=vec2(0.); for(int i=0;i<2;i++){ vec2 q=p*(i==0?2.1:3.3)+float(i)*7.7, id=floor(q), d=fract(q)-.5; vec3 h=fract(sin(vec3(dot(id,vec2(127.1,311.7)),dot(id,vec2(269.5,183.3)),dot(id,vec2(113.5,71.9)))+float(i))*43758.5);
+  float s=uTime*(1.3+.5*h.x)+h.y*9., t=fract(s); if(fract(h.z+floor(s)*.618)>uWet.y) continue; d-=(h.xy-.5)*.42; float r=length(d), w=(r-t*.30)*30.; g+=d/max(r,.03)*sin(clamp(w,-3.1416,3.1416))*(1.-t)*(1.-t); } return g; }
 vec3 htBump(vec3 N, float h, float s){ vec3 px=dFdx(-vViewPosition), py=dFdy(-vViewPosition); float hx=dFdx(h)*s, hy=dFdy(h)*s; vec3 r1=cross(py,N), r2=cross(N,px); float det=dot(px,r1); return normalize(abs(det)*N-sign(det)*(hx*r1+hy*r2)); }
 vec4 htTri(vec3 p, vec3 n, float s){ vec3 w=pow(abs(n),vec3(4.)); w/=w.x+w.y+w.z; return texture2D(tNoise,p.zy*s)*w.x+texture2D(tNoise,p.xz*s)*w.y+texture2D(tNoise,p.xy*s)*w.z; }
 `;
@@ -66,6 +70,13 @@ export function injectVaryings(s: Shader) {
   s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${COMMON}\nvarying vec3 vHtN;`).replace('#include <fog_fragment>', FOG);
 }
 
+/** What rain does to a surface that has just been painted and has its bumps in `htH`: it darkens, and the water gathers in whatever lies lower than `lo` to `hi`. There it is level, smooth, carries the clouds, and shows a ring for every drop. Dry, all of it costs three comparisons. */
+export function soak(s: Shader, lo = 0, hi = 0.8, pools = false) {
+  const F = '#include <roughnessmap_fragment>', E = '#include <emissivemap_fragment>', f = (x: number) => x.toFixed(3);
+  s.fragmentShader = s.fragmentShader.replace(F, `float htFilm=0., htPool=0., htLit=0.; if(uWet.x>.003){ float flat_=smoothstep(.55,.92,normalize(vHtN).y); vec4 a=texture2D(tNoise,vHtW.xz*.083+.3); htFilm=uWet.x*flat_*smoothstep(.38,.62,(1.-smoothstep(${f(lo)},${f(hi)},htH))*.62+a.r*.55-.30+uWet.x*.14); ${pools ? `vec4 b=texture2D(tNoise,vHtW.xz*.37); for(int i=0;i<${POOL.count};i++){ vec4 q=uPool[i]; if(q.z<.05) continue; float d=length(vHtW.xz-q.xy)/q.z; if(d>1.3) continue; d+=(b.r-.5)*.42+(a.a-.5)*.30; float k=smoothstep(1.02,.95,d)*flat_; if(k>htFilm) htFilm=k; htPool=max(htPool,k); htLit+=q.w*k; diffuseColor.rgb*=mix(1.,mix(.62,.34,smoothstep(.95,.35,d)),k); }` : ''} diffuseColor.rgb*=1.-uWet.x*mix(.14,.34,flat_)*(1.-.4*htFilm); }\n${F}\n roughnessFactor=mix(mix(roughnessFactor,.55,uWet.x*.7),.10,htFilm);`)
+    .replace(E, `${E}\n if(htFilm>.003){ vec2 rg=uWet.y>.003?htRings(vHtW.xz)*.16:vec2(0.); normal=normalize(mix(normal,(viewMatrix*vec4(rg.x,1.,rg.y,0.)).xyz,htFilm)); vec3 V=normalize(vViewPosition), R=(vec4(reflect(-V,normal),0.)*viewMatrix).xyz; float fr=pow(clamp(1.-dot(normal,V),0.,1.),3.), sky=smoothstep(.30,.72,texture2D(tNoise,vHtW.xz*.02+R.xz/max(R.y,.2)*.16+uTime*.003).r); totalEmissiveRadiance+=uMist*(.16+1.5*fr)*(.35+1.5*sky)*htFilm*(1.+.2*htPool); diffuseColor.rgb*=1.-.5*htFilm;${pools ? ` if(abs(htLit)>.003){ float n=texture2D(tNoise,vHtW.xz*.21+vec2(uTime*.23,-uTime*.17)).r, m=texture2D(tNoise,vHtW.xz*.47-vec2(uTime*.31,uTime*.11)).g, web=pow(1.-abs(n-.5)*2.,18.)+.8*pow(1.-abs(m-.5)*2.,22.), l=abs(htLit); totalEmissiveRadiance+=(htLit>0.?vec3(.17,.25,1.35):vec3(1.5,.05,.04))*l*(.30+.5*l)+(htLit>0.?vec3(.55,.62,1.3):vec3(1.35,.55,.45))*l*l*2.4*web; }` : ''} }`);
+}
+const WET = new Set(['summit', 'altar', 'dale', 'stone', 'rock', 'crag']);
 /** Weathered stone, rock, bark and bronze for the diorama. */
 export function patchDiorama(mat: THREE.MeshStandardMaterial, shared: Shared, kind: 'dale' | 'summit' | 'altar' | 'vale' | 'bark' | 'crag' | 'stone' | 'rock' | 'wood' | 'leaf' | 'metal' | 'glow') {
   mat.onBeforeCompile = (s) => {
@@ -105,25 +116,35 @@ export function patchDiorama(mat: THREE.MeshStandardMaterial, shared: Shared, ki
     }[kind];
     s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>\nfloat htH=0.; vec3 htP=vec3(0.); { vec3 N=normalize(vHtN); ${body} float up=smoothstep(-.1,.7,N.y); diffuseColor.rgb*=mix(1.,htGobo(vHtW.xz+vHtW.y*.4),.35+.65*up); }`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n ${kind === 'crag' || kind === 'vale' || kind === 'wood' || kind === 'bark' ? 'normal=normalize(normal+(viewMatrix*vec4(htP,0.)).xyz)' : `normal=htBump(normal,htH,${{ rock: '.22', summit: '.16', altar: '.075' }[kind as string] ?? '.05'})`};`);
+    if (WET.has(kind)) if (kind === 'summit') soak(s, 0.35, 0.95, true); else soak(s);
   };
   mat.customProgramCacheKey = () => 'dio-' + kind;
   if (kind === 'leaf') mat.side = THREE.DoubleSide;
 }
 
-export interface CharUniforms { [k: string]: THREE.IUniform; uFlash: { value: THREE.Vector4 }; uDissolve: { value: number }; uForm: { value: number }; uRim: { value: THREE.Vector4 }; uTint: { value: THREE.Color } }
+export interface CharUniforms { [k: string]: THREE.IUniform; uFlash: { value: THREE.Vector4 }; uDissolve: { value: number }; /** Where on the body it falls to ash first, and how much that place has to say in it. */ uWound: { value: THREE.Vector4 }; uForm: { value: number }; uRim: { value: THREE.Vector4 }; uTint: { value: THREE.Color } }
 export const makeCharUniforms = (rim: THREE.ColorRepresentation, k: number, tint: THREE.ColorRepresentation = '#ffffff'): CharUniforms => {
-  const c = new THREE.Color(rim); return { uFlash: { value: new THREE.Vector4(1, 1, 1, 0) }, uDissolve: { value: 0 }, uForm: { value: 0 }, uRim: { value: new THREE.Vector4(c.r, c.g, c.b, k) }, uTint: { value: new THREE.Color(tint) } };
+  const c = new THREE.Color(rim); return { uFlash: { value: new THREE.Vector4(1, 1, 1, 0) }, uDissolve: { value: 0 }, uWound: { value: new THREE.Vector4() }, uForm: { value: 0 }, uRim: { value: new THREE.Vector4(c.r, c.g, c.b, k) }, uTint: { value: new THREE.Color(tint) } };
 };
+/** How soon a spot of a body turns to ash, 0 to 1. The figure and its shadow ask the same. */
+const ASH = 'uniform float uDissolve; uniform vec4 uWound; float ash(vec3 o){ float n=texture2D(tNoise,o.xy*.9+o.z*.7).r*.7+texture2D(tNoise,o.zy*2.3).a*.3; return mix(n,min(1.,distance(o,uWound.xyz)*.8),uWound.w); }';
+/** What the shadow of somebody is drawn with while he falls to ash, so that it goes when he goes and not all at once afterwards. */
+export function ashen(shared: Shared, u: CharUniforms) {
+  const m = new THREE.MeshDepthMaterial(); m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, { tNoise: shared.tNoise, uDissolve: u.uDissolve, uWound: u.uWound }); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vObj;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvObj=position;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vObj; uniform sampler2D tNoise; ' + ASH).replace('#include <alphatest_fragment>', 'if(ash(vObj)<uDissolve*1.15-.05) discard;');
+  }; m.customProgramCacheKey = () => 'ash'; return m;
+}
 /** Characters: rim light, hit flash and ash dissolve, with cloth weave detail in object space. A figure or a weapon is one mesh of many kinds of stuff (whole.ts): each point knows the number of its kind, and what that means is looked up here. */
 export function patchCharacter(mat: THREE.MeshStandardMaterial, shared: Shared, u: CharUniforms, outline = false) {
   const worn = !!mat.map, stuff = { value: new Float32Array(STUFFS * 4) }, lit = { value: new Float32Array(STUFFS * 3) }; mat.userData.show = () => { stuff.value.set(mat.userData.stuff); lit.value.set(mat.userData.lit); }; mat.userData.show(); // a painted picture carries its own folds and grime, so the noise goes easy on it
   mat.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, shared, u, { uStuff: stuff, uLit: lit }); injectVaryings(s);
     s.vertexShader = s.vertexShader.replace('varying vec3 vHtN;', `varying vec3 vHtN; varying vec3 vObj; varying vec4 vStuff; varying vec3 vLit; uniform vec4 uStuff[${STUFFS}]; uniform vec3 uLit[${STUFFS}];`).replace('#include <begin_vertex>', '#include <begin_vertex>\nvObj=position; { int k=int(color.a*255.+.5); vStuff=uStuff[k]; vLit=uLit[k]; }');
-    s.fragmentShader = s.fragmentShader.replace('varying vec3 vHtN;', 'varying vec3 vHtN; varying vec3 vObj; varying vec4 vStuff; varying vec3 vLit; uniform vec4 uFlash; uniform float uDissolve,uForm; uniform vec4 uRim; uniform vec3 uTint;')
+    s.fragmentShader = s.fragmentShader.replace('varying vec3 vHtN;', 'varying vec3 vHtN; varying vec3 vObj; varying vec4 vStuff; varying vec3 vLit; uniform vec4 uFlash; uniform float uForm; uniform vec4 uRim; uniform vec3 uTint; ' + ASH)
       .replace('#include <color_fragment>', `#include <color_fragment>
         if(!gl_FrontFacing&&vStuff.z<.25) discard; // this kind has no other side
-        float dn=texture2D(tNoise,vObj.xy*.9+vObj.z*.7).r*.7+texture2D(tNoise,vObj.zy*2.3).a*.3; if(dn<uDissolve*1.15-.05) discard;
+        float dn=ash(vObj); if(dn<uDissolve*1.15-.05) discard;
         float fs=uForm>.0 ? texture2D(tNoise,vec2((vHtW.x+vHtW.z*.8)*1.9,vHtW.y*.22-uTime*.9)).r : 0.; if(uForm>.5&&fs<.37) discard; // brushed streaks when a body turns to blood
         vec4 cw=texture2D(tNoise,vObj.xy*1.7+vObj.z); ${worn ? `diffuseColor.rgb*=uTint*(.80+.24*cw.r+.18*cw.a); if(!gl_FrontFacing&&vMapUv.x<.4063&&vMapUv.y>.375) diffuseColor.rgb=uTint*vec3(.030,.024,.088)*(.45+4.*dot(diffuseColor.rgb,vec3(.3,.6,.1))); // the coat and its sleeves are lined in indigo` : 'diffuseColor.rgb*=uTint*(.62+.45*cw.r+.35*cw.a);'}
         float wv=texture2D(tNoise,vObj.xy*9.+vObj.z*5.).a, inky=1.-${worn ? 'smoothstep(.010,.034,dot(sampledDiffuseColor.rgb' : 'smoothstep(.004,.022,dot(vColor.rgb'},vec3(.3,.6,.1))); diffuseColor.rgb*=1.+(wv-.5)*.36*(1.-inky)*step(.75,vStuff.z);

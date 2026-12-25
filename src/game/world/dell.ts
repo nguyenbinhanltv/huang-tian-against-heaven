@@ -22,7 +22,7 @@ export class Dell {
   private lit = { value: 0 }; private want = 0; private age = { value: 9 }; private light: THREE.Mesh; private crown: THREE.Mesh;
   private models = new THREE.Group();
   constructor(kit: Kit, private shared: Shared, private res: Disposer) {
-    const root = kit.gltf.dell!.scene, models = this.models; for (const k of PLANTS) for (const o of [root.getObjectByName(k), root.getObjectByName(`${k}_far`)]) if (o) models.add(o); this.group.add(root); this.colliders = [...kit.dellColliders, ...GROVE.map(([k, x, z, s]) => [x, z, trunkOf(k) * s])];
+    const root = kit.gltf.dell!.scene, models = this.models; for (const k of PLANTS) for (const o of [root.getObjectByName(k), root.getObjectByName(`${k}_far`)]) if (o) models.add(o); this.group.add(root); this.colliders = [...kit.dellColliders, ...GROVE.map(([k, x, z, s]) => [x, z, trunkOf(k) * s, 1 /* wood */])];
     root.traverse((o) => {
       const m = o as THREE.Mesh; if (!m.isMesh) return; const mt = m.material as THREE.MeshStandardMaterial, n = mt.name; m.receiveShadow = true; m.castShadow = n === 'dale' || n === 'tile'; /* the trunks would rule straight bars across the court: their crowns are out of frame */
       if (n === 'court') this.carve(mt, shared, kit.relief.paving, false); else if (n === 'seal') this.carve(mt, shared, kit.relief.seal, true); else patchDiorama(mt, shared, n === 'bark' ? 'bark' : 'dale');

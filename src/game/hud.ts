@@ -1,14 +1,16 @@
 import type { Glyph } from '../i18n';
+import type { Edict } from './edicts';
 import type { PlaceId } from './director';
+import { named } from './keys';
 import { FORMS, LAST, type Lesson } from './lesson';
 import { ui, words, type Say } from './store';
-import { ELEMENTS, SENSE, type Element, type EnemyKind, type RealmId } from './tuning';
+import { ELEMENTS, SENSE, TREK, type Element, type EnemyKind, type RealmId } from './tuning';
 import { clamp } from './util';
 import { HERBS, type HerbId } from './world/herbs';
 
 type Deed = 'collect' | 'talk' | 'break' | 'steal';
 /** The realm each kind of foe stands in. The old man lets nobody see his. */
-const READ: Record<EnemyKind, RealmId | null> = { spear: 'foundation', caster: 'foundation', captain: 'core', beast: 'soul', elder: null };
+const READ: Record<EnemyKind, RealmId | null> = { spear: 'foundation', caster: 'foundation', bearer: 'foundation', captain: 'core', beast: 'soul', elder: null };
 /** How many plates there are to go round. */
 export const PLATES = { herbs: 14, souls: 8 };
 /** Imperative bridge: React mounts the nodes once, then the game loop writes to them directly and only when a value changes. */
@@ -35,32 +37,36 @@ export class HudBridge {
   private taught: Lesson | null = null;
   private card(l: Lesson) {
     const W = words().forms, id = l.id; if (id === 'whole') { this.text('formk', W.nth(LAST + 1)); this.text('formn', W.last.name); this.text('formt', W.last.how); return; }
-    const f = W.list[id]; this.text('formk', W.count(l.at + 1, FORMS.length)); this.text('formn', f.name); this.text('formt', ui.get().touch ? f.touch : f.keys);
+    const f = W.list[id]; this.text('formk', W.count(l.at + 1, FORMS.length)); this.text('formn', f.name); this.text('formt', ui.get().touch ? f.touch : named(f.keys, words()));
   }
   /** Borrowed light waits for a talisman. */
   lent(on: boolean) { this.cls('arms', 'lent', on); this.cls('pad', 'lent', on); }
   /** Which hilt the seal at the bottom right shows. */
   arm(id: string) { this.attr('arms', 'data-arm', id); this.attr('trade', 'data-arm', id); }
+  /** The spear is out of his hand: its hilt goes pale, and the same key calls it. */
+  craft(away: boolean) { this.cls('arms', 'gone', away); this.cls('pad', 'gone', away); }
   gauge(f: number, full: boolean) { this.css('gauge', '--fill', (f * 100).toFixed(1) + '%'); this.css('gauge', '--k', f.toFixed(3)); this.cls('gauge', 'full', full); }
   /** [ref] The player's bars burn orange once the boss calls the tide. */
   ember(on: boolean) { this.cls('hp', 'ember', on); this.cls('gauge', 'ember', on); }
   /** `free`: with nothing woven, the release has something else to do. */
-  pips(n: number, charged: number, woven: readonly Element[], free = false) {
+  pips(n: number, charged: number, woven: readonly Element[], free = false, /** The chain he carries, when a release would let it go. */ own: readonly Element[] | null = null) {
     for (let i = 0; i < 5; i++) {
       this.css('pip' + i, 'display', i < n ? 'block' : 'none');
-      const e = woven[i]; this.cls('pip' + i, 'on', i < charged || !!e); this.cls('pip' + i, 'woven', !!e);
-      this.css('pip' + i, '--c', e ? ELEMENTS[e].color : '#8d92ff'); this.glyph('pipg' + i, e ?? '');
+      const e = woven[i], o = own?.[i]; this.cls('pip' + i, 'own', !e && !!o); this.cls('pip' + i, 'on', i < charged || !!e); this.cls('pip' + i, 'woven', !!e);
+      this.css('pip' + i, '--c', e ?? o ? ELEMENTS[(e ?? o)!].color : '#8d92ff'); this.glyph('pipg' + i, e ?? o ?? '');
     }
     const lastE = woven[woven.length - 1];
     this.cls('rune', 'ready', woven.length >= 2); this.cls('rune', 'lit', woven.length > 0 || charged > 0);
-    this.cls('pad', 'spark', charged > woven.length); this.cls('pad', 'loose', woven.length > 0 || free); this.cls('pad', 'ready', woven.length >= 2); // the same, on the buttons
+    this.cls('pad', 'spark', charged > woven.length); this.cls('arms', 'spark', charged > woven.length); this.cls('pad', 'loose', woven.length > 0 || free || !!own); this.cls('pad', 'ready', woven.length >= 2); // the same, on the buttons
     this.css('rune', '--c', woven.length >= 2 ? '#ff4a22' : lastE ? ELEMENTS[lastE].color : '#5b66ff'); // [ref] blue while charging, ember once a chain can be released
   }
-  bar(i: number, on: boolean, x = 0, y = 0, frac = 0, elite = false, flare = false, stun = false, /** The beast's emblem: how full the ring round it is, or -1 for no emblem. */ ring = -1) {
+  bar(i: number, on: boolean, x = 0, y = 0, frac = 0, elite = false, flare = false, stun = false, /** The beast's emblem: how full the ring round it is, or -1 for no emblem. */ ring = -1, /** What heaven has bidden him to carry. */ edict: Edict | '' = '') {
     const k = 'bar' + i; this.css(k, 'display', on ? 'block' : 'none'); if (!on) return;
-    this.css(k, 'transform', `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) translate(-50%,-50%)`);
+    this.css(k, 'transform', `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) translate(-50%,-50%)`); this.text(k + 'n', edict && words().edicts[edict][0]);
     this.css(k, '--fill', (frac * 100).toFixed(1) + '%'); this.cls(k, 'elite', elite); this.cls(k, 'flare', flare); this.cls(k, 'stun', stun); this.cls(k, 'great', ring >= 0); if (ring >= 0) { this.css(k, '--ring', ring.toFixed(3)); this.css(k, '--f', frac.toFixed(4)); }
   }
+  /** Somebody strikes from outside the picture: where his mark is, how it is turned (upright it points up), how full it is, and whether his blade glints by now. */
+  mark(i: number, on: boolean, x = 0, y = 0, turn = 0, full = 0, hot = false) { const k = 'mark' + i; this.cls(k, 'on', on); if (!on) return; this.css(k, 'transform', `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${turn.toFixed(2)}rad)`); this.css(k, '--f', full.toFixed(3)); this.cls(k, 'hot', hot); }
   /** [ref 169.2 s] The plate under a storage ring within reach. */
   collect(on: boolean, x = 0, y = 0) { this.plate('collect', on, x, y); }
   /** The same plate over somebody who will talk. */
@@ -70,6 +76,10 @@ export class HudBridge {
   private put(k: string, x: number, y: number) { this.css(k, 'transform', `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`); }
   /** [ref 202.8 s] A herb seen from afar: its name on a dim plate, a white dot under it. Gathered, the dot becomes a star and a flag says so. */
   herb(i: number, on: boolean, x = 0, y = 0, id: HerbId = 'starwort', got = false) { const k = 'herb' + i; this.cls(k, 'on', on); if (!on) return; this.put(k, x, y); this.text(k + 'n', words().sense.herbs[id].name); this.cls(k, 'got', got); this.cls(k, 'vein', id === 'vein'); }
+  /** The road between two lands: how plainly it shows, how far the sheet has been pulled, how far across the brush has come (in hundredths), and how high the road lies under him. */
+  trek(a: number, x: number, go: number, y: number, rain: boolean) {
+    this.cls('root', 'walk', a > 0); this.cls('trek', 'on', a > 0); if (a <= 0) return; const L = TREK.lap; this.css('trek', 'opacity', a.toFixed(2)); this.css('trek', '--go', go.toFixed(1) + '%'); for (const [k, s] of [['--x1', 0.12], ['--x2', 0.3], ['--x3', 1]] as const) this.css('trek', k, (-((x * s) % L)).toFixed(1) + 'px'); this.css('trek', '--y', y.toFixed(1) + 'px'); this.cls('trek', 'wet', rain);
+  }
   /** [ref 175 s] The name of a hole in the air, right under it. */
   rift(on: boolean, x = 0, y = 0) { this.cls('rift', 'on', on); if (on) this.put('rift', x, y); }
   /** The one the spirit stops at unrolls: grade, name, what is told of it, and how its qi stirs. */
@@ -95,7 +105,7 @@ export class HudBridge {
   /** A sign in the present language: a character, or nothing for the style sheet to draw over. */
   private glyph(k: string, g: Glyph | '') { this.signs.set(k, g); this.attr(k, 'data-g', g); this.text(k, g ? (words().glyph[g] ?? '') : ''); }
   private toastT = 0; private lineT = 0; private placeT = 0; private said = new Map<'toast' | 'line' | 'place', Say>(); private signs = new Map<string, Glyph | ''>(); private doing: Deed | '' = '';
-  private speak(k: 'toast' | 'line' | 'place', say: Say) { this.said.set(k, say); const s = say(words()), two = typeof s !== 'string'; this.text(k + 'a', two ? s[0] : s); this.text(k + 'b', two ? s[1] : ''); this.cls(k, 'on', true); }
+  private speak(k: 'toast' | 'line' | 'place', say: Say) { this.said.set(k, say); const s = say(words()), two = typeof s !== 'string', W = words(); this.text(k + 'a', named(two ? s[0] : s, W)); this.text(k + 'b', two ? named(s[1], W) : ''); this.cls(k, 'on', true); }
   /** The language changed: what is still on screen, or fading from it, is said again. A paused game writes nothing by itself. */
   renew() {
     const left = { toast: this.toastT, line: this.lineT, place: this.placeT }; for (const [k, say] of this.said) { this.speak(k, say); this.cls(k, 'on', left[k] > 0); }

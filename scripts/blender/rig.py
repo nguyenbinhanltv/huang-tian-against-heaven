@@ -176,6 +176,25 @@ def clips():
     d1 = M(h, loc=(0, .16, -.34), thigh_L=(-60, 0, 0), shin_L=(110, 0, 0), thigh_R=(-30, 0, 0), shin_R=(110, 0, 0), foot_L=(40, 0, 0), foot_R=(40, 0, 0))
     d2 = dict(loc=(0, .1, -.84), hips=(-82, 0, 14), spine=(-6, 0, 6), chest=(-4, 0, 0), head=(6, 0, 30), thigh_L=(-14, -12, 0), shin_L=(30, 0, 0), thigh_R=(-34, 16, 0), shin_R=(62, 0, 0), foot_L=(30, 0, 0), foot_R=(30, 0, 0), upperarm_R=(-10, 78, 0), forearm_R=(-20, 0, 0), upperarm_L=(-20, -64, 0), forearm_L=(-40, 0, 0))
     C['death'] = ([(0, h), (8, d1), (18, d2), (26, d2)], None)
+    # Three more ways for a soldier to die. Thrown back: off his feet at once, down flat, and his legs after him.
+    off = M(h, loc=(0, .10, .12), hips=(-32, 0, 6), spine=(-10, 0, 0), chest=(-14, 0, 6), neck=(8, 0, 0), head=(26, 0, 0), upperarm_R=(-64, 34, 0), forearm_R=(-22, 0, 0), hand_R=(20, 0, 0), upperarm_L=(-70, -34, 0), forearm_L=(-24, 0, 0),
+            thigh_L=(-60, -6, 0), shin_L=(26, 0, 0), foot_L=(20, 0, 0), thigh_R=(-42, 9, 0), shin_R=(34, 0, 0), foot_R=(24, 0, 0))
+    flat = M(off, loc=(0, .16, -.84), hips=(-92, 0, 10), spine=(3, 0, 0), chest=(4, 0, 0), head=(-8, 0, 8), upperarm_R=(-128, 58, 0), forearm_R=(-30, 0, 0), upperarm_L=(-116, -66, 0), forearm_L=(-26, 0, 0), thigh_L=(-52, -9, 0), shin_L=(34, 0, 0), thigh_R=(-34, 12, 0), shin_R=(40, 0, 0))
+    still = M(flat, loc=(0, .16, -.85), hips=(-87, 0, 12), head=(4, 0, 26), upperarm_R=(-70, 78, 0), upperarm_L=(-52, -84, 0), thigh_L=(-10, -12, 0), shin_L=(20, 0, 0), thigh_R=(-26, 16, 0), shin_R=(52, 0, 0))
+    C['death_back'] = ([(0, h), (3, off), (9, M(off, loc=(0, .15, -.46), hips=(-66, 0, 9))), (13, flat), (17, M(flat, loc=(0, .16, -.80), hips=(-88, 0, 11), thigh_L=(-34, -10, 0), thigh_R=(-30, 14, 0))), (24, still), (30, still)], None)
+    # Spun round by a cut from the side, arms flung out, and down on his face with his back to whoever cut him.
+    whirl = M(STANCE, loc=(0, .04, -.07), hips=(-2, 0, 72), spine=(-4, 0, 16), chest=(-8, 0, 24), neck=(0, 0, 0), head=(8, 0, -22), upperarm_R=(-26, 84, 0), forearm_R=(-14, 0, 0), hand_R=(40, 0, 0), upperarm_L=(18, -74, 0), forearm_L=(-16, 0, 0),
+              thigh_L=(-22, -14, 0), shin_L=(34, 0, 0), foot_L=(-4, 0, 0), thigh_R=(12, 14, 0), shin_R=(30, 0, 0), foot_R=(-20, 0, 0))
+    prone = M(whirl, loc=(0, 0, -.85), hips=(86, 0, 196), spine=(-3, 0, 4), chest=(-6, 0, 0), neck=(-6, 0, 10), head=(-8, 0, 44), upperarm_R=(-136, 40, 0), forearm_R=(-34, 0, 0), hand_R=(10, 0, 0), upperarm_L=(2, -68, 0), forearm_L=(-12, 0, 0), thigh_L=(4, -10, 0), shin_L=(16, 0, 0), foot_L=(40, 0, 0), thigh_R=(-14, 16, 0), shin_R=(46, 0, 0), foot_R=(40, 0, 0))
+    turned = [(0, h), (5, whirl), (10, M(whirl, loc=(0, .02, -.26), hips=(16, 0, 150), spine=(10, 0, 8), chest=(12, 0, 8), head=(16, 0, 0), thigh_L=(-52, -10, 0), shin_L=(74, 0, 0), thigh_R=(-14, 12, 0), shin_R=(76, 0, 0))),
+              (17, M(prone, loc=(0, -.02, -.66), hips=(66, 0, 188), thigh_L=(-22, -10, 0), shin_L=(58, 0, 0), thigh_R=(-24, 14, 0), shin_R=(70, 0, 0))), (21, prone), (27, prone)]
+    C['death_turn'] = (turned, None); C['death_turn_m'] = ([(f, mirror(p)) for f, p in turned], None)
+    # On both knees, the head sinking, and then forward.
+    sunk = M(STANCE, loc=(0, 0, -.47), hips=(4, 0, -4), spine=(-3, 0, 0), chest=(-8, 0, 0), neck=(4, 0, 0), head=(12, 0, 0), upperarm_R=(8, 14, 0), forearm_R=(-12, 0, 0), hand_R=(48, 0, 0), upperarm_L=(8, -14, 0), forearm_L=(-14, 0, 0), hand_L=(0, 0, 0),
+             thigh_L=(-6, -10, 0), shin_L=(98, 0, 0), foot_L=(40, 0, 0), thigh_R=(-6, 10, 0), shin_R=(98, 0, 0), foot_R=(40, 0, 0))
+    bent = M(sunk, loc=(0, -.02, -.49), spine=(14, 0, 2), chest=(20, 0, 3), neck=(10, 0, 0), head=(30, 0, 6), upperarm_R=(-22, 12, 0), upperarm_L=(-22, -12, 0))
+    gone = M(sunk, loc=(0, -.34, -.85), hips=(84, 0, 12), spine=(0, 0, 0), chest=(-4, 0, 4), neck=(-4, 0, 8), head=(-8, 0, 48), upperarm_R=(4, 66, 0), forearm_R=(-10, 0, 0), hand_R=(20, 0, 0), upperarm_L=(-128, -34, 0), forearm_L=(-40, 0, 0), thigh_L=(2, -8, 0), shin_L=(20, 0, 0), thigh_R=(-6, 12, 0), shin_R=(34, 0, 0))
+    C['death_knees'] = ([(0, h), (6, sunk), (12, bent), (17, M(bent, loc=(0, -.04, -.50), head=(36, 0, 8))), (24, M(gone, loc=(0, -.26, -.63), hips=(62, 0, 10), thigh_L=(-18, -9, 0), shin_L=(64, 0, 0), thigh_R=(-24, 11, 0), shin_R=(70, 0, 0))), (28, gone), (34, gone)], None)
     med = lambda k: dict(loc=(0, 0, -.42 + .03 * k), hips=(2, 0, 0), spine=(2 - k, 0, 0), chest=(0 + 2 * k, 0, 0), head=(4, 0, 0),
                          thigh_L=(-82, -46, 0), shin_L=(118, 0, -30), foot_L=(30, 0, 0), thigh_R=(-82, 46, 0), shin_R=(118, 0, 30), foot_R=(30, 0, 0),
                          upperarm_L=(-26, -26, 0), forearm_L=(-52, 0, 34), hand_L=(-30, 0, 0), upperarm_R=(-26, 26, 0), forearm_R=(-52, 0, -34), hand_R=(90, 0, 0))
@@ -195,6 +214,12 @@ def clips():
     sw = M(GUARD, loc=(0, .04, -.14), spine=(6, 0, -34), chest=(6, 0, -48), head=(-6, 0, 50), upperarm_R=(30, 84, 0), forearm_R=(-30, 0, 0), hand_R=(44, 0, 0), upperarm_L=(-60, 20, 0))
     ss = M(GUARD, LUNGE, spine=(8, 0, 30), chest=(8, 0, 48), head=(-6, 0, -44), upperarm_R=(-72, -14, 0), forearm_R=(-8, 0, 0), hand_R=(66, 0, 0), upperarm_L=(30, -50, 0))
     C['e_sweep'] = ([(0, GUARD), (14, sw), (22, sw), (26, ss), (31, ss), (46, GUARD)], 24)
+    # Behind a shield. The left arm holds it before him; in every other move of the shieldbearer the game keeps that arm as it is here, and the shield hangs on it where this pose needs it. Then the blow with it: drawn back beside him, and the whole man behind it.
+    sg = M(GUARD, loc=(0, 0, -.13), hips=(4, 0, -8), spine=(5, 0, 0), chest=(7, 0, 0), head=(-10, 0, 4), thigh_L=(-34, -7, 0), shin_L=(46, 0, 0), foot_L=(-12, 0, 0), thigh_R=(18, 9, 0), shin_R=(34, 0, 0), foot_R=(-42, 0, 0), upperarm_L=(-48, 2, 0), forearm_L=(-66, 0, -34), hand_L=(0, 0, 0))
+    C['e_guard'] = ([(0, sg), (24, M(sg, loc=(0, 0, -.142), chest=(9, 0, 0))), (48, sg)], None)
+    bw = M(sg, loc=(0, .12, -.20), hips=(2, 0, 10), spine=(2, 0, 20), chest=(4, 0, 26), head=(-6, 0, -34), upperarm_L=(-14, -30, 0), forearm_L=(-92, 0, -40), hand_L=(-8, 0, 0), thigh_L=(-44, -7, 0), shin_L=(66, 0, 0), foot_L=(-20, 0, 0))
+    bs = M(sg, LUNGE, loc=(0, -.26, -.20), hips=(12, 0, -22), spine=(12, 0, -12), chest=(12, 0, -18), head=(-20, 0, 26), upperarm_L=(-84, 6, 0), forearm_L=(-22, 0, -14), hand_L=(-8, 0, 0), upperarm_R=(44, 24, 0), forearm_R=(-50, 0, 0))
+    C['e_bash'] = ([(0, sg), (10, bw), (17, bw), (20, bs), (26, bs), (40, sg)], 19)
     ec = M(GUARD, spine=(-4, 0, 10), chest=(-6, 0, 14), upperarm_L=(-150, -14, 0), forearm_L=(-14, 0, 0), hand_L=(-20, 0, 0))
     C['e_cast'] = ([(0, GUARD), (12, ec), (24, ec), (28, M(cst, loc=(0, -.05, -.1))), (34, cst), (46, GUARD)], 28)
     # What a stopped blow does to them. Reeling: bent over the weapon, head down, the weight going from foot to foot while the feet stay where they are (the hips roll by as much as they slide).
@@ -248,7 +273,7 @@ ORDER = [b[0] for b in bone_table() if not b[0].startswith(('cape', 'skirt', 'ha
 
 # Who plays what. Both share the skeleton; each gets a file of its own, so his moves can change without touching theirs.
 HERO = 'idle run dash atk1 atk2 atk3 atk4 h_idle h_run h_atk1 h_atk2 h_atk3 p_idle p_run p_atk1 p_atk2 p_atk3 p_atk4 parry cast chain_cast take meditate sense rest hit death'.split()
-FOES = 'walk run hit death atk1 atk2 atk3 chain_cast e_idle e_thrust e_sweep e_cast e_stagger e_kneel e_knelt e_rise e_kneel_s e_knelt_s e_rise_s e_slam e_slam_s e_fall e_hang e_climb b_slam b_charge b_rise b_reveal o_idle o_bow o_draw o_salute'.split()
+FOES = 'walk run hit death death_back death_turn death_turn_m death_knees atk1 atk2 atk3 chain_cast e_idle e_guard e_bash e_thrust e_sweep e_cast e_stagger e_kneel e_knelt e_rise e_kneel_s e_knelt_s e_rise_s e_slam e_slam_s e_fall e_hang e_climb b_slam b_charge b_rise b_reveal o_idle o_bow o_draw o_salute'.split()
 
 
 def bake_actions(arm, names):

@@ -26,7 +26,7 @@ export class Coil {
     if (this.lit === C.lengths) this.wake(); else if (!this.told && !g.hud.saying) { this.told = true; g.hud.line((W) => W.lines.coil, 5); }
   }
   private wake() {
-    const g = this.g; this.st = 'runs'; this.t = 0; this.woke++; this.met.clear(); g.sound.play('roar'); g.hud.toast((L) => L.coil.wakes, '#cfe0ff'); g.slow(0.5, 0.4); g.rig.shake(0.6); g.post.kick(0.35, 0.5);
+    const g = this.g; this.st = 'runs'; this.t = 0; this.woke++; g.deeds.did('dragon'); this.met.clear(); g.sound.play('roar'); g.hud.toast((L) => L.coil.wakes, '#cfe0ff'); g.slow(0.5, 0.4); g.rig.shake(0.6); g.post.kick(0.35, 0.5);
     const p = g.player; for (let i = 0; i < p.slots; i++) p.addCharge(1); p.heal(p.maxHp * COIL.heal); A.copy(p.pos).setY(1.1); g.fx.streaks.glow(A, 1.7, MOON, 0.7); g.fx.streaks.star(A, 1.3, SILVER, 0.4);
   }
   /** The light has reached the direction this one stands in. */

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Game } from '../game/Game';
 import { LINES } from '../game/parley';
 import { useUi, useWords } from '../game/store';
+import { Tip } from './Keys';
 
 const STAMP = 340;
 /** Feathered edge of the ink the words stand in, as drawn by a loaded brush. */
@@ -31,9 +32,9 @@ export function Parley({ game }: { game: Game }) {
   return (
     <section className={'talk' + (line.grave || line.end ? ' grave' : '')} role="dialog" aria-label={T.host} onClick={next}>
       <div className="speech" key={talk}><i className="blot" style={{ clipPath: BLOT }} /><h2>{T.host}</h2><q aria-hidden>“</q><q aria-hidden>”</q><p aria-hidden><span ref={ink} /><s ref={rest} /></p><span className="unseen">{all}</span>
-        <button className="off" aria-label={T.leave} onClick={(e) => { e.stopPropagation(); game.parley.leave(); }}><kbd>X</kbd></button>{!n && <span className={'more' + (done ? ' on' : '')} aria-hidden><i /><i /><i /><b /></span>}</div>
+        <button className="off" aria-label={T.leave} onClick={(e) => { e.stopPropagation(); game.parley.leave(); }}><Tip k="X" n={1} /></button>{!n && <span className={'more' + (done ? ' on' : '')} aria-hidden><i /><i /><i /><b /></span>}</div>
       {n > 0 && <div className={'replies' + (done ? ' on' : '')}>{line.replies!.map((r, i) => done
-        ? <button key={i} className={(i === at ? 'at ' : '') + (r.bite ? 'bite ' : '') + (struck === i ? 'struck' : struck >= 0 ? 'lost' : '')} style={{ animationDelay: `${i * 0.07}s` }} onPointerEnter={() => { if (struck < 0) setAt(i); }} onClick={(e) => { e.stopPropagation(); say(i); }}><i className="stroke">{r.bite && MARBLE}</i><q aria-hidden>“</q><span>{T.replies[r.id]}</span><q aria-hidden>”</q><kbd>F</kbd></button>
+        ? <button key={i} className={(i === at ? 'at ' : '') + (r.bite ? 'bite ' : '') + (struck === i ? 'struck' : struck >= 0 ? 'lost' : '')} style={{ animationDelay: `${i * 0.07}s` }} onPointerEnter={() => { if (struck < 0) setAt(i); }} onClick={(e) => { e.stopPropagation(); say(i); }}><i className="stroke">{r.bite && MARBLE}</i><q aria-hidden>“</q><span>{T.replies[r.id]}</span><q aria-hidden>”</q><Tip k="F" n={0} /></button>
         : <span key={i} className="dots" aria-hidden><i /><i /><i /></span>)}</div>}
     </section>);
 }

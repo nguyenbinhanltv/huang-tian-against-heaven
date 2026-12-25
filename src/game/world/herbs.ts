@@ -16,7 +16,7 @@ export interface Herb { id: HerbId; x: number; z: number; /** Gathered, or marke
 export const MAX_HERBS = 22;
 /** Where each stage grows them: how many, how near and far from its middle, and how much a spot is liked. */
 const PATCH: Partial<Record<Stage, { n: number; lo: number; hi: number; like: (x: number, z: number) => number }>> = {
-  field: { n: 18, lo: 9.6, hi: 21, like: (x, z) => 0.15 + grassDensity(x, z) }, dell: { n: MAX_HERBS, lo: 4.6, hi: 13, like: () => 1 }, ledge: { n: 9, lo: 2.5, hi: 11, like: () => 1 },
+  field: { n: 18, lo: 9.6, hi: 21, like: (x, z) => 0.15 + grassDensity(x, z) }, dell: { n: MAX_HERBS, lo: 4.6, hi: 13, like: () => 1 }, ledge: { n: 9, lo: 2.5, hi: 11, like: () => 1 }, marsh: { n: 14, lo: 4.6, hi: 13, like: () => 1 },
 };
 
 /** Spirit herbs. A stage is sown once, all of it into one buffer, so any number of them costs a single draw. They stand among the other plants by day and shine for whoever looks with the spirit sense. */

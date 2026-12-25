@@ -1,5 +1,5 @@
 """Pictures of what a storage ring holds. Reference: the loot screens at 170 to 174 s.
-trove.webp   5 x 3 cells: stones, hoard, vase, golden sprig, ginseng / gourd, severing block, lotus dais, jade slip, bell / mirror, struck wood, three storage rings"""
+trove.webp   5 x 4 cells: stones, hoard, vase, golden sprig, ginseng / gourd, severing block, lotus dais, jade slip, bell / mirror, struck wood, three storage rings / thunder-scarred scabbard, four empty"""
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from htlib import *
@@ -137,9 +137,15 @@ tube(smoothp([(-.17, -.085, -.33), (-.12, -.085, -.17), (-.03, -.09, -.12), (-.0
 for i, m, rad in ((12, mat('reed', '#4b5a34', '#b7bd83', .5, 0, 9, .5), .045), (13, silver, .04), (14, gold, .05)):
     for w in range(3): tube([((.25 + .02 * math.cos(9 * t + w * math.tau / 3)) * math.cos(t), (.25 + .02 * math.cos(9 * t + w * math.tau / 3)) * math.sin(t), .045 * math.sin(9 * t + w * math.tau / 3)) for t in [math.tau * k / 180 for k in range(180)]], rad * .8, m, at(i, 0, 0, -.04), None, True).rotation_euler = (.62, .95, .2)
 crystal(at(13, .035, -.12, .235), .07, stone, 5, 1.1); ball = bpy.data.meshes.new('pearl'); b_ = bmesh.new(); bmesh.ops.create_uvsphere(b_, u_segments=24, v_segments=16, radius=.066); b_.to_mesh(ball); b_.free(); put(ball, mat('pearl', '#c9c4d2', '#ffffff', .12, 0, 2, 0, None, 1), at(14, .035, -.12, .245))
+# 15 thunder-scarred scabbard (PV 50 s): black lacquer, silver fittings, and the scar a bolt left along it
+T15 = (0, .62, 0); lathe(smoothp([(.0, -.485), (.034, -.48), (.046, -.44), (.052, .0), (.056, .40), (.0, .405)], 5), mat('lacquer', '#0a090e', '#2a2632', .22, 0, 4, .12, None, .7), at(15), 48, T15, .55)
+for lo, hi, q in ((-.50, -.40, .058), (-.03, .0, .063), (.20, .23, .065), (.35, .42, .069)): lathe([(q - .012, lo), (q, lo + .01), (q, hi - .01), (q - .012, hi)], silver, at(15), 48, T15, .6)
+for pts, w in (([(.004, .33), (-.020, .27), (.016, .16), (.004, .09), (-.026, .045), (-.012, -.10), (.020, -.17), (.006, -.25), (-.010, -.36)], .0062), ([(.016, .16), (.040, .115)], .004), ([(-.026, .045), (-.043, -.045)], .004), ([(.020, -.17), (.038, -.235)], .004)):
+    tube([(x, -.55 * math.sqrt(max(0, .054 ** 2 - x * x)) - .004, z) for x, z in pts], w, vein, at(15)).rotation_euler = T15
+tube(smoothp([(.17, -.05, .20), (.27, -.08, .10), (.25, -.08, -.06), (.29, -.08, -.15)], 7), .011, tassel, at(15)); lathe([(.018, .02), (.032, .0), (.042, -.15), (.0, -.15)], tassel, at(15, .29, -.08, -.16), 16)
 for i, k, dz in ((3, .84, -.03), (4, .84, -.03)):  # these two grow past the edge of their cells
     c = Vector(cell(i)); M_ = Matrix.Translation(c + Vector((0, 0, dz))) @ Matrix.Scale(k, 4) @ Matrix.Translation(-c); bpy.context.view_layer.update()
     for ob in sc.collection.objects:
         if ob.type in ('MESH', 'CURVE') and abs(ob.matrix_world.translation.x - c.x) < .5 and abs(ob.matrix_world.translation.z - c.z) < .5: ob.matrix_world = M_ @ ob.matrix_world
-cam = bpy.data.cameras.new('cam'); cam.type = 'ORTHO'; cam.ortho_scale = 5; o = bpy.data.objects.new('cam', cam); o.location = (2.5, -6, 1.5); o.rotation_euler = (math.pi / 2, 0, 0); sc.collection.objects.link(o); sc.camera = o
-r.resolution_x, r.resolution_y, r.resolution_percentage = 880, 528, 100; r.filepath = os.path.join(out_dir(), 'trove.webp'); bpy.ops.render.render(write_still=True)
+cam = bpy.data.cameras.new('cam'); cam.type = 'ORTHO'; cam.ortho_scale = 5; o = bpy.data.objects.new('cam', cam); o.location = (2.5, -6, 1); o.rotation_euler = (math.pi / 2, 0, 0); sc.collection.objects.link(o); sc.camera = o
+r.resolution_x, r.resolution_y, r.resolution_percentage = 880, 704, 100; r.filepath = os.path.join(out_dir(), 'trove.webp'); bpy.ops.render.render(write_still=True)

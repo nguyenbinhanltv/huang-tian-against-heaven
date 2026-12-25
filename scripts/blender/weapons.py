@@ -43,6 +43,32 @@ for i in range(16):
     b.tube([(.016 * math.cos(a), .016 * math.sin(a), 1.04), (.055 * math.cos(a), .055 * math.sin(a), .98), (.050 * math.cos(a + .3), .050 * math.sin(a + .3), .84)], [.005, .008, .001], hexc('#7d1512') * random.uniform(.7, 1.4), {}, wrap, 4)
 finish('spear', b, 1.46, 1.05, 'polearm', 2.48)
 
+# The shieldbearer's shield: lacquered wood as tall as his chest and thighs, bent round him, with a bronze rim, a beast's brow at the top and a boss in the middle. It stands upright and looks along -Y; the origin is the middle of it.
+b = Builder(); lac = material('lacquer', .8, double=True); W2, NX, NZ = .30, 12, 16
+top = lambda x: .50 + .055 * math.cos(x / W2 * math.pi) + .03 * abs(x / W2) ** 3
+low = lambda x: -.52 + .10 * abs(x / W2) ** 2.2
+bow = lambda x: .115 * (x / W2) ** 2 - .05
+m = b.mat(lac); rows = []; RED, DARK = hexc('#e0503a'), hexc('#7a3026')
+for j in range(NZ + 1):
+    v = j / NZ; row = []
+    for i in range(NX + 1):
+        x = W2 * (2 * i / NX - 1); z = low(x) + (top(x) - low(x)) * v; edge = max(abs(x) / W2, abs(2 * v - 1)); ring = abs(math.hypot(x, (z - .02) * .8) - .19) < .028
+        row.append(b.vert((x, bow(x), z), (DARK if edge > .8 or ring else RED) * (1 + .25 * fbm((x * 9, z * 3, 2)))))
+    rows.append(row)
+for r0, r1 in zip(rows, rows[1:]):
+    for i in range(NX):
+        b.face((r0[i], r0[i + 1], r1[i + 1], r1[i]), m)
+rim = [(x, bow(x) - .004, top(x)) for x in [W2 * (2 * i / 14 - 1) for i in range(15)]] + [(x, bow(x) - .004, low(x)) for x in [W2 * (1 - 2 * i / 14) for i in range(15)]]
+b.tube(rim + [rim[0]], [.015] * (len(rim) + 1), G, {}, bronze, 6)
+b.tube([(0, -.150, .02), (0, -.128, .02), (0, -.098, .02), (0, -.066, .02), (0, -.050, .02)], [.006, .042, .070, .086, .096], G * 1.15, {}, bronze, 14)
+for i in range(8):
+    a = i * TAU / 8 + TAU / 16; x, z = .235 * math.cos(a), .02 + .30 * math.sin(a)
+    b.tube([(x, bow(x) - .026, z), (x, bow(x) - .018, z), (x, bow(x) + .004, z)], [.003, .014, .018], G, {}, bronze, 6)
+for s in (1, -1):  # the brow of a beast, and its fangs under the boss
+    b.tube([(.012 * s, -.066, .30), (.09 * s, bow(.09) - .030, .355), (.17 * s, bow(.17) - .022, .345), (.225 * s, bow(.225) - .010, .41)], [.012, .023, .017, .003], G, {}, bronze, 6)
+    b.tube([(.06 * s, bow(.06) - .018, -.13), (.085 * s, bow(.085) - .040, -.20), (.06 * s, bow(.06) - .018, -.285)], [.018, .013, .001], G * 1.3, {}, bronze, 6)
+b.ao(14, .12, .6); b.build('shield', 30); info['shield'] = dict(kind='shield', tris=b.tris)
+
 # Captain's crescent glaive.
 b = Builder()
 b.tube([(0, 0, -1.0), (0, 0, 0), (0, 0, .98)], [.017, .019, .017], hexc('#3a130f'), {}, wrap, 8)

@@ -15,7 +15,7 @@ export class Rifts {
   constructor(private g: Game) {}
   /** `span` runs the way the blade went, and so do the bursts. */
   lay(src: Target, yaw: number, r: number, span: number, dmg: number) {
-    const g = this.g; if (g.fx.wet) return; const scar = g.fx.scars.arc('groove', src.pos, yaw, r, span); this.list.push({ at: src.pos.clone().setY(0), yaw, r, span, t: 0, n: 0, told: 0, dmg, src, spent: false, scar, id: scar.id }); g.sound.play('sear');
+    const g = this.g; if (g.fx.wet) return; const scar = g.fx.scars.arc('groove', src.pos, yaw, r, span); this.list.push({ at: src.pos.clone().setY(0), yaw, r, span, t: 0, n: 0, told: 0, dmg, src, spent: false, scar, id: scar.id }); g.sound.play('sear', 1, src.pos);
   }
   private spot(q: Rift, u: number, out: THREE.Vector3) { const a = q.yaw + (u - 0.5) * q.span; return out.set(q.at.x + Math.sin(a) * q.r, 0, q.at.z + Math.cos(a) * q.r); }
   /** Where burst `n` of a groove comes up. */
@@ -32,7 +32,7 @@ export class Rifts {
       if (puff) g.fx.cinder(this.spot(q, this.dice.next() * Math.min(1, q.t / G.cut), P));
       while (q.told < G.bursts && q.t >= G.wait + q.told * G.every - G.spark) g.fx.streaks.star(this.vent(q, q.told++, P).setY(0.2), 0.42, PAL.flare, 0.12);
       while (q.n < G.bursts && q.t >= G.wait + q.n * G.every) {
-        this.vent(q, q.n, P); g.fx.erupt(P, q.n % 2 === 0); g.shock(P, 0.5); g.rig.shake(0.05); g.sound.play('erupt'); q.n++;
+        this.vent(q, q.n, P); g.fx.erupt(P, q.n % 2 === 0); g.shock(P, 0.5); g.rig.shake(0.05); g.sound.play('erupt', 1, P); q.n++;
         if (!q.spent && hyp(p.pos.x - P.x, p.pos.z - P.z) < G.radius + 0.25) { q.spent = true; p.hurt(q.dmg, P.clone(), false, q.src); }
       }
       if (q.n >= G.bursts) this.list.splice(i, 1);

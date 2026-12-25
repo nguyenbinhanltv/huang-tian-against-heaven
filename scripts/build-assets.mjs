@@ -40,6 +40,8 @@ const JOBS = [
   { id: 'strata', script: 'ledge.py', args: ['relief'], deps: ['htlib.py'], images: ['strata.webp'], kind: 'relief' },
   { id: 'court', script: 'plaza.py', args: ['model'], deps: ['htlib.py'] },
   { id: 'cloud', script: 'plaza.py', args: ['relief'], deps: ['htlib.py'], images: ['cloud.webp'], kind: 'relief' },
+  { id: 'wall', script: 'wall.py', args: [], deps: ['htlib.py'] },
+  { id: 'marsh', script: 'marsh.py', args: [], deps: ['htlib.py'] },
   { id: 'pavilion', script: 'pavilion.py', args: [], deps: ['htlib.py'] },
   { id: 'well', script: 'well.py', args: [], deps: ['htlib.py'], images: ['well.webp', 'depth.webp', 'slip.webp'], kind: 'late' },
   { id: 'trove', script: 'trove.py', args: [], deps: ['htlib.py'], images: ['trove.webp'] },

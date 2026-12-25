@@ -1,0 +1,29 @@
+// The small formation the hero lays himself: who may, where it comes to lie, how often, how long, and what holds on it.
+import { open, ready } from './browser.mjs';
+
+export async function snare({ browser, at, check, clean }) {
+  const j = JSON.stringify, s = await open(browser, at('scene=stance&lang=en&q=low'), { width: 960, height: 540 }); await ready(s.page);
+  const r = await s.page.evaluate(() => {
+    const g = window.__HT__.game, p = g.player, w = g.ward, T = 1 / 120, out = {}, tick = (n = 1) => { for (let i = 0; i < n; i++) g.tick(T); }, wait = (t) => tick(Math.round(t / T)), text = (q) => document.querySelector(q)?.textContent; g.manual = true;
+    const bare = (art = 1) => { g.startRun(7); g.director.hold(); g.inFight = true; p.realm = 2; p.hp = p.maxHp; p.god = true; g.mods.snare = art; wait(0.1); g.input.clear(); w.clear(); p.place(0, 6, Math.PI); }, post = (k, x, z) => { const f = g.spawn(k, x, z, 6); wait(1); f.pos.set(x, 0, z); f.hp = f.max = 1e5; f.stunT = 99; f.st = 'stun'; return f; };
+    const chain = (els, x = 0, z = -1) => { const n = w.own; p.aim.set(x, 0, z); g.spells.release(els, p.aim); wait(1.6); return w.own - n; }, three = ['blade', 'thunder', 'flame'];
+    bare(0); post('spear', 0, -1); out.without = chain(three);
+    bare(); { const f = post('spear', 1, -2); f.pos.set(1, 0, -2); out.short = chain(['blade', 'thunder']); const t0 = g.time; out.long = chain(three, 1, -2); out.told = text('.toast.on'); out.where = [w.st, +Math.hypot(w.at.x - f.pos.x, w.at.z - f.pos.z).toFixed(1), w.r, +g.shared.uWard.value.z.toFixed(1)]; out.target = g.targets().includes(w);
+      // what holds on it: slowed, and only on it; the hero's chain gives a charge back there
+      const e = post('spear', w.at.x + 6, w.at.z), c = post('captain', w.at.x, w.at.z + 1); for (const [q, x, z] of [[f, w.at.x + 1, w.at.z], [e, w.at.x + 6, w.at.z], [c, w.at.x, w.at.z + 1]]) { q.pos.set(x, 0, z); q.st = 'stalk'; q.stunT = 0; } out.drag = [f, c, e].map((q) => w.drag(q)); out.edge = [w.ours({ x: w.at.x + 3.5, z: w.at.z }), w.ours({ x: w.at.x + 3.7, z: w.at.z })]; for (const q of [f, e, c]) { q.st = 'stun'; q.stunT = 99; }
+      const back = (x, z) => { p.place(x, z, 0); p.state = 'free'; p.charge = 0; w.repay(); return p.charge; }; out.back = [back(w.at.x, w.at.z), back(w.at.x + 5, w.at.z)]; p.place(0, 6, Math.PI);
+      let n = 0; while (w.st === 'ours' && n++ < 2000) tick(); out.secs = +w.t.toFixed(1); out.lasted = +(g.time - t0).toFixed(1); wait(1.4); out.gone = [w.st, +g.shared.uWard.value.w.toFixed(2), g.shared.uTurn.value.z]; out.twice = chain(three, 1, -2); }
+    { bare(); post('spear', 0, -1); const a = chain(three); w.clear(); g.director.i++; const b = chain(three); w.clear(); const c = chain(three); g.director.i--; bare(); post('spear', 0, -1); out.fights = [a, b, c, chain(three)]; } // once in each fight, and again on the next climb
+    { bare(); post('spear', 0, -1); w.lay(2, { x: -5, z: 9, eye: [-5, 10], next: [-7.5, 7] }); out.theirs = [chain(three), w.st, w.r]; w.clear(); out.wide = [chain(three), w.r]; w.clear(); w.lay(1, { x: -5, z: 9, eye: [-5, 10], next: [-7.5, 7] }); out.again = [w.r, w.standing]; w.clear(); }
+    { bare(); g.inFight = false; out.peace = chain(three); g.inFight = true; g.setStage('dell'); g.inFight = true; post('spear', 0, -1); out.dell = chain(three); g.setStage('field'); out.swept = [w.st, g.shared.uWard.value.w]; }
+    { bare(); post('spear', 0, -1); const calls = () => { g.renderer.info.reset(); g.render(); return g.renderer.info.render.calls; }; chain(three); wait(1.5); g.fx.parts.clear?.(); const on = calls(); g.shared.uWard.value.w = 0; out.draws = on - calls(); w.clear(); }
+    return out;
+  });
+  clean('snare', s); await s.ctx.close();
+  // the art itself, on its knot in the tree
+  const t = await open(browser, at('scene=stance&lang=en&q=low'), { width: 960, height: 540 }); await ready(t.page); const q = await t.page.evaluate(() => { const a = window.__HT__.game.arts, k = a.tree.knots.find((x) => x.feat === 'snare'); return k ? [k.art, k.major, k.mods.snare, +k.mods.spell.toFixed(2), k.cost] : null; }); clean('snare', t); await t.ctx.close();
+  check('snare', 'without the art no chain lays one; with it, one of three seals does and one of two does not', r.without === 0 && r.short === 0 && r.long === 1, j([r.without, r.short, r.long])); check('snare', 'it lies under whoever was struck, 3.6 metres wide, already the hero\'s, and there is nothing on it to strike', r.where[0] === 'ours' && r.where[1] < 1.5 && r.where[2] === 3.6 && r.where[3] === 3.6 && !r.target, j([r.where, r.target])); check('snare', 'and it is named', r.told === 'A Ground of Your Own', j(r.told));
+  check('snare', 'who stands on it is slowed, a captain less, who stands beside it is not', r.drag[0] === 0.55 && r.drag[1] === 0.75 && r.drag[2] === 1 && r.edge[0] && !r.edge[1], j([r.drag, r.edge])); check('snare', 'a chain let go on it gives a charge back', r.back[0] === 1 && r.back[1] === 0, j(r.back)); check('snare', 'it lasts seven seconds and leaves nothing', Math.abs(r.lasted - 7) < 1.8 && j(r.gone) === '["off",0,0]', j([r.lasted, r.gone]));
+  check('snare', 'once in a fight, again in the next one and on the next climb', r.twice === 0 && j(r.fights) === '[1,1,0,1]', j([r.twice, r.fights])); check('snare', 'never over one of the host\'s, and theirs is as wide as before afterwards', j(r.theirs) === '[0,"up",6]' && j(r.wide) === '[1,3.6]' && j(r.again) === '[6,true]', j([r.theirs, r.wide, r.again])); check('snare', 'none outside a fight; another place sweeps it away', r.peace === 0 && r.dell === 1 && j(r.swept) === '["off",0]', j([r.peace, r.dell, r.swept]));
+  check('snare', 'it is drawn with the ground', r.draws <= 0, `${r.draws}`); check('snare', 'the art hangs on the last knot of the River of Stars', q && q[1] === true && q[2] === 1 && q[3] === 0.05, j(q));
+}

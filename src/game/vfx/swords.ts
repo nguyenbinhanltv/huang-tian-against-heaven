@@ -4,7 +4,7 @@ import { clamp, hyp, rng, TAU, type Disposer } from '../util';
 
 const N = FORMATION.count, P = new THREE.Vector3();
 /** One sword of the formation, point up, its guard at the origin: a blade of diamond section, a guard, a grip, and a thin flat flare for when it glints. */
-function sword(): THREE.BufferGeometry {
+export function sword(): THREE.BufferGeometry {
   const pos: number[] = [], part: number[] = [], idx: number[] = []; const put = (k: number, ...v: number[]) => { for (let i = 0; i < v.length; i += 3) { pos.push(v[i]!, v[i + 1]!, v[i + 2]!); part.push(k); } return part.length - v.length / 3; };
   const w = 0.04, t = 0.013; let o = put(0, -w, 0.02, 0, 0, 0.02, t, w, 0.02, 0, 0, 0.02, -t, -w * 0.8, 0.72, 0, 0, 0.72, t * 0.8, w * 0.8, 0.72, 0, 0, 0.72, -t * 0.8, 0, 0.88, 0); for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; idx.push(o + i, o + j, o + 4 + i, o + j, o + 4 + j, o + 4 + i, o + 4 + i, o + 4 + j, o + 8); }
   const box = (k: number, x: number, y0: number, y1: number, z: number, ends: boolean) => { o = put(k, -x, y0, -z, x, y0, -z, x, y0, z, -x, y0, z, -x, y1, -z, x, y1, -z, x, y1, z, -x, y1, z); for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; idx.push(o + i, o + 4 + i, o + j, o + j, o + 4 + i, o + 4 + j); } if (ends) idx.push(o, o + 1, o + 2, o, o + 2, o + 3, o + 4, o + 6, o + 5, o + 4, o + 7, o + 6); };

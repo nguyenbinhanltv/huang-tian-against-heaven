@@ -1,5 +1,8 @@
+import { RECIPES, read } from './book';
 import type { Words } from '../i18n';
+import { DEEDS, type DeedId } from './deeds';
 import { ui } from './store';
+import type { Element } from './tuning';
 import { Rng, clamp, hyp } from './util';
 import { applyCard, baseMods, cardOf, change, dec, type Card, type Mods, type Row } from './upgrades';
 
@@ -12,7 +15,7 @@ export interface Art { id: ArtId; x: number; y: number; /** +1 when the vessel l
 export type VesselId = 'ren' | 'du' | 'chong' | 'qiao';
 export type Major = 'source' | 'breath' | 'long' | 'unbroken' | 'edge' | 'rings' | 'force' | 'hosts' | 'tide' | 'flow' | 'light' | 'eyes';
 export type ArtId = 'herbs' | 'azure' | 'force' | 'void' | 'canon' | 'time' | 'space' | 'river' | 'spirit' | 'forms' | 'stars' | 'shadow' | 'artless' | 'limitless' | 'lives';
-export type Feat = 'breath' | 'keep' | 'echo' | 'load' | 'dash' | 'hp' | 'linger' | 'sweep' | 'gale' | 'wrath' | 'prime' | 'seal' | 'fire' | 'bolt' | 'blades' | 'hunt' | 'mirror' | 'revive';
+export type Feat = 'breath' | 'keep' | 'echo' | 'load' | 'dash' | 'hp' | 'linger' | 'sweep' | 'gale' | 'wrath' | 'prime' | 'seal' | 'fire' | 'bolt' | 'blades' | 'hunt' | 'mirror' | 'revive' | 'snare';
 /** What a knot is called after; the dictionaries put it into words. */
 type Name = { point: Point; vessel: VesselId } | { major: Major } | { art: ArtId; at: 'gate' | 'end' | 1 | 2 | 3 | 4 };
 const pct = (v: number) => `${dec(v * 100)}%`, raw = (v: number) => dec(v, 2);
@@ -51,7 +54,7 @@ const TECHS: Tech[] = [
   { id: 'river', arm: 1, at: 4, out: true, shape: 'step', gate: [{ well: 0.05 }], small: { well: 0.01 }, end: [{ wrath: 0.5 }, 'wrath'] },
   { id: 'spirit', arm: 1, at: 7, out: true, shape: 'fork', gate: [{ spell: 0.08 }], small: { spell: 0.02 }, end: [{ prime: 1 }, 'prime'] },
   { id: 'forms', arm: 2, at: 1, out: false, shape: 'hook', gate: [{ talismans: 1 }, 'seal'], small: { flame: 0.04 }, end: [{ flame: 0.2, burn: 0.5 }, 'fire'] },
-  { id: 'stars', arm: 2, at: 3, out: true, shape: 'step', gate: [{ thunder: 1 }, 'bolt'], small: { spell: 0.02 }, end: [{ spell: 0.15 }], lift: 2.4 },
+  { id: 'stars', arm: 2, at: 3, out: true, shape: 'step', gate: [{ thunder: 1 }, 'bolt'], small: { spell: 0.02 }, end: [{ snare: 1, spell: 0.05 }, 'snare'], lift: 2.4 },
   { id: 'shadow', arm: 2, at: 6, out: true, shape: 'line', gate: [{ blades: 2 }, 'blades'], small: { spell: 0.015 }, end: [{ hunt: 2 }, 'hunt'] },
   { id: 'artless', arm: 3, at: 1, out: false, shape: 'hook', gate: [{ parryWindow: 0.03 }], small: { counter: 0.05 }, end: [{ counter: 0.4, parryHeal: 8 }, 'mirror'] },
   { id: 'limitless', arm: 3, at: 3, out: true, shape: 'step', gate: [{ charge: 0.08 }], small: { charge: 0.02 }, end: [{ leech: 1.5 }] },
@@ -103,30 +106,38 @@ export function told(k: Knot, W: Words): { name: string; text: string } {
   return { name: 'point' in n ? W.knot.point(W.vessels[n.vessel], W.points[n.point]) : 'major' in n ? W.knot.major(W.majors[n.major]) : typeof n.at === 'number' ? W.knot.part(a!.name, n.at) : W.knot.art(a!.name, a![n.at]), text: k.feat ? W.feats[k.feat] : W.say[key](SAY[key](k.mods[key]!, W)) };
 }
 /** Shards given for a breakthrough, for the duel, and to somebody who has never opened a knot. */
-export const SHARDS = { rite: 2, duel: 4, gift: 3, /** Once, for all nine forms of the practice ground. */ forms: 3, /** For a lantern that still burns when the duel is won. */ lamp: 3 } as const;
+export const SHARDS = { rite: 2, duel: 4, gift: 3, /** Once, for all nine forms of the practice ground. */ forms: 3, /** For a lantern that still burns when the duel is won. */ lamp: 3, /** Once, for each of the twelve deeds. */ deed: 1 } as const;
 
 const KEY = 'against-heaven.meridians';
-interface Saved { open: string[]; shards: number; presets: (string[] | null)[]; last: string }
-export interface ArtsView { open: readonly string[]; shards: number; presets: readonly (readonly string[] | null)[] }
+interface Saved { /** Since the deeds; what was kept before has none. */ deeds?: string[]; /** Captains and elders beaten; not there before the first. */ rivals?: number; /** Chains of three he has let go, and the one he carries as his own. */ book?: string[]; own?: string; open: string[]; shards: number; presets: (string[] | null)[]; last: string }
+export interface ArtsView { deeds: readonly DeedId[]; book: readonly string[]; own: string; open: readonly string[]; shards: number; presets: readonly (readonly string[] | null)[] }
 
 /** Which knots are open, what is left to spend, and the browser's copy of both. */
 export class Arts {
-  readonly tree = TREE; open = new Set<string>(); shards: number = SHARDS.gift; presets: (string[] | null)[] = [null, null, null]; private last = ''; private given = new Set<string>(); /** Off for staged scenes and the autopilot, which must neither read nor change what the player has. */ keep: boolean;
+  readonly tree = TREE; open = new Set<string>(); /** What he has done at least once. */ readonly deeds = new Set<DeedId>(); shards: number = SHARDS.gift; /** Captains and elders he has beaten, in all his climbs. */ rivals = 0; /** The chains written down in the Book of Seals, and his own among them. */ readonly book = new Set<string>(); own = ''; /** His own, seal by seal: with nothing woven it is let go as one. */ mine: readonly Element[] | null = null; presets: (string[] | null)[] = [null, null, null]; private last = ''; private given = new Set<string>(); /** Off for staged scenes and the autopilot, which must neither read nor change what the player has. */ keep: boolean;
   constructor(keep: boolean) { this.keep = keep; if (keep) this.load(); this.tell(); }
   private load() {
     try {
       const s = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Partial<Saved> | null; if (!s) return; const known = (a: unknown) => (Array.isArray(a) ? a.filter((x): x is string => typeof x === 'string' && TREE.by.has(x)) : []);
-      this.open = new Set(known(s.open)); this.shards = clamp(Math.floor(Number(s.shards) || 0), 0, 9999); this.presets = [0, 1, 2].map((i) => { const p = s.presets?.[i]; return p ? known(p) : null; }); this.last = typeof s.last === 'string' ? s.last : '';
+      this.open = new Set(known(s.open)); this.shards = clamp(Math.floor(Number(s.shards) || 0), 0, 9999); this.presets = [0, 1, 2].map((i) => { const p = s.presets?.[i]; return p ? known(p) : null; }); this.last = typeof s.last === 'string' ? s.last : ''; this.rivals = clamp(Math.floor(Number(s.rivals) || 0), 0, 9999); if (Array.isArray(s.book)) for (const k of s.book) if (RECIPES.has(k)) this.book.add(k); this.own = typeof s.own === 'string' && this.book.has(s.own) ? s.own : ''; this.mine = this.own ? read(this.own) : null; for (const d of DEEDS) if (Array.isArray(s.deeds) && s.deeds.includes(d)) this.deeds.add(d);
     } catch { /* storage may be blocked or hold something else: start afresh */ }
   }
-  private save() { if (this.keep) try { localStorage.setItem(KEY, JSON.stringify({ open: [...this.open], shards: this.shards, presets: this.presets, last: this.last } satisfies Saved)); } catch { /* private windows may refuse; the tree then lasts until the page closes */ } }
-  private tell() { ui.set({ arts: { open: [...this.open], shards: this.shards, presets: [...this.presets] } }); }
+  private save() { if (this.keep) try { localStorage.setItem(KEY, JSON.stringify({ open: [...this.open], shards: this.shards, presets: this.presets, last: this.last, deeds: [...this.deeds], ...(this.rivals && { rivals: this.rivals }), ...(this.book.size && { book: [...this.book] }), ...(this.own && { own: this.own }) } satisfies Saved)); } catch { /* private windows may refuse; the tree then lasts until the page closes */ } }
+  private tell() { ui.set({ arts: { open: [...this.open], shards: this.shards, presets: [...this.presets], deeds: [...this.deeds], book: [...this.book], own: this.own } }); }
   private done() { this.save(); this.tell(); }
   /** Next to something open, or the head of a vessel. */
   reach(k: Knot) { return k.root || k.links.some((l) => this.open.has(l)); }
   can(k: Knot) { return !this.open.has(k.id) && this.reach(k) && this.shards >= k.cost; }
   unlock(id: string) { const k = knot(id); if (!k || !this.can(k)) return false; this.open.add(id); this.shards -= k.cost; this.done(); return true; }
   gain(n: number) { this.shards += n; ui.note((W) => W.notes.shards(n), '#b9c4ff'); this.done(); }
+  /** A chain of three, let go for the first time. */
+  write(key: string) { if (this.book.has(key)) return false; this.book.add(key); this.done(); return true; }
+  /** Take a chain out of the book as his own. Nothing, and he has none. */
+  carry(key: string) { this.own = this.book.has(key) ? key : ''; this.mine = this.own ? read(this.own) : null; this.done(); }
+  /** One more captain or elder has fallen to him. */
+  beat() { this.rivals++; this.save(); }
+  /** A deed done for the first time gives a shard. */
+  earn(d: DeedId) { if (this.deeds.has(d)) return false; this.deeds.add(d); this.gain(SHARDS.deed); return true; }
   private spent(ids: Iterable<string>) { let n = 0; for (const id of ids) n += knot(id)?.cost ?? 0; return n; }
   /** Every shard comes back. */
   reset() { this.shards += this.spent(this.open); this.open.clear(); this.done(); }

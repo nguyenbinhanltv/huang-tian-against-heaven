@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { Game } from '../game/Game';
 import { EMBLEM, TIERS, effects, tale, type Haul, type Item } from '../game/loot';
 import { useUi, useWords } from '../game/store';
+import { Tip } from './Keys';
 
 const GRACE = 380, css = (v: Record<string, string | number>) => v as CSSProperties;
 /** One picture out of trove.webp. */
@@ -49,6 +50,6 @@ export function Loot({ game }: { game: Game }) {
       <p className="tally">{h.stones > 0 && <><Count n={h.stones} /><small>{T.stones}</small></>}</p>
       <div className="cells">{h.items.map((x, i) => x ? <button key={i + x.id} className={i === now ? 'lit' : ''} style={css({ '--c': TIERS[x.tier].color, '--i': i })} aria-label={W.aloud(tale(x, W).name, tale(x, W).text)} {...spot(i)}><Trove cell={x.cell} /><i className="scroll" /><i className="comet" /></button> : <span key={i} />)}</div>
       {it && <Card key={it.id} it={it} rows={open ? effects(it.id, game) : []} late={!!ash} />}{ash && <Card key={'ash' + ash.id} it={ash} rows={[]} gone end={() => setAsh(null)} />}
-      <div className="acts"><button onClick={() => take(now)}><kbd>F</kbd><span>{T.take}</span></button><button onClick={all}><kbd>R</kbd><span>{T.all}</span></button><button onClick={() => { if (ready()) game.closeLoot(); }}><kbd>X</kbd><span>{T.leave}</span></button><p>{T.carry(stones)}</p></div>
+      <div className="acts"><button onClick={() => take(now)}><Tip k="F" n={0} /><span>{T.take}</span></button><button onClick={all}><Tip k="R" n={3} /><span>{T.all}</span></button><button onClick={() => { if (ready()) game.closeLoot(); }}><Tip k="X" n={1} /><span>{T.leave}</span></button><p>{T.carry(stones)}</p></div>
     </section>);
 }

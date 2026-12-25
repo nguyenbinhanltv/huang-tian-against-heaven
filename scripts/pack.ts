@@ -12,7 +12,7 @@ const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).setLogger(new Logger(
 interface Grain { place: number; aim: number; hue?: number }
 /** Bodies and what they hold come close to the eye. The ground and what stands on it are never nearer than some ten metres, where a point of the picture is five millimetres wide, and wear a texture over their shades. The shapes on the horizon stand fifty metres off in the haze. */
 const BODY: Grain = { place: 0.0005, aim: 10 }, LAND: Grain = { place: 0.002, aim: 9, hue: 90 }, FAR: Grain = { place: 0.008, aim: 8, hue: 45 };
-const GRAINS: Record<string, Grain> = { arena: LAND, flora: LAND, herbs: LAND, dell: LAND, peak: LAND, altar: LAND, ledge: LAND, court: LAND, pavilion: LAND, backdrop: FAR };
+const GRAINS: Record<string, Grain> = { arena: LAND, flora: LAND, herbs: LAND, dell: LAND, peak: LAND, altar: LAND, ledge: LAND, court: LAND, pavilion: LAND, wall: LAND, marsh: LAND, backdrop: FAR };
 /** By how many degrees a direction on the finest grid, and a turn, may come back off. */
 const OFF = { aim: 0.2, turn: 0.02 };
 /** As much of the file's own description as is asked about here. */
