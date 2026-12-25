@@ -192,6 +192,13 @@ export const VOLLEY = { count: 5, every: 0.13, speed: 17, dmg: 0.55, near: 3.4, 
 /** Woken, or back on his feet, he slides away over the stones to make room for the leaves. */
 export const SLIP = { time: 0.36, speed: 15, cooldown: 3.6 };
 export type SoldierKind = keyof typeof ENEMY;
+/** The art of each weapon, for `cost` charges: the clip it is struck with and how fast, and its blow in units of a plain one. Jian: how fast the wave goes and how far, half its width and how it bows. Cleaver: how far the blow reaches, from how far it drags, how near it leaves them and how fast it hauls. Thorn: its flight, the blow on the way home, half the width it takes going and coming, how long it stays out and how far he may leave it. */
+export const CRAFT = {
+  cost: 1,
+  jian: { clip: 'atk2', pace: 1.05, k: 3, posture: 0.16, speed: 17, far: 11, wide: 1.5, bow: 2.6 },
+  cleaver: { clip: 'h_atk2', pace: 1, k: 2.1, posture: 0.3, r: 4.2, pull: 6.4, near: 1.5, haul: 11 },
+  thorn: { clip: 'p_atk4', pace: 1.25, speed: 27, k: 2.2, back: 2.8, posture: 0.14, far: 9.5, wide: 0.55, sweep: 1.1, home: 30, stay: 7, leash: 24 },
+} as const;
 /** Heaven's edicts. Warded: how wide his circle is, what it keeps off, how long it stays out. Molten: how far beyond the first groove the second lies, how wide it is, and the arc a thrust leaves. Thunder: how far ahead of the hero it aims, its width, when it comes, its share of his blow. Twofold: when the first likeness comes, when the next, and how far round the hero. Command: how far his word reaches, and how many may strike out of turn. */
 export const EDICT = { warded: { r: 3.3, less: 0.5, out: 5 }, molten: { out: 2, wide: 0.8, thrust: 1.1 }, thunder: { lead: 0.3, r: 1.5, wait: 0.75, dmg: 0.6 }, twofold: { first: 1.6, again: 8, turn: 1.5 }, command: { r: 7, more: 2 } };
 /** [ours] The shieldbearer. A blade that comes within `half` radians of where he looks does `through` of what it would, and does not stop him. Pounding opens him: each weapon does so much of it with a light and with a heavy blow, `brace` in all is too much, and `ease` seconds without any wash it off. So does a blow in the side or the back (`turned` seconds), and at once whatever is no blade, or a blow of his own turned aside (`open`). He turns about at `turn` where the others have 7. With the shield itself he strikes from `bash.from` metres on: while it is drawn back beside him, from `bash.bare` of the way on, nothing covers him. */

@@ -9,7 +9,7 @@ export const zh: Words = {
   glyph: {
     talisman: '符', blade: '剑', thunder: '雷', flame: '炎',
     attack: '斩', dash: '闪', parry: '格', release: '释',
-    collect: '收', talk: '谈', break: '破', sense: '神', steal: '窃',
+    collect: '收', talk: '谈', break: '破', sense: '神', steal: '窃', art: '技',
     foundation: '筑基', core: '金丹', soul: '元婴', spirit: '化神',
   },
   view: '游戏画面',
@@ -32,6 +32,7 @@ export const zh: Words = {
     parry: ['鼠标右键或 {parry}', '格挡，随即出招可反击。三次可结一缕命线'],
     dash: ['{dash}', '闪身，途中出招可顺势直斩'],
     swap: ['{swap} 或滚轮', '更换兵器'],
+    art: ['{art}', '兵器绝技，耗一点蓄势。枪掷出后，再按即召回'],
     weave: ['{n1} {n2} {n3} {n4}', '结一道法印'],
     release: ['{release}', '释放连印，四系俱全则唤剑阵'],
     act: ['{break}', '灵气充盈时突破，开启亡者的纳戒，或与人交谈'],
@@ -40,7 +41,7 @@ export const zh: Words = {
   },
   bind: {
     title: '按键', open: '更改按键', show: '查看按钮', how: '先选一个动作，再按下想用的键。', press: (n) => `请按下“${n}”的新按键，再点一次则不作更改。`, taken: '此键另有他用，请换一个。', fixed: '手柄按钮一览。', done: '完成', reset: '恢复默认', change: (n, k) => `${n}：${k}。更改`,
-    names: { up: '上', left: '左', down: '下', right: '右', attack: '斩', parry: '格', dash: '闪', swap: '换兵器', n1: '符', n2: '剑', n3: '雷', n4: '火', release: '释', break: '互动', sense: '神' },
+    names: { up: '上', left: '左', down: '下', right: '右', attack: '斩', parry: '格', dash: '闪', swap: '换兵器', art: '绝技', n1: '符', n2: '剑', n3: '雷', n4: '火', release: '释', break: '互动', sense: '神' },
     space: '空格', stick: '左摇杆', cross: '十字键', small: '炼器、暂停', click: (parry, pad) => (pad || (parry ? '鼠标右键' : '鼠标左键')),
   },
   touches: {
@@ -51,6 +52,7 @@ export const zh: Words = {
     weave: ['符 剑 雷 炎', '结一道法印'],
     release: ['释', '释放连印，四系俱全则唤剑阵'],
     swap: ['兵器柄', '更换兵器'],
+    art: ['绝技', '兵器绝技，耗一点蓄势。再点即召枪而回'],
     sense: ['神', '神识出窍：寻灵草，窥敌之虚实'],
   },
   settings: {
@@ -107,7 +109,7 @@ export const zh: Words = {
     turned: '引光反噬',
     lent: '借光',
   },
-  pad: { attack: '斩击', dash: '闪身', parry: '格挡', release: '释放连印', labels: false, weave: (el) => `结${el}印`, swap: '更换兵器', sense: '神识', pause: '暂停', turn: '请横屏游玩' },
+  pad: { attack: '斩击', dash: '闪身', parry: '格挡', release: '释放连印', labels: false, weave: (el) => `结${el}印`, swap: '更换兵器', sense: '神识', art: '绝技', pause: '暂停', turn: '请横屏游玩' },
   elements: { talisman: '符', blade: '剑', thunder: '雷', flame: '炎' },
   formations: { talisman: '封灵剑阵', blade: '万剑归宗', thunder: '雷狱剑阵', flame: '焚天剑轮' },
   fusions: { writ: '天敕', edge: '封刃', ash: '烬印', conductor: '引雷', rain: '锻雨', swords: '雷剑', star: '坠星', burning: '焚剑', wildfire: '雷火' },
@@ -278,9 +280,9 @@ export const zh: Words = {
   },
   purse: { names: ['小堆灵石', '海量灵石'], text: (n) => `${n} 枚灵石。可用来另抽传承。`, lore: '灵气沉淀日久，久到可以数。' },
   weapons: {
-    jian: { name: '玄铁剑', moves: '两斩，一劈，一记贯刺。' },
-    cleaver: { name: '焚骨巨刃', moves: '一扫，一旋，一记裂地重砸。' },
-    thorn: { name: '血藤枪', moves: '两刺，一记横扫，一跃随锋而至。' },
+    jian: { name: '玄铁剑', moves: '两斩，一劈，一记贯刺。', art: '一道剑光，贯穿全列。' },
+    cleaver: { name: '焚骨巨刃', moves: '一扫，一旋，一记裂地重砸。', art: '旋身一周，卷敌近前。' },
+    thorn: { name: '血藤枪', moves: '两刺，一记横扫，一跃随锋而至。', art: '掷出，再召其穿敌而归。' },
   },
   slots: { blade: '刃', guard: '格', grip: '柄', pommel: '首', core: '芯', intent: '意' },
   fits: { jian: '只合剑用。', cleaver: '只合巨刃用。', thorn: '只合枪用。', any: '随身兵器皆可用。' },

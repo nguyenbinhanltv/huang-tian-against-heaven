@@ -27,6 +27,7 @@ export const vi: Words = {
     parry: ['Chuột phải hoặc {parry}', 'Đỡ đòn, chém ngay để phản kích. Ba lần se được một sợi chỉ mạng'],
     dash: ['{dash}', 'Lướt. Chém giữa chừng để lao thẳng tới'],
     swap: ['{swap} hoặc con lăn', 'Đổi vũ khí'],
+    art: ['{art}', 'Tuyệt kỹ riêng của vũ khí, tốn một điểm tụ. Thương đã ném thì nhấn lại để gọi về'],
     weave: ['{n1} {n2} {n3} {n4}', 'Kết một ấn'],
     release: ['{release}', 'Tung chuỗi ấn. Đủ bốn hệ thì gọi kiếm trận'],
     act: ['{break}', 'Đột phá khi thanh đã đầy, mở nạp giới, hoặc trò chuyện'],
@@ -35,7 +36,7 @@ export const vi: Words = {
   },
   bind: {
     title: 'Phím điều khiển', open: 'Đổi phím', show: 'Xem các nút', how: 'Chọn một thao tác rồi nhấn phím muốn dùng.', press: (n) => `Nhấn phím cho: ${n}. Esc để giữ như cũ.`, taken: 'Trò chơi luôn cần phím đó. Hãy nhấn phím khác.', fixed: 'Các nút trên tay cầm của bạn.', done: 'Xong', reset: 'Về mặc định', change: (n, k) => `${n}: ${k}. Đổi`,
-    names: { up: 'Lên', left: 'Trái', down: 'Xuống', right: 'Phải', attack: 'Chém', parry: 'Đỡ', dash: 'Lướt', swap: 'Đổi vũ khí', n1: 'Phù', n2: 'Kiếm', n3: 'Lôi', n4: 'Hỏa', release: 'Tung', break: 'Hành động', sense: 'Thần' },
+    names: { up: 'Lên', left: 'Trái', down: 'Xuống', right: 'Phải', attack: 'Chém', parry: 'Đỡ', dash: 'Lướt', swap: 'Đổi vũ khí', art: 'Tuyệt kỹ', n1: 'Phù', n2: 'Kiếm', n3: 'Lôi', n4: 'Hỏa', release: 'Tung', break: 'Hành động', sense: 'Thần' },
     space: 'Phím cách', stick: 'Cần trái', cross: 'Phím chữ thập', small: 'Lò rèn, tạm dừng', click: (parry, pad) => (pad ? `Nhấn ${pad}` : parry ? 'Nhấp chuột phải' : 'Nhấp chuột trái'),
   },
   touches: {
@@ -46,6 +47,7 @@ export const vi: Words = {
     weave: ['Bốn hệ', 'Kết một ấn'],
     release: ['Tung', 'Thả cả chuỗi ấn. Đủ bốn hệ thì gọi kiếm trận'],
     swap: ['Chuôi vũ khí', 'Đổi vũ khí'],
+    art: ['Tuyệt kỹ', 'Chiêu riêng của vũ khí, tốn một điểm tụ. Chạm lại để gọi thương về'],
     sense: ['Thần', 'Hồn rời xác, thấy linh thảo và sơ hở của địch'],
   },
   settings: {
@@ -102,7 +104,7 @@ export const vi: Words = {
     turned: 'Dẫn Quang Phản Phệ',
     lent: 'Mượn Quang',
   },
-  pad: { attack: 'Chém', dash: 'Lướt', parry: 'Đỡ', release: 'Tung', labels: true, weave: (el) => `Kết ${el} ấn`, swap: 'Đổi vũ khí', sense: 'Thần', pause: 'Tạm dừng', turn: 'Xoay ngang màn hình để chơi' },
+  pad: { attack: 'Chém', dash: 'Lướt', parry: 'Đỡ', release: 'Tung', labels: true, weave: (el) => `Kết ${el} ấn`, swap: 'Đổi vũ khí', sense: 'Thần', art: 'Kỹ', pause: 'Tạm dừng', turn: 'Xoay ngang màn hình để chơi' },
   elements: { talisman: 'Phù', blade: 'Kiếm', thunder: 'Lôi', flame: 'Viêm' },
   formations: { talisman: 'Phong Linh Kiếm Trận', blade: 'Vạn Kiếm Quy Tông', thunder: 'Lôi Ngục Kiếm Trận', flame: 'Phần Thiên Kiếm Luân' },
   fusions: {
@@ -288,9 +290,9 @@ export const vi: Words = {
   },
   purse: { names: ['Nhúm linh thạch', 'Đống linh thạch lớn'], text: (n) => `${n} linh thạch. Dùng để rút lại thẻ truyền thừa.`, lore: 'Linh khí lắng lại, lâu đến mức đếm được.' },
   weapons: {
-    jian: { name: 'Huyền Thiết Kiếm', moves: 'Hai nhát chém, một nhát bổ, một cú đâm xuyên.' },
-    cleaver: { name: 'Phần Cốt Cự Nhận', moves: 'Một cú quét, một vòng xoay, một cú nện nứt đất.' },
-    thorn: { name: 'Huyết Đằng Thương', moves: 'Hai cú đâm, một cú quét rộng, một cú nhảy lao theo mũi thương.' },
+    jian: { name: 'Huyền Thiết Kiếm', moves: 'Hai nhát chém, một nhát bổ, một cú đâm xuyên.', art: 'Một làn kiếm quang xuyên suốt cả hàng.' },
+    cleaver: { name: 'Phần Cốt Cự Nhận', moves: 'Một cú quét, một vòng xoay, một cú nện nứt đất.', art: 'Xoay trọn một vòng, cuốn kẻ địch lại gần.' },
+    thorn: { name: 'Huyết Đằng Thương', moves: 'Hai cú đâm, một cú quét rộng, một cú nhảy lao theo mũi thương.', art: 'Ném đi, rồi gọi về xuyên qua kẻ địch.' },
   },
   slots: { blade: 'Lưỡi', guard: 'Hộ thủ', grip: 'Chuôi', pommel: 'Đốc', core: 'Lõi', intent: 'Ý' },
   fits: { jian: 'Chỉ lắp được cho kiếm.', cleaver: 'Chỉ lắp được cho cự nhận.', thorn: 'Chỉ lắp được cho thương.', any: 'Lắp được cho mọi vũ khí đang mang.' },

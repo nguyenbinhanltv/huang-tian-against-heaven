@@ -1,6 +1,6 @@
 import { bindOf } from './keys';
 import { hyp } from './util';
-export type Action = 'attack' | 'parry' | 'dash' | 'release' | 'break' | 'swap' | 'sense' | 'n1' | 'n2' | 'n3' | 'n4';
+export type Action = 'attack' | 'parry' | 'dash' | 'release' | 'break' | 'swap' | 'art' | 'sense' | 'n1' | 'n2' | 'n3' | 'n4';
 
 /** Buffered input. Presses stay valid for a short window so combos and parries feel responsive. */
 export class Input {

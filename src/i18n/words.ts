@@ -12,7 +12,7 @@ import type { Element, EnemyKind, Fusion, RealmId, Stage, WeaponId } from '../ga
 import type { CardId, Mods } from '../game/upgrades';
 
 /** Signs that are one or two characters in Chinese. The other languages draw them instead: see `.glyph` in styles.css. */
-export type Glyph = Element | RealmId | 'attack' | 'dash' | 'parry' | 'release' | 'collect' | 'talk' | 'break' | 'sense' | 'steal';
+export type Glyph = Element | RealmId | 'attack' | 'dash' | 'parry' | 'release' | 'collect' | 'talk' | 'break' | 'sense' | 'steal' | 'art';
 /** A heading and what is written smaller under it. */
 export type Two = readonly [string, string];
 
@@ -37,8 +37,8 @@ export interface Words {
   /** The list of keys. `names` is what each of them does; `click` says to press the mouse, or the gamepad's button if there is one. */
   bind: { title: string; open: string; show: string; how: string; press: (name: string) => string; taken: string; fixed: string; done: string; reset: string; change: (name: string, key: string) => string; names: Record<Bind, string>; space: string; stick: string; cross: string; small: string; click: (parry: boolean, pad: string) => string };
   /** `{sense}` in a sentence stands for the key the sense is on: see `named` in keys.ts. */
-  keys: Record<'move' | 'cut' | 'parry' | 'dash' | 'swap' | 'weave' | 'release' | 'act' | 'sense' | 'other', Two>;
-  touches: Record<'stick' | 'cut' | 'parry' | 'dash' | 'weave' | 'release' | 'swap' | 'sense', Two>;
+  keys: Record<'move' | 'cut' | 'parry' | 'dash' | 'swap' | 'art' | 'weave' | 'release' | 'act' | 'sense' | 'other', Two>;
+  touches: Record<'stick' | 'cut' | 'parry' | 'dash' | 'weave' | 'release' | 'swap' | 'art' | 'sense', Two>;
   settings: { language: string; graphics: string; /** With the level it came to, once it is the one in use. */ auto: (level?: string) => string; level: Record<'high' | 'medium' | 'low', string>; screen: string; sound: string; full: string; grass: string; /** How much of a blow the picture passes on. */ feel: string; force: Record<'shake' | 'flash' | 'slow', string>; amount: Record<'full' | 'low' | 'off', string>; volume: string; /** What can be made quieter by itself. */ voice: Record<Voice, string> };
   pause: { title: string; resume: string; forge: string; leave: string };
   end: { won: Two; lost: string; reached: (realm: string) => string; kills: string; parries: string; clashes: string; chains: string; time: string; higher: (cycle: number) => string; fresh: string; again: string; menu: string };
@@ -51,7 +51,7 @@ export interface Words {
     broken: string; /** The true shadow was struck, or every cut out of the dark turned aside. */ caught: string; /** Somebody thrown over the edge got a hand on it. */ verge: string; /** Every beat of a drill was answered. */ line: string; /** The thread bore him. */ held: string; wave: string; borrowed: string; /** A sword in the ground draws the thunder. */ rod: string; /** The last blow of an exchange. */ finish: string; /** Light from the sky runs back to whoever called it. */ turned: string; /** What stayed of it comes down on somebody else. */ lent: string;
   };
   /** The buttons under the thumbs. A label may be empty where the sign says it. */
-  pad: { attack: string; dash: string; parry: string; release: string; labels: boolean; weave: (element: string) => string; swap: string; /** Short: it stands under the sign. */ sense: string; pause: string; turn: string };
+  pad: { attack: string; dash: string; parry: string; release: string; labels: boolean; weave: (element: string) => string; swap: string; /** Short: it stands under the sign. */ sense: string; /** The same. */ art: string; pause: string; turn: string };
   elements: Record<Element, string>;
   fusions: Record<Fusion, string>;
   /** The sword formation of a chain with all four elements, by the node woven last. */
@@ -92,7 +92,7 @@ export interface Words {
   rings: Record<RingId, string>;
   items: Record<ItemId, { name: string; text: string; lore: string }>;
   purse: { names: Two; text: (stones: number) => string; lore: string };
-  weapons: Record<WeaponId, { name: string; moves: string }>;
+  weapons: Record<WeaponId, { name: string; moves: string; /** What only this one can do. */ art: string }>;
   slots: Record<Slot, string>;
   /** Which weapon a part is made for. */
   fits: Record<WeaponId | 'any', string>;

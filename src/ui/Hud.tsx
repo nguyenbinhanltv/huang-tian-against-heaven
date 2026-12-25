@@ -75,7 +75,7 @@ export const Hud = memo(function Hud({ hud }: { hud: HudBridge }) {
         <div className="seal"><svg viewBox="0 0 150 74" aria-hidden>
           <path className="arc" d="M39 3 C29 14 27 24 28 33 C31 22 34 13 40 5 Z M28 37 C29 48 33 56 41 64 C35 54 32 46 31 38 Z M111 3 C121 14 123 24 122 33 C119 22 116 13 110 5 Z M122 37 C121 48 117 56 109 64 C115 54 118 46 119 38 Z" />
           <path className="cloud" d="M58 66 C62 60 68 62 68 66 C68 70 62 70 62 67 M92 66 C88 60 82 62 82 66 C82 70 88 70 88 67 M68 66 C72 60 78 60 82 66 M54 67 C50 63 47 65 47 68 M96 67 C100 63 103 65 103 68" /></svg><Hilts /></div>
-        <span className="trade"><Cap of="swap" /></span>
+        <span className="trade"><Cap of="swap" /><span className="art"><Cap of="art" /></span></span>
       </div>
       <pre className="dbg" ref={b('dbg')} />
       <DebugFlag />

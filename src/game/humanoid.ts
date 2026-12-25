@@ -61,6 +61,10 @@ export class Humanoid {
   wield(name: string) {
     const w = this.held.get(name); if (!w) return; for (const o of this.held.values()) o.visible = o === w; w.scale.setScalar(1); this.weapon = w; this.tipN = this.baseN = null; w.traverse((n) => { if (n.name.endsWith('_socket_tip')) this.tipN = n; else if (n.name.endsWith('_socket_base')) this.baseN = n; }); this.trail?.clear();
   }
+  /** The weapon leaves the hand for `world`, just as it is. */
+  let(world: THREE.Object3D) { const w = this.weapon; if (w) world.attach(w); return w; }
+  /** And is back in it. */
+  catch() { const w = this.weapon; if (!w) return; this.bones.get('socket_weapon_R')!.add(w); w.position.set(0, 0, 0); w.rotation.set(0, -Math.PI / 2, 0); w.scale.setScalar(1); this.trail.clear(); }
   /** Put a weapon together from its parts, each hung at its height along the shaft. Called again whenever one is traded at the forge: the shapes are shared, and the kit keeps count of them. */
   assemble(name: string, parts: readonly { src: THREE.Object3D; y: number; k: number }[], shared: Shared) {
     let w = this.held.get(name); if (!w) { w = new THREE.Group(); w.visible = false; w.rotation.y = -Math.PI / 2; /* the edge on the side of the knuckles */ this.held.set(name, w); this.bones.get('socket_weapon_R')!.add(w); } w.clear();

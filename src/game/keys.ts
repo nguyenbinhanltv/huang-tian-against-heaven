@@ -5,7 +5,7 @@ import { ui } from './store';
 /** Everything a key can be given to. */
 export type Bind = 'up' | 'left' | 'down' | 'right' | Action;
 /** The first key of each is the one that is named on screen and can be changed; the others are there for whoever tries them. */
-const FIRST: Record<Bind, readonly string[]> = { up: ['KeyW', 'ArrowUp'], left: ['KeyA', 'ArrowLeft'], down: ['KeyS', 'ArrowDown'], right: ['KeyD', 'ArrowRight'], attack: ['KeyJ'], parry: ['KeyK'], dash: ['Space', 'ShiftLeft'], swap: ['KeyQ'], n1: ['Digit1'], n2: ['Digit2'], n3: ['Digit3'], n4: ['Digit4'], release: ['KeyE', 'KeyL'], break: ['KeyF'], sense: ['KeyV'] };
+const FIRST: Record<Bind, readonly string[]> = { up: ['KeyW', 'ArrowUp'], left: ['KeyA', 'ArrowLeft'], down: ['KeyS', 'ArrowDown'], right: ['KeyD', 'ArrowRight'], attack: ['KeyJ'], parry: ['KeyK'], dash: ['Space', 'ShiftLeft'], swap: ['KeyQ'], art: ['KeyR'], n1: ['Digit1'], n2: ['Digit2'], n3: ['Digit3'], n4: ['Digit4'], release: ['KeyE', 'KeyL'], break: ['KeyF'], sense: ['KeyV'] };
 export const BINDS = Object.keys(FIRST) as Bind[];
 /** These open and close things everywhere, so no move can have them. */
 const TAKEN = /^(Escape|KeyP|KeyT|KeyC|KeyM|Backquote|F\d+|Tab|Enter|NumpadEnter|Meta.*|Control.*|Alt.*|ContextMenu|CapsLock)$/, KEY = 'against-heaven.keys';
@@ -27,7 +27,7 @@ export function reset() { for (const b of BINDS) delete own[b]; keep(); }
 export type Make = 'xbox' | 'sony' | 'nintendo';
 export const makeOf = (id: string): Make => (/054c|sony|dualshock|dualsense|playstation/i.test(id) ? 'sony' : /057e|nintendo|joy-con|pro controller/i.test(id) ? 'nintendo' : 'xbox');
 /** Which button does what, as the browser numbers them: 0 to 3 are the four under the right thumb from the lowest one on, 4 to 7 the shoulders, 8 and 9 the small ones, 12 to 15 the cross. The right thumb strikes, turns blows and gets away; the cross weaves; the shoulders do what takes a moment. */
-export const PADS: Partial<Record<number, Action | 'pause' | 'arms'>> = { 0: 'dash', 1: 'parry', 2: 'attack', 3: 'release', 4: 'swap', 6: 'sense', 7: 'break', 8: 'arms', 9: 'pause', 12: 'n1', 15: 'n2', 13: 'n3', 14: 'n4' };
+export const PADS: Partial<Record<number, Action | 'pause' | 'arms'>> = { 0: 'dash', 1: 'parry', 2: 'attack', 3: 'release', 4: 'swap', 5: 'art', 6: 'sense', 7: 'break', 8: 'arms', 9: 'pause', 12: 'n1', 15: 'n2', 13: 'n3', 14: 'n4' };
 const FACE: Record<Make, readonly string[]> = { xbox: ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'View', 'Menu'], sony: ['✕', '○', '□', '△', 'L1', 'R1', 'L2', 'R2', 'Create', 'Options'], nintendo: ['B', 'A', 'Y', 'X', 'L', 'R', 'ZL', 'ZR', '−', '+'] }, CROSS: Record<number, string> = { 12: '↑', 13: '↓', 14: '←', 15: '→' };
 const padName = (a: string, make: Make) => { const n = Object.keys(PADS).map(Number).find((k) => PADS[k] === a); return n === undefined ? '' : button(n, make); };
 const SHORT: Record<string, string> = { ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Minus: '-', Equal: '=', BracketLeft: '[', BracketRight: ']', Semicolon: ';', Quote: "'", Backslash: '\\', Comma: ',', Period: '.', Slash: '/', ShiftLeft: 'Shift', ShiftRight: 'Shift', Backspace: '⌫' };

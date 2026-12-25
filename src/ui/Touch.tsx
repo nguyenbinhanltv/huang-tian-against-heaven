@@ -26,6 +26,7 @@ export const Touch = memo(function Touch({ hud }: { hud: HudBridge }) {
       <button data-act="release" tabIndex={-1} className="free" aria-label={T.release} style={at(66, 168, 60)}><Glyph g="release" />{name(T.release)}</button>
       {KINDS.map((k, i) => <button key={k} data-act={'n' + (i + 1)} tabIndex={-1} className="node" aria-label={T.weave(W.elements[k])} style={at(...FAN[i]!, 46, { '--c': ELEMENTS[k].color })}><Glyph g={k} /></button>)}
       <button data-act="swap" tabIndex={-1} className="trades" ref={b('trade')} data-arm="jian" aria-label={T.swap} style={at(...FAN[4]!, 50)}><Hilts /></button>
+      <button data-act="art" tabIndex={-1} className="art" aria-label={T.art} style={at(236, 37, 50)}><Glyph g="art" />{name(T.art)}</button>
       <button data-act="sense" tabIndex={-1} className="sense" ref={b('sense')} aria-label={T.sense} style={at(302, 104, 50)}><Glyph g="sense" />{name(T.sense)}</button>
       <button data-act="pause" tabIndex={-1} className="halt" aria-label={T.pause}><svg viewBox="0 0 24 24" aria-hidden><path d="M9 6 V18 M15 6 V18" /></svg></button>
     </div>);

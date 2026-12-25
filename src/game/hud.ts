@@ -43,6 +43,8 @@ export class HudBridge {
   lent(on: boolean) { this.cls('arms', 'lent', on); this.cls('pad', 'lent', on); }
   /** Which hilt the seal at the bottom right shows. */
   arm(id: string) { this.attr('arms', 'data-arm', id); this.attr('trade', 'data-arm', id); }
+  /** The spear is out of his hand: its hilt goes pale, and the same key calls it. */
+  craft(away: boolean) { this.cls('arms', 'gone', away); this.cls('pad', 'gone', away); }
   gauge(f: number, full: boolean) { this.css('gauge', '--fill', (f * 100).toFixed(1) + '%'); this.css('gauge', '--k', f.toFixed(3)); this.cls('gauge', 'full', full); }
   /** [ref] The player's bars burn orange once the boss calls the tide. */
   ember(on: boolean) { this.cls('hp', 'ember', on); this.cls('gauge', 'ember', on); }
@@ -55,7 +57,7 @@ export class HudBridge {
     }
     const lastE = woven[woven.length - 1];
     this.cls('rune', 'ready', woven.length >= 2); this.cls('rune', 'lit', woven.length > 0 || charged > 0);
-    this.cls('pad', 'spark', charged > woven.length); this.cls('pad', 'loose', woven.length > 0 || free); this.cls('pad', 'ready', woven.length >= 2); // the same, on the buttons
+    this.cls('pad', 'spark', charged > woven.length); this.cls('arms', 'spark', charged > woven.length); this.cls('pad', 'loose', woven.length > 0 || free); this.cls('pad', 'ready', woven.length >= 2); // the same, on the buttons
     this.css('rune', '--c', woven.length >= 2 ? '#ff4a22' : lastE ? ELEMENTS[lastE].color : '#5b66ff'); // [ref] blue while charging, ember once a chain can be released
   }
   bar(i: number, on: boolean, x = 0, y = 0, frac = 0, elite = false, flare = false, stun = false, /** The beast's emblem: how full the ring round it is, or -1 for no emblem. */ ring = -1, /** What heaven has bidden him to carry. */ edict: Edict | '' = '') {

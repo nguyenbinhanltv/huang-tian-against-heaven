@@ -4,8 +4,9 @@ import { FACTS, SLOTS, lends, part, type PartId, type Slot, type Stat } from '..
 import { EMBLEM, TIERS } from '../game/loot';
 import { useUi, useWords } from '../game/store';
 import { ARMS, SWAP, type WeaponId } from '../game/tuning';
+import { Glyph } from './Glyph';
 import { Trove } from './Loot';
-import { Tip } from './Keys';
+import { Cap, Tip } from './Keys';
 import { Bit, Weapon, layout, pictureOf } from './Weapon';
 
 const css = (v: Record<string, string | number>) => v as CSSProperties;
@@ -16,7 +17,7 @@ const SPARKS = Array.from({ length: 22 }, (_, i) => { const r = (n: number) => {
 
 /** [ref] weapon-table, 162.3 to 168 s: a slab of carved stone over a dark hollow with the weapon laid across it. Six lights stand for its six places. The part that could go in next waits above as a shadow; chosen, it drops in red hot and cools, and the one it replaced floats up. When the work is done the weapon is given a name. */
 export function Arms({ game }: { game: Game }) {
-  const { phase, weapon, forge } = useUi(), W = useWords(), F = W.forge, open = phase === 'arms', box = useRef<HTMLElement>(null), [slot, setSlot] = useState<Slot>('blade'), [last, setLast] = useState(FRESH), [tray, setTray] = useState(false), [naming, setNaming] = useState(false), before = useRef(''), smith = forge?.smith;
+  const { phase, weapon, forge, touch } = useUi(), W = useWords(), F = W.forge, open = phase === 'arms', box = useRef<HTMLElement>(null), [slot, setSlot] = useState<Slot>('blade'), [last, setLast] = useState(FRESH), [tray, setTray] = useState(false), [naming, setNaming] = useState(false), before = useRef(''), smith = forge?.smith;
   const setId = (id: WeaponId) => { if (id === weapon) return; const was = game.forge.stat(weapon); if (game.player.swap(id)) { setLast((l) => ({ ...FRESH, was, rev: l.rev })); setTray(false); } };
   const put = (k: string) => { const was = game.forge.stat(weapon), old = game.forge.fit[weapon][slot]; if (game.forge.set(weapon, slot, k)) { game.sound.play('forge'); setLast((l) => ({ was, slot, rev: l.rev + 1, old })); } };
   const go = (d: number) => { setSlot((s) => SLOTS[(SLOTS.indexOf(s) + d + SLOTS.length) % SLOTS.length]!); game.sound.play('ui'); };
@@ -41,7 +42,7 @@ export function Arms({ game }: { game: Game }) {
         <h2>{F.heading}</h2>
         <div className="rail" role="tablist"><Tip k="A" n={14} />{SLOTS.map((s) => <button key={s} role="tab" className={s === slot ? 'lit' : ''} aria-selected={s === slot} onClick={() => setSlot(s)}><span>{W.slots[s]}</span><i /></button>)}<Tip k="D" n={15} /></div>
         <div className="facts"><h3><b>{title || (changed ? F.reforged(w.name) : w.name)}</b>{title && <small>{changed ? F.reforged(w.name) : w.name}</small>}</h3>
-          <dl>{FACTS.map(([k, f]) => { const d = last.was ? stat[k] - last.was[k] : 0; return <div key={k} className={Math.abs(d) > 1e-6 ? 'moved' : ''}><dt>{W.facts[k]}</dt><dd>{f(stat[k])}{Math.abs(d) > 1e-6 ? <em className={k === 'weight' ? '' : d > 0 ? 'up' : 'down'}>{d > 0 ? '+' : '−'}{f(Math.abs(d))}</em> : null}</dd></div>; })}</dl><p>{w.moves}</p></div>
+          <dl>{FACTS.map(([k, f]) => { const d = last.was ? stat[k] - last.was[k] : 0; return <div key={k} className={Math.abs(d) > 1e-6 ? 'moved' : ''}><dt>{W.facts[k]}</dt><dd>{f(stat[k])}{Math.abs(d) > 1e-6 ? <em className={k === 'weight' ? '' : d > 0 ? 'up' : 'down'}>{d > 0 ? '+' : '−'}{f(Math.abs(d))}</em> : null}</dd></div>; })}</dl><p>{w.moves} <span className="own">{touch ? <Glyph g="art" /> : <Cap of="art" />} {w.art}</span></p></div>
         <div className="bench">
           {[...waiting].reverse().map((k, i) => { const far = i === 0; if (!k || (gem && !k)) return null; const r = gem ? null : smith.parts[pictureOf(k, slot, weapon)]; if (!gem && !r) return null; const big = slot === 'guard' || slot === 'pommel' ? smith.mounts[weapon]!.k : 1, wd = r ? (r[2]! / px) * big : 0; return (
             <button key={slot + k} className={'next' + (far ? ' far' : '') + (k === last.old && slot === last.slot ? ' freed' : '')} style={r ? css({ '--w': wd, '--h': (r[3]! / px) * big }) : css({ '--w': 0.2, '--h': 0.2 })} aria-label={F.fit(tell(k).name)} onClick={() => put(k)}>{r ? <Bit smith={smith} name={pictureOf(k, slot, weapon)} k={big} x={(r[4]! / px) * big} className="shade" /> : <Trove cell={emblem} />}</button>); })}

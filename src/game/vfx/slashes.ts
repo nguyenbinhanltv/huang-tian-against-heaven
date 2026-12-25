@@ -3,12 +3,12 @@ import { BEAST } from '../tuning';
 import { clamp, rng, type Disposer } from '../util';
 
 const MAX = 12, SEG = 44, SWEEP = 0.1, HOLD = 0.12, TEAR = 0.45;
-interface Slash { on: boolean; at: THREE.Vector3; src: THREE.Vector3 | null; y: number; yaw: number; r: number; w: number; roll: number; span: number; col: THREE.Color; /** 0 a blade's crescent, 1 the boss's glass, 2 the beast's tails. */ glass: number; seed: number; t: number }
+interface Slash { on: boolean; at: THREE.Vector3; src: THREE.Vector3 | null; y: number; yaw: number; r: number; w: number; roll: number; span: number; col: THREE.Color; /** 0 a blade's crescent, 1 the boss's glass, 2 the beast's tails. */ glass: number; seed: number; t: number; /** Seconds it is carried along whole before it tears. */ ride: number }
 
 /** [ref UeINBNgiOGY] Enemy cuts: a flat crescent that sweeps open in 0.1 s, hangs, then tears into holes from its tail. */
 export class Slashes {
   mesh: THREE.Mesh; private g: THREE.InstancedBufferGeometry; private a: THREE.InstancedBufferAttribute[] = [];
-  private s: Slash[] = Array.from({ length: MAX }, () => ({ on: false, at: new THREE.Vector3(), src: null, y: 1.1, yaw: 0, r: 3, w: 0.7, roll: 0, span: 3, col: new THREE.Color(), glass: 0, seed: 0, t: 0 }));
+  private s: Slash[] = Array.from({ length: MAX }, () => ({ on: false, at: new THREE.Vector3(), src: null, y: 1.1, yaw: 0, r: 3, w: 0.7, roll: 0, span: 3, col: new THREE.Color(), glass: 0, seed: 0, t: 0, ride: 0 }));
   constructor(res: Disposer, noise: THREE.Texture) {
     const g = (this.g = res.add(new THREE.InstancedBufferGeometry())), pos: number[] = [], idx: number[] = [];
     for (let i = 0; i <= SEG; i++) { pos.push(i / SEG, 0, 0, i / SEG, 1, 0); if (i < SEG) idx.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); }
@@ -35,14 +35,16 @@ export class Slashes {
   }
   /** `at` is followed while the crescent opens. A negative span sweeps from right to left. */
   add(at: THREE.Vector3, yaw: number, radius: number, span: number, roll: number, col: THREE.Color, y = 1.1, glass = 0) {
-    const s = this.s.find((q) => !q.on) ?? this.s.reduce((a, b) => (a.t > b.t ? a : b)); s.on = true; s.src = at; s.at.copy(at); s.yaw = yaw; s.r = radius; s.w = radius * (glass ? 0.34 : 0.26); s.glass = glass; s.span = span; s.roll = roll; s.col.copy(col); s.y = y; s.seed = rng.next(); s.t = 0;
+    const s = this.s.find((q) => !q.on) ?? this.s.reduce((a, b) => (a.t > b.t ? a : b)); s.on = true; s.src = at; s.at.copy(at); s.yaw = yaw; s.r = radius; s.w = radius * (glass ? 0.34 : 0.26); s.glass = glass; s.span = span; s.roll = roll; s.col.copy(col); s.y = y; s.seed = rng.next(); s.t = s.ride = 0; return s;
   }
+  /** [ours] A crescent that is let go and flies: it hangs together for `secs` and goes wherever `at` goes. */
+  ride(at: THREE.Vector3, yaw: number, radius: number, span: number, roll: number, col: THREE.Color, y: number, secs: number) { const s = this.add(at, yaw, radius, span, roll, col, y); s.ride = Math.max(0, secs - SWEEP); s.w = radius * 0.42; }
   /** [ref 135.1 to 135.7 s] The beast's tails, close to the ground and most of the way round. */
   sweep(at: THREE.Vector3, yaw: number, radius: number, span: number, col: THREE.Color) { this.add(at, yaw, radius, span, 0, col, 0.5, 2); const s = this.s.find((q) => q.on && q.t === 0 && q.glass === 2); if (s) s.w = radius - BEAST.sweep.inner; }
   update(dt: number) {
     let n = 0; const P = this.a[0]!.array as Float32Array, S = this.a[1]!.array as Float32Array, T = this.a[2]!.array as Float32Array, C = this.a[3]!.array as Float32Array;
     for (const s of this.s) {
-      if (!s.on) continue; const hold = s.glass === 2 ? BEAST.sweep.hold : HOLD, tear = s.glass === 2 ? BEAST.sweep.tear : TEAR; s.t += dt; if (s.t > SWEEP + hold + tear) { s.on = false; s.src = null; continue; } if (s.src) { s.at.copy(s.src); if (s.t > SWEEP) s.src = null; }
+      if (!s.on) continue; const hold = s.ride || (s.glass === 2 ? BEAST.sweep.hold : HOLD), tear = s.glass === 2 ? BEAST.sweep.tear : TEAR; s.t += dt; if (s.t > SWEEP + hold + tear) { s.on = false; s.src = null; continue; } if (s.src) { s.at.copy(s.src); if (s.t > SWEEP + s.ride) s.src = null; }
       const k = clamp(s.t / SWEEP); const o = n * 4, c = n++ * 3; P[o] = s.at.x; P[o + 1] = s.at.y + s.y; P[o + 2] = s.at.z; P[o + 3] = s.yaw; S[o] = s.r; S[o + 1] = s.w; S[o + 2] = s.roll; S[o + 3] = s.span; T[c] = k * (2 - k); T[c + 1] = clamp((s.t - SWEEP - hold) / tear); T[c + 2] = s.seed; C[o] = s.col.r; C[o + 1] = s.col.g; C[o + 2] = s.col.b; C[o + 3] = s.glass;
     }
     this.g.instanceCount = n; this.mesh.visible = n > 0; if (n) for (const b of this.a) b.needsUpdate = true;

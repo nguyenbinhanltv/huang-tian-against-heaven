@@ -29,6 +29,7 @@ export const en: Words = {
     parry: ['Right click or {parry}', 'Parry, then strike at once to answer. Three spin a life thread'],
     dash: ['{dash}', 'Dash. Strike in the middle of it to cut straight on'],
     swap: ['{swap} or wheel', 'Trade weapons'],
+    art: ['{art}', 'The weapon’s own art, for one charge. The spear comes back when you press again'],
     weave: ['{n1} {n2} {n3} {n4}', 'Weave a spell node'],
     release: ['{release}', 'Release the chain. All four elements call the swords'],
     act: ['{break}', 'Break through when the gauge is full, open a fallen ring, or talk'],
@@ -37,7 +38,7 @@ export const en: Words = {
   },
   bind: {
     title: 'Keys', open: 'Change keys', show: 'Show the buttons', how: 'Choose a move, then press the key it should have.', press: (n) => `Press a key for: ${n}. Esc leaves it as it was.`, taken: 'The game needs that key everywhere. Press another.', fixed: 'The buttons of your gamepad.', done: 'Done', reset: 'As they were', change: (n, k) => `${n}: ${k}. Change`,
-    names: { up: 'Up', left: 'Left', down: 'Down', right: 'Right', attack: 'Attack', parry: 'Parry', dash: 'Dash', swap: 'Trade weapons', n1: 'Talisman', n2: 'Blade', n3: 'Thunder', n4: 'Flame', release: 'Release', break: 'Act', sense: 'Sense' },
+    names: { up: 'Up', left: 'Left', down: 'Down', right: 'Right', attack: 'Attack', parry: 'Parry', dash: 'Dash', swap: 'Trade weapons', art: 'Weapon art', n1: 'Talisman', n2: 'Blade', n3: 'Thunder', n4: 'Flame', release: 'Release', break: 'Act', sense: 'Sense' },
     space: 'Space', stick: 'Left stick', cross: 'D-pad', small: 'Forge, pause', click: (parry, pad) => (pad ? `Press ${pad}` : parry ? 'Right click' : 'Left click'),
   },
   touches: {
@@ -48,6 +49,7 @@ export const en: Words = {
     weave: ['Four elements', 'Weave a spell node'],
     release: ['Release', 'Let the chain go. All four elements call the swords'],
     swap: ['The hilt', 'Trade weapons'],
+    art: ['Art', 'The weapon’s own art, for one charge. Tap again to call the spear'],
     sense: ['Sense', 'Leave the body, find herbs and see where foes are weak'],
   },
   settings: {
@@ -104,7 +106,7 @@ export const en: Words = {
     turned: 'Light Turned Back',
     lent: 'Borrowed Light',
   },
-  pad: { attack: 'Attack', dash: 'Dash', parry: 'Parry', release: 'Release', labels: true, weave: (el) => `Weave ${el}`, swap: 'Trade weapons', sense: 'Sense', pause: 'Pause', turn: 'Turn the screen on its side to play' },
+  pad: { attack: 'Attack', dash: 'Dash', parry: 'Parry', release: 'Release', labels: true, weave: (el) => `Weave ${el}`, swap: 'Trade weapons', sense: 'Sense', art: 'Art', pause: 'Pause', turn: 'Turn the screen on its side to play' },
   elements: { talisman: 'Talisman', blade: 'Blade', thunder: 'Thunder', flame: 'Flame' },
   formations: { talisman: 'Sealing Sword Circle', blade: 'Ten Thousand Swords Return', thunder: 'Thunder Cage', flame: 'Burning Sword Wheel' },
   fusions: {
@@ -290,9 +292,9 @@ export const en: Words = {
   },
   purse: { names: ['Small Heap of Stones', 'Hoard of Stones'], text: (n) => `${many(n, 'spirit stone')}. Pay with them to redraw an inheritance.`, lore: 'Qi, left to settle until it can be counted.' },
   weapons: {
-    jian: { name: 'Black Iron Sword', moves: 'Two cuts, an overhead, a piercing thrust.' },
-    cleaver: { name: 'Bonefire Great Blade', moves: 'A sweep, a full turn, a slam that splits the ground.' },
-    thorn: { name: 'Bloodvine Spear', moves: 'Two thrusts, a wide sweep, a leap behind the point.' },
+    jian: { name: 'Black Iron Sword', moves: 'Two cuts, an overhead, a piercing thrust.', art: 'A wave of light, through a whole line.' },
+    cleaver: { name: 'Bonefire Great Blade', moves: 'A sweep, a full turn, a slam that splits the ground.', art: 'One great turn that drags foes in.' },
+    thorn: { name: 'Bloodvine Spear', moves: 'Two thrusts, a wide sweep, a leap behind the point.', art: 'Throw it, then call it back through them.' },
   },
   slots: { blade: 'Blade', guard: 'Guard', grip: 'Grip', pommel: 'Pommel', core: 'Core', intent: 'Intent' },
   fits: { jian: 'Fits the sword.', cleaver: 'Fits the great blade.', thorn: 'Fits the spear.', any: 'Fits any weapon you carry.' },

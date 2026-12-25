@@ -38,6 +38,7 @@ pnpm dev            # http://127.0.0.1:5173
 | Right click or K | Parry. A timed parry stops time, smears the screen and bursts outward. Three of them spin a life thread. The next blow, if it comes within half a second, is an answer to the one who was turned: about three plain cuts in one, and hard on his stance |
 | Space or Shift | Dash with afterimages. An attack pressed during it becomes a cut straight along the way he is going |
 | Q or the mouse wheel | Trade weapons: iron sword, great blade, thorned spear. It works between blows, keeps the combo going, and the next cut lands 35% harder |
+| R | The weapon's own art, for one charge. Sword: a wave of light through a whole line. Great blade: a turn that drags foes in. Spear: thrown, and called back through them with R or a cut |
 | 1 2 3 4 | Weave a talisman, blade, thunder or flame node. Each costs one charge |
 | E or L | Release the woven chain. Neighbouring nodes fuse, and a chain of all four elements calls the sword formation. In a tribulation, with nothing woven, it plants a sword that draws the lightning. Before a run, and after one, E opens the meridian tree |
 | F | Kneel and open a storage ring that lies within reach; break through once the lightning gauge is full |
@@ -58,6 +59,7 @@ Plug it in and press anything. The names on screen turn into its buttons (Xbox, 
 | A, B, Y | Dash, parry, release the chain |
 | D-pad up, right, down, left | Talisman, blade, thunder, flame |
 | LB | Trade weapons |
+| RB | The weapon's own art |
 | LT, RT | Spirit sense; open, talk, steal or break through |
 | View, Menu | Weapon table, pause |
 
@@ -143,7 +145,7 @@ Each of the three weapons is put together from a blade, a guard, a grip and a po
 
 The meridian tree is what stays between runs. Four vessels grow round the mouth of a well with 157 points on them, and 15 bamboo slips lead to techniques with circuits of their own: a dash that cuts, a full chain at every wave, a second life. Three insight shards are there to start with, two more come with every breakthrough and four with the duel. Point beside an open spot and hold the mouse button, or walk there with the arrows and hold Enter; dragging and the wheel move the view. Q keeps up to three sets, W gives every shard back, E lists what is in effect. The tree is saved in the browser. With nothing open a run plays as it did before.
 
-URL options: `?lang=vi`, `zh` or `en` picks the language, `?touch=1` or `?touch=0` shows or hides the touch buttons, `?q=high`, `medium` or `low` sets the graphics, `?ref=1` compares trailer frames with the matching staged scene (dev server only), `?scene=<name>` stages one moment (`stance dusk night combo dash dashcut parry riposte warded molten thunderous twofold commanding bearer bash fallen chain bladerain swords swordfall tribulation breakthrough reveal boss tidal sunder sever spires shade shadecut elite needles bloodstep inheritance greatblade spear armoury forging ring loot dell unseal ledge tailsweep thornburst court parley dare volley ward wardfall wardours coil hearth leap thunder drill drillfall pillar turned lent lesson tenth reel broken hurl abyss puddle rod rodburst kneel finish sense herbs steal well meridians knot gouge erupt ink torn wound brink thread lance clash unseen`), `?bot=1` plays by itself, and `?debug=1`, `?q=low`, `?seed=<n>`, `?speed=<n>` do what they say.
+URL options: `?lang=vi`, `zh` or `en` picks the language, `?touch=1` or `?touch=0` shows or hides the touch buttons, `?q=high`, `medium` or `low` sets the graphics, `?ref=1` compares trailer frames with the matching staged scene (dev server only), `?scene=<name>` stages one moment (`stance dusk night combo dash dashcut parry riposte crescent whirl javelin warded molten thunderous twofold commanding bearer bash fallen chain bladerain swords swordfall tribulation breakthrough reveal boss tidal sunder sever spires shade shadecut elite needles bloodstep inheritance greatblade spear armoury forging ring loot dell unseal ledge tailsweep thornburst court parley dare volley ward wardfall wardours coil hearth leap thunder drill drillfall pillar turned lent lesson tenth reel broken hurl abyss puddle rod rodburst kneel finish sense herbs steal well meridians knot gouge erupt ink torn wound brink thread lance clash unseen`), `?bot=1` plays by itself, and `?debug=1`, `?q=low`, `?seed=<n>`, `?speed=<n>` do what they say.
 
 `?lens=1` lays what the rules see over the picture: the ground each blow will strike (yellow to red as it comes, blue for the hero), what every foe is up to, how long until its next move and who holds an attack token, the last 240 frames with the share of the game, of the browser and of the graphics card, and draws and triangles by pass. It adds no draw of its own and is not loaded without the option. Pause with Esc to look at a moment: the graph stops with the picture. The boss's spires, the hero's spells and his finishing cut are not painted.
 
