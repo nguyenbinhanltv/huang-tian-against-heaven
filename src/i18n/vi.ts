@@ -221,6 +221,7 @@ export const vi: Words = {
     steal: 'Đoạt khí',
     rest: 'Thần thức chưa hồi',
   },
+  decoy: { name: 'Ly Ảnh', how: 'Cú lướt để lại một cái bóng. Đòn kế tiếp sẽ nhắm vào bóng, và kẻ chém trúng bóng sẽ hở sườn.' },
   ward: {
     grade: (n) => `Trận pháp cấp ${['một', 'hai', 'ba'][n - 1]}`,
     name: 'Lạc Hà Trận',

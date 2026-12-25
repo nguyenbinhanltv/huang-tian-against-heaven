@@ -77,6 +77,8 @@ export interface Words {
     foes: Record<EnemyKind, string>; /** Instead of a realm, for one who does not let it be read. */ veiled: string; steal: string; /** Asked for again too soon. */ rest: string;
   };
   /** What hangs over the eye of a formation. */
+  /** What the duel leaves him: a dash parts him from his shadow. */
+  decoy: { name: string; how: string };
   ward: { grade: (n: number) => string; name: string; /** How many blows put the eye out. */ rule: (blows: number) => string; broken: string; /** The hero has laid one himself. */ own: string };
   /** The dragon in the meadow's ground. */
   coil: { wakes: string };

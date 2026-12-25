@@ -210,6 +210,7 @@ export const zh: Words = {
     steal: '窃取',
     rest: '神识未复',
   },
+  decoy: { name: '离影', how: '闪身时留下一道影子。下一击会冲着影子去，斩中影子的人便露出破绽。' },
   ward: {
     grade: (n) => `${'一二三'[n - 1]}级阵法`,
     name: '落霞阵',

@@ -175,7 +175,7 @@ export class Humanoid {
 
 /** Afterimages: a fixed pool of posed copies that share the hero's geometry. */
 export class Ghosts {
-  group = new THREE.Group(); private pool: { root: THREE.Object3D; nodes: THREE.Object3D[]; mat: THREE.ShaderMaterial; t: number; life: number }[] = []; private src: THREE.Object3D[] = []; private i = 0;
+  group = new THREE.Group(); private pool: { root: THREE.Object3D; nodes: THREE.Object3D[]; mat: THREE.ShaderMaterial; t: number; life: number; fade: number }[] = []; private src: THREE.Object3D[] = []; private i = 0;
   constructor(hero: Humanoid, kit: Kit, res: Disposer, n = 8) {
     const robe = res.add(new THREE.BufferGeometry()), all = hero.meshes[0]!.geometry; robe.setIndex(all.index); for (const k of ['position', 'normal', 'skinIndex', 'skinWeight']) robe.setAttribute(k, all.getAttribute(k)); robe.setDrawRange(0, all.userData.cloth as number); // the same numbers, but only his clothes: they come first
     const names: string[] = []; hero.model.traverse((o) => { if ((o as THREE.Bone).isBone && !o.name.startsWith('socket')) { names.push(o.name); this.src.push(o); } });
@@ -187,13 +187,14 @@ export class Ghosts {
         fragmentShader: 'uniform float uA; uniform vec3 uC; varying vec3 vN; varying vec3 vV; void main(){ float f=1.-abs(dot(normalize(vN),normalize(vV))); gl_FragColor=vec4(uC*(.10+pow(f,1.8)*1.1)*uA,1.); }',
       }));
       root.traverse((o) => { by.set(o.name, o); const m = o as THREE.SkinnedMesh; if (!m.isSkinnedMesh) return; res.add(m.skeleton); m.geometry = robe; m.material = mat; m.frustumCulled = false; m.renderOrder = 15; });
-      root.visible = false; this.group.add(root); this.pool.push({ root, nodes: names.map((x) => by.get(x)!), mat, t: 1, life: 1 });
+      root.visible = false; this.group.add(root); this.pool.push({ root, nodes: names.map((x) => by.get(x)!), mat, t: 1, life: 1, fade: 1 });
     }
   }
-  /** `at` sets the image down somewhere else than on the hero. */
-  spawn(hero: Humanoid, c: THREE.Color, life = 0.34, at?: { x: number; z: number; yaw: number }) {
+  /** `at` sets the image down somewhere else than on the hero. With `fade` it stays as it is until that many seconds before its end. */
+  spawn(hero: Humanoid, c: THREE.Color, life = 0.34, at?: { x: number; z: number; yaw: number }, fade = life) {
     const g = this.pool[this.i]!; this.i = (this.i + 1) % this.pool.length; hero.model.updateWorldMatrix(true, false); g.root.matrix.copy(hero.model.matrixWorld); if (at) g.root.matrix.premultiply(M1.copy(hero.root.matrixWorld).invert()).premultiply(M1.makeRotationY(at.yaw).setPosition(at.x, 0, at.z)); g.root.matrixWorldNeedsUpdate = true;
-    this.src.forEach((s, k) => { const n = g.nodes[k]!; n.position.copy(s.position); n.quaternion.copy(s.quaternion); }); g.mat.uniforms.uC!.value.copy(c); g.t = 0; g.life = life; g.root.visible = true; g.root.updateMatrixWorld(true);
+    this.src.forEach((s, k) => { const n = g.nodes[k]!; n.position.copy(s.position); n.quaternion.copy(s.quaternion); }); g.mat.uniforms.uC!.value.copy(c); g.t = 0; g.life = life; g.fade = fade; g.root.visible = true; g.root.updateMatrixWorld(true);
   }
-  update(dt: number) { for (const g of this.pool) if (g.root.visible) { g.t += dt; const k = 1 - g.t / g.life; g.mat.uniforms.uA!.value = Math.max(0, k) * 0.8; if (k <= 0) g.root.visible = false; } }
+  update(dt: number) { for (const g of this.pool) if (g.root.visible) { g.t += dt; const k = Math.min(1, (g.life - g.t) / g.fade); g.mat.uniforms.uA!.value = Math.max(0, k) * 0.8; if (k <= 0) g.root.visible = false; } }
+  clear() { for (const g of this.pool) g.root.visible = false; }
 }

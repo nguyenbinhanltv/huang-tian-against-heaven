@@ -223,6 +223,7 @@ export const en: Words = {
     steal: 'Steal its breath',
     rest: 'Your spirit needs rest',
   },
+  decoy: { name: 'The Parted Shadow', how: 'Your dash leaves a shadow behind. The next blow goes for it, and whoever strikes it stands open.' },
   ward: {
     grade: (n) => `${['First', 'Second', 'Third'][n - 1]}-grade formation`,
     name: 'Fallen Sunset Formation',
