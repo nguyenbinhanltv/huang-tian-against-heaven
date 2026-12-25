@@ -57,6 +57,9 @@ export const zh: Words = {
     sound: (on) => `声音：${on ? '开' : '关'}`,
     full: '全屏',
     grass: '草地会在下次载入时随之改变。',
+    feel: '效果',
+    force: { shake: '震动', flash: '闪光', slow: '慢镜' },
+    amount: { full: '全', low: '弱', off: '关' },
   },
   pause: { title: '暂停', resume: '继续', forge: '炼器', leave: '放弃此行' },
   end: {

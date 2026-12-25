@@ -52,6 +52,9 @@ export const vi: Words = {
     sound: (on) => `Âm thanh: ${on ? 'bật' : 'tắt'}`,
     full: 'Toàn màn hình',
     grass: 'Thảm cỏ sẽ đổi theo ở lần mở game sau.',
+    feel: 'Hiệu ứng',
+    force: { shake: 'Rung', flash: 'Chớp sáng', slow: 'Quay chậm' },
+    amount: { full: 'đủ', low: 'ít', off: 'tắt' },
   },
   pause: { title: 'Tạm dừng', resume: 'Chơi tiếp', forge: 'Lò rèn', leave: 'Bỏ lượt này' },
   end: {

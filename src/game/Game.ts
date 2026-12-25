@@ -6,6 +6,7 @@ import { Boss } from './boss';
 import { Bot } from './bot';
 import { CameraRig } from './camera';
 import type { Target } from './combat';
+import { share } from './comfort';
 import { Director } from './director';
 import { Cache, TIERS, grant, tale, type Item } from './loot';
 import { Marks } from './marks';
@@ -176,7 +177,7 @@ export class Game {
   /** Keep whoever is `r` metres wide where feet may go, or no more than `loose` metres beyond it. */
   confine(p: THREE.Vector3, r: number, loose = 0) { const R = this.edge + loose - r, l = hyp(p.x, p.z); if (l > R) { p.x *= R / l; p.z *= R / l; } if (this.stage === 'court') p.z = Math.max(p.z, r + 0.25 - loose - this.court.rim(p.x)); for (const c of this.solids) { const dx = p.x - c[0]!, dz = p.z - c[1]!, m = c[2]! + r, d = hyp(dx, dz); if (d < m && d > 1e-4) { p.x += (dx / d) * (m - d); p.z += (dz / d) * (m - d); } } }
   /** Time stands still under a blow. */ get still() { return this.freeze > 0; }
-  stopTime(s: number) { this.freeze = Math.max(this.freeze, s); } slow(k: number, s: number) { this.slowK = k; this.slowT = s; }
+  stopTime(s: number) { this.freeze = Math.max(this.freeze, s * share('slow')); } slow(k: number, s: number) { this.slowK = k; this.slowT = s * share('slow'); }
   shock(p: THREE.Vector3, k: number) { const u = this.shared.uShock.value; u.x = p.x; u.y = p.z; this.shockT = 0; this.shockK = k; } ripple(p: THREE.Vector3, k: number) { this.fx.onRipple(p.x, p.z, k); }
   focusSmear(p: THREE.Vector3) { V.copy(p).project(this.rig.cam); this.post.center.set(V.x * 0.5 + 0.5, V.y * 0.5 + 0.5); }
   screenAngle(a: THREE.Vector3, b: THREE.Vector3) { const p = V.copy(a).project(this.rig.cam), x = p.x, y = p.y, q = W.copy(b).project(this.rig.cam); return Math.atan2(q.y - y, (q.x - x) * (this.w / this.h)); }
@@ -215,7 +216,7 @@ export class Game {
   }
   private updateAim() { const i = this.input; if (!i.aimWithMouse) return; V.set(i.mx, i.my, 0.5).unproject(this.rig.cam).sub(this.rig.cam.position).normalize(); if (V.y < -0.02) { const t = -this.rig.cam.position.y / V.y; this.player.aim.copy(this.rig.cam.position).addScaledVector(V, t).setY(0); } }
   private atmosphere(rdt: number, dt: number) {
-    const m = this.mood, s = this.shared; blendMood(m, this.moodTo, 1 - Math.exp(-this.moodRate * rdt)); this.lightning = Math.max(0, this.lightning - rdt * 4.5); const fl = this.lightning, f = this.rig.orbit ? this.player.pos : this.rig.focus;
+    const m = this.mood, s = this.shared; blendMood(m, this.moodTo, 1 - Math.exp(-this.moodRate * rdt)); this.lightning = Math.max(0, this.lightning - rdt * 4.5); const fl = this.lightning * share('flash'), f = this.rig.orbit ? this.player.pos : this.rig.focus;
     this.sun.color.copy(m.sun); this.sun.intensity = m.sunI + fl * 0.9; SUN.copy(m.sunDir).normalize(); const half = this.stage === 'boss' ? 24 : 17, c = this.sun.shadow.camera; if (c.right !== half) { c.left = c.bottom = -half; c.right = c.top = half; c.updateProjectionMatrix(); } const tx = (half * 2) / this.sun.shadow.mapSize.x * 8; this.sun.target.position.set(Math.round(f.x / tx) * tx, 0, Math.round((f.z - 2) / tx) * tx); this.sun.position.copy(this.sun.target.position).addScaledVector(SUN, 42);
     this.hemi.color.copy(m.sky); this.hemi.groundColor.copy(m.gnd); this.hemi.intensity = m.hemiI * (this.rig.shot === 'reveal' ? 2.1 : 1) + fl * 0.55; const fog = this.scene.fog as THREE.FogExp2; fog.color.copy(m.fog); fog.density = damp(fog.density, m.fogD * (this.rig.shot === 'tidal' ? 0.26 : this.rig.shot === 'reveal' ? 0.72 : 1), this.rig.shot === 'reveal' ? 99 : 3, rdt); /* the storm sea carries its own haze */ s.uGobo.value = m.gobo; s.uMist.value.copy(m.mist); if (this.stage === 'altar') s.uFogLow.value.set(-30, -9, 0); else s.uFogLow.value.set(-16, 3, 0); s.uFogLow.value.z = m.low; const T = this.tribulation; s.uWind.value = m.wind * (1 + STORM.wind * T.fury); s.uRace.value = T.race; s.uSheet.value.copy(T.sheet); this.flood.glint.value.copy(m.sun).multiplyScalar(m.sunI * 0.28);
     this.sky.set(m.top, m.hor, m.ember, m.sunDir, m.storm, fl); this.sky.weather(this.rig.focus, m.rain * (1 + STORM.rain * T.fury), m.motes, m.mote, this.h * this.dpr); this.field.setCloud(m.cloudA, m.cloudB, m.hor); this.backdrop.update(this.time, m.hor, m.sky); this.altar?.update(dt, this.player.pos); this.dell?.update(dt);

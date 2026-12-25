@@ -54,6 +54,9 @@ export const en: Words = {
     sound: (on) => `Sound ${on ? 'on' : 'off'}`,
     full: 'Full screen',
     grass: 'The grass follows the next time the game loads.',
+    feel: 'Effects',
+    force: { shake: 'Shake', flash: 'Flashes', slow: 'Slow motion' },
+    amount: { full: 'full', low: 'low', off: 'off' },
   },
   pause: { title: 'Paused', resume: 'Resume', forge: 'Forge', leave: 'Leave run' },
   end: {

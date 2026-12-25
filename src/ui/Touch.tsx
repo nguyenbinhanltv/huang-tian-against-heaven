@@ -1,6 +1,7 @@
 import { memo, useEffect, useState, type CSSProperties } from 'react';
 import type { Game } from '../game/Game';
-import { automatic, canFill, fill, pick, picked, quality, type Quality } from '../game/device';
+import { comfort, ease, FORCES, most } from '../game/comfort';
+import { automatic, canFill, fill, phone, pick, picked, quality, type Quality } from '../game/device';
 import type { HudBridge } from '../game/hud';
 import { ELEMENTS, KINDS } from '../game/tuning';
 import { ui, useUi, useWords } from '../game/store';
@@ -35,15 +36,16 @@ export function Turn() {
   return touch ? <div className="turn" role="alert"><svg viewBox="0 0 64 64" aria-hidden><rect x="21" y="8" width="22" height="40" rx="3" /><path d="M10 40 A26 26 0 0 0 30 58 M30 58 L24 52 M30 58 L23 61" /></svg><p>{pad.turn}</p></div> : null;
 }
 const LEVELS = ['high', 'medium', 'low'] as const;
-/** The language, how the picture is drawn, and on a touch screen the switches that have no key there. */
+/** The language, how the picture is drawn, how hard it shakes and flashes, and on a touch screen the switches that have no key there. */
 export function Settings({ game }: { game: Game }) {
-  const { lang, level, muted, touch } = useUi(), { settings: T } = useWords(), [mine, setMine] = useState<Quality | null>(() => (automatic() ? null : (picked() ?? quality()))), [full, setFull] = useState(!!document.fullscreenElement), [chosen, setChosen] = useState(false);
+  const { lang, level, muted, phase, touch } = useUi(), { settings: T } = useWords(), [mine, setMine] = useState<Quality | null>(() => (automatic() ? null : (picked() ?? quality()))), [full, setFull] = useState(!!document.fullscreenElement), [chosen, setChosen] = useState(false), [feel, setFeel] = useState(comfort), each = phase === 'paused' && !(touch && phone()); // one by one where there is room, all together in the menu and on a phone
   useEffect(() => { const f = () => setFull(!!document.fullscreenElement); document.addEventListener('fullscreenchange', f); return () => document.removeEventListener('fullscreenchange', f); }, []);
   const set = (q: Quality | null) => { pick(q); setMine(q); setChosen(true); game.grade(q ?? quality(), !q); };
   return (
     <div className="settings">
       <div role="group" aria-label={T.language} className="langs"><span>{T.language}</span>{LANGS.map(([l, name]) => <button key={l} lang={WORDS[l].code} aria-pressed={lang === l} onClick={() => game.speak(l)}>{name}</button>)}</div>
       {touch && <div role="group" aria-label={T.screen}><button aria-pressed={!muted} onClick={() => game.mute()}>{T.sound(!muted)}</button>{canFill() && <button aria-pressed={full} onClick={() => void fill()}>{T.full}</button>}</div>}
-      <div role="group" aria-label={T.graphics}><span>{T.graphics}</span><button aria-pressed={mine === null} onClick={() => set(null)}>{T.auto(mine === null ? T.level[level] : undefined)}</button>{LEVELS.map((q) => <button key={q} aria-pressed={mine === q} onClick={() => set(q)}>{T.level[q]}</button>)}</div>
+      <div role="group" aria-label={T.graphics}><span>{T.graphics}</span><button aria-pressed={mine === null} onClick={() => set(null)}>{T.auto(mine === null ? T.level[level] : undefined)}</button>{LEVELS.map((q) => <button key={q} aria-pressed={mine === q} onClick={() => set(q)}>{T.level[q]}</button>)}{!each && <button className="feel" onClick={() => setFeel(ease())}>{T.feel} <b>{T.amount[most(feel)]}</b></button>}</div>
+      {each && <div role="group" aria-label={T.feel}><span>{T.feel}</span>{FORCES.map((f) => <button key={f} className="feel" onClick={() => setFeel(ease(f))}>{T.force[f]} <b>{T.amount[feel[f]]}</b></button>)}</div>}
       {chosen && <small>{T.grass}</small>}</div>);
 }
