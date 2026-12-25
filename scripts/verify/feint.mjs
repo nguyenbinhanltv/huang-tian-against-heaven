@@ -16,7 +16,7 @@ export async function feint({ browser, at, check, clean }) {
     { const f = post('captain', 2); f.begin('e_thrust', 0.95); f.feint(); while (f.strikeAt - f.t > 0.09) g.tick(T); const b = g.stats.parries; g.input.press('parry'); for (let i = 0; i < 40; i++) g.tick(T); out.parry = g.stats.parries - b; }
     { const f = post('captain', 2); f.begin('e_sweep', 0.95); f.feint(); while (!f.feints) g.tick(T); f.takeHit({ dmg: 1, dir: p.pos.clone().set(0, 0, -1), kind: 'counter', heavy: true, posture: 1 }); const st = f.st; for (let i = 0; i < 60; i++) g.tick(T); out.stopped = [st, f.feints, f.h.cur.timeScale > 0.5]; }
     // who counts: captains and elders, felled in a climb
-    { const f = post('captain', 0), kill = (x) => x.takeHit({ dmg: 1e6, dir: p.pos.clone().set(0, 0, -1), kind: 'melee', heavy: true }); kill(f); const drill = g.arts.rivals; g.startRun(7); const e = g.spawn('captain', 0, 0, 1), q = g.spawn('spear', 3, 0, 1); for (let i = 0; i < 100; i++) g.tick(T); g.arts.rivals = 0; kill(q); const a = g.arts.rivals; kill(e); out.count = [drill, a, g.arts.rivals]; }
+    { const f = post('captain', 0), kill = (x) => x.takeHit({ dmg: 1e6, dir: p.pos.clone().set(0, 0, -1), kind: 'melee', heavy: true }); kill(f); const drill = g.arts.rivals; g.startRun(7); const e = g.spawn('captain', 0, 0, 1), q = g.spawn('spear', 3, 0, 1); for (let i = 0; i < 140; i++) g.tick(T); /* until they have come */ g.arts.rivals = 0; kill(q); const a = g.arts.rivals; kill(e); out.count = [drill, a, g.arts.rivals]; }
     return out;
   });
   clean('feint', s); await s.ctx.close(); const hangs = (L) => L.map((b) => +(b.hung > 0.1));

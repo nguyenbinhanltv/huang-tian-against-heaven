@@ -140,7 +140,7 @@ export const TREK = { least: 1.9, soon: 0.75, pace: 150, wide: 1600, lap: 1600, 
 /** [ours] Whoever has beaten `after` captains or elders knows the beat of their blows by heart. So from then on every `nth` one is held back at the top of its swing for `hold` seconds, `at` seconds before it would have landed. It costs nobody a sign: a cold light runs up the blade for as long as it is held, and the glint that comes before every blow comes after that, as long before the edge as ever. */
 export const FEINT = { after: 2, nth: 3, hold: 0.46, at: 0.36, creep: 0.06 };
 /** [ours] Afterimages of a chain of blows: none behind the first, one behind the second, and never more than the times in `at`, which are shares of the way to the blow (the last ones count). Each is gone after `life` seconds, `k` as bright as the light of the weapon. */
-export const ECHO = { at: [0.3, 0.58, 0.86], life: 0.26, k: 0.7 };
+export const ECHO = { at: [0.3, 0.58, 0.86], life: 0.26, k: 0.7, /** In sight at once. */ most: 4 };
 /** [PV 50 s] What the Thunder-scarred Scabbard brings down on somebody whose stance has just broken: a bolt after `wait` seconds, `r` metres wide. */
 export const SCAR = { wait: 0.16, dmg: 90, r: 2.2 };
 /** [ours] Splinters of old stone that hold light. A pillar gives one when a great blade or a blast hits it, no more than once in `rest` seconds; it lands `thrown` metres off after `air` and lies there for `secs`, at most `most` of them at a time. A flash of at least `flash` within `hears` metres comes back out of it `wait` seconds later, `reach` metres far and `wide` to each side, worth `dmg` plain cuts, along the hero's aim or at somebody no more than `leans` radians beside it. */

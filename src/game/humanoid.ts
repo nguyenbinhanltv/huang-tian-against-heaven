@@ -190,8 +190,9 @@ export class Ghosts {
       root.visible = false; this.group.add(root); this.pool.push({ root, nodes: names.map((x) => by.get(x)!), mat, t: 1, life: 1, fade: 1 });
     }
   }
-  /** `at` sets the image down somewhere else than on the hero. With `fade` it stays as it is until that many seconds before its end. */
-  spawn(hero: Humanoid, c: THREE.Color, life = 0.34, at?: { x: number; z: number; yaw: number }, fade = life) {
+  /** `at` sets the image down somewhere else than on the hero. With `fade` it stays as it is until that many seconds before its end. No more than `most` are in sight: the one that has nearly gone makes room. */
+  spawn(hero: Humanoid, c: THREE.Color, life = 0.34, at?: { x: number; z: number; yaw: number }, fade = life, most = 99) {
+    let n = 0, old: (typeof this.pool)[number] | undefined; for (const q of this.pool) if (q.root.visible) { n++; if (!old || q.life - q.t < old.life - old.t) old = q; } if (old && n >= most) old.root.visible = false;
     const g = this.pool[this.i]!; this.i = (this.i + 1) % this.pool.length; hero.model.updateWorldMatrix(true, false); g.root.matrix.copy(hero.model.matrixWorld); if (at) g.root.matrix.premultiply(M1.copy(hero.root.matrixWorld).invert()).premultiply(M1.makeRotationY(at.yaw).setPosition(at.x, 0, at.z)); g.root.matrixWorldNeedsUpdate = true;
     this.src.forEach((s, k) => { const n = g.nodes[k]!; n.position.copy(s.position); n.quaternion.copy(s.quaternion); }); g.mat.uniforms.uC!.value.copy(c); g.t = 0; g.life = life; g.fade = fade; g.root.visible = true; g.root.updateMatrixWorld(true);
   }
