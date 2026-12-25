@@ -23,6 +23,13 @@ const ANTLER = [
   limb([[252, 33], [278, 29], [300, 28], [322, 30], [338, 27]], 2.8, 1.1), limb([[300, 28], [316, 19], [330, 16]], 1.3, 0.3), limb([[278, 29], [282, 20]], 1.1, 0.3),
   limb([[328, 31], [350, 28], [372, 31], [394, 34], [414, 33]], 2.7, 1.1), limb([[350, 28], [364, 17], [384, 11], [396, 3]], 1.5, 0.3), limb([[372, 31], [386, 39], [396, 41]], 1.1, 0.3),
 ].join(' ');
+/** [ref 95 to 116 s] The boss's life runs in braided veins, 1320 units long: strands wound round each other and never twice in the same way, thick in the middle of the bar and drawn out into dark points at both ends. His life itself lies between `VEIN.from` and `VEIN.to`. */
+const VEIN = { from: 270, to: 1050, long: 1320 }, BRAID = (() => {
+  let seed = 95; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) - 0.5, thick = (x: number) => Math.min(1, x / 270, (1320 - x) / 270) ** 0.75;
+  const strand = (turn: number, high: number, wave: number) => { let d = '', a = turn; for (let x = 4; x <= 1316; x += 7) { a += (7 / wave) * (1 + rnd() * 1.3); d += `${d ? 'L' : 'M'}${x} ${(16 + (Math.sin(a) * high + rnd() * 3.4) * thick(x)).toFixed(1)}`; } return d; };
+  let thorns = ''; for (let x = 40; x < 1290; x += 9 + rnd() * 8) { const up = rnd() > 0 ? 1 : -1, k = thick(x); thorns += `M${x.toFixed(0)} ${(16 + up * 6 * k).toFixed(1)}l${(3 + rnd() * 10).toFixed(1)} ${(up * (5 + rnd() * 5) * k).toFixed(1)}`; }
+  return { wide: strand(0, 7, 8.5) + strand(2.1, 7, 9.5) + strand(4.2, 6, 7.5), thin: strand(1.4, 8, 6) + strand(3.6, 4, 5), thorns };
+})();
 /** [ours] The mark of a blow from outside the picture: a drawn blade seen edge on, with a thorn that points at whoever holds it. */
 const THORN = 'M-47 10 C-34 -1 -18 -6 -5.5 -7 L0 -17 L5.5 -7 C18 -6 34 -1 47 10 C32 3.5 15 1 0 1 C-15 1 -32 3.5 -47 10 Z';
 /** One line: down, twice round into a knot, and down again. */
@@ -54,7 +61,7 @@ export const Hud = memo(function Hud({ hud }: { hud: HudBridge }) {
       <div className="collect steal" ref={b('steal')} data-act="break"><p>{S.steal}</p><Cap of="break" /></div>
       <div className="bossbar" ref={b('boss')}>
         <div className="bossname">{T.boss}</div>
-        <div className="bosshp"><i className="lag" /><i className="fill" /></div>
+        <div className="bosshp">{['bed', 'lag', 'fill'].map((k) => <svg key={k} className={k} viewBox={`0 0 ${VEIN.long} 32`} preserveAspectRatio="none"><path className="root" d={BRAID.wide} /><path className="thorn" d={BRAID.thorns} />{k !== 'lag' && <><path className="vein" d={BRAID.wide} /><path className="thin" d={BRAID.thin} /></>}{k === 'fill' && <path className="lit" d={BRAID.wide} />}</svg>)}<i className="spark" /></div>
         <div className="bossmarks">{['burn', 'seal', 'broken'].map((k) => <span key={k} className={'m-' + k}><svg viewBox="-10 -10 20 20"><circle r="6.6" />{[0, 90, 180, 270].map((a) => <path key={a} d="M0-6.4C3.6-6.2 5.9-3.2 5.2.2 4.4-2.6 2.4-4 0-3.6" transform={`rotate(${a})`} />)}</svg></span>)}</div>
       </div>
       <div className="trib" ref={b('trib')}><Drift /><Drift flip /><span className="omen">{T.omen}</span><p>{T.bolts[0]} <strong ref={b('tribn')}>0</strong> {T.bolts[1]}</p><em>{T.red}</em></div>
