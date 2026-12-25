@@ -17,7 +17,7 @@ const A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(),
 
 /** [ref c3yhmKDMYcw 74.4 to 75.4 s] A column of light out of the sky, called down by a talisman envoy: gold dust turns about him, a tall glint stands on him, then it falls where the hero stood. It asks nobody whose side he is on. A heavy blow on the envoy puts it out; turned aside, it runs back over the ground to him. */
 export class Pillars {
-  list: Call[] = []; way: Way | null = null; /** How many fell and how many were turned back since the page was opened. */ fallen = 0; turned = 0; /** How many rows were called. */ rows = 0; private nextRow = 0;
+  list: Call[] = []; way: Way | null = null; /** How many fell and how many were turned back since the page was opened. */ fallen = 0; turned = 0; /** How many rows were called. */ rows = 0; private nextRow = 0; /** Since when they have been waiting for each other, or -1. */ private since = -1;
   private next = 0; private told = false; private dice = new Rng(41);
   /** What stays with him of one he turned aside. */ readonly lent: Lent; constructor(private g: Game) { this.lent = new Lent(g); }
   seed(n: number) { this.dice.seed((n ^ 0x5c1e) >>> 0); this.told = false; }
@@ -32,6 +32,16 @@ export class Pillars {
   /** Everybody who could call one at this moment, if they are enough for a row: whoever asks, and the nearest to him. */
   choir(by: Foe): Foe[] | null {
     const g = this.g, p = g.player.pos; if (g.time < this.nextRow || g.drill.on) return null; const L = g.foes.filter((f): f is Foe => f.kind === 'caster' && f.alive && f.st === 'stalk' && f.stunT <= 0 && !(f as Foe).temper && hyp(f.pos.x - p.x, f.pos.z - p.z) < PILLAR.far + 2).sort((a, b) => (a === by ? -1 : b === by ? 1 : a.pos.distanceTo(by.pos) - b.pos.distanceTo(by.pos))).slice(0, STEPS.count); return L.length === STEPS.count ? L : null;
+  }
+  /** The envoys near enough for a row, whether or not their hands are free. */
+  private crowd() { const p = this.g.player.pos; return this.g.foes.filter((f): f is Foe => f.kind === 'caster' && f.alive && !(f as Foe).temper && hyp(f.pos.x - p.x, f.pos.z - p.z) < PILLAR.far + 2); }
+  /** Enough of them stand there and no row has been called for a while: then the row comes first, whenever each of them last called a light of his own. */
+  get due() { return this.g.time >= this.nextRow && !this.g.drill.on && this.crowd().length >= STEPS.count; }
+  /** Whether whoever is about to cast should hold it, because a row could be called as soon as somebody else has his hands free. The first who could call one asks (`may`); from then on the others keep still too, for a while. */
+  awaits(may: boolean): boolean {
+    const g = this.g, T = STEPS; if (g.time < this.nextRow || g.drill.on || this.list.length || this.way) { this.since = -1; return false; } if (this.since < 0 && !may) return false;
+    const L = this.crowd(); if (L.length < T.count || (may && L.filter((f) => f.st === 'stalk' && f.stunT <= 0).length >= T.count)) { this.since = -1; return false; }
+    if (this.since < 0) this.since = g.time; if (g.time - this.since < T.wait) return true; this.since = -1; this.nextRow = g.time + PILLAR.gap; return false; // it takes him too long: each for himself, for now
   }
   /** Three together: a row that walks up to the hero from their side. The first of them calls the last, which falls where he was. */
   row(by: Foe[], dmg: number) {
@@ -76,5 +86,5 @@ export class Pillars {
     fx.streaks.star(B.copy(w.at).setY(1.1), 2.2, PAL.glint, 0.3); fx.light(B.setY(0.4), PAL.paleGold, 120, 0.3); g.shock(w.at, 0.9); g.rig.shake(0.3); g.sound.play('heavy', 1, w.at); if (w.to.alive) { w.to.stunT = Math.max(w.to.stunT, PILLAR.stun); w.to.takeHit({ dmg: w.dmg * PILLAR.back * g.mods.counter, dir: dir.clone(), kind: 'counter', heavy: true, knock: 7, posture: 1, fells: true, ang: 1.5 }); }
     let from = w.goal.clone().setY(1.2), t = 0; for (const f of w.row) if (f.alive) { t += STEPS.leap; g.spells.after(t, () => { if (!f.alive) return; const to = f.pos.clone().setY(1.2); fx.bolts.strike(from, to, PAL.gold, { width: 0.2, life: 0.3, amp: 0.3, branch: 2 }); from = to; fx.streaks.star(to, 1.8, PAL.glint, 0.26); f.stunT = Math.max(f.stunT, PILLAR.stun); f.takeHit({ dmg: w.dmg * PILLAR.back * g.mods.counter, dir: dir.clone(), kind: 'counter', heavy: true, knock: 5, posture: 1, fells: true, ang: 1.5 }); }); }
   }
-  clear() { for (const c of this.list) this.rub(c.mark); this.list.length = 0; if (this.way) { this.rub(this.way.beam); this.rub(this.way.glare); this.way = null; } this.next = this.nextRow = 0; this.lent.clear(); }
+  clear() { for (const c of this.list) this.rub(c.mark); this.list.length = 0; if (this.way) { this.rub(this.way.beam); this.rub(this.way.glare); this.way = null; } this.next = this.nextRow = 0; this.since = -1; this.lent.clear(); }
 }

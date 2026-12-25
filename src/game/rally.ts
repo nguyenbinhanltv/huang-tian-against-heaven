@@ -10,7 +10,7 @@ import type { Decal } from './vfx/decals';
 
 const A = new THREE.Vector3();
 
-/** [ours] The soldiers' answer to a finishing cut. They have seen somebody great cut down and give ground (AWE). Whoever goes after them then has broken them; but if the hero lets the moment go by, the nearest talisman envoy calls a banner of light down between them, and until it is cut down whoever fights for heaven round it takes less and strikes sooner. */
+/** [ours] The soldiers' answer to a finishing cut. They have seen somebody great cut down and give ground (AWE). Whoever fells one of them then, or strikes an envoy, has broken them; but if the hero lets the moment go by, the nearest talisman envoy calls a banner of light down between them, and until it is cut down whoever fights for heaven round it takes less and strikes sooner. */
 export class Rally implements Target {
   readonly thing = true; pos = new THREE.Vector3(); radius: number = RALLY.wide; height = RALLY.tall; hp = 0; readonly max = RALLY.blows; readonly elite = false; markT = 0; burnT = 0; flareT = 0; stunT = 0; openT = 0; /** How many have been raised since the page was opened, and how many cut down. */ raised = 0; felled = 0;
   private cloth: Banner; private left = 0; private seen = new Map<Foe, number>(); private on = false; private t = 0; private since = 9; private ring: Decal | null = null; private glint = 0; private told = false; private torn = 0;
@@ -37,8 +37,8 @@ export class Rally implements Target {
   }
   update(dt: number) {
     if (dt <= 0) return; const g = this.g; this.since += dt; this.glint -= dt; this.flareT -= dt;
-    if (this.left > 0) { // does anybody go after them?
-      for (const [f, hp] of this.seen) if (!f.alive || f.hp < hp) { this.left = 0; this.seen.clear(); break; }
+    if (this.left > 0) { // does one of them fall, or has an envoy been struck? A scratch on a spearman, or a fire he still stands in, is not enough
+      for (const [f, hp] of this.seen) if (!f.alive || (f.kind === 'caster' && f.hp < hp)) { this.left = 0; this.seen.clear(); break; }
       if (this.left > 0 && (this.left -= dt) <= 0) { this.seen.clear(); let by: Foe | null = null, d = 99; for (const f of g.foes) if (f.kind === 'caster' && f.alive) { const q = f.pos.distanceTo(g.player.pos); if (q < d && (f as Foe).free) { d = q; by = f as Foe; } } if (by) { by.raise(); if (!this.told) { this.told = true; g.hud.line((W) => W.lines.rally, 5); } } }
     }
     const u = this.cloth.u; u.uA.value = damp(u.uA.value, this.on ? 1 : 0, this.on ? 12 : 7, dt); this.cloth.mesh.visible = u.uA.value > 0.01; if (!this.cloth.mesh.visible) return;
