@@ -3,6 +3,7 @@ import type { Target } from './combat';
 import type { Foe } from './enemies';
 import { PAL } from './fx';
 import type { Game } from './Game';
+import { Lent } from './lent';
 import { ui } from './store';
 import { PILLAR } from './tuning';
 import { Rng, hyp } from './util';
@@ -18,10 +19,10 @@ const A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(),
 export class Pillars {
   list: Call[] = []; way: Way | null = null; /** How many fell and how many were turned back since the page was opened. */ fallen = 0; turned = 0;
   private next = 0; private told = false; private dice = new Rng(41);
-  constructor(private g: Game) {}
+  /** What stays with him of one he turned aside. */ readonly lent: Lent; constructor(private g: Game) { this.lent = new Lent(g); }
   seed(n: number) { this.dice.seed((n ^ 0x5c1e) >>> 0); this.told = false; }
   /** Seconds until an envoy who has just come, or has just called one, may call the next. */
-  rest(fresh = false) { return fresh ? this.dice.range(1.5, 5) : PILLAR.rest + this.dice.range(0, 3); }
+  rest(fresh = false) { return fresh ? this.dice.range(0.6, 2.4) : PILLAR.rest + this.dice.range(0, 3); }
   /** May somebody `d` metres from the hero call one now? One at a time, and none in the first wave, which teaches the bolts. */
   may(d: number) { return d > PILLAR.from && d < PILLAR.far && !this.list.length && !this.way && this.g.time >= this.next && ui.get().wave !== 'vanguard'; }
   call(by: Foe, dmg: number) {
@@ -34,7 +35,7 @@ export class Pillars {
   /** Time until the first that would reach `p`, and its middle. */
   threat(p: THREE.Vector3) { let time = 99, bolt: { x: number; z: number } | null = null; for (const c of this.list) if (hyp(c.at.x - p.x, c.at.z - p.z) < PILLAR.r + 0.5 && PILLAR.tell - c.t < time) { time = PILLAR.tell - c.t; bolt = c.at; } return { time, bolt }; }
   update(dt: number) {
-    if (dt <= 0) return; const fx = this.g.fx;
+    if (dt <= 0) return; const fx = this.g.fx; this.lent.update(dt);
     for (let i = this.list.length - 1; i >= 0; i--) {
       const c = this.list[i]; if (!c) continue; /* the last to fall may have ended the run */ const q = Math.min(1, (c.t += dt) / PILLAR.tell); c.mark.t = Math.min(c.t, PILLAR.tell);
       for (c.dust += dt * 110; c.dust >= 1; c.dust--) { // three arms of dust wind up round him, and some comes down where the light will
@@ -53,7 +54,7 @@ export class Pillars {
   }
   /** The light bends over and goes home. */
   private turn(c: Call) {
-    const g = this.g, at = g.player.pos.clone().setY(0), D = g.fx.decals; this.turned++; g.hud.toast((W) => W.hud.turned, '#ffd58a'); g.sound.play('turned');
+    const g = this.g, at = g.player.pos.clone().setY(0), D = g.fx.decals; this.turned++; this.lent.keep(); g.hud.toast((W) => W.hud.turned, '#ffd58a'); g.sound.play('turned');
     const beam = D.add('beam', at.x, at.z, PILLAR.near, PAL.gold, 0.6, { hold: true, sz: PILLAR.high, rot: 0, y: 0 }), glare = D.add('glare', at.x, at.z, PILLAR.near * 1.5, PAL.gold, 0.45, { hold: true, alpha: 0.9 }); beam.t = glare.t = 0.05; this.way = { at, to: c.by, goal: c.by.pos.clone().setY(0), t: 0, dmg: c.dmg, burnt: 0, beam, glare, had: new Set() };
   }
   private go(w: Way, dt: number) {
@@ -64,5 +65,5 @@ export class Pillars {
     if (d - step > 0.25 && w.t < 3) return; this.way = null; for (const q of [w.beam, w.glare]) q.hold = false; // it stands still, and draws in to a hair
     fx.streaks.star(B.copy(w.at).setY(1.1), 2.2, PAL.glint, 0.3); fx.light(B.setY(0.4), PAL.paleGold, 120, 0.3); g.shock(w.at, 0.9); g.rig.shake(0.3); g.sound.play('heavy'); if (w.to.alive) { w.to.stunT = Math.max(w.to.stunT, PILLAR.stun); w.to.takeHit({ dmg: w.dmg * PILLAR.back * g.mods.counter, dir: dir.clone(), kind: 'counter', heavy: true, knock: 7, posture: 1, fells: true, ang: 1.5 }); }
   }
-  clear() { for (const c of this.list) this.rub(c.mark); this.list.length = 0; if (this.way) { this.rub(this.way.beam); this.rub(this.way.glare); this.way = null; } this.next = 0; }
+  clear() { for (const c of this.list) this.rub(c.mark); this.list.length = 0; if (this.way) { this.rub(this.way.beam); this.rub(this.way.glare); this.way = null; } this.next = 0; this.lent.clear(); }
 }

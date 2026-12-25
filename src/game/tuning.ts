@@ -159,6 +159,8 @@ export const ENEMY = {
 } as const;
 /** [ref c3yhmKDMYcw 74.4 to 75.4 s] The light an envoy calls down: gold dust turns about him `tell` seconds before it falls, a tall glint stands on him for the last `glint` of them, and `hair` seconds after it was at its widest (`wide` of the disc's breadth) the column is a hair. Ours: it falls where the hero stood when it was called, or would have been `lead` seconds on, and takes whoever is within `r` metres; to soldiers it does `foes` times its force. A heavy blow on the envoy puts it out. Turned aside, it runs back over the ground at `speed`, does `back` times its force to whoever called it, who is down for `stun`, and `way` to those it passes within `near` metres. An envoy calls one from `from` to `far` metres off and then rests, for `rest` seconds and a little more; there are `gap` between any two. */
 export const PILLAR = { tell: 0.75, glint: 0.62, hair: 0.13, r: 1.9, disc: 2.4, wide: 0.665, high: 18, lead: 0.12, dmg: 1.35, foes: 1.5, from: 3, far: 12, rest: 8, gap: 5, speed: 17, back: 2.6, way: 1.2, near: 0.9, stun: 1.6 };
+/** [ours] Some of a light turned aside stays with the hero for `keep` seconds, more and more faintly for the last `fade` of them. A chain that ends in a talisman calls it down: `tell` seconds after that node it strikes with `dmg` times the force of the chain, as wide as the envoy's, and its ring roots soldiers for `hold` seconds, `grip` at a time. */
+export const LENT = { keep: 14, fade: 3, tell: 0.42, dmg: 120, hold: 3.4, grip: 0.4 };
 
 /** The old man's leaves hang in the air behind him, turn to follow the hero, then come one after another. */
 export const VOLLEY = { count: 5, every: 0.13, speed: 17, dmg: 0.55, near: 3.4, far: 12, cooldown: 4.6 };

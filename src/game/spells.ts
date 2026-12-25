@@ -9,16 +9,17 @@ const V = new THREE.Vector3();
 interface Zone { x: number; z: number; r: number; t: number; tick: number; dmg: number }
 /** Resolves a woven chain node by node; each ordered pair may fuse into a stronger second node. */
 export class Spells {
-  private queue: { el: Element; prev: Element | null; i: number }[] = []; private wait = 0; private zones: Zone[] = []; private later: { t: number; f: () => void }[] = []; private power = 1; private aim = new THREE.Vector3();
+  private queue: { el: Element; prev: Element | null; i: number; /** Borrowed light comes down with it. */ lent: boolean }[] = []; private wait = 0; private zones: Zone[] = []; private later: { t: number; f: () => void }[] = []; private power = 1; private aim = new THREE.Vector3();
   constructor(private g: Game) {}
   get busy() { return this.queue.length > 0; }
   after(t: number, f: () => void) { this.later.push({ t, f }); }
   release(chain: Element[], aim: THREE.Vector3) {
-    const g = this.g; this.queue = chain.map((el, i) => ({ el, prev: i ? chain[i - 1]! : null, i })); this.wait = 0.1; this.aim.copy(aim); this.power = (1 + 0.12 * (chain.length - 1)) * g.mods.spell; const p = g.player.pos;
+    const g = this.g, lent = chain[chain.length - 1] === 'talisman' && g.pillars.lent.spend(); this.queue = chain.map((el, i) => ({ el, prev: i ? chain[i - 1]! : null, i, lent: lent && i === chain.length - 1 })); this.wait = 0.1; this.aim.copy(aim); this.power = (1 + 0.12 * (chain.length - 1)) * g.mods.spell; const p = g.player.pos;
     g.fx.decals.add('rune', p.x, p.z, 2.1 + chain.length * 0.35, chain.includes('talisman') ? PAL.goldSoft : PAL.violetSoft, 0.7 + chain.length * CHAIN_CADENCE); g.stats.chains++; g.sound.play('cast');
     if (new Set(chain).size === 4) g.formation.due++, this.after(chain.length * CHAIN_CADENCE, () => this.finisher(chain[chain.length - 1]!));
   }
-  private focus(): THREE.Vector3 { const t = this.g.nearest(this.aim, 9) ?? this.g.nearest(this.g.player.pos, 14); return t ? t.pos.clone() : this.aim.clone(); }
+  private goal(): Target | null { return this.g.nearest(this.aim, 9) ?? this.g.nearest(this.g.player.pos, 14); }
+  private focus(): THREE.Vector3 { return (this.goal()?.pos ?? this.aim).clone(); }
   private pick(n: number, r = 15): Target[] { const p = this.g.player.pos; return this.g.targets().filter((t) => !t.unseen && t.pos.distanceTo(p) < r).sort((a, b) => (b.markT > 0 ? 1 : 0) - (a.markT > 0 ? 1 : 0) || a.pos.distanceTo(this.aim) - b.pos.distanceTo(this.aim)).slice(0, n); }
   bolt(p: THREE.Vector3, dmg: number, r: number, el: Element = 'thunder') { const g = this.g; g.fx.strike(p, r, false); g.sound.play('bolt'); g.rig.shake(0.18); for (const t of g.targets()) if (hyp(t.pos.x - p.x, t.pos.z - p.z) < r + t.radius) t.takeHit({ dmg, dir: V.copy(t.pos).sub(p).setY(0).normalize().clone(), kind: 'spell', el, knock: 2, heavy: true, ang: 1.35 }); }
   flame(p: THREE.Vector3, dmg: number, r: number, doom = false) { const g = this.g; if (doom) g.fx.doom(p, r * 1.15); else g.fx.burst(p, r); g.sound.play('fire'); g.rig.shake(0.3); g.shock(p, 0.8); for (const t of g.targets()) if (hyp(t.pos.x - p.x, t.pos.z - p.z) < r + t.radius) { t.burnT = 2.5 * g.mods.burn; t.takeHit({ dmg, dir: V.copy(t.pos).sub(p).setY(0).normalize().clone(), kind: 'spell', el: 'flame', knock: 5, heavy: true, ang: rng.range(-0.6, 0.6) }); } }
@@ -43,7 +44,7 @@ export class Spells {
     if (el === 'flame') { const c = this.focus(), r = 3.3 * m.flame; if (prev === 'blade') this.rain(c, 12, r, 14 * k, () => this.flame(c, 70 * k, r)); else if (prev === 'thunder') { g.fx.decals.add('warn', c.x, c.z, r, PAL.ember, 0.42); this.after(0.42, () => { this.flame(c, 95 * k, r * 1.2, true); /* [ref 136.3 s] */ }); } else { this.flame(c, 60 * k, r); if (prev === 'talisman') { this.zones.push({ x: c.x, z: c.z, r, t: 4, tick: 0, dmg: 14 * k }); g.fx.decals.add('rune', c.x, c.z, r, PAL.ember, 4, { alpha: 0.8 }); } } }
   }
   update(dt: number) {
-    if (this.queue.length && (this.wait -= dt) <= 0) { const n = this.queue.shift()!; this.cast(n.el, n.prev); this.wait = CHAIN_CADENCE; }
+    if (this.queue.length && (this.wait -= dt) <= 0) { const n = this.queue.shift()!; this.cast(n.el, n.prev); if (n.lent) this.g.pillars.lent.call(this.goal(), this.aim, this.power); this.wait = CHAIN_CADENCE; }
     for (let i = this.later.length - 1; i >= 0; i--) { const l = this.later[i]!; if ((l.t -= dt) <= 0) { this.later.splice(i, 1); l.f(); } }
     for (let i = this.zones.length - 1; i >= 0; i--) { const z = this.zones[i]!; z.t -= dt; z.tick -= dt; if (z.t <= 0) { this.zones.splice(i, 1); continue; } this.g.fx.parts.emit({ n: 1, at: V.set(z.x, 0.1, z.z), spread: z.r * 0.7, speed: [0.2, 0.8], up: 2, size: [0.2, 0.5], life: [0.3, 0.7], color: PAL.ember, color2: PAL.emberDeep, shape: 'petal', stretch: 1 }); if (z.tick <= 0) { z.tick = 0.4; for (const t of this.g.targets()) if (hyp(t.pos.x - z.x, t.pos.z - z.z) < z.r) t.takeHit({ dmg: z.dmg, dir: new THREE.Vector3(0, 0, 1), kind: 'spell', el: 'flame', quiet: true }); } }
   }
