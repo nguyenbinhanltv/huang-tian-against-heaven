@@ -25,6 +25,8 @@ export class Drill {
   /** The men now on their way fall in as soon as they stand. */
   soon() { this.cd = DRILL.soon; this.wait = 0.001; }
   clear() { this.end(); this.armed = false; this.wait = 0; }
+  /** They have lost heart: no line now, and none for a while. */
+  daunt() { if (this.on || this.wait > 0) { this.end(); this.wait = 0; } this.cd = Math.max(this.cd, DRILL.every[0]); }
   private end() { for (const m of this.men) { this.rub(m); if (m.f.st === 'rank') m.f.dismiss(); } this.men = []; }
   private rub(m: Man) { if (m.mark) { m.mark.alive = m.mark.hold = false; m.mark = null; } }
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // End-to-end check of the production build in headless Chromium with real WebGL. `pnpm verify` runs every part in parallel.
-//   --only scenes,input,touch,screens,journey,loop,skill,forge,tree,beast,parley,sense,ward,coil,storm,drill,reel,hurl,abyss,plain,whole,sown,finish,shade,words,tongues,desk,lifecycle,perf,dist   run some parts      --url <base>   test a running deployment instead of ./dist
+//   --only scenes,input,touch,screens,journey,loop,skill,forge,tree,beast,parley,sense,ward,coil,storm,drill,reel,hurl,abyss,plain,whole,sown,finish,pace,shade,words,tongues,desk,lifecycle,perf,dist   run some parts      --url <base>   test a running deployment instead of ./dist
 //   --engine webkit   run `screens` in Safari's engine
 //   --only lens   strike every kind of blow and see that `?lens=1` paints the ground it really hits
 //   --rebudget   with `scenes`: write what each scene costs now into scripts/verify/budget.json instead of holding it to that
@@ -29,6 +29,7 @@ import { plain } from './plain.mjs';
 import { whole } from './whole.mjs';
 import { sown } from './sown.mjs';
 import { finish } from './finish.mjs';
+import { pace } from './pace.mjs';
 import { drill } from './drill.mjs';
 import { shade } from './shade.mjs';
 import { lens } from './lens.mjs';
@@ -100,6 +101,7 @@ const parts = {
   async whole() { await whole({ browser, at, check, clean }); },
   async sown() { await sown({ browser, at, check, clean }); },
   async finish() { await finish({ browser, at, check, clean }); },
+  async pace() { await pace({ browser, at, check, clean }); },
   async drill() { await drill({ browser, at, check, clean }); },
   async shade() { await shade({ browser, at, check, clean }); },
   // What cuts leave on the ground, and the captain's groove, which goes off a moment later.

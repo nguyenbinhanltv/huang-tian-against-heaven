@@ -76,7 +76,7 @@ export class Lens {
   /** What the last frame drew, by pass. */ readonly passes = { shades: none(), shadow: none(), world: none(), post: none() };
   /** The last frames in milliseconds: from one to the next, thinking, handing work to the card, and the card's own time where the browser tells it. */
   readonly span = new Float32Array(KEEP); readonly think = new Float32Array(KEEP); readonly send = new Float32Array(KEEP); readonly card = new Float32Array(KEEP).fill(-1);
-  private n = 0; private began = 0; private lastAt = 0; private thought = 0; private undo: (() => void)[] = [];
+  private n = 0; private began = 0; private lastAt = 0; private thought = 0; private rests = false; private undo: (() => void)[] = [];
   private pen = this.sheet.getContext('2d')!; private w = 0; private h = 0;
   private gl: WebGL2RenderingContext; private timer: { TIME_ELAPSED_EXT: number; GPU_DISJOINT_EXT: number } | null; private asked: { q: WebGLQuery; n: number }[] = []; private open: WebGLQuery | null = null;
 
@@ -100,16 +100,17 @@ export class Lens {
   blows() { return blows(this.g); }
   readonly finds = finds;
   private start() {
-    const now = performance.now(), i = this.n % KEEP; this.span[i] = this.lastAt ? now - this.lastAt : 0; this.think[i] = this.thought; this.card[i] = -1; this.thought = 0; this.lastAt = this.began = now;
+    const now = performance.now(), i = this.n % KEEP, rests = (this.rests = this.g.pace.resting); // a picture in which nothing moves is drawn now and then only. That says nothing about the machine, so the graph waits as well
+    if (!rests) { this.span[i] = this.lastAt ? now - this.lastAt : 0; this.think[i] = this.thought; this.card[i] = -1; } this.thought = 0; this.lastAt = rests ? 0 : now; this.began = now;
     for (const t of Object.values(this.passes)) t.draws = t.tris = 0;
-    if (this.timer && this.asked.length < 6 && !this.gl.isContextLost() && (this.open = this.gl.createQuery())) this.gl.beginQuery(this.timer.TIME_ELAPSED_EXT, this.open);
+    if (!rests && this.timer && this.asked.length < 6 && !this.gl.isContextLost() && (this.open = this.gl.createQuery())) this.gl.beginQuery(this.timer.TIME_ELAPSED_EXT, this.open);
   }
   private finish() {
-    this.send[this.n % KEEP] = performance.now() - this.began; const { gl, timer, passes: { shadow, world } } = this;
+    if (!this.rests) this.send[this.n % KEEP] = performance.now() - this.began; const { gl, timer, passes: { shadow, world } } = this;
     world.draws -= shadow.draws; world.tris -= shadow.tris; // three draws the shadows in the middle of the world's pass
     if (timer && this.open) { gl.endQuery(timer.TIME_ELAPSED_EXT); this.asked.push({ q: this.open, n: this.n }); this.open = null; }
     while (timer && this.asked.length && gl.getQueryParameter(this.asked[0]!.q, gl.QUERY_RESULT_AVAILABLE)) { const { q, n } = this.asked.shift()!; if (!gl.getParameter(timer.GPU_DISJOINT_EXT) && this.n - n < KEEP) this.card[n % KEEP] = gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6; gl.deleteQuery(q); }
-    this.n++; this.draw();
+    if (!this.rests) this.n++; this.draw();
   }
 
   private draw() {

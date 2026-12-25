@@ -102,6 +102,11 @@ export const TRIBULATION = { rate: 2.6, telegraph: 0.85, heavyTelegraph: 1.15, r
  * [ours] `leap`: what lands runs on to the nearest foe, and from him to the next, `keep` of its force each time. `held`: a strike turned aside stays in the weapon for `secs`, and the next blow that lands lets it go. */
 export const STORM = { red: 0.76, every: 4, race: [5, 16], rain: 1.2, wind: 0.6, dome: 1.95, gap: 0.075, leap: { reach: 5.5, most: 3, keep: 0.6, dmg: 0.6 }, held: { secs: 6, reach: 6.5, most: 4, keep: 0.75, dmg: 64, bind: 0.7 } };
 
+/** How often a frame is drawn. On screens faster than 60 a second a machine that is late with more than `slack` of `trial` frames draws at every second or third refresh, never less than `least` times a second; phones and tablets do from the start. The refresh is the shortest gap among `look` of them, but for `sure` that may be the clock's mistake. Where nothing moves the picture is drawn once every `rest` ms, after `settle` ms in which the camera comes to rest. */
+export const STEADY = { least: 58, look: 40, sure: 2, trial: 150, slack: 0.1, settle: 1500, rest: 125 };
+/** [ours] Soldiers who see a finishing cut kill, from up to `reach` metres away, let go of whatever they were about to do. They give ground for `back` seconds, at `speed` and no further than `far` from the hero, and do not dare to strike for `time`. */
+export const AWE = { reach: 9, time: 2.2, back: 1.1, speed: 2.9, far: 6.4 };
+
 /** [ours] The finishing cut. A captain or the old man goes down on his knee for `daze` seconds the first time he is struck with less than `low` of his life left. Whoever is down, within `reach` metres, is finished by the next blow: the hero draws back for `draw` seconds, is `past` metres beyond him within `pass`, and `hang` later the cut opens; `rest` more and he is himself again. Everybody else lives at `still` of their pace meanwhile, the frame goes `dark` (0 to 1) and `near`er by that share. It takes `k` plain blows' worth, or a share of his life (`man` for a captain, `old` for the old man, `beast`, `lord` for the sword lord), whichever is more, and gives back `charge`. */
 export const FINISH = { low: 0.35, daze: 1.9, reach: 3.3, draw: 0.24, past: 2.1, pass: 0.07, hang: 0.3, rest: 0.2, still: 0.1, dark: 0.8, near: 0.3, shades: 5, k: 6, man: 0.4, old: 0.14, beast: 0.08, lord: 0.06, charge: 1, stop: 0.07 };
 

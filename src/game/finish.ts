@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { Game } from './Game';
 import type { Target } from './combat';
 import { PAL } from './fx';
-import { BLOW, FINISH as F, PLAYER } from './tuning';
+import { AWE, BLOW, FINISH as F, PLAYER } from './tuning';
 import { clamp, damp } from './util';
 import type { Decal } from './vfx/decals';
 
@@ -42,7 +42,8 @@ export class Finish {
   private land(t: Target) {
     const g = this.g, p = g.player, w = p.w.stat; this.cuts++; if (!t.alive) return; const dmg = Math.max(BLOW * w.dmg * F.k * g.mods.melee, t.max * (t.toll ?? 0)), at = p_(t, Math.min(1.3, t.height * 0.55)).clone(), ang = g.screenAngle(A.copy(this.from).setY(1), B.copy(at).addScaledVector(this.dir, 1.5)), tint = p.hue;
     g.fx.streaks.line(at, 8.5, 0.32, PAL.white, 0.2, ang); g.fx.streaks.line(at, 5.5, 0.6, tint, 0.34, ang + 0.04); g.fx.streaks.glow(at, 1.3, tint, 0.22); g.fx.parts.emit({ n: 44, at, spread: 0.3, dir: this.dir, cone: 0.7, speed: [3, 15], size: [0.04, 0.12], life: [0.3, 0.9], color: PAL.white, color2: PAL.gold, shape: 'spark', stretch: 3, drag: 2.6, grav: 8 }); g.fx.light(at, tint, 90, 0.3); g.shock(t.pos, 1); g.stopTime(F.stop); g.rig.shake(0.45); g.rig.kick(0.06); g.sound.play('heavy'); g.sound.play('blade'); g.hud.toast((W) => W.hud.finish, '#ffe2a8'); p.addCharge(F.charge);
-    t.takeHit({ dmg, dir: this.dir.clone(), kind: 'melee', heavy: true, knock: 7, posture: 0, ang: 0.1, blaze: 0.12, tint });
+    t.takeHit({ dmg, dir: this.dir.clone(), kind: 'melee', heavy: true, knock: 7, posture: 0, ang: 0.1, blaze: 0.12, tint }); if (t.alive) return;
+    for (const f of g.foes) if (f.kind !== 'beast' && f.pos.distanceTo(t.pos) < AWE.reach) f.daunt(p.pos); g.drill.daunt(); // whoever saw that thinks again
   }
   /** A gold ring round everybody who is down. It closes as his time runs out. */
   private circles(dt: number) {
