@@ -514,8 +514,8 @@
   "weapons": {
    "id": "weapons",
    "url": "assets/weapons.glb",
-   "bytes": 1727420,
-   "hash": "4adcede1551e128e",
+   "bytes": 666568,
+   "hash": "b642a2f40af7aaf9",
    "nodes": {
     "iron_blade": {
      "kind": "blade",
@@ -525,16 +525,6 @@
       "iron_blade_socket_grip",
       "iron_blade_socket_base",
       "iron_blade_socket_tip"
-     ]
-    },
-    "moat_blade": {
-     "kind": "blade",
-     "tris": 5256,
-     "length": 1.39,
-     "sockets": [
-      "moat_blade_socket_grip",
-      "moat_blade_socket_base",
-      "moat_blade_socket_tip"
      ]
     },
     "bone_blade": {
@@ -547,26 +537,6 @@
       "bone_blade_socket_tip"
      ]
     },
-    "warden_blade": {
-     "kind": "blade",
-     "tris": 7544,
-     "length": 0.62,
-     "sockets": [
-      "warden_blade_socket_grip",
-      "warden_blade_socket_base",
-      "warden_blade_socket_tip"
-     ]
-    },
-    "leaf_blade": {
-     "kind": "blade",
-     "tris": 1936,
-     "length": 2.16,
-     "sockets": [
-      "leaf_blade_socket_grip",
-      "leaf_blade_socket_base",
-      "leaf_blade_socket_tip"
-     ]
-    },
     "vine_blade": {
      "kind": "blade",
      "tris": 704,
@@ -575,16 +545,6 @@
       "vine_blade_socket_grip",
       "vine_blade_socket_base",
       "vine_blade_socket_tip"
-     ]
-    },
-    "rust_blade": {
-     "kind": "blade",
-     "tris": 880,
-     "length": 1.17,
-     "sockets": [
-      "rust_blade_socket_grip",
-      "rust_blade_socket_base",
-      "rust_blade_socket_tip"
      ]
     },
     "iron_guard": {
@@ -599,65 +559,17 @@
      "kind": "guard",
      "tris": 476
     },
-    "lands_guard": {
-     "kind": "guard",
-     "tris": 2940
-    },
-    "king_guard": {
-     "kind": "guard",
-     "tris": 1720
-    },
-    "shade_guard": {
-     "kind": "guard",
-     "tris": 2808
-    },
     "iron_grip_jian": {
      "kind": "grip",
      "tris": 224
-    },
-    "iron_grip_cleaver": {
-     "kind": "grip",
-     "tris": 432
-    },
-    "iron_grip_thorn": {
-     "kind": "grip",
-     "tris": 1584
-    },
-    "bone_grip_jian": {
-     "kind": "grip",
-     "tris": 388
     },
     "bone_grip_cleaver": {
      "kind": "grip",
      "tris": 388
     },
-    "bone_grip_thorn": {
-     "kind": "grip",
-     "tris": 1276
-    },
-    "vine_grip_jian": {
-     "kind": "grip",
-     "tris": 418
-    },
-    "vine_grip_cleaver": {
-     "kind": "grip",
-     "tris": 458
-    },
     "vine_grip_thorn": {
      "kind": "grip",
      "tris": 1530
-    },
-    "shade_grip_jian": {
-     "kind": "grip",
-     "tris": 1040
-    },
-    "shade_grip_cleaver": {
-     "kind": "grip",
-     "tris": 1312
-    },
-    "shade_grip_thorn": {
-     "kind": "grip",
-     "tris": 2832
     },
     "iron_pommel": {
      "kind": "pommel",
@@ -670,14 +582,6 @@
     "vine_pommel": {
      "kind": "pommel",
      "tris": 48
-    },
-    "shade_pommel": {
-     "kind": "pommel",
-     "tris": 384
-    },
-    "kalpa_pommel": {
-     "kind": "pommel",
-     "tris": 576
     },
     "blade_boss": {
      "kind": "sword",
@@ -707,16 +611,6 @@
       "glaive_socket_grip",
       "glaive_socket_base",
       "glaive_socket_tip"
-     ]
-    },
-    "branch": {
-     "kind": "sword",
-     "tris": 1282,
-     "length": 1.38,
-     "sockets": [
-      "branch_socket_grip",
-      "branch_socket_base",
-      "branch_socket_tip"
      ]
     },
     "dart": {
@@ -766,12 +660,8 @@
     "spirit",
     "vine",
     "rune",
-    "coal",
-    "gilt",
-    "rusted",
-    "silver",
-    "petal",
-    "paper"
+    "paper",
+    "petal"
    ],
    "animations": [],
    "kind": "props",
@@ -795,7 +685,135 @@
      "r": 0.0165
     }
    },
-   "tris": 59200
+   "tris": 24134
+  },
+  "treasures": {
+   "id": "treasures",
+   "url": "assets/treasures.glb",
+   "bytes": 1062940,
+   "hash": "552d81f3709702aa",
+   "nodes": {
+    "moat_blade": {
+     "kind": "blade",
+     "tris": 5256,
+     "length": 1.39,
+     "sockets": [
+      "moat_blade_socket_grip",
+      "moat_blade_socket_base",
+      "moat_blade_socket_tip"
+     ]
+    },
+    "warden_blade": {
+     "kind": "blade",
+     "tris": 7544,
+     "length": 0.62,
+     "sockets": [
+      "warden_blade_socket_grip",
+      "warden_blade_socket_base",
+      "warden_blade_socket_tip"
+     ]
+    },
+    "leaf_blade": {
+     "kind": "blade",
+     "tris": 1936,
+     "length": 2.16,
+     "sockets": [
+      "leaf_blade_socket_grip",
+      "leaf_blade_socket_base",
+      "leaf_blade_socket_tip"
+     ]
+    },
+    "rust_blade": {
+     "kind": "blade",
+     "tris": 880,
+     "length": 1.17,
+     "sockets": [
+      "rust_blade_socket_grip",
+      "rust_blade_socket_base",
+      "rust_blade_socket_tip"
+     ]
+    },
+    "lands_guard": {
+     "kind": "guard",
+     "tris": 2940
+    },
+    "king_guard": {
+     "kind": "guard",
+     "tris": 1720
+    },
+    "shade_guard": {
+     "kind": "guard",
+     "tris": 2808
+    },
+    "iron_grip_cleaver": {
+     "kind": "grip",
+     "tris": 432
+    },
+    "iron_grip_thorn": {
+     "kind": "grip",
+     "tris": 1584
+    },
+    "bone_grip_jian": {
+     "kind": "grip",
+     "tris": 388
+    },
+    "bone_grip_thorn": {
+     "kind": "grip",
+     "tris": 1276
+    },
+    "vine_grip_jian": {
+     "kind": "grip",
+     "tris": 418
+    },
+    "vine_grip_cleaver": {
+     "kind": "grip",
+     "tris": 458
+    },
+    "shade_grip_jian": {
+     "kind": "grip",
+     "tris": 1040
+    },
+    "shade_grip_cleaver": {
+     "kind": "grip",
+     "tris": 1312
+    },
+    "shade_grip_thorn": {
+     "kind": "grip",
+     "tris": 2832
+    },
+    "shade_pommel": {
+     "kind": "pommel",
+     "tris": 384
+    },
+    "kalpa_pommel": {
+     "kind": "pommel",
+     "tris": 576
+    },
+    "branch": {
+     "kind": "sword",
+     "tris": 1282,
+     "length": 1.38,
+     "sockets": [
+      "branch_socket_grip",
+      "branch_socket_base",
+      "branch_socket_tip"
+     ]
+    }
+   },
+   "materials": [
+    "wrap",
+    "bronze",
+    "steel",
+    "coal",
+    "gilt",
+    "vine",
+    "rusted",
+    "silver",
+    "petal"
+   ],
+   "animations": [],
+   "kind": "props",
+   "tris": 35066
   },
   "arena": {
    "id": "arena",

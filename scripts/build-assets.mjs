@@ -23,6 +23,7 @@ const JOBS = [
   { id: 'moves', script: 'moves.py', args: [], deps: ['htlib.py', 'rig.py'] },
   ...['soldier', 'captain', 'boss', 'elder'].map((k) => ({ id: k, script: 'character.py', args: [k], deps: ['htlib.py', 'rig.py', 'costume.py'] })),
   { id: 'weapons', script: 'weapons.py', args: [], deps: ['htlib.py', 'armoury.py'] },
+  { id: 'treasures', script: 'weapons.py', args: ['treasures'], deps: ['htlib.py', 'armoury.py'] },
   { id: 'arena', script: 'arena.py', args: [], deps: ['htlib.py'] },
   { id: 'peak', script: 'peak.py', args: [], deps: ['htlib.py'] },
   { id: 'flora', script: 'flora.py', args: [], deps: ['htlib.py'] },

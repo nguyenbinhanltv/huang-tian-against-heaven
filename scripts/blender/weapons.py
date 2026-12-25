@@ -108,4 +108,13 @@ for i in range(n):
     a = math.radians(192 - 204 * i / (n - 1))
     empty(f'rack_pivot_{i}', (R0 * math.cos(a), 0, R0 * math.sin(a)), (0, math.pi / 2 - a, 0), rack)
 info['blade_rack'] = dict(kind='rack', tris=b.tris, sockets=[f'rack_pivot_{i}' for i in range(n)])
+# No climb begins with a treasure in hand, and nobody waits for the menu because of one: whatever has to be found first, and the old man's branch, lies in a file of its own. All of it is made both times, so that chance falls the same way.
+STOCK = {'jian': 'iron', 'cleaver': 'bone', 'thorn': 'vine'}
+found = {n for n, x in info.items() if x['kind'] in ('blade', 'guard', 'pommel') and n.split('_')[0] not in STOCK.values() or x['kind'] == 'grip' and STOCK[n.rsplit('_', 1)[1]] != n.split('_')[0]} | {'branch'}
+LATE = 'treasures' in sys.argv
+for n in [n for n in info if (n in found) != LATE]:
+    ob = bpy.data.objects[n]
+    for o in list(ob.children_recursive) + [ob]: bpy.data.objects.remove(o)
+    info.pop(n)
+if LATE: export('treasures', dict(kind='props', nodes=info, tris=sum(x['tris'] for x in info.values()))); sys.exit()
 export('weapons', dict(kind='props', mounts=MOUNT, nodes=info, tris=sum(x['tris'] for x in info.values())))
