@@ -1,4 +1,5 @@
 import type { ArtId, Feat, Major, Point, SayKey, VesselId } from '../game/arts';
+import type { Voice } from '../game/audio';
 import type { PlaceId, WaveId } from '../game/director';
 import type { PartId, Slot, Stat } from '../game/forge';
 import type { FormId } from '../game/lesson';
@@ -33,7 +34,7 @@ export interface Words {
   /** What to press, and what it does. */
   keys: Record<'move' | 'cut' | 'parry' | 'dash' | 'swap' | 'weave' | 'release' | 'act' | 'sense' | 'other', Two>;
   touches: Record<'stick' | 'cut' | 'parry' | 'dash' | 'weave' | 'release' | 'swap' | 'sense', Two>;
-  settings: { language: string; graphics: string; /** With the level it came to, once it is the one in use. */ auto: (level?: string) => string; level: Record<'high' | 'medium' | 'low', string>; screen: string; sound: (on: boolean) => string; full: string; grass: string; /** How much of a blow the picture passes on. */ feel: string; force: Record<'shake' | 'flash' | 'slow', string>; amount: Record<'full' | 'low' | 'off', string> };
+  settings: { language: string; graphics: string; /** With the level it came to, once it is the one in use. */ auto: (level?: string) => string; level: Record<'high' | 'medium' | 'low', string>; screen: string; sound: string; full: string; grass: string; /** How much of a blow the picture passes on. */ feel: string; force: Record<'shake' | 'flash' | 'slow', string>; amount: Record<'full' | 'low' | 'off', string>; volume: string; /** What can be made quieter by itself. */ voice: Record<Voice, string> };
   pause: { title: string; resume: string; forge: string; leave: string };
   end: { won: Two; lost: string; reached: (realm: string) => string; kills: string; parries: string; clashes: string; chains: string; time: string; higher: (cycle: number) => string; fresh: string; again: string; menu: string };
   hud: {

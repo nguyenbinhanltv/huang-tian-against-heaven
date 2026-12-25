@@ -1,33 +1,67 @@
+import type { Vector3 } from 'three';
+import { Air, type Place } from './air';
+
+/** What can be turned down by itself: blows and everything else that happens, and the place around. */
+export const VOICES = ['blows', 'place'] as const;
+export type Voice = (typeof VOICES)[number];
+const STEPS = [100, 60, 30, 0] as const, KEY = 'against-heaven.sound';
+/** Percent of each, as the browser has kept them. */
+const volumes = ((): Record<Voice, number> => {
+  const own: Record<Voice, number> = { blows: 100, place: 100 }; try { const kept = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Record<Voice, number>> | null; for (const v of VOICES) { const n = kept?.[v]; if (STEPS.some((s) => s === n)) own[v] = n!; } } catch { /* nothing kept, or nobody may look */ } return own;
+})();
+export const loudness = () => ({ ...volumes });
+/** How far the place stays under the fight. The softest sound that matters is the chime before a blow: it has to stand clear of wind, surf and rain. */
+const UNDER = 0.085;
+/** An ear hears halves, not differences. */
+const force = (v: Voice) => Math.pow(volumes[v] / 100, 1.7);
+
 /** Small synthesised sound set (no audio files). Created on the first user gesture. */
 type Sfx = 'swing' | 'heave' | 'draw' | 'hit' | 'heavy' | 'parry' | 'dash' | 'bolt' | 'cast' | 'blade' | 'fire' | 'hurt' | 'soul' | 'break' | 'wave' | 'ui' | 'forge' | 'quench' | 'growl' | 'roar' | 'leave' | 'home' | 'find' | 'steal' | 'sear' | 'erupt' | 'brink' | 'beat' | 'snap' | 'mend' | 'spun' | 'gild' | 'pillar' | 'turned' | 'gleam' | 'lance' | 'swords' | 'loose' | 'clash' | 'ward' | 'unweave' | 'ranks' | 'drum' | 'answer' | 'drop' | 'vanish' | 'thud' | 'plunge';
 export class Sound {
-  private ctx: AudioContext | null = null; private out!: GainNode; /** Past the veil that muffles the world while the spirit is out. */ private clear!: GainNode; private veil!: BiquadFilterNode; private noise!: AudioBuffer; private lastAt = new Map<Sfx, number>();
-  muted = false;
-  unlock() {
-    if (this.ctx) { if (this.ctx.state !== 'running' && this.ctx.state !== 'closed') void this.ctx.resume().catch(() => {}); return; } // a call or a locked screen stops it
-    if (typeof AudioContext === 'undefined') return;
-    const c = (this.ctx = new AudioContext()); this.out = c.createGain(); this.out.gain.value = this.muted ? 0 : 0.35;
-    this.clear = c.createGain(); this.clear.gain.value = this.out.gain.value; this.veil = c.createBiquadFilter(); this.veil.type = 'lowpass'; this.veil.frequency.value = this.deep ? 520 : 20000; const comp = c.createDynamicsCompressor(); this.out.connect(this.veil).connect(comp).connect(c.destination); this.clear.connect(comp);
-    this.noise = c.createBuffer(1, c.sampleRate, c.sampleRate); const d = this.noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-  }
+  private ctx: BaseAudioContext | null = null; private master!: GainNode; private out!: GainNode; private around!: GainNode; air: Air | null = null; /** Where the sound in hand goes: straight on, or past an ear that knows where it came from. */ private bus!: AudioNode; /** Past the veil that muffles the world while the spirit is out. */ private clear!: GainNode; private veil!: BiquadFilterNode; private noise!: AudioBuffer; private lastAt = new Map<Sfx, number>();
+  muted = false; /** Which side of the picture something is on, from -1 to 1, and how many metres from the hero. */ ear: (p: Vector3) => readonly [number, number] = () => [0, 0];
+  /** `own`: a context to play into instead of the machine's. The tests render into one that is faster than the clock. */
+  unlock(own?: BaseAudioContext) {
+    if (this.ctx) { if (this.live && this.live.state !== 'running' && this.live.state !== 'closed') void this.live.resume().catch(() => {}); return; } // a call or a locked screen stops it
+    if (!own && typeof AudioContext === 'undefined') return;
+    const c = (this.ctx = own ?? (this.live = new AudioContext())); this.master = c.createGain(); this.master.gain.value = this.muted ? 0 : 1; this.out = c.createGain(); this.clear = c.createGain(); this.around = c.createGain(); this.bus = this.out; for (const g of [this.out, this.clear]) g.gain.value = 0.35 * force('blows'); this.around.gain.value = UNDER * force('place');
+    this.veil = c.createBiquadFilter(); this.veil.type = 'lowpass'; this.veil.frequency.value = this.deep ? 520 : 20000; const comp = c.createDynamicsCompressor(); this.out.connect(this.veil).connect(this.master).connect(comp).connect(c.destination); /* a gap in the bed where the chime lies */ const gap = c.createBiquadFilter(); gap.type = 'peaking'; gap.frequency.value = 780; gap.Q.value = 0.8; gap.gain.value = -11; this.around.connect(gap).connect(this.veil); this.clear.connect(this.master);
+    this.noise = c.createBuffer(1, c.sampleRate, c.sampleRate); const d = this.noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; this.air = new Air(c, this.around);
+  } private live: AudioContext | null = null;
   /** Quiet while the page is out of sight. */
-  hush() { if (this.ctx?.state === 'running') void this.ctx.suspend().catch(() => {}); }
+  hush() { if (this.live?.state === 'running') void this.live.suspend().catch(() => {}); }
   get awake() { return !!this.ctx; }
-  setMuted(m: boolean) { this.muted = m; if (this.ctx) for (const g of [this.out, this.clear]) g.gain.setTargetAtTime(m ? 0 : 0.35, this.ctx.currentTime, 0.03); }
+  setMuted(m: boolean) { this.muted = m; if (this.ctx) this.master.gain.setTargetAtTime(m ? 0 : 1, this.ctx.currentTime, 0.03); }
+  /** One step quieter, and from silence back to all of it. */
+  turn(v: Voice) { this.unlock(); volumes[v] = STEPS[(STEPS.findIndex((s) => s === volumes[v]) + 1) % STEPS.length]!; this.keep(); this.level(0.05); if (v === 'blows') this.play('hit'); return loudness(); }
+  /** One switch for everything, where there is no room for one each: all of it, only the fight, nothing. */
+  get much() { return this.muted ? 'off' : VOICES.some((v) => v !== 'blows' && volumes[v]) ? 'full' : 'low'; }
+  /** Its next step. Says whether the whole has to be silenced or woken for it. */
+  ease() { const m = this.much; this.unlock(); if (m !== 'low') { for (const v of VOICES) if (v !== 'blows') volumes[v] = m === 'full' ? 0 : 100; this.keep(); this.level(0.05); } return m !== 'full'; }
+  private keep() { try { localStorage.setItem(KEY, JSON.stringify(volumes)); } catch { /* private window: it holds until the page closes */ } }
+  private level(over: number) { const c = this.ctx; if (!c) return; for (const g of [this.out, this.clear]) g.gain.setTargetAtTime(0.35 * force('blows'), c.currentTime, over); this.around.gain.setTargetAtTime(UNDER * force('place') * (this.low ? 0.4 : 1), c.currentTime, over); } private low = false;
+  /** What is there to be heard now, whoever fights: once a frame. `low` while the world stands still. */
+  scene(place: Place, wind: number, rain: number, low: boolean, dt: number) { if (!this.air || this.muted) return; if (low !== this.low) { this.low = low; this.level(0.25); } if (!volumes.place) return; this.air.set(place, wind, rain); if (!low) this.air.tick(dt); }
+  private rolled = -9;
+  /** Thunder after a flash inside the clouds; never two on top of each other. */
+  thunder(k: number) { const c = this.ctx; if (!c || !this.air || this.muted || !volumes.place || c.currentTime - this.rolled < 2.2) return; this.rolled = c.currentTime; this.air.thunder(k); }
   /** The world heard from outside the body. */
   muffle(on: boolean) { if (this.deep === on) return; this.deep = on; if (this.ctx) this.veil.frequency.setTargetAtTime(on ? 520 : 20000, this.ctx.currentTime, on ? 0.09 : 0.05); } private deep = false;
-  private hiss(t: number, dur: number, f0: number, f1: number, q: number, g: number, type: BiquadFilterType = 'bandpass', into = this.out) {
+  private hiss(t: number, dur: number, f0: number, f1: number, q: number, g: number, type: BiquadFilterType = 'bandpass', into = this.bus) {
     const c = this.ctx!, s = c.createBufferSource(), f = c.createBiquadFilter(), a = c.createGain(); s.buffer = this.noise; s.loop = true; f.type = type; f.Q.value = q;
     f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur); a.gain.setValueAtTime(0.0001, t); a.gain.exponentialRampToValueAtTime(g, t + 0.008); a.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     s.connect(f).connect(a).connect(into); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.02);
   }
-  private tone(t: number, dur: number, f0: number, f1: number, g: number, type: OscillatorType = 'sine', into: AudioNode = this.out) {
+  private tone(t: number, dur: number, f0: number, f1: number, g: number, type: OscillatorType = 'sine', into: AudioNode = this.bus) {
     const c = this.ctx!, o = c.createOscillator(), a = c.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
     a.gain.setValueAtTime(g, t); a.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(a).connect(into); o.start(t); o.stop(t + dur + 0.02);
   }
-  /** `n` counts, for sounds that climb; for the drop it says where it falls, from -1 on the left to 1 on the right. */
-  play(s: Sfx, n = 1) {
-    const c = this.ctx; if (!c || this.muted || c.state !== 'running') return; const t = c.currentTime; if (t - (this.lastAt.get(s) ?? -1) < 0.035) return; this.lastAt.set(s, t);
+  /** `n` counts, for sounds that climb; for the drop it says where it falls, from -1 on the left to 1 on the right. `at`: where in the world it comes from. Whatever has a place is heard from that side, and softer from afar. */
+  play(s: Sfx, n = 1, at?: Vector3) {
+    const c = this.ctx; if (!c || this.muted || !volumes.blows || (this.live && c.state !== 'running')) return; const t = c.currentTime; if (t - (this.lastAt.get(s) ?? -1) < 0.035) return; this.lastAt.set(s, t); this.bus = at && 'createStereoPanner' in c ? this.from(at) : this.out; this.sing(s, n, t, c); this.bus = this.out;
+  }
+  private from(at: Vector3) { const c = this.ctx!, [x, far] = this.ear(at), p = c.createStereoPanner(); p.pan.value = Math.max(-0.85, Math.min(0.85, x * 0.75)); if (far < 6) p.connect(this.out); else { const g = c.createGain(); g.gain.value = 1 / (1 + (far - 6) / 11); p.connect(g).connect(this.out); } return p; }
+  private sing(s: Sfx, n: number, t: number, c: BaseAudioContext) {
     switch (s) {
       case 'swing': this.hiss(t, 0.16, 900, 3800, 1.4, 0.3); break;
       case 'heave': this.hiss(t, 0.34, 240, 1300, 0.9, 0.75); this.tone(t, 0.3, 70, 120, 0.25); break;
@@ -79,5 +113,5 @@ export class Sound {
       case 'ui': this.tone(t, 0.12, 660, 880, 0.12, 'triangle'); break;
     }
   }
-  dispose() { void this.ctx?.close(); this.ctx = null; }
+  dispose() { void this.live?.close(); this.live = this.ctx = this.air = null; }
 }

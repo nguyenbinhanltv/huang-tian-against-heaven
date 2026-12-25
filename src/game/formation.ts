@@ -26,7 +26,7 @@ export class Formation {
   get first() { return F.rise + F.hold + F.fly; }
   private spot(a: number, r: number, y: number) { return new THREE.Vector3(this.at.x + Math.cos(a) * r, y, this.at.z + Math.sin(a) * r); }
   private strike(i: number) {
-    const g = this.g, W = this.plan, last = i === W.beats - 1, hit = this.struck(), dmg = W.dmg * this.k; g.rig.shake(last ? 0.42 : 0.16); g.sound.play(last ? 'heavy' : 'blade');
+    const g = this.g, W = this.plan, last = i === W.beats - 1, hit = this.struck(), dmg = W.dmg * this.k; g.rig.shake(last ? 0.42 : 0.16); g.sound.play(last ? 'heavy' : 'blade', 1, this.at);
     const e = g.rig.cam.matrixWorld, x = new THREE.Vector3().setFromMatrixColumn(e, 0), y = new THREE.Vector3().setFromMatrixColumn(e, 1); hit.sort((p, q) => p.pos.distanceToSquared(this.at) - q.pos.distanceToSquared(this.at));
     for (const [n, t] of hit.entries()) { const c = t.pos.clone().setY(1.15), a = rng.range(-1.4, 1.4), k = last ? 1.35 : i ? 1 : 0.7; g.fx.streaks.star(c, 0.6 * k, RAY, last ? 0.24 : 0.12);
       if (n < 5) for (let j = 0; j < 3; j++) g.fx.streaks.line(c, k * (j ? rng.range(0.8, 1.4) : 1.9), k * (j ? 0.26 : 0.42), RAY, last ? 0.26 : 0.13, a + j * rng.range(0.9, 1.2)); // a star of a few thin rays, never twice the same
