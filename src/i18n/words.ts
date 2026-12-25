@@ -1,6 +1,7 @@
 import type { ArtId, Feat, Major, Point, SayKey, VesselId } from '../game/arts';
 import type { PlaceId, WaveId } from '../game/director';
 import type { PartId, Slot, Stat } from '../game/forge';
+import type { FormId } from '../game/lesson';
 import type { ItemId, RingId } from '../game/loot';
 import type { HerbId } from '../game/world/herbs';
 import type { LineId, ReplyId } from '../game/parley';
@@ -28,7 +29,7 @@ export interface Words {
   glyph: Partial<Record<Glyph, string>>;
   view: string;
   load: { loading: (percent: number) => string; lost: string; failed: string; advice: string };
-  menu: { pitch: string; begin: string; sit: string; spare: (shards: number) => string };
+  menu: { pitch: string; begin: string; sit: string; /** To the practice ground. */ practise: string; spare: (shards: number) => string };
   /** What to press, and what it does. */
   keys: Record<'move' | 'cut' | 'parry' | 'dash' | 'swap' | 'weave' | 'release' | 'act' | 'sense' | 'other', Two>;
   touches: Record<'stick' | 'cut' | 'parry' | 'dash' | 'weave' | 'release' | 'swap' | 'sense', Two>;
@@ -51,6 +52,8 @@ export interface Words {
   waves: Record<WaveId, string>;
   places: Record<PlaceId, Two>;
   lines: Record<'storm' | 'seal' | 'beast' | 'demon' | 'why' | /** Said in the dark while the next land is still being fetched. */ 'road' | /** A strike turned aside sits in the weapon. */ 'held', string> & Record<'tide' | 'shade' | 'life' | 'brink' | 'part' | 'partTouch' | 'sense' | 'senseTouch' | /** The first blow a formation softens. */ 'ward' | 'wardTouch' | /** The formation has changed sides. */ 'wardOurs' | /** The first of the dragon's lengths shines. */ 'coil' | 'drill' | /** How to plant the sword that draws the thunder. */ 'rod' | 'rodTouch' | /** A foe is down, and the next blow may end it. */ 'finish' | /** An envoy calls light down from the sky. */ 'pillar' | /** Some of it stayed with the hero, and how to use it. */ 'lent' | 'lentTouch', Two>;
+  /** The practice ground. */
+  forms: { title: string; /** What each is counted as, in the list and on the card. */ nth: (n: number) => string; count: (n: number, of: number) => string; /** Said as it begins, and once all nine are sealed. */ hail: Two; all: Two; /** What each is called and how it is done, with keys and by touch. */ list: Record<FormId, { name: string; keys: string; touch: string }> };
   notes: { seal: Two; /** Enough blows turned aside to spin a whole one. */ thread: string; life: (from: number, to: number) => string; slots: (from: number, to: number) => string; shards: (n: number) => string; stones: (n: number) => string; kept: string };
   /** What the spirit reads once it is out of the body. */
   sense: {

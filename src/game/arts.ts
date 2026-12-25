@@ -103,7 +103,7 @@ export function told(k: Knot, W: Words): { name: string; text: string } {
   return { name: 'point' in n ? W.knot.point(W.vessels[n.vessel], W.points[n.point]) : 'major' in n ? W.knot.major(W.majors[n.major]) : typeof n.at === 'number' ? W.knot.part(a!.name, n.at) : W.knot.art(a!.name, a![n.at]), text: k.feat ? W.feats[k.feat] : W.say[key](SAY[key](k.mods[key]!, W)) };
 }
 /** Shards given for a breakthrough, for the duel, and to somebody who has never opened a knot. */
-export const SHARDS = { rite: 2, duel: 4, gift: 3 } as const;
+export const SHARDS = { rite: 2, duel: 4, gift: 3, /** Once, for all nine forms of the practice ground. */ forms: 3 } as const;
 
 const KEY = 'against-heaven.meridians';
 interface Saved { open: string[]; shards: number; presets: (string[] | null)[]; last: string }

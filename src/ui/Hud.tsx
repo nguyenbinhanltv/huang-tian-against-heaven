@@ -3,6 +3,7 @@ import { PLATES, type HudBridge } from '../game/hud';
 import { ARMS, ELEMENTS, KINDS, REALMS } from '../game/tuning';
 import { useUi, useWords } from '../game/store';
 import { Glyph } from './Glyph';
+import { Stamp } from './Forms';
 import { Weapon } from './Weapon';
 
 type Pt = readonly [number, number];
@@ -52,6 +53,7 @@ export const Hud = memo(function Hud({ hud }: { hud: HudBridge }) {
         <div className="bossmarks">{['burn', 'seal', 'broken'].map((k) => <span key={k} className={'m-' + k}><svg viewBox="-10 -10 20 20"><circle r="6.6" />{[0, 90, 180, 270].map((a) => <path key={a} d="M0-6.4C3.6-6.2 5.9-3.2 5.2.2 4.4-2.6 2.4-4 0-3.6" transform={`rotate(${a})`} />)}</svg></span>)}</div>
       </div>
       <div className="trib" ref={b('trib')}><Drift /><Drift flip /><span className="omen">{T.omen}</span><p>{T.bolts[0]} <strong ref={b('tribn')}>0</strong> {T.bolts[1]}</p><em>{T.red}</em></div>
+      <div className="form" ref={b('form')}><small ref={b('formk')} /><p ref={b('formn')} /><em ref={b('formt')} /><i /><Stamp /></div>
       <div className="line" ref={b('line')}><p ref={b('linea')} /><small ref={b('lineb')} /></div>
       <div className="place" ref={b('place')}><p ref={b('placea')} /><span><svg viewBox="0 0 24 24" aria-hidden><path d="M3 5 L20 3 L21 20 L4 21 Z M7 8 C10 5 15 6 17 9 M7 12 C11 9 13 14 17 12 M8 17 C11 13 15 18 17 15 M12 5 L11 19" /></svg><b ref={b('placeb')} /></span></div>
       <div className="toast" ref={b('toast')}><strong ref={b('toasta')} /></div>

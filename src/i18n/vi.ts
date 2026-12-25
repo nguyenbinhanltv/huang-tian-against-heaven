@@ -18,6 +18,7 @@ export const vi: Words = {
     pitch: 'Ngươi đã chết rồi sống lại. Trời sai cả đạo thiên binh xuống sửa lỗi ấy.',
     begin: 'Bắt đầu hành trình',
     sit: 'Tu luyện',
+    practise: 'Luyện chiêu',
     spare: (n) => `còn ${n} mảnh`,
   },
   keys: {
@@ -143,6 +144,24 @@ export const vi: Words = {
     rod: ['Trời đang nhắm vào ngươi', 'Khi chưa kết ấn, nhấn E: kiếm cắm xuống đất sẽ hút sấm về nó.'],
     rodTouch: ['Trời đang nhắm vào ngươi', 'Khi chưa kết ấn, chạm nút Tung: kiếm cắm xuống đất sẽ hút sấm về nó.'],
     wardTouch: ['Có trận pháp che chở cho chúng', 'Chạm nút Thần: chỉ hồn mới thấy mắt trận.'],
+  },
+  forms: {
+    title: 'Cửu Thức Dưới Trăng',
+    nth: (n) => `Thức ${n}`,
+    count: (n, of) => `Thức ${n} trên ${of}`,
+    hail: ['Chín thức dưới trăng', 'Ở đây không ai muốn hại ngươi. Cứ thong thả.'],
+    all: ['Chín đèn cho chín thức', 'Trời sẽ không kiên nhẫn đến thế đâu.'],
+    list: {
+      flow: { name: 'Hành Vân Lưu Thủy', keys: 'Nhấp chuột trái liền tay, cho tới khi nhát nặng cuối cùng trúng đích.', touch: 'Chạm Chém liền tay, cho tới khi nhát nặng cuối cùng trúng đích.' },
+      slip: { name: 'Bóng Lướt', keys: 'Nhấn phím cách lúc mũi giáo đâm tới, lướt xuyên qua nó.', touch: 'Chạm Lướt lúc mũi giáo đâm tới, lướt xuyên qua nó.' },
+      parry: { name: 'Gạt Kiếm', keys: 'Nhấp chuột phải đúng lúc đòn chạm tới. Sớm một chút là hỏng.', touch: 'Chạm Đỡ đúng lúc đòn chạm tới. Sớm một chút là hỏng.' },
+      clash: { name: 'Thép Chạm Thép', keys: 'Ra đòn đúng khoảnh khắc hắn ra đòn.', touch: 'Chạm Chém đúng khoảnh khắc hắn ra đòn.' },
+      trade: { name: 'Ba Binh Một Tay', keys: 'Nhấn Q giữa hai nhát chém. Nhát kế tiếp cắn sâu hơn.', touch: 'Chạm chuôi vũ khí giữa hai nhát chém. Nhát kế tiếp cắn sâu hơn.' },
+      finish: { name: 'Nhất Kích Đoạt Mệnh', keys: 'Đánh cho Thiên Tướng khuỵu xuống. Khi vòng vàng khép quanh hắn thì chém.', touch: 'Đánh cho Thiên Tướng khuỵu xuống. Khi vòng vàng khép quanh hắn thì chạm Chém.' },
+      weave: { name: 'Tứ Ấn Nhất Tức', keys: 'Kết 1 2 3 4 rồi nhấn E. Đủ bốn hệ thì kiếm trận giáng xuống.', touch: 'Kết đủ bốn hệ rồi chạm Tung. Kiếm trận sẽ giáng xuống.' },
+      light: { name: 'Mượn Quang', keys: 'Đỡ cột sáng đúng lúc nó giáng. Rồi kết thúc chuỗi ấn bằng Phù, phím 1, và nhấn E.', touch: 'Đỡ cột sáng đúng lúc nó giáng. Rồi kết thúc chuỗi ấn bằng Phù đang sáng và chạm Tung.' },
+      spirit: { name: 'Hồn Rời Xác', keys: 'Nhấn V, bay tới bên hắn rồi nhấn F để đoạt khí.', touch: 'Chạm Thần, bay tới bên hắn rồi chạm nút vừa sáng lên.' },
+    },
   },
   notes: {
     seal: ['Phong ấn đã phá', 'Hồi sinh lực, linh châu đầy lại'],

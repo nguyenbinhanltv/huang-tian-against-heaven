@@ -1,4 +1,5 @@
 import { Arms } from './Arms';
+import { Forms } from './Forms';
 import { Flame, Inherit, Notes } from './Inherit';
 import { Loot } from './Loot';
 import { Parley } from './Parley';
@@ -24,8 +25,9 @@ function Screen({ game }: { game: Game | null }) {
   if (s.phase === 'loading') return <div className="veil solid"><div className="loading"><strong>{W.title}</strong><i style={{ width: `${done}%` }} /><small>{W.load.loading(done)}</small></div></div>;
   if (!game) return null;
   if (s.phase === 'menu') return (
-    <div className="menu"><header><h1>{W.title}</h1><p>{W.menu.pitch}</p><div className="start"><button autoFocus onClick={() => { if (s.touch) wide(); game.startRun(); }}>{W.menu.begin}</button><Cultivate game={game} /></div><Settings game={game} /></header>
+    <div className="menu"><header><h1>{W.title}</h1><p>{W.menu.pitch}</p><div className="start"><button autoFocus onClick={() => { if (s.touch) wide(); game.startRun(); }}>{W.menu.begin}</button><button className="quiet" onClick={() => { if (s.touch) wide(); game.practise(); }}>{W.menu.practise}</button><Cultivate game={game} /></div><Settings game={game} /></header>
       <Hands /></div>);
+  if (s.phase === 'paused' && s.lesson) return <Forms game={game} />;
   if (s.phase === 'paused') return <div className="veil"><div className="panel pause"><h2>{W.pause.title}</h2><Hands className="keys" /><Build /><Settings game={game} /><div className="row"><button autoFocus onClick={() => game.resume()}>{W.pause.resume}</button><button className="quiet" onClick={() => game.openArms()}>{W.pause.forge}</button><button className="quiet" onClick={() => game.toMenu()}>{W.pause.leave}</button></div></div></div>;
   if (s.phase === 'dead' || s.phase === 'victory') { const won = s.phase === 'victory', T = W.end, tally: [string, string | number][] = [[T.kills, s.stats.kills], [T.parries, s.stats.parries], [T.clashes, s.stats.clashes], [T.chains, s.stats.chains], [T.time, clock(s.stats.time)]]; return (
     <div className="veil"><div className="panel end"><h2>{won ? T.won[0] : T.lost}</h2><p>{won ? T.won[1] : T.reached(W.realms[REALMS[s.realm]!.id])}</p>

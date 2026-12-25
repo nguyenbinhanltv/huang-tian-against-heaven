@@ -20,6 +20,7 @@ export const en: Words = {
     pitch: 'You came back from the dead. Heaven has sent its army to correct that.',
     begin: 'Begin the climb',
     sit: 'Cultivate',
+    practise: 'Practise',
     spare: (n) => `${n} to spend`,
   },
   keys: {
@@ -145,6 +146,24 @@ export const en: Words = {
     rod: ['Heaven is aiming at you', 'With no seal woven, press E: a sword in the ground will draw the thunder.'],
     rodTouch: ['Heaven is aiming at you', 'With no seal woven, tap Release: a sword in the ground will draw the thunder.'],
     wardTouch: ['A formation shelters them', 'Tap Sense: only your spirit can see its eye.'],
+  },
+  forms: {
+    title: 'Nine Forms under the Moon',
+    nth: (n) => `Form ${n}`,
+    count: (n, of) => `Form ${n} of ${of}`,
+    hail: ['Nine forms under the moon', 'Nobody here means you harm. Take your time.'],
+    all: ['Nine lanterns for nine forms', 'Heaven will not be this patient.'],
+    list: {
+      flow: { name: 'Flowing Water', keys: 'Left click without a pause, until the heavy last cut lands.', touch: 'Tap Attack without a pause, until the heavy last cut lands.' },
+      slip: { name: 'Passing Shadow', keys: 'Press Space as his spear comes, and go right through it.', touch: 'Tap Dash as his spear comes, and go right through it.' },
+      parry: { name: 'Turned Blade', keys: 'Right click as the blow lands. A moment early is too early.', touch: 'Tap Parry as the blow lands. A moment early is too early.' },
+      clash: { name: 'Steel on Steel', keys: 'Cut at the very moment he does.', touch: 'Attack at the very moment he does.' },
+      trade: { name: 'Three Arms', keys: 'Press Q between two cuts. The next one bites deeper.', touch: 'Tap the hilt between two cuts. The next one bites deeper.' },
+      finish: { name: 'The Last Cut', keys: 'Wear the captain down. When a gold ring closes on him, strike.', touch: 'Wear the captain down. When a gold ring closes on him, attack.' },
+      weave: { name: 'Four Signs, One Breath', keys: 'Weave 1 2 3 4, then press E. Together they call the swords.', touch: 'Weave all four elements, then tap Release. Together they call the swords.' },
+      light: { name: 'Borrowed Light', keys: 'Parry the light as it falls. Then end a chain with the Talisman, key 1, and press E.', touch: 'Parry the light as it falls. Then end a chain with the glowing Talisman and tap Release.' },
+      spirit: { name: 'Out of the Body', keys: 'Press V, fly to him, and steal his breath with F.', touch: 'Tap Sense, fly to him, and tap the button that lights up.' },
+    },
   },
   notes: {
     seal: ['Seal broken', 'Life and chain slots restored'],

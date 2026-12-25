@@ -14,6 +14,7 @@ export const CAMERA = {
   omen: { dist: 17, pitch: 6, lift: 3.4, lead: 14 }, // looks up at the heavenly host before a tribulation
   still: { dist: 23, pitch: 50, lift: 0.8, lead: 0.2 }, // [ours] the third act: room for the shadows all round the hero
   reveal: { dist: 11.5, pitch: -9.5, lift: 2.75, lead: 0 }, // [ref] water-level, tilted up; boss about 35% of frame height under the pagoda
+  lanterns: { dist: 11.5, pitch: -5.5, lift: 2.1, lead: 5 }, // [ours] low behind the hero, as nine lanterns climb past the moon
   menu: { dist: 7.2, pitch: 7, lift: 1.7, lead: 3 },
 } as const;
 export type Shot = keyof typeof CAMERA;
@@ -161,6 +162,8 @@ export const ENEMY = {
 export const PILLAR = { tell: 0.75, glint: 0.62, hair: 0.13, r: 1.9, disc: 2.4, wide: 0.665, high: 18, lead: 0.12, dmg: 1.35, foes: 1.5, from: 3, far: 12, rest: 8, gap: 5, speed: 17, back: 2.6, way: 1.2, near: 0.9, stun: 1.6 };
 /** [ours] Some of a light turned aside stays with the hero for `keep` seconds, more and more faintly for the last `fade` of them. A chain that ends in a talisman calls it down: `tell` seconds after that node it strikes with `dmg` times the force of the chain, as wide as the envoy's, and its ring roots soldiers for `hold` seconds, `grip` at a time. */
 export const LENT = { keep: 14, fade: 3, tell: 0.42, dmg: 120, hold: 3.4, grip: 0.4 };
+/** Practice by moonlight (ours). A blow takes `hurt` of what it would and never leaves less than `floor` of the hero's life; `mend` of it comes back every second, and `qi` spell charges. Whoever stands there to be practised on gets `whole` of his life back a second. `rest`: from one seal to the next form; `again`: until somebody takes the place of one who left. The captain comes with `worn` of his life. Nine lanterns hang `ring` metres from the middle in an arc `arc` radians wide, and `rise` seconds after the last is lit they are out of sight. */
+export const LESSON = { realm: 2, hurt: 0.35, floor: 0.25, mend: 0.08, qi: 0.6, whole: 0.3, rest: 2.4, again: 1.1, worn: 0.62, ring: 6.2, arc: 3.0, rise: 8 };
 
 /** The old man's leaves hang in the air behind him, turn to follow the hero, then come one after another. */
 export const VOLLEY = { count: 5, every: 0.13, speed: 17, dmg: 0.55, near: 3.4, far: 12, cooldown: 4.6 };

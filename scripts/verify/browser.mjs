@@ -9,9 +9,9 @@ export async function launch(engine = 'chromium') {
   const [host, ip] = (process.env.HT_RESOLVE ?? '').split(':'), dns = host && ip ? [`--host-resolver-rules=MAP ${host} ${ip}`] : [];
   return english(await chromium.launch({ channel: 'chromium', headless: true, args: [...gpu, ...dns, '--ignore-gpu-blocklist', '--enable-gpu', '--mute-audio', '--disable-background-timer-throttling', '--disable-renderer-backgrounding'] }));
 }
-/** Open a page that records every console error, warning and page error. */
+/** Open a page that records every console error, warning and page error. With `touch` the machine has fingers and no mouse. */
 export async function open(browser, url, o = {}) {
-  const ctx = await browser.newContext({ viewport: { width: o.width ?? 1280, height: o.height ?? 720 }, deviceScaleFactor: o.dpr ?? 1 }), page = await ctx.newPage(), problems = [], warnings = []; if (o.init) await page.addInitScript(o.init);
+  const ctx = await browser.newContext({ viewport: { width: o.width ?? 1280, height: o.height ?? 720 }, deviceScaleFactor: o.dpr ?? 1, ...(o.touch ? { hasTouch: true, isMobile: true } : {}) }), page = await ctx.newPage(), problems = [], warnings = []; if (o.init) await page.addInitScript(o.init);
   page.on('console', (m) => { if (m.type() === 'error') problems.push('console: ' + m.text()); else if (m.type() === 'warning') warnings.push(m.text()); });
   page.on('pageerror', (e) => problems.push('page: ' + e.message));
   page.on('requestfailed', (r) => { if (!/ERR_ABORTED|^cancelled$/.test(r.failure()?.errorText ?? '')) /* given up by the page itself; WebKit has its own word for it */ problems.push('request: ' + r.url() + ' ' + r.failure()?.errorText); });

@@ -1,6 +1,7 @@
 import type { Glyph } from '../i18n';
 import type { PlaceId } from './director';
-import { words, type Say } from './store';
+import { FORMS, type Lesson } from './lesson';
+import { ui, words, type Say } from './store';
 import { ELEMENTS, SENSE, type Element, type EnemyKind, type RealmId } from './tuning';
 import { clamp } from './util';
 import { HERBS, type HerbId } from './world/herbs';
@@ -27,9 +28,13 @@ export class HudBridge {
   }
   /** The red thread tied to the bar: as much of it as is spun; or all that bears him now, beating as his heart does and wearing thin with his time. */
   thread(spun: number, on: boolean, beat: number, left: number) { this.css('thread', '--spun', (on ? 1 : spun).toFixed(3)); this.cls('thread', 'whole', spun >= 1 && !on); this.cls('thread', 'taut', on); this.cls('hp', 'brink', on); if (!on) return; const k = beat.toFixed(2); this.css('hp', '--beat', k); this.css('thread', '--beat', k); this.css('thread', '--left', left.toFixed(3)); }
-  /** Which hilt the seal at the bottom right shows. */
+  /** [ours] The card of the form being taught: its number and name, what to do, a bead for every time it has to come off, and a seal once it has. */
+  form(on: boolean, l: Lesson) {
+    this.cls('form', 'on', on && !l.over); this.cls('form', 'over', on && l.over); if (!on || l.over) return; const W = words().forms, f = W.list[l.id]; this.text('formk', W.count(l.at + 1, FORMS.length)); this.text('formn', f.name); this.text('formt', ui.get().touch ? f.touch : f.keys); this.css('form', '--need', String(l.need)); this.css('form', '--done', String(l.done)); this.cls('form', 'sealed', l.won);
+  }
   /** Borrowed light waits for a talisman. */
   lent(on: boolean) { this.cls('arms', 'lent', on); this.cls('pad', 'lent', on); }
+  /** Which hilt the seal at the bottom right shows. */
   arm(id: string) { this.attr('arms', 'data-arm', id); this.attr('trade', 'data-arm', id); }
   gauge(f: number, full: boolean) { this.css('gauge', '--fill', (f * 100).toFixed(1) + '%'); this.css('gauge', '--k', f.toFixed(3)); this.cls('gauge', 'full', full); }
   /** [ref] The player's bars burn orange once the boss calls the tide. */

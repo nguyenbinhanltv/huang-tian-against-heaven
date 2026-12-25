@@ -5,7 +5,7 @@ import { ready } from './browser.mjs';
 /** The first two are an iPhone SE and a 13 mini with Safari's bar still on the glass. */
 export const SIZES = [[667, 331], [812, 325], [667, 375], [844, 390], [915, 412], [1024, 768], [1180, 820]];
 export const LANGS = ['en', 'vi', 'zh'];
-const SCREENS = ['', 'stance', 'boss', 'inheritance', 'loot', 'armoury', 'parley', 'herbs', 'steal', 'meridians', '+paused', '+victory'], phone = (w, h) => Math.min(w, h) < 600;
+const SCREENS = ['', 'stance', 'boss', 'inheritance', 'loot', 'armoury', 'parley', 'herbs', 'steal', 'meridians', 'lesson', 'lesson+paused', '+paused', '+victory'], phone = (w, h) => Math.min(w, h) < 600;
 
 /** A page on a machine with fingers and no mouse. Long phones get the notch of an iPhone. */
 async function hold(browser, url, w, h, dpr = 2, touch = true) {
@@ -40,17 +40,17 @@ const faults = (touch) => {
     if (touch && (r.width < 43.5 || r.height < 43.5)) out.push(`${r.width.toFixed(0)}x${r.height.toFixed(0)} button ${who}`); if (!inScroll && (r.left < -1 || r.top < -1 || r.right > W + 1 || r.bottom > H + 1)) out.push(`off the glass ${who}`);
     const x = r.left + r.width / 2, y = r.top + r.height / 2; if (touch && x > 0 && y > 0 && x < W && y < H) { const at = document.elementFromPoint(x, y); if (!b.contains(at)) out.push(`covered ${who} by ${at ? name(at) : 'nothing'}`); }
   }
-  for (const e of document.querySelectorAll('.menu header, .menu dl, .panel, .ink, .book, .find, .acts, .card, .facts, .speech, .replies, .side, .sheet, .rail, .pick, .vitals, .realm, .bossbar, .place, .toast, .notes, .collect')) { if (!solid(e)) continue; const r = e.getBoundingClientRect(); if (r.width && (r.left < -2 || r.top < -2 || r.right > W + 2 || r.bottom > H + 2)) out.push(`off the glass ${name(e)} ${[r.left, r.top, r.right, r.bottom].map(Math.round)}`); }
+  for (const e of document.querySelectorAll('.menu header, .menu dl, .panel, .ink, .book, .find, .acts, .card, .facts, .speech, .replies, .side, .sheet, .rail, .pick, .vitals, .realm, .bossbar, .place, .form, .toast, .notes, .collect')) { if (!solid(e)) continue; const r = e.getBoundingClientRect(); if (r.width && (r.left < -2 || r.top < -2 || r.right > W + 2 || r.bottom > H + 2)) out.push(`off the glass ${name(e)} ${[r.left, r.top, r.right, r.bottom].map(Math.round)}`); }
   for (const e of document.querySelectorAll('.menu, .panel, .sheet')) if (solid(e) && e.scrollHeight > e.clientHeight + 1) out.push(`${name(e)} has to be scrolled, by ${e.scrollHeight - e.clientHeight} px`);
   if (document.scrollingElement.scrollWidth > W || document.scrollingElement.scrollHeight > H) out.push('the page scrolls'); return out;
 };
-/** `scene`, `+phase` over a staged fight, or `scene:keys` with keys pressed one after another. `hear` may add what it dislikes in the words themselves. */
+/** `scene`, `+phase` over a staged fight or `scene+phase` over another, or `scene:keys` with keys pressed one after another. `hear` may add what it dislikes in the words themselves. */
 export async function layouts({ browser, at, check, shots, sizes = SIZES, part = 'touch', touch = true, screens = SCREENS, hear = null }) {
   const jobs = [...screens], found = new Map(sizes.flatMap(([w, h]) => LANGS.map((l) => [`${w}x${h} ${l}`, []])));
   // Each screen is opened once, then laid out at every size and in every language, as when a tablet window is resized.
   await Promise.all([0, 1, 2].map(async () => { for (let n; (n = jobs.shift()) !== undefined; ) {
-    const [scene, key] = n.split(':'), staged = scene.startsWith('+') ? 'stance' : scene, s = await hold(browser, at(`lang=en${touch ? '&touch=1' : ''}${staged ? '&scene=' + staged : ''}`), ...sizes[0], 1, touch), { page, get } = s, talks = scene === 'parley' || scene === 'dare'; if (!talks) await page.waitForTimeout(scene === 'inheritance' ? 1900 : scene === 'loot' ? 1300 : 350);
-    if (scene.startsWith('+')) await get((p) => window.__HT__.ui.set({ phase: p, stats: { kills: 38, parries: 14, chains: 23, time: 139 } }), scene.slice(1)); for (const k of key ?? '') { await page.keyboard.press(k); await page.waitForTimeout(350); }
+    const [scene, key] = n.split(':'), [on, phase] = scene.split('+'), staged = phase ? on || 'stance' : scene, s = await hold(browser, at(`lang=en${touch ? '&touch=1' : ''}${staged ? '&scene=' + staged : ''}`), ...sizes[0], 1, touch), { page, get } = s, talks = scene === 'parley' || scene === 'dare'; if (!talks) await page.waitForTimeout(scene === 'inheritance' ? 1900 : scene === 'loot' ? 1300 : 350);
+    if (phase) await get((p) => window.__HT__.ui.set({ phase: p, stats: { kills: 38, parries: 14, chains: 23, time: 139 } }), phase); for (const k of key ?? '') { await page.keyboard.press(k); await page.waitForTimeout(350); }
     for (const [w, h] of sizes) { await s.shape(w, h); await page.waitForTimeout(420); await get(() => { const g = window.__HT__.game; if (g.manual) g.step(1); });
       for (const l of LANGS) { await get((l) => { const g = window.__HT__.game; g.speak(l); if (g.manual) g.step(0); }, l); if (talks) { await page.waitForTimeout(60); await get(() => document.querySelector('.talk').click()); /* the whole line at once */ await page.waitForSelector('.replies.on'); } await page.waitForTimeout(260);
         if (touch ? l === 'en' || w === 844 || w === 1180 : w === sizes[0][0]) /* pictures take longer than the looking */ await page.screenshot({ path: join(shots, `${touch ? 'touch' : 'desk'}-${w}x${h}-${n.replace(/^\+/, '').replace(':', '-') || 'menu'}${l === 'en' ? '' : '-' + l}.png`) });

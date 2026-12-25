@@ -78,7 +78,7 @@ export class Sense {
   }
   /** [ref 56.2 s] The breath of a foe, drawn out of it. It keeps its feet but not its guard. */
   private steal(f: Mob) {
-    const g = this.g; f.robbed = true; f.openT = SENSE.open; f.h.flash(PAL.red, 0.8, 3); g.player.addCharge(1); g.fx.soulsFrom(f.pos, 4, 8); A.copy(f.pos).setY(1.2); g.fx.streaks.star(A, 1.8, STEAL, 0.35); g.fx.decals.add('shock', f.pos.x, f.pos.z, 2.4, STEAL, 0.5); g.fx.parts.emit({ n: 18, at: A, spread: 0.3, speed: [1, 5], up: 1, size: [0.05, 0.12], life: [0.3, 0.8], color: PAL.bloodHot, color2: PAL.red, shape: 'spark', stretch: 2.4, drag: 3 }); g.sound.play('steal');
+    const g = this.g; g.did.steal++; f.robbed = true; f.openT = SENSE.open; f.h.flash(PAL.red, 0.8, 3); g.player.addCharge(1); g.fx.soulsFrom(f.pos, 4, 8); A.copy(f.pos).setY(1.2); g.fx.streaks.star(A, 1.8, STEAL, 0.35); g.fx.decals.add('shock', f.pos.x, f.pos.z, 2.4, STEAL, 0.5); g.fx.parts.emit({ n: 18, at: A, spread: 0.3, speed: [1, 5], up: 1, size: [0.05, 0.12], life: [0.3, 0.8], color: PAL.bloodHot, color2: PAL.red, shape: 'spark', stretch: 2.4, drag: 3 }); g.sound.play('steal');
   }
   /** A vein once marked feeds whoever stands beside it, spirit in or out. In the time of the world. */
   feed(dt: number) {
