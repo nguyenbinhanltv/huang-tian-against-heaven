@@ -3,7 +3,7 @@ import { ready } from './browser.mjs';
 
 const SHAPES = [['1280x720'], ['1024x768'], ['844x390', 1], ['667x375', 1], ['1180x820', 1]];
 
-export async function marks({ browser, at, check, clean }) {
+export async function marks({ browser, at, check, clean, share = [1, 1] }) {
   const visit = async ([size, touch], query, run, arg) => {
     const [width, height] = size.split('x').map(Number), ctx = await browser.newContext({ viewport: { width, height }, ...(touch ? { hasTouch: true, isMobile: true } : {}) }), page = await ctx.newPage(), problems = []; page.on('console', (m) => m.type() === 'error' && problems.push(m.text())); page.on('pageerror', (e) => problems.push(e.message));
     await page.goto(at(`${query}&lang=en&q=low${touch ? '&touch=1' : ''}`)); await ready(page, 120000); const r = await page.evaluate(run, arg); clean('marks', { problems }); await ctx.close(); return r;
@@ -11,19 +11,20 @@ export async function marks({ browser, at, check, clean }) {
   const jobs = [
     ...[[SHAPES[0], [11, 14, 15]], [SHAPES[2], [12, 16, 13]]].map(([shape, seeds]) => async () => {
       const r = await visit(shape, `bot=1&seed=${seeds[0]}`, fight, seeds);
-      check('marks', `${shape[0]}: in a real fight no blow begins outside the picture without a mark, and none is on its way without one at any moment after`, r.out >= 5 && !r.missed.length && !r.dark.length, `${r.blows} blows in ${r.secs.toFixed(0)} s, ${r.out} from outside: ${r.marked} marked, ${r.shared} behind a sooner one${r.missed.length ? `, ${r.missed.length} missed, first ${r.missed.slice(0, 3).join(' | ')}` : ''}${r.dark.length ? `; ${r.dark.length} ticks in the dark, first ${r.dark.slice(0, 3).join(' | ')}` : ''}`);
+      check('marks', `${shape[0]}: in a real fight no blow begins outside the picture without a mark, and none is on its way without one at any moment after`, r.out >= 5 && !r.missed.length && !r.dark.length, `${r.blows} blows in ${r.secs.toFixed(0)} s, ${r.out} from outside: ${r.marked} marked, ${r.shared} behind four sooner ones${r.missed.length ? `, ${r.missed.length} missed, first ${r.missed.slice(0, 3).join(' | ')}` : ''}${r.dark.length ? `; ${r.dark.length} ticks in the dark, first ${r.dark.slice(0, 3).join(' | ')}` : ''}`);
       check('marks', `${shape[0]}: and none finds him that he had not seen or been told of for half a second`, r.hits >= 5 && !r.blind.length, `${r.hits} hits taken${r.blind.length ? `, ${r.blind.length} out of nowhere: ${r.blind.slice(0, 3).join(' | ')}` : ''}`);
     }),
     ...SHAPES.map((shape) => async () => {
       const r = await visit(shape, 'scene=stance', sides), n = shape[0] + (shape[1] ? ' touch' : ''), each = Object.entries(r.blows), bad = each.flatMap(([, b]) => b.bad), sum = (k) => each.reduce((a, [, b]) => a + b[k], 0);
       check('marks', `${n}: a blow from outside is marked as it begins, on the right side, with the right time`, sum('out') >= 30 && !bad.length, `${each.map(([k, b]) => `${k} ${b.out} of ${b.n}`).join(', ')} from outside; off by ${r.time.toFixed(2)} s and ${r.turn.toFixed(2)} rad at most${bad.length ? `; ${bad.length} wrong, first ${bad.slice(0, 3).join(' | ')}` : ''}`);
+      check('marks', `${n}: two or three who strike from the same side one after the other are all marked from the start, next to each other`, r.pairs.n >= 9 && !r.pairs.bad.length, `${r.pairs.n} pairs and threes, told at least ${r.pairs.least.toFixed(2)} s ahead, ${r.pairs.near.toFixed(1)} of a mark's width between them at least${r.pairs.bad.length ? `; ${r.pairs.bad.length} wrong, first ${r.pairs.bad.slice(0, 3).join(' | ')}` : ''}`);
       check('marks', `${n}: nothing for what misses, for what is seen or for a paused game`, !r.quiet.length, r.quiet.join(', '));
       // On the smallest phones the buttons come right up to him. There a mark may lie over one for its second: it is drawn above, and a thumb goes through it.
       check('marks', `${n}: all round him the marks stay clear of the bars, and all but a few of the buttons`, !r.room.length && r.places >= 60 && r.over <= r.places * (shape[0] === '667x375' ? 0.35 : 0) && r.through === 'none' && r.above, r.room.length ? r.room.slice(0, 4).join(' | ') : `${r.places} places, ${r.wide.toFixed(0)} px wide${r.over ? `, ${r.over} of them over a button (${r.which.join(', ')})` : ''}`);
     }),
     async () => { const r = await visit(SHAPES[0], 'scene=stance', duel); check('marks', 'the duelist is marked when he comes from outside, but nobody gives his shadow away', r.charge && r.slam && r.shade === 0 && r.shades > 20, JSON.stringify(r)); },
   ];
-  await Promise.all([0, 1].map(async () => { for (let job; (job = jobs.shift()); ) await job(); }));
+  const mine = jobs.filter((_, i) => i % share[1] === share[0] - 1); await Promise.all([0, 1].map(async () => { for (let job; (job = mine.shift()); ) await job(); }));
 }
 
 /** Runs in the page. `out` counts the blows that began outside the picture; `bad` says what was wrong with a mark. */
@@ -50,6 +51,15 @@ async function sides() {
       if (due !== null && log[0].on && log[0].gone) { const off = Math.abs(due - hit); res.time = Math.max(res.time, off); if (off > 0.06) bad(`said ${due.toFixed(2)} s, came after ${hit.toFixed(2)}`); } const end = log[log.length - 1]; if (end.on && end.gone && (was > 0.13 || full < 0.85 || !hot)) bad(`landed with ${was.toFixed(2)} s to go, ${(full * 100).toFixed(0)}% full`); g.shots.clear(); for (let i = 0; i < 3; i++) tick(); if (mark(f) >= 0 && f.st !== 'roll') bad('still marked after it landed');
     }
   }
+  // Two or three from the same side. The second blow used to be told of only once the first had landed.
+  const T = (res.pairs = { n: 0, bad: [], least: 99, near: 99 }), wide = parseFloat(getComputedStyle(document.querySelector('.mk svg')).width);
+  for (let k = 0; k < 6; k++) for (const [gap, wait, more] of [[0.02, 0.1], [0.12, 0.3], [0.02, 0.2, 1]]) {
+    const a = (k / 6) * Math.PI * 2 + 0.05, { f, out } = put('caster', a, 11.5), all = [f]; if (!out || spot(a, 11.5, f.height * 0.55)[0] > 10.6) continue; for (let i = 0; i < (more ? 2 : 1); i++) { const q = g.spawn('caster', 0, 0, 1), b = a + gap * (i + 1); q.pos.set(Math.sin(b) * 11.5, 0, Math.cos(b) * 11.5); q.vel.set(0, 0, 0); q.st = 'stalk'; q.t = 0; q.cd = q.skyCd = 99; q.h.uniforms.uDissolve.value = 0; q.yaw = q.lockYaw = b + Math.PI; q.top = q.height; all.push(q); }
+    const told = new Map(), begun = new Map(), landed = new Map(), bad = (s) => T.bad.push(`${all.length} at ${((a * 180) / Math.PI).toFixed(0)}°, ${wait} s apart: ${s}`), held = p.hurt; p.hurt = (d, from) => { const s = g.shots.list.find((s) => s.p === from); if (s) { if (!landed.has(s.owner)) landed.set(s.owner, clock); s.gone = true; } return 'none'; }; clock = 0; T.n++;
+    for (let i = 0; i < 300 && landed.size < all.length; i++) { for (const [j, q] of all.entries()) { q.pos.set(q.pos.x, 0, q.pos.z); if (!begun.has(q) && clock >= wait * j - 1e-6) { q.begin('e_cast', 1); begun.set(q, clock); } } tick(); const on = all.map((q) => M.slots.find((s) => s.who === q)); for (const [j, q] of all.entries()) if (on[j] && !told.has(q)) told.set(q, clock); for (const [j, s] of on.entries()) for (const z of on.slice(j + 1)) if (s && z) T.near = Math.min(T.near, Math.hypot(s.x - z.x, s.y - z.y) / wide); }
+    p.hurt = held; for (const q of all) { if (!landed.has(q)) bad('never landed'); else if (!told.has(q) || told.get(q) - begun.get(q) > 0.03) bad(`marked ${told.has(q) ? (told.get(q) - begun.get(q)).toFixed(2) + ' s after it began' : 'never'}`); else T.least = Math.min(T.least, landed.get(q) - told.get(q)); }
+  }
+  if (T.near < 0.45) T.bad.push(`two marks lie on each other, ${T.near.toFixed(2)} of their width apart`);
   // What needs none: a thrust that is far too short, an orb that flies past, a game that stands still. And an orb he only just steps aside from keeps the mark it has.
   const any = () => M.slots.some((s) => s.who) || !!document.querySelector('.mk.on'); { const { f } = put('spear', 0.05, 12, true); f.begin('e_thrust', 1); let on = false; for (let i = 0; i < 80; i++) { tick(); on ||= any(); } if (on) res.quiet.push('a thrust from twelve metres off is marked'); }
   { hush(); const from = V.clone().set(-14, 1.1, 3), dir = V.clone().set(1, 0, 0); g.shots.fire({ kind: 'orb', from, dir, speed: 11.5, dmg: 1, hostile: true, life: 2.6 }); let on = false; for (let i = 0; i < 60; i++) { tick(); on ||= any(); } if (on) res.quiet.push('an orb that flies past is marked'); }
@@ -88,7 +98,7 @@ async function fight(seeds) {
         for (const o of all) {
           const boss = o === g.boss, left = boss ? o.nextStrike : M.due(o), air = g.shots.list.filter((s) => s.owner === o && s.hostile && !s.gone && s.dmg > 0), busy = left < 99 || air.length; let q = recs.get(o); if (!o.alive || !busy) { if (q && now - q.last > 0.3) recs.delete(o); continue; }
           const at = place(o.pos.x, o.pos.y + (o.kind === 'beast' || boss ? o.height : o.top) * 0.55, o.pos.z), fresh = left < 99 && (!q || o.t < q.t || q.st !== o.st) && !(q && (o.st === 'flow' || o.st === 'roll' || (o.st === 'wind' && q.st === 'flow'))); if (!q || (fresh && !air.length)) recs.set(o, (q = { t0: now, known: 1e9, name: name(o) }));
-          const m = M.slots.find((s) => s.who === o), from = (q) => Math.atan2(q.pos.x - p.pos.x, q.pos.z - p.pos.z), sooner = (left) => M.slots.some((s) => s.who?.pos && s.left <= left + 0.02 && Math.cos(from(s.who) - from(o)) > 0.8); if (fresh) { r.blows++; if (out(at)) { r.out++; if (m) r.marked++; else if (sooner(left)) r.shared++; else r.missed.push(`${name(o)} at ${at.map((x) => x.toFixed(2))}, ${left.toFixed(2)} s`); } }
+          const m = M.slots.find((s) => s.who === o), sooner = (left) => M.slots.every((s) => s.who && s.left <= left + 0.02); /* all four are in use, by blows that land before his */ if (fresh) { r.blows++; if (out(at)) { r.out++; if (m) r.marked++; else if (sooner(left)) r.shared++; else r.missed.push(`${name(o)} at ${at.map((x) => x.toFixed(2))}, ${left.toFixed(2)} s`); } }
           q.t = o.t; q.st = o.st; q.last = now; const soon = Math.min(left, ...air.map((s) => M.flight(s))); if (m || seen(at) || air.some((s) => s.delay <= 0 && seen(place(s.p.x, s.p.y, s.p.z)))) q.known = Math.min(q.known, now); else if (soon < 99) { q.known = 1e9; if (!sooner(soon)) r.dark.push(`${name(o)}, ${soon.toFixed(2)} s to go`); } // what would pass him by at this moment is not on its way, and nothing to tell
         }
       }

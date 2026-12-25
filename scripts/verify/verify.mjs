@@ -4,7 +4,7 @@
 //   --engine webkit   run `screens` in Safari's engine
 //   --only lens   strike every kind of blow and see that `?lens=1` paints the ground it really hits
 //   --rebudget   with `scenes`: write what each scene costs now into scripts/verify/budget.json instead of holding it to that
-//   --share 1/2   only every second scene, screen, size or frame-rate row, so that two runs can split them
+//   --share 1/2   only every second scene, screen, size, kind of mark or frame-rate row, so that two runs can split them
 import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
 import { createReadStream, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
@@ -126,7 +126,7 @@ const parts = {
   async brink() { await brink({ browser, at, check, clean, shots }); },
   async lance() { await lance({ browser, at, check, clean, shots }); },
   // Whoever strikes from outside the picture.
-  async marks() { await marks({ browser, at, check, clean }); },
+  async marks() { await marks({ browser, at, check, clean, share: (arg('share') ?? '1/1').split('/').map(Number) }); },
   // Shake, flashes and slow motion, for whoever wants less of them.
   async comfort() { await comfort({ browser, at, check, clean }); },
   // Whom the next cut will find.
