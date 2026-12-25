@@ -9,7 +9,7 @@ import { clamp, damp, dampAngle, hyp, rng, Rng, wrapAngle } from './util';
 type St = 'intro' | 'stalk' | 'combo' | 'charge' | 'slam' | 'sever' | 'spires' | 'rain' | 'tide' | 'shade' | 'stagger' | 'dead' | 'gone';
 const V = new THREE.Vector3(), W = new THREE.Vector3();
 interface Beat { clip: string; speed: number; reach: number; arc: number; dmg: number; ang: number }
-const COMBO: Beat[] = [{ clip: 'atk1', speed: 0.42, reach: 3.6, arc: 2.6, dmg: 0.8, ang: 0.3 }, { clip: 'atk2', speed: 0.62, reach: 3.6, arc: 2.6, dmg: 0.8, ang: -0.4 }, { clip: 'atk3', speed: 0.6, reach: 3.9, arc: 1.8, dmg: 1.1, ang: 1.2 }];
+export const COMBO: Beat[] = [{ clip: 'atk1', speed: 0.42, reach: 3.6, arc: 2.6, dmg: 0.8, ang: 0.3 }, { clip: 'atk2', speed: 0.62, reach: 3.6, arc: 2.6, dmg: 0.8, ang: -0.4 }, { clip: 'atk3', speed: 0.6, reach: 3.9, arc: 1.8, dmg: 1.1, ang: 1.2 }];
 
 /** Cheng Ying: duelist on the flooded plain. Parries build posture. Three acts: the duel, then the tide he calls at half life, then the still sea, where only his shadow is left to see. */
 export class Boss implements Target {
