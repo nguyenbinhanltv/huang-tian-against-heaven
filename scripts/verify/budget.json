@@ -74,6 +74,7 @@
   "rodburst": { "draws": 65, "triangles": 407628 },
   "salvo": { "draws": 86, "triangles": 849087 },
   "sense": { "draws": 77, "triangles": 857162 },
+  "serpent": { "draws": 68, "triangles": 732209 },
   "sever": { "draws": 33, "triangles": 147419 },
   "shade": { "draws": 28, "triangles": 171139 },
   "shadecut": { "draws": 34, "triangles": 197488 },
@@ -109,7 +110,7 @@
   "wardfall": { "draws": 82, "triangles": 892775 },
   "wardours": { "draws": 73, "triangles": 810677 },
   "well": { "draws": 21, "triangles": 87475 },
-  "whirl": { "draws": 92, "triangles": 993319 },
   "wheel": { "draws": 63, "triangles": 709277 },
+  "whirl": { "draws": 92, "triangles": 993319 },
   "wound": { "draws": 61, "triangles": 709654 }
 }
