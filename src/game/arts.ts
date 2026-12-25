@@ -13,7 +13,7 @@ export interface Art { id: ArtId; x: number; y: number; /** +1 when the vessel l
 export type VesselId = 'ren' | 'du' | 'chong' | 'qiao';
 export type Major = 'source' | 'breath' | 'long' | 'unbroken' | 'edge' | 'rings' | 'force' | 'hosts' | 'tide' | 'flow' | 'light' | 'eyes';
 export type ArtId = 'herbs' | 'azure' | 'force' | 'void' | 'canon' | 'time' | 'space' | 'river' | 'spirit' | 'forms' | 'stars' | 'shadow' | 'artless' | 'limitless' | 'lives';
-export type Feat = 'breath' | 'keep' | 'echo' | 'load' | 'dash' | 'hp' | 'linger' | 'sweep' | 'gale' | 'wrath' | 'prime' | 'seal' | 'fire' | 'bolt' | 'blades' | 'hunt' | 'mirror' | 'revive';
+export type Feat = 'breath' | 'keep' | 'echo' | 'load' | 'dash' | 'hp' | 'linger' | 'sweep' | 'gale' | 'wrath' | 'prime' | 'seal' | 'fire' | 'bolt' | 'blades' | 'hunt' | 'mirror' | 'revive' | 'snare';
 /** What a knot is called after; the dictionaries put it into words. */
 type Name = { point: Point; vessel: VesselId } | { major: Major } | { art: ArtId; at: 'gate' | 'end' | 1 | 2 | 3 | 4 };
 const pct = (v: number) => `${dec(v * 100)}%`, raw = (v: number) => dec(v, 2);
@@ -52,7 +52,7 @@ const TECHS: Tech[] = [
   { id: 'river', arm: 1, at: 4, out: true, shape: 'step', gate: [{ well: 0.05 }], small: { well: 0.01 }, end: [{ wrath: 0.5 }, 'wrath'] },
   { id: 'spirit', arm: 1, at: 7, out: true, shape: 'fork', gate: [{ spell: 0.08 }], small: { spell: 0.02 }, end: [{ prime: 1 }, 'prime'] },
   { id: 'forms', arm: 2, at: 1, out: false, shape: 'hook', gate: [{ talismans: 1 }, 'seal'], small: { flame: 0.04 }, end: [{ flame: 0.2, burn: 0.5 }, 'fire'] },
-  { id: 'stars', arm: 2, at: 3, out: true, shape: 'step', gate: [{ thunder: 1 }, 'bolt'], small: { spell: 0.02 }, end: [{ spell: 0.15 }], lift: 2.4 },
+  { id: 'stars', arm: 2, at: 3, out: true, shape: 'step', gate: [{ thunder: 1 }, 'bolt'], small: { spell: 0.02 }, end: [{ snare: 1, spell: 0.05 }, 'snare'], lift: 2.4 },
   { id: 'shadow', arm: 2, at: 6, out: true, shape: 'line', gate: [{ blades: 2 }, 'blades'], small: { spell: 0.015 }, end: [{ hunt: 2 }, 'hunt'] },
   { id: 'artless', arm: 3, at: 1, out: false, shape: 'hook', gate: [{ parryWindow: 0.03 }], small: { counter: 0.05 }, end: [{ counter: 0.4, parryHeal: 8 }, 'mirror'] },
   { id: 'limitless', arm: 3, at: 3, out: true, shape: 'step', gate: [{ charge: 0.08 }], small: { charge: 0.02 }, end: [{ leech: 1.5 }] },

@@ -61,6 +61,8 @@ export class Director {
   /** Turn down the slips on offer for three others. */
   redraw() { ui.set({ cards: draft(rng, this.g.cardsTaken, ui.get().cards) }); }
   /** A breakthrough can be forced in the middle of a wave, but not where the way back is cut off. */
+  /** Which fight this is, counted over all climbs. */
+  get fight() { return this.cycle * 100 + this.i; }
   get mayBreak() { const g = this.g; return g.player.ascendant && !this.inTrial && g.inFight && (g.stage === 'field' || g.stage === 'dell'); }
   update(dt: number) {
     const s = this.steps[this.i]; if (!s) return; this.t += dt; const g = this.g; /* a spirit has no hands: out there the same key steals */ if (!g.sense.on) { if (g.cache.near && g.input.take('break')) g.cache.collect(); else if (g.parley.near && g.input.take('break')) g.parley.open(); else if (g.player.state !== 'take' && g.input.take('break') && this.mayBreak) this.trialBegin(); } if (this.inTrial && !this.trialDone) return; if (this.inTrial && this.trialDone) { this.inTrial = false; }

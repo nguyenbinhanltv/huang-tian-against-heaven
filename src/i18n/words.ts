@@ -77,7 +77,7 @@ export interface Words {
     foes: Record<EnemyKind, string>; /** Instead of a realm, for one who does not let it be read. */ veiled: string; steal: string; /** Asked for again too soon. */ rest: string;
   };
   /** What hangs over the eye of a formation. */
-  ward: { grade: (n: number) => string; name: string; /** How many blows put the eye out. */ rule: (blows: number) => string; broken: string };
+  ward: { grade: (n: number) => string; name: string; /** How many blows put the eye out. */ rule: (blows: number) => string; broken: string; /** The hero has laid one himself. */ own: string };
   /** The dragon in the meadow's ground. */
   coil: { wakes: string };
   /** Things worth having done once: their names, and how. `done` stands under one that has just come off. */

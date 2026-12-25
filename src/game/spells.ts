@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { Target } from './combat';
 import type { Game } from './Game';
 import { PAL } from './fx';
-import { CHAIN_CADENCE, ELEMENTS, FUSIONS, type Element } from './tuning';
+import { CHAIN_CADENCE, ELEMENTS, FUSIONS, SNARE, type Element } from './tuning';
 import { hyp, rng, TAU } from './util';
 
 const V = new THREE.Vector3();
@@ -16,6 +16,7 @@ export class Spells {
   release(chain: Element[], aim: THREE.Vector3) {
     const g = this.g, lent = chain[chain.length - 1] === 'talisman' && g.pillars.lent.spend(); this.queue = chain.map((el, i) => ({ el, prev: i ? chain[i - 1]! : null, i, lent: lent && i === chain.length - 1 })); this.wait = 0.1; this.aim.copy(aim); this.power = (1 + 0.12 * (chain.length - 1)) * g.mods.spell; const p = g.player.pos;
     g.fx.decals.add('rune', p.x, p.z, 2.1 + chain.length * 0.35, chain.includes('talisman') ? PAL.goldSoft : PAL.violetSoft, 0.7 + chain.length * CHAIN_CADENCE); g.stats.chains++; g.sound.play('cast');
+    if (g.mods.snare && chain.length >= SNARE.least) this.after(chain.length * CHAIN_CADENCE + 0.15, () => g.ward.snare(this.focus()));
     if (new Set(chain).size === 4) g.did.weave++, g.formation.due++, this.after(chain.length * CHAIN_CADENCE, () => this.finisher(chain[chain.length - 1]!));
   }
   private goal(): Target | null { return this.g.nearest(this.aim, 9) ?? this.g.nearest(this.g.player.pos, 14); }

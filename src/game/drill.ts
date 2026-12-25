@@ -47,7 +47,7 @@ export class Drill {
     const back = this.rnd.next() < 0.5, gap = this.beat + (DRILL.count - DRILL.beat) * (1 - share('slow')) /* a parry stops the clock for so long; where it does not, they wait instead, and the drum is still right */, place = (f: Foe, a: number, r: number, beat: number): Man => ({ f, x: Math.sin(a) * r, z: Math.cos(a) * r, at: DRILL.ready + beat * gap, begun: false, over: false, mark: null }); this.men = by.map(({ f }, k) => place(f, way(k, mid), DRILL.radius, back ? n - 1 - k : k)); if (back) this.men.reverse(); if (captain) this.men.push(place(captain, Math.PI + mid + (n === 2 ? 0 : (from(captain) < mid ? -0.5 : 0.5) * DRILL.apart), DRILL.back, n + (envoys.length ? 1 : 0))); if (envoys.length) this.salvo = { by: envoys, at: DRILL.ready + n * gap, begun: false, sent: false, over: false, marks: [] };
     for (const m of this.men) m.f.fallIn(); this.t = this.beats = this.answered = 0; this.size = this.men.length + (this.salvo ? 1 : 0); this.held++; g.sound.play('ranks'); if (!this.told) { this.told = true; g.hud.line((W) => W.lines.drill, 4); } return true;
   }
-  has(f: Foe) { return this.men.some((m) => m.f === f && m.begun && !m.over); }
+  has(f: Foe) { const S = this.salvo; return this.men.some((m) => m.f === f && m.begun && !m.over) || (!!S && S.begun && !S.over && S.by.includes(f)); }
   /** A blow of the line has been struck, and this is what became of it. */
   landed(f: Foe, got: Outcome) { const m = this.men.find((q) => q.f === f && q.begun && !q.over); if (m) this.done(m, got === 'parry' || got === 'clash'); }
   private done(m: Man, well: boolean) {
