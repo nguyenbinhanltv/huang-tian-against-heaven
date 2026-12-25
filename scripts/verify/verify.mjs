@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // End-to-end check of the production build in headless Chromium with real WebGL. `pnpm verify` runs every part in parallel.
-//   --only scenes,input,touch,screens,journey,loop,skill,forge,tree,beast,parley,sense,ward,coil,storm,drill,reel,hurl,abyss,plain,whole,sown,finish,pillar,lent,lesson,tenth,tidy,pace,marks,comfort,sound,score,joypad,flow,hours,reach,shade,words,tongues,desk,lifecycle,perf,dist   run some parts      --url <base>   test a running deployment instead of ./dist
+//   --only scenes,input,touch,screens,journey,loop,skill,forge,tree,beast,parley,sense,ward,coil,storm,drill,reel,hurl,abyss,plain,whole,sown,finish,pillar,lent,lesson,tenth,tidy,pace,marks,comfort,sound,score,joypad,flow,hours,deck,reach,shade,words,tongues,desk,lifecycle,perf,dist   run some parts      --url <base>   test a running deployment instead of ./dist
 //   --engine webkit   run `screens` in Safari's engine
 //   --only lens   strike every kind of blow and see that `?lens=1` paints the ground it really hits
 //   --rebudget   with `scenes`: write what each scene costs now into scripts/verify/budget.json instead of holding it to that
@@ -20,6 +20,7 @@ import { lance } from './lance.mjs';
 import { clash } from './clash.mjs';
 import { flow } from './flow.mjs';
 import { hours } from './hours.mjs';
+import { deck } from './deck.mjs';
 import { lands } from './lands.mjs';
 import { swords } from './swords.mjs';
 import { scars } from './scars.mjs';
@@ -144,6 +145,8 @@ const parts = {
   async reach() { await reach({ browser, at, check, clean }); },
   async flow() { await flow({ browser, at, check, clean, share: (arg('share') ?? '1/1').split('/').map(Number) }); },
   async hours() { await hours({ browser, at, check, clean }); },
+  // What the host sends on a second climb and later.
+  async deck() { await deck({ browser, at, check, clean, share: (arg('share') ?? '1/1').split('/').map(Number) }); },
   async clash() { await clash({ browser, at, check, clean, shots }); },
   async lands() { await lands({ browser, at, check, clean, shots }); },
   async swords() { await swords({ browser, at, check, clean, shots }); },

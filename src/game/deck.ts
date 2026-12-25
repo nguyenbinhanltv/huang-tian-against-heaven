@@ -1,0 +1,29 @@
+import type { EnemyKind } from './tuning';
+import { Rng } from './util';
+
+/** What each of them is worth when a wave is dealt. */
+export const WORTH = { spear: 1, caster: 1.5, captain: 3.5 } as const;
+type Dealt = keyof typeof WORTH;
+/** `far`: the climb from which on it may be dealt. */
+interface Hand { who: readonly Dealt[]; far?: number }
+const NAME = { s: 'spear', c: 'caster', k: 'captain' } as const, H = (s: string, far?: number): Hand => ({ who: [...s].map((c) => NAME[c as keyof typeof NAME]), far });
+/** Every company the host may send. Six is the most: one of the group before may still stand, and the grass makes way for seven. */
+export const HANDS: readonly Hand[] = ['sss', 'ssc', 'ssss', 'scc', 'sssc', 'ccc', 'sscc', 'ssssc', 'sssss', 'sccc', 'ssscc', 'ssssss', 'sssscc', 'kss', 'ksc', 'kcc', 'ksss', 'kssc', 'kscc', 'kssss', 'ksssc'].map((s) => H(s)).concat([H('ksscc', 3), H('kk', 3), H('kks', 3), H('kkss', 4), H('kkc', 4)]);
+export const worth = (who: readonly EnemyKind[]) => who.reduce((a, k) => a + (WORTH[k as Dealt] ?? 0), 0);
+const count = (who: readonly EnemyKind[], k: EnemyKind) => who.filter((x) => x === k).length;
+/** How much more than on the first climb a group may be worth, and how much less than that it may be. */
+export const DECK = { more: 0.8, most: 3.2, under: 1.3, over: 0.25, /** So many companies it does not send again at once. */ recall: 4 };
+
+/** [ours] What the host sends. The first climb is always the same, so that it can be learnt; from the second on every group is dealt: as strong as its place in the climb asks for, and none of the last few companies again. It has dice of its own. */
+export class Deck {
+  private rnd = new Rng(9); /** The last few it sent. */ private sent: string[] = [];
+  seed(n: number) { this.rnd.seed((n ^ 0x3dec) >>> 0); this.sent.length = 0; }
+  /** `line`: which group falls in for the drill, and so needs spears. A group that had a captain keeps one. */
+  deal(groups: readonly EnemyKind[][], line: number, cycle: number): EnemyKind[][] {
+    if (cycle < 2) return groups.map((g) => [...g]);
+    return groups.map((g, i) => {
+      const to = worth(g) + Math.min(DECK.most, (cycle - 1) * DECK.more), led = g.includes('captain'), fit = HANDS.filter((h) => (h.far ?? 2) <= cycle && h.who.includes('captain') === led && (i !== line || count(h.who, 'spear') >= 2) && !this.sent.includes(h.who.join())), near = fit.filter((h) => { const w = worth(h.who); return w >= to - DECK.under && w <= to + DECK.over; });
+      const from = near.length ? near : [fit.reduce((a, h) => (Math.abs(worth(h.who) - to) < Math.abs(worth(a.who) - to) ? h : a))], h = from[Math.floor(this.rnd.next() * from.length)]!; this.sent.push(h.who.join()); if (this.sent.length > DECK.recall) this.sent.shift(); return [...h.who];
+    });
+  }
+}
