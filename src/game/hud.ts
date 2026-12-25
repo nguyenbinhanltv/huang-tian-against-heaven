@@ -9,7 +9,7 @@ import { HERBS, type HerbId } from './world/herbs';
 
 type Deed = 'collect' | 'talk' | 'break' | 'steal';
 /** The realm each kind of foe stands in. The old man lets nobody see his. */
-const READ: Record<EnemyKind, RealmId | null> = { spear: 'foundation', caster: 'foundation', captain: 'core', beast: 'soul', elder: null };
+const READ: Record<EnemyKind, RealmId | null> = { spear: 'foundation', caster: 'foundation', bearer: 'foundation', captain: 'core', beast: 'soul', elder: null };
 /** How many plates there are to go round. */
 export const PLATES = { herbs: 14, souls: 8 };
 /** Imperative bridge: React mounts the nodes once, then the game loop writes to them directly and only when a value changes. */

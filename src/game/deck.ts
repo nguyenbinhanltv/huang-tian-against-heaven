@@ -2,13 +2,13 @@ import type { EnemyKind } from './tuning';
 import { Rng } from './util';
 
 /** What each of them is worth when a wave is dealt. */
-export const WORTH = { spear: 1, caster: 1.5, captain: 3.5 } as const;
+export const WORTH = { spear: 1, caster: 1.5, bearer: 2, captain: 3.5 } as const;
 type Dealt = keyof typeof WORTH;
 /** `far`: the climb from which on it may be dealt. */
 interface Hand { who: readonly Dealt[]; far?: number }
-const NAME = { s: 'spear', c: 'caster', k: 'captain' } as const, H = (s: string, far?: number): Hand => ({ who: [...s].map((c) => NAME[c as keyof typeof NAME]), far });
+const NAME = { s: 'spear', c: 'caster', b: 'bearer', k: 'captain' } as const, H = (s: string, far?: number): Hand => ({ who: [...s].map((c) => NAME[c as keyof typeof NAME]), far });
 /** Every company the host may send. Six is the most: one of the group before may still stand, and the grass makes way for seven. */
-export const HANDS: readonly Hand[] = ['sss', 'ssc', 'ssss', 'scc', 'sssc', 'ccc', 'sscc', 'ssssc', 'sssss', 'sccc', 'ssscc', 'ssssss', 'sssscc', 'kss', 'ksc', 'kcc', 'ksss', 'kssc', 'kscc', 'kssss', 'ksssc'].map((s) => H(s)).concat([H('ksscc', 3), H('kk', 3), H('kks', 3), H('kkss', 4), H('kkc', 4)]);
+export const HANDS: readonly Hand[] = ['sss', 'ssc', 'ssss', 'scc', 'sssc', 'ccc', 'sscc', 'ssssc', 'sssss', 'sccc', 'ssscc', 'ssssss', 'sssscc', 'bss', 'bsc', 'bsss', 'bbs', 'bssc', 'bscc', 'bbss', 'bssss', 'kss', 'ksc', 'kbs', 'kbc', 'kbss', 'kbsc', 'kcc', 'ksss', 'kssc', 'kscc', 'kssss', 'ksssc'].map((s) => H(s)).concat([H('ksscc', 3), H('kk', 3), H('kks', 3), H('kkss', 4), H('kkc', 4)]);
 export const worth = (who: readonly EnemyKind[]) => who.reduce((a, k) => a + (WORTH[k as Dealt] ?? 0), 0);
 const count = (who: readonly EnemyKind[], k: EnemyKind) => who.filter((x) => x === k).length;
 /** How much more than on the first climb a group may be worth, and how much less than that it may be. */

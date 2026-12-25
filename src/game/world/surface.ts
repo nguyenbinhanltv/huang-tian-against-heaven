@@ -110,20 +110,29 @@ export function patchDiorama(mat: THREE.MeshStandardMaterial, shared: Shared, ki
   if (kind === 'leaf') mat.side = THREE.DoubleSide;
 }
 
-export interface CharUniforms { [k: string]: THREE.IUniform; uFlash: { value: THREE.Vector4 }; uDissolve: { value: number }; uForm: { value: number }; uRim: { value: THREE.Vector4 }; uTint: { value: THREE.Color } }
+export interface CharUniforms { [k: string]: THREE.IUniform; uFlash: { value: THREE.Vector4 }; uDissolve: { value: number }; /** Where on the body it falls to ash first, and how much that place has to say in it. */ uWound: { value: THREE.Vector4 }; uForm: { value: number }; uRim: { value: THREE.Vector4 }; uTint: { value: THREE.Color } }
 export const makeCharUniforms = (rim: THREE.ColorRepresentation, k: number, tint: THREE.ColorRepresentation = '#ffffff'): CharUniforms => {
-  const c = new THREE.Color(rim); return { uFlash: { value: new THREE.Vector4(1, 1, 1, 0) }, uDissolve: { value: 0 }, uForm: { value: 0 }, uRim: { value: new THREE.Vector4(c.r, c.g, c.b, k) }, uTint: { value: new THREE.Color(tint) } };
+  const c = new THREE.Color(rim); return { uFlash: { value: new THREE.Vector4(1, 1, 1, 0) }, uDissolve: { value: 0 }, uWound: { value: new THREE.Vector4() }, uForm: { value: 0 }, uRim: { value: new THREE.Vector4(c.r, c.g, c.b, k) }, uTint: { value: new THREE.Color(tint) } };
 };
+/** How soon a spot of a body turns to ash, 0 to 1. The figure and its shadow ask the same. */
+const ASH = 'uniform float uDissolve; uniform vec4 uWound; float ash(vec3 o){ float n=texture2D(tNoise,o.xy*.9+o.z*.7).r*.7+texture2D(tNoise,o.zy*2.3).a*.3; return mix(n,min(1.,distance(o,uWound.xyz)*.8),uWound.w); }';
+/** What the shadow of somebody is drawn with while he falls to ash, so that it goes when he goes and not all at once afterwards. */
+export function ashen(shared: Shared, u: CharUniforms) {
+  const m = new THREE.MeshDepthMaterial(); m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, { tNoise: shared.tNoise, uDissolve: u.uDissolve, uWound: u.uWound }); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vObj;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvObj=position;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vObj; uniform sampler2D tNoise; ' + ASH).replace('#include <alphatest_fragment>', 'if(ash(vObj)<uDissolve*1.15-.05) discard;');
+  }; m.customProgramCacheKey = () => 'ash'; return m;
+}
 /** Characters: rim light, hit flash and ash dissolve, with cloth weave detail in object space. A figure or a weapon is one mesh of many kinds of stuff (whole.ts): each point knows the number of its kind, and what that means is looked up here. */
 export function patchCharacter(mat: THREE.MeshStandardMaterial, shared: Shared, u: CharUniforms, outline = false) {
   const worn = !!mat.map, stuff = { value: new Float32Array(STUFFS * 4) }, lit = { value: new Float32Array(STUFFS * 3) }; mat.userData.show = () => { stuff.value.set(mat.userData.stuff); lit.value.set(mat.userData.lit); }; mat.userData.show(); // a painted picture carries its own folds and grime, so the noise goes easy on it
   mat.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, shared, u, { uStuff: stuff, uLit: lit }); injectVaryings(s);
     s.vertexShader = s.vertexShader.replace('varying vec3 vHtN;', `varying vec3 vHtN; varying vec3 vObj; varying vec4 vStuff; varying vec3 vLit; uniform vec4 uStuff[${STUFFS}]; uniform vec3 uLit[${STUFFS}];`).replace('#include <begin_vertex>', '#include <begin_vertex>\nvObj=position; { int k=int(color.a*255.+.5); vStuff=uStuff[k]; vLit=uLit[k]; }');
-    s.fragmentShader = s.fragmentShader.replace('varying vec3 vHtN;', 'varying vec3 vHtN; varying vec3 vObj; varying vec4 vStuff; varying vec3 vLit; uniform vec4 uFlash; uniform float uDissolve,uForm; uniform vec4 uRim; uniform vec3 uTint;')
+    s.fragmentShader = s.fragmentShader.replace('varying vec3 vHtN;', 'varying vec3 vHtN; varying vec3 vObj; varying vec4 vStuff; varying vec3 vLit; uniform vec4 uFlash; uniform float uForm; uniform vec4 uRim; uniform vec3 uTint; ' + ASH)
       .replace('#include <color_fragment>', `#include <color_fragment>
         if(!gl_FrontFacing&&vStuff.z<.25) discard; // this kind has no other side
-        float dn=texture2D(tNoise,vObj.xy*.9+vObj.z*.7).r*.7+texture2D(tNoise,vObj.zy*2.3).a*.3; if(dn<uDissolve*1.15-.05) discard;
+        float dn=ash(vObj); if(dn<uDissolve*1.15-.05) discard;
         float fs=uForm>.0 ? texture2D(tNoise,vec2((vHtW.x+vHtW.z*.8)*1.9,vHtW.y*.22-uTime*.9)).r : 0.; if(uForm>.5&&fs<.37) discard; // brushed streaks when a body turns to blood
         vec4 cw=texture2D(tNoise,vObj.xy*1.7+vObj.z); ${worn ? `diffuseColor.rgb*=uTint*(.80+.24*cw.r+.18*cw.a); if(!gl_FrontFacing&&vMapUv.x<.4063&&vMapUv.y>.375) diffuseColor.rgb=uTint*vec3(.030,.024,.088)*(.45+4.*dot(diffuseColor.rgb,vec3(.3,.6,.1))); // the coat and its sleeves are lined in indigo` : 'diffuseColor.rgb*=uTint*(.62+.45*cw.r+.35*cw.a);'}
         float wv=texture2D(tNoise,vObj.xy*9.+vObj.z*5.).a, inky=1.-${worn ? 'smoothstep(.010,.034,dot(sampledDiffuseColor.rgb' : 'smoothstep(.004,.022,dot(vColor.rgb'},vec3(.3,.6,.1))); diffuseColor.rgb*=1.+(wv-.5)*.36*(1.-inky)*step(.75,vStuff.z);

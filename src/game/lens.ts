@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { COMBO } from './boss';
 import type { Game } from './Game';
 import { ui } from './store';
-import { BEAST, ENEMY, GROOVE, LANCE, LENT, PILLAR, SEVER, SHADE, TIDE } from './tuning';
+import { BEAST, GROOVE, LANCE, LENT, PILLAR, SEVER, SHADE, TIDE } from './tuning';
 import { clamp, wrapAngle } from './util';
 
 /** Where a blow lands, flat on the ground. A fan opens `half` radians to each side of `yaw`, a lane is `half` metres wide to each side of it, a disc is all round. A rush is a body on its way: it covers `reach` metres and hits whoever comes within `half` of it. */
@@ -40,7 +40,7 @@ export function blows(g: Game): Blow[] {
       else out.push(blow('fan', f.pos, f['lock'], sweep.reach + 0.35, sweep.arc / 2 + 0.1, left));
     } else if (f.st === 'wind' && f.move !== 'e_cast') {
       if (f.long) out.push(blow('lane', f.pos, f.aimed, LANCE.reach, LANCE.wide, f.strikeAt - f.t, { back: 0.2 }));
-      else out.push(blow('fan', f.pos, f.aimed, ENEMY[f.kind].reach + 0.55, (f.move === 'e_sweep' ? 2.6 : 0.95) / 2 + 0.25, f.strikeAt - f.t));
+      else out.push(blow('fan', f.pos, f.aimed, f.span.reach, f.span.half, f.strikeAt - f.t));
     }
   }
   if (b.alive) {

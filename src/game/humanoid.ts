@@ -4,7 +4,7 @@ import { material, type Welds } from './whole';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import type { Kit, Moves } from './assets';
 import { clamp, damp, hyp, wrapAngle, type Disposer } from './util';
-import { makeCharUniforms, patchCharacter, type CharUniforms, type Shared } from './world/surface';
+import { ashen, makeCharUniforms, patchCharacter, type CharUniforms, type Shared } from './world/surface';
 import { Trail } from './vfx/trail';
 
 interface Seg { /** The way to its end in the rest pose, seen from the side: up, then forward; and how far behind the skirt that end lies. */ y: number; z: number; gap: number; bone: THREE.Bone; rest: THREE.Quaternion; w: THREE.Quaternion; wi: THREE.Quaternion; p: number; vp: number; r: number; vr: number }
@@ -31,7 +31,7 @@ export class Humanoid {
 
   private joints: Joint[] = []; private bend = new THREE.Vector3(); private bendV = new THREE.Vector3(); private bent = false; private turn = 1;
   private moves: Moves; private lead = false; private hipsRest = new THREE.Quaternion(); private still = { chest: 0, hips: 0 };
-  constructor(kit: Kit, model: string, weapon: string | null, shared: Shared, res: Disposer, o: { scale: number; rim: string; rimK: number; trail: string; trailK?: number; tint?: string; /** Blows light it up from inside, brightest at its outline, instead of whitening it. */ outline?: boolean }) {
+  constructor(kit: Kit, model: string, weapon: string | null, private shared: Shared, res: Disposer, o: { scale: number; rim: string; rimK: number; trail: string; trailK?: number; tint?: string; /** Blows light it up from inside, brightest at its outline, instead of whitening it. */ outline?: boolean }) {
     this.lead = model === 'hero'; this.moves = this.lead ? kit.moves.hero : kit.moves.foes; this.model = cloneSkinned(kit.gltf[model]!.scene); this.model.scale.setScalar(o.scale); this.root.add(this.model); this.welds = kit.welds; this.uniforms = makeCharUniforms(o.rim, o.rimK, o.tint); this.steel = { ...this.uniforms, uFlash: { value: new THREE.Vector4(1, 1, 1, 0) } };
     let skel: THREE.Skeleton | null = null;
     this.model.traverse((n) => {
@@ -67,6 +67,16 @@ export class Humanoid {
     for (const { src, y, k } of parts) { const at = new THREE.Group(), p = src.clone(true); at.position.y = y; at.scale.setScalar(k); at.add(p); w.add(at); } this.weld(name, w, shared); this.casts.now(w);
     if (this.weapon === w) this.wield(name);
   }
+  /** What he carries on the other arm. How that arm holds it is taken from the start of `clip`, where it stands upright `at` metres from his feet; `guard` says how much of that the arm does, whatever the rest of him is playing. */
+  shield: THREE.Object3D | null = null; guard = 0; private arm: { bone: THREE.Object3D; to: THREE.Quaternion; was: THREE.Quaternion }[] = []; private propped = false;
+  brace(name: string, src: THREE.Object3D, clip: string, at: THREE.Vector3) {
+    const w = new THREE.Group(), s = this.bones.get('socket_weapon_L')!; w.add(src.clone(true)).children[0]!.position.set(0, 0, 0); this.weld(name, w, this.shared); this.play(clip, { fade: 0 }); this.mixer.update(0); this.root.updateMatrixWorld(true);
+    for (const n of ['shoulder_L', 'upperarm_L', 'forearm_L', 'hand_L']) { const bone = this.bones.get(n)!; this.arm.push({ bone, to: bone.quaternion.clone(), was: bone.quaternion.clone() }); }
+    M1.copy(s.matrixWorld).invert().multiply(new THREE.Matrix4().makeTranslation(at).premultiply(this.model.matrixWorld)).decompose(w.position, w.quaternion, w.scale); s.add(w); this.shield = w; this.mixer.stopAllAction(); this.cur = null; this.clip = ''; this.casts.now(w);
+  }
+  private ash: THREE.Material | null = null;
+  /** He falls to ash, and his shadow with him; or he is whole again. */
+  crumble(on: boolean) { if (!on && !this.ash) return; this.root.traverse((o) => { const m = o as THREE.SkinnedMesh; if (!m.isSkinnedMesh || m.name !== 'shade') return; if (!this.ash) this.own.push((this.ash = ashen(this.shared, this.uniforms))); if (on) { m.userData.men ??= m.customDepthMaterial; m.customDepthMaterial = this.ash; } else if (m.userData.men) m.customDepthMaterial = m.userData.men; }); }
   private steels = new Map<string, { mat: THREE.MeshStandardMaterial; key?: string }>(); private hot = new THREE.Vector4(0, 0, 0, 0);
   /** Make one piece of all that `w` is put together from. */
   private weld(name: string, w: THREE.Object3D, shared: Shared) { let s = this.steels.get(name); if (!s) { const mat = material(); patchCharacter(mat, shared, this.steel); this.own.push(mat); this.steels.set(name, (s = { mat })); } s.key = this.welds.join(w, s.mat, s.key); }
@@ -94,7 +104,7 @@ export class Humanoid {
     v1.set(z, this.turn * 0.55, -x).multiplyScalar(k); this.bendV.addScaledVector(v1, JOLT.push); this.bend.addScaledVector(v1, 0.1); /* some of it at once, for time often stops on the very frame */
   }
   /** Give the joints back to the clip: the mixer writes only what has changed since it last wrote. */
-  private unbend() { if (!this.bent) return; this.bent = false; for (const j of this.joints) j.bone.quaternion.copy(j.was); }
+  private unbend() { if (this.propped) { this.propped = false; for (const a of this.arm) a.bone.quaternion.copy(a.was); } if (!this.bent) return; this.bent = false; for (const j of this.joints) j.bone.quaternion.copy(j.was); }
   private flex(dt: number) {
     const b = this.bend, v = this.bendV; if (b.lengthSq() + v.lengthSq() < 1e-6) return; for (let left = Math.min(dt, 0.1); left > 0; left -= 1 / 120) { const h = Math.min(left, 1 / 120); v.addScaledVector(b, -JOLT.stiff * h).multiplyScalar(Math.exp(-JOLT.damp * h)); b.addScaledVector(v, h); } b.clampLength(0, JOLT.most); if (b.lengthSq() + v.lengthSq() < 1e-5) { b.set(0, 0, 0); v.set(0, 0, 0); return; }
     this.bent = true; for (const j of this.joints) { j.was.copy(j.bone.quaternion); v1.copy(b).multiplyScalar(j.k); if (j.head) v1.addScaledVector(v, -JOLT.lag * 0.5); const a = v1.length(); if (a > 1e-5) j.bone.quaternion.premultiply(j.p).premultiply(q1.setFromAxisAngle(v1.divideScalar(a), a)).premultiply(j.pi); }
@@ -102,7 +112,7 @@ export class Humanoid {
   socket(name: string, out: THREE.Vector3) { return this.bones.get('socket_' + name)!.getWorldPosition(out); }
 
   update(dt: number) {
-    this.t += dt; this.unbend(); this.mixer.update(dt); this.flex(dt); const f = this.uniforms.uFlash.value, e = this.steel.uFlash.value; f.w = Math.max(0, f.w - dt * this.flashDecay); if (this.hot.w > 0) { this.hot.w -= dt; e.set(this.hot.x, this.hot.y, this.hot.z, 0.94 * clamp(this.hot.w / 0.18)); } else e.copy(f);
+    this.t += dt; this.unbend(); this.mixer.update(dt); if (this.guard > 0.001) { this.propped = true; for (const a of this.arm) { a.was.copy(a.bone.quaternion); a.bone.quaternion.slerp(a.to, this.guard); } } this.flex(dt); const f = this.uniforms.uFlash.value, e = this.steel.uFlash.value; f.w = Math.max(0, f.w - dt * this.flashDecay); if (this.hot.w > 0) { this.hot.w -= dt; e.set(this.hot.x, this.hot.y, this.hot.z, 0.94 * clamp(this.hot.w / 0.18)); } else e.copy(f);
     const yaw = this.root.rotation.y; if (dt > 0) this.yawRate = damp(this.yawRate, clamp(wrapAngle(yaw - this.lastYaw) / dt, -9, 9), 14, dt); this.lastYaw = yaw;
     this.root.updateMatrixWorld(true); this.cloth(Math.min(dt, 0.034));
     if (this.tipN && this.baseN) { this.tipN.getWorldPosition(this.tip); this.baseN.getWorldPosition(this.base); this.trail.push(this.base, this.tip, dt); }

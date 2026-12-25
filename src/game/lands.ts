@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { SHADE } from './plain';
 import { NEEDS } from './needs';
 import { ui } from './store';
+import type { Foe } from './enemies';
 import type { Game } from './Game';
 import type { EnemyKind, Stage } from './tuning';
 import { Altar } from './world/altar';
@@ -70,7 +71,9 @@ export class Lands {
   private async arm(dead: () => boolean, rest: readonly Rest[]) {
     const g = this.g, r = g.renderer, w = g.well, duel = new Set<THREE.Object3D>([g.flood.group, g.backdrop.flood, g.backdrop.peak, g.boss.h.root, g.boss.h.trail.mesh]), put = async (list: readonly Rest[]) => { if (!(await this.fit(list.map((x) => x.o), dead))) return false; for (const x of list) if (x.on) x.o.visible = true; /* what was off may have been switched on meanwhile */ return true; };
     if (!(await put(rest.filter((x) => !duel.has(x.o))))) return false;
-    for (const k of ['spear', 'caster'] as const) { await this.frame(); if (dead()) return false; const f = g.breed(k); if (!(await this.fit([f.h.root, f.h.trail.mesh], dead))) return false; g.keep(f); }
+    for (const k of ['spear', 'caster', 'bearer'] as const) {
+      await this.frame(); if (dead()) return false; const f = g.breed(k) as Foe; if (!(await this.fit([f.h.root, f.h.trail.mesh], dead))) return false; if (k === 'spear') { f.h.crumble(true); /* the shadow of one who falls to ash is drawn in a way of its own */ if (!(await this.fit([f.h.root], dead))) return false; f.h.crumble(false); } g.keep(f);
+    }
     await this.frame(); if (dead()) return false; g.mirror([g.player]); r.setRenderTarget(this.eye); const made = r.compileAsync(w.scene, w.cam); r.setRenderTarget(null); await soon(made); if (dead()) return false; await g.warm(w.scene, w.cam); if (dead()) return false;
     this.open.add('field'); this.go(); if (!(await put(rest.filter((x) => duel.has(x.o))))) return false; this.open.add('boss'); return true;
   }

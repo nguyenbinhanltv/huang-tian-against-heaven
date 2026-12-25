@@ -166,6 +166,7 @@ export const DRILL = { men: 3, from: 13, radius: 4.7, apart: 1.25, back: 6.2, ru
 export const ENEMY = {
   spear: { model: 'soldier', weapon: 'spear', scale: 1.0, hp: 110, speed: 3.1, dmg: 42, qi: 12, reach: 2.9, posture: 1 },
   caster: { model: 'soldier', weapon: 'jian', scale: 0.98, hp: 80, speed: 2.6, dmg: 34, qi: 12, reach: 11, posture: 1 },
+  bearer: { model: 'soldier', weapon: 'spear', scale: 1.07, hp: 190, speed: 2.5, dmg: 46, qi: 20, reach: 2.9, posture: 1 }, // [ours] the one with the shield
   captain: { model: 'captain', weapon: 'glaive', scale: 1.16, hp: 680, speed: 3.4, dmg: 62, qi: 46, reach: 3.5, posture: 2 },
   elder: { model: 'elder', weapon: 'branch', scale: 1.05, hp: 3900, speed: 3.3, dmg: 56, qi: 60, reach: 2.9, posture: 2 }, // [ref 205 to 208.6 s] the old man in white, once provoked
 } as const;
@@ -187,6 +188,8 @@ export const VOLLEY = { count: 5, every: 0.13, speed: 17, dmg: 0.55, near: 3.4, 
 /** Woken, or back on his feet, he slides away over the stones to make room for the leaves. */
 export const SLIP = { time: 0.36, speed: 15, cooldown: 3.6 };
 export type SoldierKind = keyof typeof ENEMY;
+/** [ours] The shieldbearer. A blade that comes within `half` radians of where he looks does `through` of what it would, and does not stop him. Pounding opens him: each weapon does so much of it with a light and with a heavy blow, `brace` in all is too much, and `ease` seconds without any wash it off. So does a blow in the side or the back (`turned` seconds), and at once whatever is no blade, or a blow of his own turned aside (`open`). He turns about at `turn` where the others have 7. With the shield itself he strikes from `bash.from` metres on: while it is drawn back beside him, from `bash.bare` of the way on, nothing covers him. */
+export const BEARER = { half: 1.15, through: 0.15, brace: 2, ease: 5, open: 2.8, turned: 1.2, turn: 2.1, at: [0.05, 1.04, 0.44] as const, ram: { jian: [0, 0.5], cleaver: [0.5, 1], thorn: [0, 0.5] } as Record<WeaponId, readonly [number, number]>, bash: { from: 2.2, reach: 2.05, arc: 1.7, dmg: 0.85, bare: 0.35, push: 11 } };
 export type EnemyKind = SoldierKind | 'beast';
 
 /** [ref 134.4 to 136.5 s] The scaled beast: `length` nose to rump, `sweep` the tails' crescent with the wind-up before it, `burst` the fan of thorns it dies in. Its bar is cut in `segments`. */

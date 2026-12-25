@@ -11,7 +11,7 @@ export async function deck({ browser, at, check, clean, share = [1, 1] }) {
         for (let cycle = 1; cycle <= 6; cycle++) { const L = []; for (let seed = 1; seed <= 300; seed++) { D.seed(seed * 7919); L.push(base.map(([g, line]) => D.deal(g, line, cycle))); } out[cycle] = L; }
         D.seed(5); const a = JSON.stringify(base.map(([g, l]) => D.deal(g, l, 3))); D.seed(5); const b = JSON.stringify(base.map(([g, l]) => D.deal(g, l, 3))); return { base, out, same: a === b };
       }); clean('deck', s); await s.ctx.close();
-      const W = { spear: 1, caster: 1.5, captain: 3.5 }, worth = (h) => h.reduce((a, k) => a + W[k], 0), n = (h, k) => h.filter((x) => x === k).length, want = r.base.map((x) => x[0]);
+      const W = { spear: 1, caster: 1.5, bearer: 2, captain: 3.5 }, worth = (h) => h.reduce((a, k) => a + W[k], 0), n = (h, k) => h.filter((x) => x === k).length, want = r.base.map((x) => x[0]);
       check('deck', 'the first climb sends what it always sent', r.out[1].every((L) => j(L) === j(want)));
       const later = [2, 3, 4, 5, 6].flatMap((c) => r.out[c]);
       check('deck', 'one seed always deals the same climb', r.same); check('deck', 'another seed deals another one', new Set(r.out[2].map(j)).size > 200, `${new Set(r.out[2].map(j)).size} different of 300`);
@@ -19,6 +19,7 @@ export async function deck({ browser, at, check, clean, share = [1, 1] }) {
       check('deck', 'a group that a captain led is still led by one, and no other is', later.every((L) => L.every((w, i) => w.every((h, k) => (n(h, 'captain') > 0) === want[i][k].includes('captain')))));
       check('deck', 'the group that falls in has spears enough for a line', later.every((L) => L.every((w, i) => n(w[r.base[i][1]], 'spear') >= 2)));
       check('deck', 'no company comes again within the next four', later.every((L) => { const f = L.flat().map((h) => h.join()); return f.every((h, i) => !f.slice(Math.max(0, i - 4), i).includes(h)); }));
+      check('deck', 'nine later climbs of ten bring a shieldbearer, and never more than two together', later.filter((L) => L.slice(1).flat(2).includes('bearer')).length > later.length * 0.9 && later.flat(2).every((h) => n(h, 'bearer') <= 2), `${((100 * later.filter((L) => L.slice(1).flat(2).includes('bearer')).length) / later.length).toFixed(0)}%`);
       check('deck', 'two captains at once only from the third climb on', r.out[2].flat(2).every((h) => n(h, 'captain') < 2) && r.out[3].flat(2).some((h) => n(h, 'captain') === 2));
       const by = [1, 2, 3, 4, 5, 6].map((c) => +mean(r.out[c].flat(2).map(worth)).toFixed(2)); check('deck', 'every climb is a little stronger than the last, up to a limit', by.every((x, i) => !i || x >= by[i - 1] - 0.05) && by[1] > by[0] && by[5] - by[0] < 3.4, by.join(', '));
       const off = [2, 3, 4].flatMap((c) => r.out[c].flatMap((L) => L.flatMap((w, i) => w.map((h, k) => worth(h) - worth(want[i][k]) - Math.min(3.2, (c - 1) * 0.8))))); check('deck', 'and every group is about as strong as its place asks for', Math.max(...off.map(Math.abs)) <= 1.6, `${Math.min(...off).toFixed(1)} to ${Math.max(...off).toFixed(1)}`);

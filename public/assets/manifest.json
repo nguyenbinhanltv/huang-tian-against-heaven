@@ -179,8 +179,8 @@
   "moves": {
    "id": "moves",
    "url": "assets/moves.glb",
-   "bytes": 255976,
-   "hash": "02f7a8506681b41c",
+   "bytes": 308248,
+   "hash": "9774567a51e9c385",
    "nodes": [],
    "materials": [],
    "animations": [
@@ -188,11 +188,17 @@
     "run",
     "hit",
     "death",
+    "death_back",
+    "death_turn",
+    "death_turn_m",
+    "death_knees",
     "atk1",
     "atk2",
     "atk3",
     "chain_cast",
     "e_idle",
+    "e_guard",
+    "e_bash",
     "e_thrust",
     "e_sweep",
     "e_cast",
@@ -236,6 +242,22 @@
      "duration": 0.8666666666666667,
      "hit": null
     },
+    "death_back": {
+     "duration": 1,
+     "hit": null
+    },
+    "death_turn": {
+     "duration": 0.9,
+     "hit": null
+    },
+    "death_turn_m": {
+     "duration": 0.9,
+     "hit": null
+    },
+    "death_knees": {
+     "duration": 1.1333333333333333,
+     "hit": null
+    },
     "atk1": {
      "duration": 0.4666666666666667,
      "hit": 0.13333333333333333
@@ -255,6 +277,14 @@
     "e_idle": {
      "duration": 1.8666666666666667,
      "hit": null
+    },
+    "e_guard": {
+     "duration": 1.6,
+     "hit": null
+    },
+    "e_bash": {
+     "duration": 1.3333333333333333,
+     "hit": 0.6333333333333333
     },
     "e_thrust": {
      "duration": 1.3333333333333333,
@@ -506,8 +536,8 @@
   "weapons": {
    "id": "weapons",
    "url": "assets/weapons.glb",
-   "bytes": 1727420,
-   "hash": "4adcede1551e128e",
+   "bytes": 1767232,
+   "hash": "acdb01c65e7e1eb8",
    "nodes": {
     "iron_blade": {
      "kind": "blade",
@@ -691,6 +721,10 @@
       "spear_socket_tip"
      ]
     },
+    "shield": {
+     "kind": "shield",
+     "tris": 1352
+    },
     "glaive": {
      "kind": "polearm",
      "tris": 272,
@@ -763,6 +797,7 @@
     "rusted",
     "silver",
     "petal",
+    "lacquer",
     "paper"
    ],
    "animations": [],
@@ -787,7 +822,7 @@
      "r": 0.0165
     }
    },
-   "tris": 59200
+   "tris": 60552
   },
   "arena": {
    "id": "arena",
