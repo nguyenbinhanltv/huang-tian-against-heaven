@@ -3,6 +3,7 @@ import type { Game } from '../game/Game';
 import { TREE, knot, told } from '../game/arts';
 import { useUi, useWords } from '../game/store';
 import { STAR } from './Glyph';
+import { Tip } from './Keys';
 
 const CRYSTAL = <svg className="crystal" viewBox="0 0 24 32" aria-hidden><path d="M7 5 L14 0 L20 7 L23 17 L17 29 L10 32 L3 24 L1 13 Z" /><path className="f1" d="M14 0 L12 11 L3 24 L1 13 L7 5 Z" /><path className="f2" d="M12 11 L20 7 L23 17 L17 29 L14 20 Z" /><path className="f3" d="M12 11 L14 20 L10 32 L3 24 Z" /></svg>;
 const MOUSE = <svg className="mouse" viewBox="0 0 20 28" aria-hidden><rect x="1.5" y="1.5" width="17" height="25" rx="8.5" /><path d="M10 1.5 V11 H1.5 V10 A8.5 8.5 0 0 1 10 1.5 Z" /></svg>;
@@ -44,10 +45,10 @@ export function Tree({ game }: { game: Game }) {
       </div>}</div>
       <div className="side">
         <p className="purse" aria-label={T.shards(arts.shards)}>{CRYSTAL}{STAR}<b key={arts.shards}>{arts.shards}</b></p>
-        <button aria-expanded={panel === 'sets'} onClick={() => flip('sets')}><kbd>Q</kbd><span>{T.sets}</span></button>
-        <button disabled={!arts.open.length} onClick={reset}><kbd>W</kbd><span className={sure ? 'warn' : ''}>{sure ? (touch ? T.sureTouch : T.sure) : T.reset}</span></button>
-        <button aria-expanded={panel === 'effects'} onClick={() => flip('effects')}><kbd>E</kbd><span>{T.effects}</span></button>
-        <button className="out" onClick={() => game.closeTree()}><kbd>Esc</kbd><span>{T.leave}</span></button>
+        <button aria-expanded={panel === 'sets'} onClick={() => flip('sets')}><Tip k="Q" n={2} /><span>{T.sets}</span></button>
+        <button disabled={!arts.open.length} onClick={reset}><Tip k="W" n={8} /><span className={sure ? 'warn' : ''}>{sure ? (touch ? T.sureTouch : T.sure) : T.reset}</span></button>
+        <button aria-expanded={panel === 'effects'} onClick={() => flip('effects')}><Tip k="E" n={3} /><span>{T.effects}</span></button>
+        <button className="out" onClick={() => game.closeTree()}><Tip k="Esc" n={1} /><span>{T.leave}</span></button>
       </div>
       {panel === 'effects' && <aside className="sheet"><h3>{T.effects}<small>{T.open(arts.open.length, TREE.knots.length)}</small></h3>{rows.length ? <dl>{rows.map(([n, a, b]) => <div key={n}><dt>{n}</dt><dd><s>{a}</s>{b}</dd></div>)}</dl> : <p>{T.nothing}</p>}</aside>}
       {panel === 'sets' && <aside className="sheet"><h3>{T.sets}<small>{T.keep}</small></h3><ul>{arts.presets.map((p, i) => <li key={i} style={{ '--i': i } as CSSProperties}><span>{p ? T.knots(p.length) : T.empty}</span><button onClick={() => keep(i)} disabled={!arts.open.length}>{T.store}</button><button onClick={() => use(i)} disabled={!p}>{T.use}</button></li>)}</ul></aside>}

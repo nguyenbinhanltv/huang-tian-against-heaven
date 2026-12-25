@@ -1,5 +1,6 @@
 import type { Glyph } from '../i18n';
 import type { PlaceId } from './director';
+import { named } from './keys';
 import { FORMS, LAST, type Lesson } from './lesson';
 import { ui, words, type Say } from './store';
 import { ELEMENTS, SENSE, type Element, type EnemyKind, type RealmId } from './tuning';
@@ -35,7 +36,7 @@ export class HudBridge {
   private taught: Lesson | null = null;
   private card(l: Lesson) {
     const W = words().forms, id = l.id; if (id === 'whole') { this.text('formk', W.nth(LAST + 1)); this.text('formn', W.last.name); this.text('formt', W.last.how); return; }
-    const f = W.list[id]; this.text('formk', W.count(l.at + 1, FORMS.length)); this.text('formn', f.name); this.text('formt', ui.get().touch ? f.touch : f.keys);
+    const f = W.list[id]; this.text('formk', W.count(l.at + 1, FORMS.length)); this.text('formn', f.name); this.text('formt', ui.get().touch ? f.touch : named(f.keys, words()));
   }
   /** Borrowed light waits for a talisman. */
   lent(on: boolean) { this.cls('arms', 'lent', on); this.cls('pad', 'lent', on); }
@@ -95,7 +96,7 @@ export class HudBridge {
   /** A sign in the present language: a character, or nothing for the style sheet to draw over. */
   private glyph(k: string, g: Glyph | '') { this.signs.set(k, g); this.attr(k, 'data-g', g); this.text(k, g ? (words().glyph[g] ?? '') : ''); }
   private toastT = 0; private lineT = 0; private placeT = 0; private said = new Map<'toast' | 'line' | 'place', Say>(); private signs = new Map<string, Glyph | ''>(); private doing: Deed | '' = '';
-  private speak(k: 'toast' | 'line' | 'place', say: Say) { this.said.set(k, say); const s = say(words()), two = typeof s !== 'string'; this.text(k + 'a', two ? s[0] : s); this.text(k + 'b', two ? s[1] : ''); this.cls(k, 'on', true); }
+  private speak(k: 'toast' | 'line' | 'place', say: Say) { this.said.set(k, say); const s = say(words()), two = typeof s !== 'string', W = words(); this.text(k + 'a', named(two ? s[0] : s, W)); this.text(k + 'b', two ? named(s[1], W) : ''); this.cls(k, 'on', true); }
   /** The language changed: what is still on screen, or fading from it, is said again. A paused game writes nothing by itself. */
   renew() {
     const left = { toast: this.toastT, line: this.lineT, place: this.placeT }; for (const [k, say] of this.said) { this.speak(k, say); this.cls(k, 'on', left[k] > 0); }

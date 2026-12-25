@@ -1,12 +1,14 @@
 import { Arms } from './Arms';
 import { Forms } from './Forms';
 import { Flame, Inherit, Notes } from './Inherit';
+import { Keys, Tip } from './Keys';
 import { Loot } from './Loot';
 import { Parley } from './Parley';
 import { Settings } from './Touch';
 import { Tree } from './Tree';
 import type { Game } from '../game/Game';
 import { fill, installed } from '../game/device';
+import { label, named } from '../game/keys';
 import { tale } from '../game/loot';
 import { REALMS } from '../game/tuning';
 import { useUi, useWords } from '../game/store';
@@ -15,9 +17,12 @@ import { useUi, useWords } from '../game/store';
 const wide = () => { if (/Android/.test(navigator.userAgent) && !installed()) void fill(true); };
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
-export function Overlays({ game }: { game: Game | null }) { return <><Flame />{game && <Inherit game={game} />}{game && <Arms game={game} />}{game && <Loot game={game} />}{game && <Parley game={game} />}{game && <Tree game={game} />}<Notes /><Screen game={game} /></>; }
+export function Overlays({ game }: { game: Game | null }) { return <><Flame />{game && <Inherit game={game} />}{game && <Arms game={game} />}{game && <Loot game={game} />}{game && <Parley game={game} />}{game && <Tree game={game} />}<Notes /><Screen game={game} />{game && <Keys game={game} />}</>; }
 /** What to press, or where to put a thumb. */
-function Hands({ className }: { className?: string }) { const { touch } = useUi(), W = useWords(); return <dl className={className}>{Object.entries(touch ? W.touches : W.keys).map(([id, [k, v]]) => <div key={id}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>; }
+function Hands({ className }: { className?: string }) {
+  const { touch, pad } = useUi(), W = useWords(), B = W.bind, on: Record<string, string> = pad ? { move: B.stick, cut: label('attack', W), swap: label('swap', W), parry: label('parry', W), weave: B.cross, other: `${label('arms', W)} · ${label('pause', W)}` } : {};
+  return <dl className={className}>{Object.entries(touch ? W.touches : W.keys).map(([id, [k, v]]) => <div key={id}><dt>{on[id] ?? named(k, W)}</dt><dd>{pad && id === 'other' ? B.small : v}</dd></div>)}</dl>;
+}
 function Screen({ game }: { game: Game | null }) {
   const s = useUi(), W = useWords(), done = Math.round(s.progress * 100);
   if (s.lost) return <div className="veil"><div className="loading"><strong>{W.title}</strong><small>{W.load.lost}</small></div></div>;
@@ -36,6 +41,6 @@ function Screen({ game }: { game: Game | null }) {
   return null;
 }
 /** [ref 209 s] The trailer's prompt for sitting down to cultivate. */
-function Cultivate({ game }: { game: Game }) { const { arts } = useUi(), { menu } = useWords(); return <button className="quiet sit" onClick={() => game.openTree()}><kbd>E</kbd><span>{menu.sit}</span>{arts.shards > 0 && <small>{menu.spare(arts.shards)}</small>}</button>; }
+function Cultivate({ game }: { game: Game }) { const { arts } = useUi(), { menu } = useWords(); return <button className="quiet sit" onClick={() => game.openTree()}><Tip k="E" n={3} /><span>{menu.sit}</span>{arts.shards > 0 && <small>{menu.spare(arts.shards)}</small>}</button>; }
 /** Everything taken on this run. */
 function Build() { const { taken, relics } = useUi(), W = useWords(), all = [...taken.map((c) => W.cards[c.id]), ...relics.map((r) => tale(r, W))]; return all.length ? <ul className="build">{all.map((c, i) => <li key={i} title={c.text}>{c.name}</li>)}</ul> : null; }

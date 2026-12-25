@@ -1,6 +1,6 @@
+import { bindOf } from './keys';
 import { hyp } from './util';
 export type Action = 'attack' | 'parry' | 'dash' | 'release' | 'break' | 'swap' | 'sense' | 'n1' | 'n2' | 'n3' | 'n4';
-const KEYS: Record<string, Action> = { KeyJ: 'attack', KeyK: 'parry', Space: 'dash', ShiftLeft: 'dash', KeyE: 'release', KeyL: 'release', KeyF: 'break', KeyQ: 'swap', KeyV: 'sense', Digit1: 'n1', Digit2: 'n2', Digit3: 'n3', Digit4: 'n4' };
 
 /** Buffered input. Presses stay valid for a short window so combos and parries feel responsive. */
 export class Input {
@@ -8,7 +8,7 @@ export class Input {
   mx = 0; my = 0; aimWithMouse = false; attackHeld = false;
   /** Set by the self-play bot and scripted scenes; overrides keyboard movement. */
   virtual: { x: number; y: number } | null = null;
-  /** The thumb on glass: any length up to one. */
+  /** The thumb on glass or on a gamepad: any length up to one. */
   stick: { x: number; y: number } | null = null;
   private buf = new Map<Action, number>();
   private off: (() => void)[] = []; private wheelAt = 0;
@@ -27,11 +27,11 @@ export class Input {
       if (e.code === 'KeyM') return this.onMeta('mute');
       if (e.code === 'KeyE' && !this.enabled()) return this.onMeta('tree'); // in a fight E releases the chain
       if (!this.enabled()) return;
-      this.held.add(e.code); const a = KEYS[e.code];
-      if (a) { e.preventDefault(); this.press(a); if (a === 'attack') this.attackHeld = true; }
+      this.held.add(e.code); const a = bindOf(e.code);
+      if (a) { e.preventDefault(); if (a !== 'up' && a !== 'down' && a !== 'left' && a !== 'right') this.press(a); if (a === 'attack') this.attackHeld = true; }
       if (e.code.startsWith('Arrow')) e.preventDefault();
     });
-    on<KeyboardEvent>(window, 'keyup', (e) => { this.held.delete(e.code); if (e.code === 'KeyJ') this.attackHeld = false; });
+    on<KeyboardEvent>(window, 'keyup', (e) => { this.held.delete(e.code); if (bindOf(e.code) === 'attack') this.attackHeld = false; });
     on(window, 'blur', () => this.clear());
     on<PointerEvent>(el, 'pointermove', (e) => { if (e.pointerType !== 'mouse') return; const r = el.getBoundingClientRect(); this.mx = ((e.clientX - r.left) / r.width) * 2 - 1; this.my = 1 - ((e.clientY - r.top) / r.height) * 2; this.aimWithMouse = true; });
     on<PointerEvent>(el, 'pointerdown', (e) => { if (e.pointerType !== 'mouse' || !this.enabled()) return; // fingers go through touch.ts
@@ -50,8 +50,8 @@ export class Input {
   axis(out: { x: number; y: number }) {
     if (this.virtual) { out.x = this.virtual.x; out.y = this.virtual.y; return out; }
     if (this.stick) { out.x = this.stick.x; out.y = this.stick.y; return out; }
-    const h = (...c: string[]) => (c.some((k) => this.held.has(k)) ? 1 : 0);
-    out.x = h('KeyD', 'ArrowRight') - h('KeyA', 'ArrowLeft'); out.y = h('KeyW', 'ArrowUp') - h('KeyS', 'ArrowDown');
+    let l0 = 0, r = 0, u = 0, d = 0; for (const c of this.held) { const b = bindOf(c); if (b === 'left') l0 = 1; else if (b === 'right') r = 1; else if (b === 'up') u = 1; else if (b === 'down') d = 1; }
+    out.x = r - l0; out.y = u - d;
     const l = hyp(out.x, out.y); if (l > 1) { out.x /= l; out.y /= l; } return out;
   }
 }

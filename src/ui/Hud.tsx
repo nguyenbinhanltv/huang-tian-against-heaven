@@ -1,8 +1,10 @@
 import { memo } from 'react';
 import { PLATES, type HudBridge } from '../game/hud';
 import { ARMS, ELEMENTS, KINDS, MARKS, REALMS } from '../game/tuning';
+import { named } from '../game/keys';
 import { useUi, useWords } from '../game/store';
 import { Glyph } from './Glyph';
+import { Cap } from './Keys';
 import { Stamp } from './Forms';
 import { Weapon } from './Weapon';
 
@@ -43,13 +45,13 @@ export const Hud = memo(function Hud({ hud }: { hud: HudBridge }) {
     <div className="hud" ref={b('root')}>
       {Array.from({ length: 10 }, (_, i) => <div key={i} className="foebar" ref={b('bar' + i)}><i /><b /></div>)}
       {Array.from({ length: MARKS.most }, (_, i) => <div key={i} className="mk" ref={b('mark' + i)} aria-hidden>{['bed', 'full'].map((k) => <svg key={k} className={k} viewBox="-50 -20 100 34"><path d={THORN} /></svg>)}</div>)}
-      <div className="collect" ref={b('collect')} data-act="break"><p>{T.collect}</p><kbd>F</kbd></div>
-      <div className="collect" ref={b('greet')} data-act="break"><p>{T.talk}</p><kbd>F</kbd></div>
+      <div className="collect" ref={b('collect')} data-act="break"><p>{T.collect}</p><Cap of="break" /></div>
+      <div className="collect" ref={b('greet')} data-act="break"><p>{T.talk}</p><Cap of="break" /></div>
       {Array.from({ length: PLATES.herbs }, (_, i) => <div key={i} className="hb" ref={b('herb' + i)}><p ref={b(`herb${i}n`)} /><b /><em>{S.got}</em><em className="red">{S.marked}</em></div>)}
       {Array.from({ length: PLATES.souls }, (_, i) => <div key={i} className="fp" ref={b('soul' + i)}><small ref={b(`soul${i}r`)} /><p ref={b(`soul${i}n`)} /><i /></div>)}
       <div className="rd" ref={b('read')}><b /><em ref={b('readf')} /><small ref={b('readr')} /><p className="who" ref={b('readn')} /><div className="lines"><span ref={b('reada')} /><span ref={b('readb')} /></div><div className="stir"><span ref={b('reads')} /><span ref={b('readk')} /><u /></div></div>
       <div className="wd" ref={b('ward')}><small ref={b('wardg')} /><p ref={b('wardn')} /><div className="stars"><Flourish /><span><b /><i /><u /></span><Flourish flip /></div><em ref={b('wardr')} /></div>
-      <div className="collect steal" ref={b('steal')} data-act="break"><p>{S.steal}</p><kbd>F</kbd></div>
+      <div className="collect steal" ref={b('steal')} data-act="break"><p>{S.steal}</p><Cap of="break" /></div>
       <div className="bossbar" ref={b('boss')}>
         <div className="bossname">{T.boss}</div>
         <div className="bosshp"><i className="lag" /><i className="fill" /></div>
@@ -69,11 +71,11 @@ export const Hud = memo(function Hud({ hud }: { hud: HudBridge }) {
       </div>
       <Realm />
       <div className="arms" ref={b('arms')} data-arm="jian">
-        <div className="nodes">{KINDS.map((k) => <span key={k} style={{ ['--c' as string]: ELEMENTS[k].color }}><Glyph g={k} /><kbd>{ELEMENTS[k].key}</kbd></span>)}</div>
+        <div className="nodes">{KINDS.map((k) => <span key={k} style={{ ['--c' as string]: ELEMENTS[k].color }}><Glyph g={k} /><Cap of={NODE[KINDS.indexOf(k)]!} /></span>)}</div>
         <div className="seal"><svg viewBox="0 0 150 74" aria-hidden>
           <path className="arc" d="M39 3 C29 14 27 24 28 33 C31 22 34 13 40 5 Z M28 37 C29 48 33 56 41 64 C35 54 32 46 31 38 Z M111 3 C121 14 123 24 122 33 C119 22 116 13 110 5 Z M122 37 C121 48 117 56 109 64 C115 54 118 46 119 38 Z" />
           <path className="cloud" d="M58 66 C62 60 68 62 68 66 C68 70 62 70 62 67 M92 66 C88 60 82 62 82 66 C82 70 88 70 88 67 M68 66 C72 60 78 60 82 66 M54 67 C50 63 47 65 47 68 M96 67 C100 63 103 65 103 68" /></svg><Hilts /></div>
-        <span className="trade"><kbd>Q</kbd></span>
+        <span className="trade"><Cap of="swap" /></span>
       </div>
       <pre className="dbg" ref={b('dbg')} />
       <DebugFlag />
@@ -82,7 +84,8 @@ export const Hud = memo(function Hud({ hud }: { hud: HudBridge }) {
 });
 /** The hilt in hand, put together from the same parts as on the forge. It only changes there. */
 export function Hilts() { const { forge } = useUi(); return forge && ARMS.map((w) => <div key={w} className={`hilt ${w}`}><Weapon smith={forge.smith} id={w} fit={forge.fit[w]} /></div>); }
-function Rise() { const { touch } = useUi(), { hud } = useWords(); return touch ? hud.rise : hud.riseKey; }
+const NODE = ['n1', 'n2', 'n3', 'n4'] as const;
+function Rise() { const { touch } = useUi(), W = useWords(); return touch ? W.hud.rise : named(W.hud.riseKey, W); }
 function Realm() {
   const { realm } = useUi(), { id } = REALMS[realm]!, W = useWords();
   return <div className="realm"><svg viewBox="0 0 100 100" aria-hidden><defs><linearGradient id="jade" x1="0" x2="1" y2="1"><stop offset="0" stopColor="#9db45a" /><stop offset=".45" stopColor="#4d6a24" /><stop offset="1" stopColor="#1f2f12" /></linearGradient></defs><circle cx="50" cy="50" r="42" /><circle className="inner" cx="50" cy="50" r="39.6" /><circle className="ticks" cx="50" cy="50" r="37.6" /><ellipse className="jade" cx="7" cy="51" rx="9" ry="15" transform="rotate(24 7 51)" /></svg><div className="plaque" style={{ clipPath: FRAY }}><Glyph g={id} /></div><p>{W.realms[id]}</p></div>;

@@ -6,6 +6,7 @@ import { ui, useUi, useWords } from '../game/store';
 import { ELEMENTS } from '../game/tuning';
 import { gains, type Card, type CardId } from '../game/upgrades';
 import { Glyph, STAR } from './Glyph';
+import { Tip } from './Keys';
 import { Trove } from './Loot';
 
 const PLAIN = '#b9b6ea', GRACE = 420, css = (v: Record<string, string | number>) => v as CSSProperties;
@@ -33,10 +34,10 @@ export function Inherit({ game }: { game: Game }) {
       <div className="book">
         {cards.map((k, s) => { const own = W.cards[k.id], text = [own.name, ...own.verse]; return (
           <button key={k.id} className={s === at ? 'lit' : ''} aria-label={W.aloud(String(s + 1), own.name, own.text)} onPointerDown={(e) => { peek.current = e.pointerType !== 'mouse' && s !== at; }} onPointerEnter={() => setAt(s)} onFocus={() => setAt(s)} onClick={() => { if (peek.current) peek.current = false; else take(s); }}>
-            {[0, 1, 2, 3].map((j) => <i key={j} className={`slip s${j}`} style={css({ '--i': (n - 1 - s) * 4 + j, '--v': (s * 3 + j * 2 + s) % 4 })}>{j < 3 && <b>{text[j]}</b>}{j === 0 && <kbd>{s + 1}</kbd>}</i>)}
+            {[0, 1, 2, 3].map((j) => <i key={j} className={`slip s${j}`} style={css({ '--i': (n - 1 - s) * 4 + j, '--v': (s * 3 + j * 2 + s) % 4 })}>{j < 3 && <b>{text[j]}</b>}{j === 0 && <Tip k={String(s + 1)} />}</i>)}
           </button>); })}
       </div>
-      <button className="redraw" disabled={stones < cost} onClick={again}><kbd>R</kbd>{T.redraw}<Trove cell={0} />{cost}<small>{T.carry(stones)}</small></button>
+      <button className="redraw" disabled={stones < cost} onClick={again}><Tip k="R" n={3} />{T.redraw}<Trove cell={0} />{cost}<small>{T.carry(stones)}</small></button>
       <article className="ink" style={css({ '--c': el?.color ?? PLAIN })} aria-live="polite">
         <div className="relic"><img src={PICTURES.scroll} alt="" /><span>{W.signs && !c.el ? name[0] : <Glyph g={c.el ?? SIGN[c.id] ?? 'release'} />}</span></div>
         <h3>{name}</h3><p className="src">{T.seal && <i>{T.seal}</i>}{held ? T.held(held, c.max) : c.max > 1 ? T.stacks(c.max) : T.once}</p>

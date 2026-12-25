@@ -10,10 +10,12 @@ const load = async (root) => Object.fromEntries(await Promise.all(LANGS.map(asyn
 const filled = (f) => [['7', 1], ['7', 2], [1, 2], ['', 0], [true], [false]].flatMap((a) => { try { return [f(...a)]; } catch { return []; } }).flat().filter((s) => typeof s === 'string' && !/undefined|NaN|true|false/.test(s));
 /** Every path in a dictionary with everything that can be read there. */
 const leaves = (o, at = '', out = new Map()) => { for (const [k, v] of Object.entries(o)) { if (k === 'code') continue; const p = at ? `${at}.${k}` : k; if (typeof v === 'function') out.set(p, filled(v)); else if (v && typeof v === 'object') leaves(v, p, out); else out.set(p, typeof v === 'string' ? [v] : []); } return out; };
+/** A key is named by a hole in the sentence, `{sense}`. On screen something from `bind` stands there, so here it is a figure. */
+const KEYHOLE = /\{!?(\w+)\}/g, plug = (m) => new Map([...m].map(([k, v]) => [k, v.map((s) => s.replace(KEYHOLE, '7'))]));
 const tokens = (s) => s.toLowerCase().match(/[\p{L}\p{M}]+/gu) ?? [];
 /** What is wrong with a line that ought to be in one language: letters of another, or a word its dictionary does not have. */
 const judge = (dict) => {
-  const own = Object.fromEntries(LANGS.map((l) => [l, new Set([...leaves(dict[l]).values()].flat().flatMap(tokens))]));
+  const own = Object.fromEntries(LANGS.map((l) => [l, new Set([...plug(leaves(dict[l])).values()].flat().flatMap(tokens))]));
   return (l, s) => {
     if (s.normalize('NFC') !== s) return 'letters taken apart'; if (l !== 'zh' && HAN.test(s)) return 'Chinese'; if (l === 'en' && MARKS.test(s)) return 'accents';
     if (l === 'zh') { const odd = s.replace(/WebGL/g, '').match(/[\p{Script=Latin}]{2,}/u); return odd ? `“${odd[0]}”` : /[\u4e00-\u9fff][,.?!:;()]|[,?!:;()][\u4e00-\u9fff]/u.test(s) ? 'Western punctuation' : ''; }
@@ -23,7 +25,8 @@ const judge = (dict) => {
 
 /** Without a browser, so CI runs it too. */
 export async function words({ check, root }) {
-  const dict = await load(root), all = Object.fromEntries(LANGS.map((l) => [l, leaves(dict[l])])), say = judge(dict), { en, vi, zh } = all;
+  const dict = await load(root), raw = Object.fromEntries(LANGS.map((l) => [l, leaves(dict[l])])), all = Object.fromEntries(LANGS.map((l) => [l, plug(raw[l])])), say = judge(dict), { en, vi, zh } = all;
+  const named = (l, k) => [...new Set((raw[l].get(k) ?? []).flatMap((s) => [...s.matchAll(KEYHOLE)].map((m) => m[1])))].sort().join(), known = new Set([...Object.keys(dict.en.bind.names), 'pause', 'arms']), lost = [...raw.en.keys()].flatMap((k) => LANGS.filter((l) => named(l, k) !== named('en', k) || named(l, k).split(',').some((b) => b && !known.has(b))).map((l) => `${l} ${k}: ${named(l, k)}`)); check('words', 'the same keys are named in all three, and every one of them exists', !lost.length && [...raw.en.keys()].some((k) => named('en', k)), lost.slice(0, 6).join(' | '));
   const holes = LANGS.flatMap((l) => LANGS.flatMap((m) => [...all[m].keys()].filter((k) => !all[l].has(k) && !k.startsWith('glyph.')).map((k) => `${l} lacks ${k}`))); check('words', 'all three say everything the others say', !holes.length, holes.slice(0, 6).join(', ') || `${en.size} entries each`);
   const mixed = LANGS.flatMap((l) => [...all[l]].flatMap(([k, v]) => v.map((s) => [s, say(l, s)]).filter(([, w]) => w).map(([s, w]) => `${l} ${k}: ${w} in “${s}”`))); check('words', 'no dictionary borrows from another', !mixed.length, mixed.slice(0, 6).join(' | '));
   const left = [...vi].filter(([k, v]) => k !== 'ms' && v.some((s, i) => /\p{L}{2}/u.test(s) && en.get(k)?.[i] === s)).map(([k, v]) => `${k} “${v[0]}”`); check('words', 'nothing was left in English in the Vietnamese one', !left.length, left.slice(0, 8).join(', '));
@@ -35,7 +38,7 @@ export async function words({ check, root }) {
 
 /** Everything the page says at this moment, aloud or in writing. Key caps, the buttons that name the languages, and a line still being written (it stands whole beside it, for screen readers) are left out. */
 const heard = () => {
-  const own = document.documentElement.lang, out = [document.title, document.querySelector('meta[name=description]').content, document.querySelector('meta[name=apple-mobile-web-app-title]').content], ours = (e) => !e.closest('script, style, kbd, .dbg, .ref, .langs button, .speech [aria-hidden]') && e.closest('[lang]').lang === own;
+  const own = document.documentElement.lang, out = [document.title, document.querySelector('meta[name=description]').content, document.querySelector('meta[name=apple-mobile-web-app-title]').content], ours = (e) => !e.closest('script, style, kbd, .dbg, .ref, .langs button[lang], .speech [aria-hidden]') && e.closest('[lang]').lang === own;
   const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); for (let t; (t = walk.nextNode()); ) if (t.textContent.trim() && ours(t.parentElement)) out.push(t.textContent.trim());
   for (const k of ['aria-label', 'title', 'placeholder', 'alt', 'aria-description']) for (const e of document.querySelectorAll(`body [${k}]`)) if (e.getAttribute(k) && ours(e)) out.push(e.getAttribute(k)); return [...new Set(out)];
 };

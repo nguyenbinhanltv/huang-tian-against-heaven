@@ -2,6 +2,7 @@ import type { ArtId, Feat, Major, Point, SayKey, VesselId } from '../game/arts';
 import type { Voice } from '../game/audio';
 import type { PlaceId, WaveId } from '../game/director';
 import type { PartId, Slot, Stat } from '../game/forge';
+import type { Bind } from '../game/keys';
 import type { FormId } from '../game/lesson';
 import type { ItemId, RingId } from '../game/loot';
 import type { HerbId } from '../game/world/herbs';
@@ -32,6 +33,9 @@ export interface Words {
   load: { loading: (percent: number) => string; lost: string; failed: string; advice: string };
   menu: { pitch: string; begin: string; sit: string; /** To the practice ground. */ practise: string; spare: (shards: number) => string };
   /** What to press, and what it does. */
+  /** The list of keys. `names` is what each of them does; `click` says to press the mouse, or the gamepad's button if there is one. */
+  bind: { title: string; open: string; show: string; how: string; press: (name: string) => string; taken: string; fixed: string; done: string; reset: string; change: (name: string, key: string) => string; names: Record<Bind, string>; space: string; stick: string; cross: string; small: string; click: (parry: boolean, pad: string) => string };
+  /** `{sense}` in a sentence stands for the key the sense is on: see `named` in keys.ts. */
   keys: Record<'move' | 'cut' | 'parry' | 'dash' | 'swap' | 'weave' | 'release' | 'act' | 'sense' | 'other', Two>;
   touches: Record<'stick' | 'cut' | 'parry' | 'dash' | 'weave' | 'release' | 'swap' | 'sense', Two>;
   settings: { language: string; graphics: string; /** With the level it came to, once it is the one in use. */ auto: (level?: string) => string; level: Record<'high' | 'medium' | 'low', string>; screen: string; sound: string; full: string; grass: string; /** How much of a blow the picture passes on. */ feel: string; force: Record<'shake' | 'flash' | 'slow', string>; amount: Record<'full' | 'low' | 'off', string>; volume: string; /** What can be made quieter by itself. */ voice: Record<Voice, string> };

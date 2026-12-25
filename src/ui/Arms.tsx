@@ -5,6 +5,7 @@ import { EMBLEM, TIERS } from '../game/loot';
 import { useUi, useWords } from '../game/store';
 import { ARMS, SWAP, type WeaponId } from '../game/tuning';
 import { Trove } from './Loot';
+import { Tip } from './Keys';
 import { Bit, Weapon, layout, pictureOf } from './Weapon';
 
 const css = (v: Record<string, string | number>) => v as CSSProperties;
@@ -38,7 +39,7 @@ export function Arms({ game }: { game: Game }) {
       <div className="desk" style={css({ '--m': `calc(var(--u) * ${Math.min(33, 92 / (right - left)).toFixed(2)})`, '--far': weapon === 'thorn' ? 0.944 : 1 })}>
         <div className="slab" />{last.rev > 0 && <div key={last.rev} className="flare" />}
         <h2>{F.heading}</h2>
-        <div className="rail" role="tablist"><kbd>A</kbd>{SLOTS.map((s) => <button key={s} role="tab" className={s === slot ? 'lit' : ''} aria-selected={s === slot} onClick={() => setSlot(s)}><span>{W.slots[s]}</span><i /></button>)}<kbd>D</kbd></div>
+        <div className="rail" role="tablist"><Tip k="A" n={14} />{SLOTS.map((s) => <button key={s} role="tab" className={s === slot ? 'lit' : ''} aria-selected={s === slot} onClick={() => setSlot(s)}><span>{W.slots[s]}</span><i /></button>)}<Tip k="D" n={15} /></div>
         <div className="facts"><h3><b>{title || (changed ? F.reforged(w.name) : w.name)}</b>{title && <small>{changed ? F.reforged(w.name) : w.name}</small>}</h3>
           <dl>{FACTS.map(([k, f]) => { const d = last.was ? stat[k] - last.was[k] : 0; return <div key={k} className={Math.abs(d) > 1e-6 ? 'moved' : ''}><dt>{W.facts[k]}</dt><dd>{f(stat[k])}{Math.abs(d) > 1e-6 ? <em className={k === 'weight' ? '' : d > 0 ? 'up' : 'down'}>{d > 0 ? '+' : '−'}{f(Math.abs(d))}</em> : null}</dd></div>; })}</dl><p>{w.moves}</p></div>
         <div className="bench">
@@ -47,14 +48,14 @@ export function Arms({ game }: { game: Game }) {
           <div key={weapon} className="lain" style={css({ '--cx': ((left + right) / 2).toFixed(4) })}><Weapon smith={smith} id={weapon} fit={fit} className={'whole ' + slot} glow={(s) => (last.rev > 0 && (s === last.slot || (tint && s === 'blade')) ? <b key={last.rev} className={'hot ' + (tint ? last.slot : '')} /> : null)} />
             {last.rev > 0 && <div key={last.rev} className="burst" style={css({ '--x': hub.toFixed(4), '--w': wide.toFixed(4) })}><i />{SPARKS.map((s, i) => <s key={i} style={s} />)}</div>}</div>
         </div>
-        <button className="done" onClick={finish}><kbd>F</kbd><span>{changed ? F.doneName : F.done}</span></button>
+        <button className="done" onClick={finish}><Tip k="F" n={9} /><span>{changed ? F.doneName : F.done}</span></button>
         {!tray && <article key={cur + slot} className="card" style={css({ '--c': TIERS[p?.tier ?? 0].color })} aria-live="polite"><q>{W.slots[slot]}</q>
           <div className="mark"><div className="gem"><Trove cell={emblem} /></div><h3>{p ? tell(p.id).name : F.nothing}</h3>{p && <><p className="grade">{F.grade(W.tiers[p.tier])}</p><i className="scroll" /></>}</div>
           <div className="tell">{p && Object.keys(lends(p, weapon)).length > 0 && <><h4>{F.numbers}</h4><dl>{FACTS.filter(([k]) => lends(p, weapon)[k] !== undefined).map(([k, f]) => <div key={k}><dt>{W.facts[k]}</dt><dd>{f(lends(p, weapon)[k]!)}</dd></div>)}</dl></>}<h4>{F.effect}</h4><p>{p ? tell(p.id).text : list.length > 1 ? F.vacant : F.vacantYet}</p>{!last.rev && slot === 'blade' && <p className="law">{F.law(Math.round((SWAP.bonus - 1) * 100))}</p>}</div></article>}
         {tray && <div className="tray" role="listbox" aria-label={F.tray(W.slots[slot], w.name)}><h3>{F.tray(W.slots[slot], w.name)}</h3><div>{list.map((k) => { const x = part(k); return <button key={k} role="option" aria-selected={k === cur} className={k === cur ? 'lit' : ''} style={css({ '--c': TIERS[x?.tier ?? 0].color })} onClick={() => put(k)}><Trove cell={emblem} /><span>{x ? tell(x.id).name : F.nothing}</span><i className="scroll" /></button>; })}</div></div>}
-        <button className="leave" onClick={() => game.resume()}><kbd>T</kbd><span>{F.leave}</span></button>
-        <button className="every" aria-expanded={tray} onClick={() => setTray(!tray)}><kbd>R</kbd><span>{tray ? F.close : F.every(list.length)}</span></button>
-        <div className="pick">{ARMS.map((id, i) => <button key={id} className={id === weapon ? 'lit' : ''} aria-pressed={id === weapon} aria-label={W.weapons[id].name} onClick={() => setId(id)}><kbd>{i + 1}</kbd><span>{W.weapons[id].name}</span></button>)}</div>
+        <button className="leave" onClick={() => game.resume()}><Tip k="T" n={1} /><span>{F.leave}</span></button>
+        <button className="every" aria-expanded={tray} onClick={() => setTray(!tray)}><Tip k="R" n={3} /><span>{tray ? F.close : F.every(list.length)}</span></button>
+        <div className="pick">{ARMS.map((id, i) => <button key={id} className={id === weapon ? 'lit' : ''} aria-pressed={id === weapon} aria-label={W.weapons[id].name} onClick={() => setId(id)}><Tip k={String(i + 1)} /><span>{W.weapons[id].name}</span></button>)}</div>
         {naming && <Name game={game} id={weapon} was={title} close={() => { setNaming(false); box.current?.focus(); }} />}
       </div>
     </section>);
@@ -64,6 +65,6 @@ function Name({ game, id, was, close }: { game: Game; id: WeaponId; was: string;
   const W = useWords(), F = W.forge, [text, setText] = useState(was), seal = () => { const own = text.trim(); if (own) { game.forge.name(id, own); game.hud.line((L) => [own, L.forge.reforged(L.weapons[id].name)], 2.8); } game.sound.play('quench'); game.resume(); };
   return (
     <form className="naming" onSubmit={(e) => { e.preventDefault(); seal(); }} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } }}>
-      <label htmlFor="weapon-name">{F.name}{PEN}</label><p><b>“</b><input id="weapon-name" autoFocus autoComplete="off" spellCheck={false} maxLength={16} value={text} placeholder={W.weapons[id].name} onChange={(e) => setText(e.target.value)} /><b>”</b></p><button type="submit"><kbd>Enter</kbd>{text.trim() ? F.give : F.none}</button>
+      <label htmlFor="weapon-name">{F.name}{PEN}</label><p><b>“</b><input id="weapon-name" autoFocus autoComplete="off" spellCheck={false} maxLength={16} value={text} placeholder={W.weapons[id].name} onChange={(e) => setText(e.target.value)} /><b>”</b></p><button type="submit"><Tip k="Enter" n={9} />{text.trim() ? F.give : F.none}</button>
     </form>);
 }
