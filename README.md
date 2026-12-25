@@ -14,7 +14,7 @@ A browser action RPG slice built with Three.js, React and TypeScript, with model
 | What you can play | A whole run, from the menu to the duel with Cheng Ying, then harder cycles |
 | Plays on | Desktop with keyboard and mouse, tablets and phones by touch. Tested in Chromium and in WebKit, Safari's engine; not yet measured on real phones |
 | Languages | Vietnamese, Chinese, English |
-| First visit | About 7 MB until the menu; the other 10 MB, for the areas further on, come while you play. After that the models come from the browser's cache |
+| First visit | About 3 MB until the menu; the other 6 MB, for the areas further on, follow behind it. After that the models come from the browser's cache |
 | Speed | 48 to 60 frames a second at 1920 × 1080 on an Apple M1 |
 | Built with | Three.js, React, TypeScript, Vite; models by Blender scripts; tests by Playwright |
 | Runs on | Nginx in a container, one replica on k3s, released by GitHub Actions and Argo CD |
