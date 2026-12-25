@@ -9,7 +9,7 @@ const V = new THREE.Vector3();
 /** Is the `i`th node the third of a kind in a row? */
 export const thirdOf = (chain: readonly Element[], i: number) => i > 1 && chain[i] === chain[i - 1] && chain[i] === chain[i - 2] && chain[i] !== chain[i - 3];
 /** What the third of a kind becomes. */
-const PURE: Partial<Record<Element, Fusion>> = { blade: 'river', thunder: 'wheel' };
+const PURE: Partial<Record<Element, Fusion>> = { blade: 'river', thunder: 'wheel', flame: 'serpent' };
 interface Zone { x: number; z: number; r: number; t: number; tick: number; dmg: number }
 /** Resolves a woven chain node by node; each ordered pair may fuse into a stronger second node. */
 export class Spells {
@@ -45,7 +45,7 @@ export class Spells {
         g.shots.fire({ kind: 'blade', from, dir: f.clone().setY(0.15), target: t, speed: 31, turn: 10, dmg: (prev === 'talisman' ? 27 : 17) * k, delay: 0.12 + i * 0.035, pierce: prev === 'talisman' ? 2 : 0, hit: (x, s) => { if (!x) return; if (prev === 'thunder' && rng.next() < 0.6) { g.fx.bolts.strike(s.p.clone().add(new THREE.Vector3(rng.range(-2, 2), 5, rng.range(-2, 2))), s.p, PAL.violet, { width: 0.16, life: 0.22, branch: 1 }); x.takeHit({ dmg: 12 * k, dir: s.v, kind: 'spell', el: 'thunder', quiet: true }); } if (prev === 'flame') { x.burnT = 2.5 * m.burn; g.fx.parts.emit({ n: 10, at: s.p, speed: [2, 6], size: [0.2, 0.45], life: [0.2, 0.4], color: PAL.ember, color2: PAL.emberDeep, shape: 'petal', stretch: 1.4, drag: 5 }); } } }); }
     }
     if (own === 'wheel') g.wheel.call(this.focus(), k); else if (el === 'thunder') { const n = m.thunder + (prev === 'blade' ? 2 : 0) + (prev === 'talisman' ? g.targets().filter((t) => t.markT > 0).length : 0), ts = this.pick(n), c = this.focus(); for (let i = 0; i < Math.max(1, Math.min(n, 8)); i++) { const t = ts[i % Math.max(1, ts.length)]; this.after(i * 0.07, () => { const q = t?.alive ? t.pos.clone() : c.clone().add(new THREE.Vector3(rng.range(-2, 2), 0, rng.range(-2, 2))); this.bolt(q, (t && t.markT > 0 ? 78 : 50) * k, prev === 'flame' ? 2.8 : 1.7); }); } }
-    if (el === 'flame') { const c = this.focus(), r = 3.3 * m.flame; if (prev === 'blade') this.rain(c, 12, r, 14 * k, () => this.flame(c, 70 * k, r)); else if (prev === 'thunder') { g.fx.decals.add('warn', c.x, c.z, r, PAL.ember, 0.42); this.after(0.42, () => { this.flame(c, 95 * k, r * 1.2, true); /* [ref 136.3 s] */ }); } else { this.flame(c, 60 * k, r); if (prev === 'talisman') { this.zones.push({ x: c.x, z: c.z, r, t: 4, tick: 0, dmg: 14 * k }); g.fx.decals.add('rune', c.x, c.z, r, PAL.ember, 4, { alpha: 0.8 }); } } }
+    if (own === 'serpent') g.serpent.call(this.focus(), k); else if (el === 'flame') { const c = this.focus(), r = 3.3 * m.flame; if (prev === 'blade') this.rain(c, 12, r, 14 * k, () => this.flame(c, 70 * k, r)); else if (prev === 'thunder') { g.fx.decals.add('warn', c.x, c.z, r, PAL.ember, 0.42); this.after(0.42, () => { this.flame(c, 95 * k, r * 1.2, true); /* [ref 136.3 s] */ }); } else { this.flame(c, 60 * k, r); if (prev === 'talisman') { this.zones.push({ x: c.x, z: c.z, r, t: 4, tick: 0, dmg: 14 * k }); g.fx.decals.add('rune', c.x, c.z, r, PAL.ember, 4, { alpha: 0.8 }); } } }
   }
   update(dt: number) {
     if (this.queue.length && (this.wait -= dt) <= 0) { const n = this.queue.shift()!; this.cast(n.el, n.prev, n.third); if (n.lent) this.g.pillars.lent.call(this.goal(), this.aim, this.power); this.wait = CHAIN_CADENCE; }

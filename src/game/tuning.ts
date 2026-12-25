@@ -76,7 +76,7 @@ export const ELEMENTS: Record<Element, { color: string; key: string }> = {
 };
 export const KINDS = Object.keys(ELEMENTS) as Element[];
 /** Ordered pairs inside a chain fuse into a stronger second node. */
-export type Fusion = 'writ' | 'edge' | 'ash' | 'conductor' | 'rain' | 'swords' | 'star' | 'burning' | 'wildfire' | /** Three swords in a row, and three thunders. */ 'river' | 'wheel';
+export type Fusion = 'writ' | 'edge' | 'ash' | 'conductor' | 'rain' | 'swords' | 'star' | 'burning' | 'wildfire' | /** Three swords in a row, three thunders, three flames. */ 'river' | 'wheel' | 'serpent';
 export const FUSIONS: Partial<Record<`${Element}>${Element}`, Fusion>> = {
   'talisman>thunder': 'writ', 'talisman>blade': 'edge', 'talisman>flame': 'ash', 'blade>thunder': 'conductor', 'blade>flame': 'rain',
   'thunder>blade': 'swords', 'thunder>flame': 'star', 'flame>blade': 'burning', 'flame>thunder': 'wildfire',
@@ -205,6 +205,8 @@ export const RIVER = { gather: 0.42, sweep: 0.62, fade: 0.5, arc: 2.5, trail: 0.
 
 /** [ref X-ExsgwHKQ8 141 s] The wheel of thunder. The film shows it 1.11 of the picture's height wide, its hole 0.64. Ours: it opens in `open` seconds, strikes `beats` times, one every `every`, and then once more (`end`), and blows away in `fade`. Whoever is within `grip` of its radius goes round at `spin` metres a second and in at `pull`, to `heart` metres from the middle; an elite feels `lord` of it. */
 export const WHEEL = { radius: 5.2, open: 0.4, beats: 5, every: 0.28, fade: 0.5, grip: 1.15, spin: 4.2, pull: 2.6, heart: 1.1, lord: 0.35, dmg: 24, end: 70 };
+/** [ref X-ExsgwHKQ8 147 s] The serpent of fire. The film shows it 0.486 of the picture's height long, leaning 19 degrees, as two strands with a gap between them and a red thread beside it. Ours: `speed` in metres a second, `turn` in radians a second when it sets out for somebody, `long` metres of it to be seen, `weave` metres to either side. It bites `bites` times at most and nobody more often than `same`; the first bite takes `dmg`, others `again`, and it flies on for `past` seconds before it turns on the same one; whoever stands within `first` metres of the aim, and then within `reach` of the last bite, is tied next. */
+export const SERPENT = { speed: 19, turn: 9, long: 9, weave: 0.22, bites: 7, same: 3, dmg: 74, again: 34, burn: 2.5, knock: 2.5, past: 0.2, first: 12, reach: 9, life: 3.6, fade: 0.5 };
 
 /** [ref X-ExsgwHKQ8 70 s] The rim of light a sweeping cut leaves in the air: a flat ring `radius` metres wide whose middle lies `ahead` of the hero, open at his back (`span`, radians). It opens with the blade in `open` seconds and hangs for `hang` more; then it tears. Ours: it takes a full set of charges, and while it hangs whatever flies within `deep` of it, below `tall`, falls out of the air. */
 export const CREST = { radius: 1.84, span: 4.4, ahead: 0.5, high: 0.95, open: 0.1, hang: 0.5, tear: 0.4, deep: 0.3, tall: 2.3 };

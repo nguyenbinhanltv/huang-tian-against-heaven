@@ -20,6 +20,12 @@
         "burst": "Dash and parry smear the frame radially with RGB split for about 0.35 s."
       },
       "measurements": {
+        "serpent": {
+          "long": 0.486,
+          "lean": 19.2,
+          "half": 0.068,
+          "lift": 36.6
+        },
         "wheel": {
           "wide": 1.11,
           "mist": [

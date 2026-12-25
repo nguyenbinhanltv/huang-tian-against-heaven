@@ -316,6 +316,19 @@
         "use": "three thunders in a row"
       },
       {
+        "id": "fire-serpent",
+        "t": 147,
+        "beat": "spell",
+        "camera": "high 3/4, still",
+        "lighting": "dark blue ground, no light of its own",
+        "vfx": [
+          "two torn strands of pale smoke with a gap between them, from the hero up to the left",
+          "gold where they fray, dull red where they end",
+          "a thin red thread that runs on above them, embers to the left"
+        ],
+        "use": "three flames in a row"
+      },
+      {
         "id": "sword-river",
         "t": 144,
         "beat": "spell",
@@ -621,6 +634,12 @@
       }
     ],
     "measurements": {
+      "serpent": {
+        "long": 0.486,
+        "lean": 19.2,
+        "half": 0.068,
+        "lift": 36.6
+      },
       "wheel": {
         "wide": 1.11,
         "mist": [
