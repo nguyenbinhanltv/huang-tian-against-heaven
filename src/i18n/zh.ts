@@ -120,6 +120,8 @@ export const zh: Words = {
   waves: { vanguard: '道友请留步', skirmish: '天兵再临', captain: '奉天讨逆', banners: '天罗地网', ambush: '白骨阶上，无人生还' },
   places: {
     grotto: ['洄寰洞天', '谷底　天机禁闭之地'],
+    wall: ['残垣', '城已不存　墙犹在'],
+    marsh: ['碧苇泽', '芦深处　剑气未散'],
     ledge: ['断崖', '崖边　棘尾鲮之穴'],
     court: ['云台', '雾上　素衣叟独立'],
   },
@@ -128,6 +130,7 @@ export const zh: Words = {
     road: '前方天地尚在成形……',
     ripple: '竹叶自虚空中飘出',
     seal: '踏入法阵',
+    clearing: '沙暴散了，他们也看得见你了',
     beast: '它嗅到了你身上的雷',
     held: '劫雷已入兵刃，下一击便会放出。',
     demon: '他们先说你死了，又说你是天魔',
@@ -193,7 +196,7 @@ export const zh: Words = {
   vow: {
     take: '携灯同行', how: '灯靠上半截气血燃着，灯不灭，所落之戒更为珍贵。', up: (n) => `长明登顶 ${n} 次`,
     go: '灯靠上半截气血燃着', out: ['你的灯灭了', '它等你下次登天，落戒复归寻常。'], ring: '灯下得宝戒', name: '孤灯', lit: '犹自未灭',
-    where: { field: '灭于草野', dell: '灭于谷底', ledge: '灭于断崖', court: '灭于云台', peak: '灭于劫雷', altar: '灭于破境', boss: '灭于决战', pavilion: '灭于绝顶' },
+    where: { field: '灭于草野', dell: '灭于谷底', wall: '灭于残垣', marsh: '灭于碧苇泽', ledge: '灭于断崖', court: '灭于云台', peak: '灭于劫雷', altar: '灭于破境', boss: '灭于决战', pavilion: '灭于绝顶' },
   },
   sense: {
     herbs: {

@@ -10,9 +10,11 @@ import { Court } from './world/court';
 import { Dell } from './world/dell';
 import type { Grass } from './world/grass';
 import { Ledge } from './world/ledge';
+import { Marsh } from './world/marsh';
 import { Pavilion } from './world/pavilion';
 import { Peak } from './world/peak';
 import { Sown } from './world/sown';
+import { Wall } from './world/wall';
 
 /** `foes` are those who are first met there. */
 interface Land { at: keyof typeof NEEDS; foes: readonly EnemyKind[]; build(g: Game, grass: Grass, q: number): { roots: THREE.Object3D[]; sow?: Generator<void> } }
@@ -21,9 +23,11 @@ const LANDS: readonly Land[] = [
   { at: 'dell', foes: ['captain'], build: (g, grass, q) => { const a = (g.dell = new Dell(g.kit, g.shared, g.res)); return { roots: [a.group], sow: a.sow(grass, q) }; } },
   { at: 'peak', foes: [], build: (g, grass, q) => { const a = (g.peak = new Peak(g.kit, g.shared)); g.backdrop.stacks(); return { roots: [a.group, g.backdrop.peak], sow: a.sow(grass, q) }; } },
   { at: 'altar', foes: [], build: (g) => ({ roots: [(g.altar = new Altar(g.kit, g.shared, g.res)).group] }) },
+  { at: 'wall', foes: [], build: (g) => ({ roots: [(g.wall = new Wall(g.kit, g.shared, g.res)).group] }) },
   { at: 'ledge', foes: ['beast'], build: (g, grass, q) => { const a = (g.ledge = new Ledge(g.kit, g.shared, g.res)); return { roots: [a.group], sow: a.sow(grass, q) }; } },
   { at: 'court', foes: ['elder'], build: (g) => ({ roots: [(g.court = new Court(g.kit, g.shared, g.res)).group] }) },
   { at: 'pavilion', foes: [], build: (g) => ({ roots: [(g.pavilion = new Pavilion(g.kit, g.shared, g.res)).group] }) },
+  { at: 'marsh', foes: [], build: (g, grass, q) => { const a = (g.marsh = new Marsh(g.kit, g.shared, g.res)); return { roots: [a.group], sow: a.sow(grass, q) }; } }, // nobody comes here on a first climb
 ];
 
 /** Seen by nothing but the small camera that shows new things to the graphics card, and what only the sun sees of them by nothing but its own. */

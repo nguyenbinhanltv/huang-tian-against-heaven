@@ -5,6 +5,8 @@ export const CAMERA = {
   elite: { dist: 12.0, pitch: 41, lift: 0.9, lead: 0.6 },
   dell: { dist: 13.6, pitch: 38, lift: 0.7, lead: 0.4 }, // [ref 179 to 184 s] the seal reads as an ellipse 0.65 as tall as it is wide
   ledge: { dist: 13.8, pitch: 44, lift: 0.9, lead: 0.5 }, // [ref 130.9 s] the ring at the hero's feet is 0.72 as tall as it is wide
+  wall: { dist: 15.4, pitch: 53, lift: 0.8, lead: 0.3 }, // [PV 32 s] raised to show the place, though not as far as there: nobody fights five from so high up
+  marsh: { dist: 13.9, pitch: 38, lift: 0.9, lead: 0.5 }, // [ref 72.9 s]
   court: { dist: 15.1, pitch: 37.5, lift: 0.72, lead: 0 }, // [ref 205.6 s] the ring at the hero's feet is 0.63 as tall as it is wide
   tribulation: { dist: 20.5, pitch: 28.5, lift: 0.7, lead: 4.8 }, // [ref] far crags, the rim and the cloud sea all in frame
   rite: { dist: 16.3, pitch: 34, lift: 0.5, lead: 0 }, // [ref 186 s] breakthrough between the petrified stumps
@@ -93,7 +95,7 @@ export const CHAIN_CADENCE = 0.24;
 export const FORMATION = {
   count: 300, inner: 2.8, outer: 6, gate: 1.5, rise: 0.7, hold: 0.6, fly: 0.43, reach: 4.2, /** The swords go after a captain or a boss who was inside, this far from the middle; he can walk 13 m before the last of them lands. */ chase: 14, spin: 3.4, end: 90,
   /** How far the view draws back as they go, as a share of its distance; less where walls or water's edge stand near. The film goes to 1.84 times. */
-  back: { field: 0.82, peak: 0.35, altar: 0, dell: 0.2, ledge: 0.45, court: 0.4, boss: 0.25, pavilion: 0 } satisfies Record<Stage, number>,
+  back: { field: 0.82, peak: 0.35, altar: 0, dell: 0.2, wall: 0.3, marsh: 0.82, ledge: 0.45, court: 0.4, boss: 0.25, pavilion: 0 } satisfies Record<Stage, number>,
   ways: { blade: { beats: 10, every: 0.12, dmg: 16 }, thunder: { beats: 7, every: 0.17, dmg: 22 }, flame: { beats: 5, every: 0.22, dmg: 26 }, talisman: { beats: 3, every: 0.42, dmg: 52 } } satisfies Record<Element, { beats: number; every: number; dmg: number }>,
 };
 
@@ -132,7 +134,7 @@ export const FINISH = { low: 0.35, daze: 1.9, reach: 3.3, draw: 0.24, past: 2.1,
 export const ROD = { cost: 1, takes: 3, far: 2.6, fall: 0.2, size: 2.6, sunk: 0.35, rest: 4, dmg: 0.9, leap: { reach: 8, most: 5, keep: 0.8 }, burst: { r: 4.2, dmg: 90, knock: 8, wait: 0.35 } };
 
 /** [ours] What the last of three seals does to the whole chain, `wait` seconds after it was let go, to whoever stands within `r` metres of where it struck. The talisman roots soldiers for `root` seconds (an elite for `elite`); the blade sends `count` more swords; the thunder leaps on up to `leaps` times, at most `far` metres and each time to `fade` of what it was; the flame goes on burning for `secs`. All of it for as much as the chain is worth. */
-export const CLOSE = { wait: 0.2, r: 3.4, talisman: { root: 1.5, elite: 0.3 }, blade: { count: 4, dmg: 15 }, thunder: { leaps: 4, far: 7, dmg: 34, fade: 0.85, every: 0.09 }, flame: { secs: 3, dmg: 9 } };
+export const CLOSE = { wait: 0.2, r: 3.4, talisman: { root: 1.5, elite: 0.3 }, blade: { count: 4, dmg: 15 }, thunder: { leaps: 4, far: 7, dmg: 34, fade: 0.85, every: 0.09 }, flame: { secs: 3, dmg: 7 } };
 /** [ours] The road of ink between two lands: he is on it for `least` seconds, or `soon` if he will not wait, and goes `pace` units of the sheet a second. The sheet is `wide` units across and repeats after `lap`; he stands at `at` of its width, and the brush runs ahead of him from `from` to `to` hundredths, `quick` as it begins. It is gone `off` seconds after he has arrived. */
 export const TREK = { least: 1.9, soon: 0.75, pace: 150, wide: 1600, lap: 1600, at: 0.4, from: 26, to: 97, quick: 1.5, off: 0.35 };
 /** [ours] Whoever has beaten `after` captains or elders knows the beat of their blows by heart. So from then on every `nth` one is held back at the top of its swing for `hold` seconds, `at` seconds before it would have landed. It costs nobody a sign: a cold light runs up the blade for as long as it is held, and the glint that comes before every blow comes after that, as long before the edge as ever. */
@@ -266,8 +268,8 @@ export const SNARE = { least: 3, r: 3.6, secs: 7 };
  *  [ours] It sleeps, and light wakes it: a flash of at least `flash` struck within `near` metres of its body, whoever struck it, lights that one of its `lengths` for `stay` seconds. Once all are lit the light runs from tail to head in `run` seconds, and everyone of the host is thrown down as it passes him; the hero gets all his charges and `heal` of his life. Then it sleeps for `rest` seconds. */
 export const COIL = { mid: 11.1, sway: [[3, 0.6, 0.38], [7, 1.9, 0.22]] as const, half: 1.1, lengths: 6, flash: 24, near: 2.6, stay: 60, run: 1.7, rest: 25, dmg: 50, stun: 2.6, open: 4, knock: 6, heal: 0.25 };
 
-export type Stage = 'field' | 'dell' | 'ledge' | 'court' | 'peak' | 'altar' | 'boss' | 'pavilion';
+export type Stage = 'field' | 'dell' | 'wall' | 'marsh' | 'ledge' | 'court' | 'peak' | 'altar' | 'boss' | 'pavilion';
 /** After the last blow: seconds until the frame is dark, until his line comes, until a key or a tap may end it (whoever is still striking out does not mean to), and until the last screen comes by itself. */
 export const ALOFT = { dark: 0.9, line: 1.3, said: 5.2, hold: 2.4, rest: 7.5 } as const;
-export const ARENA = { radius: 23.5, peakRadius: 13, dellRadius: 14.5, ledgeRadius: 12.5, courtRadius: 11.5, altarRadius: 2.6, pavilionRadius: 0.6, bossRadius: 30 };
-export const stageRadius = (s: Stage) => (s === 'boss' ? ARENA.bossRadius : s === 'peak' ? ARENA.peakRadius : s === 'dell' ? ARENA.dellRadius : s === 'ledge' ? ARENA.ledgeRadius : s === 'court' ? ARENA.courtRadius : s === 'altar' ? ARENA.altarRadius : s === 'pavilion' ? ARENA.pavilionRadius : ARENA.radius);
+export const ARENA = { radius: 23.5, peakRadius: 13, dellRadius: 14.5, ledgeRadius: 12.5, courtRadius: 11.5, wallRadius: 13, marshRadius: 15, altarRadius: 2.6, pavilionRadius: 0.6, bossRadius: 30 };
+export const stageRadius = (s: Stage) => (s === 'boss' ? ARENA.bossRadius : s === 'peak' ? ARENA.peakRadius : s === 'dell' ? ARENA.dellRadius : s === 'ledge' ? ARENA.ledgeRadius : s === 'court' ? ARENA.courtRadius : s === 'wall' ? ARENA.wallRadius : s === 'marsh' ? ARENA.marshRadius : s === 'altar' ? ARENA.altarRadius : s === 'pavilion' ? ARENA.pavilionRadius : ARENA.radius);

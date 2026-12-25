@@ -5,7 +5,7 @@ import type { Quality } from '../device';
 import { SOWN, Sown, type Lite } from './sown';
 import { COMMON, type Shared } from './surface';
 
-export interface Patch { count: number; radius: number; colliders: number[][]; density: (x: number, z: number) => number; height: (x: number, z: number, d: number) => number; rust: (x: number, z: number) => number; /** 0 lit meadow, 1 storm-dark scrub, 2 moss-gold tufts of the valley floor */ dusk: number }
+export interface Patch { count: number; radius: number; colliders: number[][]; density: (x: number, z: number) => number; height: (x: number, z: number, d: number) => number; rust: (x: number, z: number) => number; /** 0 lit meadow, 1 storm-dark scrub, 2 moss-gold tufts of the valley floor, -1 jade sedge of the marsh */ dusk: number }
 
 /** Far off a tuft has `keep` of its nine blades left, one triangle each and `wide` times as wide. Between the two distances the others grow thin and these grow wide, so nobody sees the change. */
 const FAR = { keep: 5, wide: 1.7 }, AWAY: Record<Quality, readonly [number, number]> = { high: [15, 21], medium: [13, 18], low: [11, 16] };
@@ -39,7 +39,7 @@ export class Grass {
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${COMMON.replace(/vec3 htBump[^\n]*\n/, '')}\nvarying vec4 vVar; varying float vK;`)
         .replace('#include <color_fragment>', `
           vec3 rootC=vec3(.034,.038,.085); vec3 tip=mix(vec3(.140,.190,.46),vec3(.34,.42,.74),vVar.x); tip=mix(tip,vec3(.095,.115,.33),step(.70,vVar.y)); tip=mix(tip,mix(vec3(.42,.15,.05),vec3(.60,.36,.17),vVar.x),vVar.z);
-          float gold=step(1.5,vVar.w), dusk=vVar.w*(1.-gold); tip=mix(tip,mix(vec3(dot(tip,vec3(.33))),tip,.45)*.40,dusk); rootC*=1.-.45*dusk; tip=mix(tip,mix(vec3(.150,.175,.020),vec3(.44,.42,.075),vVar.x*.7+.3*vVar.y),gold); rootC=mix(rootC,vec3(.030,.034,.007),gold); diffuseColor.rgb=mix(rootC,tip,smoothstep(.02,.95,vK))*htGobo(vHtW.xz); diffuseColor.rgb+=tip*.16*pow(vK,3.);`)
+          float gold=step(1.5,vVar.w), jade=step(vVar.w,-.5), dusk=max(vVar.w,0.)*(1.-gold); tip=mix(tip,mix(vec3(dot(tip,vec3(.33))),tip,.45)*.40,dusk); rootC*=1.-.45*dusk; tip=mix(tip,mix(vec3(.150,.175,.020),vec3(.44,.42,.075),vVar.x*.7+.3*vVar.y),gold); rootC=mix(rootC,vec3(.030,.034,.007),gold); tip=mix(tip,mix(mix(vec3(.085,.185,.215),vec3(.230,.420,.420),vVar.x),vec3(.170,.180,.370),step(.80,vVar.y))+vVar.z*vec3(.10,.07,.04),jade); rootC=mix(rootC,vec3(.007,.016,.020),jade); diffuseColor.rgb=mix(rootC,tip,smoothstep(.02,.95,vK))*htGobo(vHtW.xz); diffuseColor.rgb+=tip*.16*pow(vK,3.);`)
         .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal=normalize(vNormal);')
         .replace('#include <fog_fragment>', 'gl_FragColor.rgb=htWard(htHearth(gl_FragColor.rgb,vVar.x,vK));\n#ifdef USE_FOG\n float hf=1.-exp(-fogDensity*fogDensity*vFogDepth*vFogDepth); gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,hf);\n#endif');
     };

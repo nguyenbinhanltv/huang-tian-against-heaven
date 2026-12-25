@@ -9,6 +9,8 @@ export const AIR: Record<Place, Bed> = {
   field: { wind: 0.11, pitch: 360, leaves: 0.034, deep: 0.05, surf: 0, rain: 1, calls: null },
   night: { wind: 0.06, pitch: 300, leaves: 0.022, deep: 0.05, surf: 0, rain: 1, calls: [0.7, 2.6] }, // crickets
   dell: { wind: 0.025, pitch: 220, leaves: 0.03, deep: 0.16, surf: 0, rain: 0.35, calls: [1.4, 5.5] }, // drops from the roof of leaves into still pools
+  wall: { wind: 0.12, pitch: 460, leaves: 0.02, deep: 0.17, surf: 0, rain: 0, calls: null }, // sand in the wind, and it falls with it
+  marsh: { wind: 0.04, pitch: 280, leaves: 0.03, deep: 0.08, surf: 0, rain: 0.6, calls: [1.1, 3.6] }, // reeds, and drops into still water
   ledge: { wind: 0.15, pitch: 520, leaves: 0.006, deep: 0.2, surf: 0, rain: 0.5, calls: null },
   court: { wind: 0.07, pitch: 640, leaves: 0, deep: 0.09, surf: 0.02, rain: 0.4, calls: [11, 24] }, // a bell somewhere in the clouds
   peak: { wind: 0.17, pitch: 700, leaves: 0, deep: 0.2, surf: 0, rain: 1, calls: null },

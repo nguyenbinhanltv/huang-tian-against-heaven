@@ -131,6 +131,8 @@ export const vi: Words = {
   },
   places: {
     grotto: ['Hồi Hoàn Động Thiên', 'Đáy cốc, nơi thiên cơ bị phong cấm'],
+    wall: ['Tàn Thành', 'Tường xưa còn đó, thành đã không còn'],
+    marsh: ['Bích Vi Trạch', 'Đầm lau ngọc, nơi kiếm khí còn vương'],
     ledge: ['Đoạn Nhai', 'Mép vực, sào huyệt của thú đuôi gai'],
     court: ['Vân Đài', 'Trên làn sương, một ông lão đang đợi'],
   },
@@ -139,6 +141,7 @@ export const vi: Words = {
     road: 'Cảnh vật phía trước đang dần hiện ra…',
     ripple: 'Lá trúc bay ra từ khoảng không.',
     seal: 'Bước vào pháp trận đang cháy.',
+    clearing: 'Bão cát đã tan. Giờ chúng cũng nhìn thấy ngươi.',
     beast: 'Nó đánh hơi thấy sấm sét trên người ngươi.',
     held: 'Sấm đã nằm trong binh khí. Nhát đánh tới sẽ thả nó ra.',
     demon: 'Thoạt đầu chúng nói ngươi đã chết. Rồi chúng gọi ngươi là thiên ma.',
@@ -204,7 +207,7 @@ export const vi: Words = {
   vow: {
     take: 'Mang đèn theo', how: 'Đèn cháy bằng nửa máu trên. Đèn còn sáng thì nhẫn rơi ra quý hơn.', up: (n) => `Đã sáng tới đỉnh ${n} lần`,
     go: 'Cháy bằng nửa máu trên của ngươi', out: ['Đèn của ngươi đã tắt', 'Nó đợi ngươi ở lần sau. Nhẫn rơi ra lại như thường.'], ring: 'Nhẫn quý hơn dưới ánh đèn', name: 'Ngọn đèn', lit: 'Vẫn còn cháy',
-    where: { field: 'Tắt ngoài đồng cỏ', dell: 'Tắt dưới đáy cốc', ledge: 'Tắt ở Đoạn Nhai', court: 'Tắt trên Vân Đài', peak: 'Tắt giữa kiếp lôi', altar: 'Tắt lúc đột phá', boss: 'Tắt trong trận cuối', pavilion: 'Tắt trên đỉnh' },
+    where: { field: 'Tắt ngoài đồng cỏ', dell: 'Tắt dưới đáy cốc', wall: 'Tắt trên Tàn Thành', marsh: 'Tắt giữa Bích Vi Trạch', ledge: 'Tắt ở Đoạn Nhai', court: 'Tắt trên Vân Đài', peak: 'Tắt giữa kiếp lôi', altar: 'Tắt lúc đột phá', boss: 'Tắt trong trận cuối', pavilion: 'Tắt trên đỉnh' },
   },
   sense: {
     herbs: {

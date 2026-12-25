@@ -133,6 +133,8 @@ export const en: Words = {
   },
   places: {
     grotto: ['The Returning Grotto', 'Valley floor, where heaven’s secrets are sealed'],
+    wall: ['The Fallen Rampart', 'A city wall that no city needs any more'],
+    marsh: ['The Jade Marsh', 'Where the reeds remember every sword'],
     ledge: ['The Broken Ledge', 'Where the Thorntail dens'],
     court: ['The Cloud Court', 'Above the mist, where an old man waits'],
   },
@@ -141,6 +143,7 @@ export const en: Words = {
     road: 'The land ahead is still taking shape…',
     ripple: 'Bamboo leaves are blowing out of the empty air.',
     seal: 'Step onto the burning seal.',
+    clearing: 'The storm breaks. Now they can see you too.',
     beast: 'It smells the thunder on you.',
     held: 'The thunder is in your steel. Your next blow lets it go.',
     demon: 'First they said you had died. Then they called you a demon.',
@@ -206,7 +209,7 @@ export const en: Words = {
   vow: {
     take: 'Take the lantern along', how: 'It burns on the upper half of your life. While it does, fallen rings hold more.', up: (n) => (n === 1 ? 'Burned all the way up once' : `Burned all the way up ${n} times`),
     go: 'It burns on the upper half of your life', out: ['Your lantern is out', 'It waits for your next climb. Rings are what they were.'], ring: 'A richer ring by lamplight', name: 'Lantern', lit: 'Still burning',
-    where: { field: 'Out on the meadow', dell: 'Out in the grotto', ledge: 'Out on the ledge', court: 'Out at the court', peak: 'Out in the storm', altar: 'Out on the mound', boss: 'Out in the duel', pavilion: 'Out at the top' },
+    where: { field: 'Out on the meadow', dell: 'Out in the grotto', wall: 'Out on the rampart', marsh: 'Out in the marsh', ledge: 'Out on the ledge', court: 'Out at the court', peak: 'Out in the storm', altar: 'Out on the mound', boss: 'Out in the duel', pavilion: 'Out at the top' },
   },
   sense: {
     herbs: {

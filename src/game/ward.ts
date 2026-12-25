@@ -29,7 +29,7 @@ export class Ward implements Target {
     const g = this.g, p = g.player.pos, r = this.rnd, R = WARD.radius; this.clear(); g.deeds.watch('ward'); let best = -1;
     if (where) { this.at.set(where.x, 0, where.z); this.pos.set(where.eye[0], 0, where.eye[1]); this.next.set(where.next[0], 0, where.next[1]); best = 1; }
     else for (let i = 0; i < 70; i++) {
-      const a = r.range(0, TAU), d = r.range(2.4, 5.2), x = p.x + Math.cos(a) * d, z = p.z + Math.sin(a) * d; if (hyp(x, z) > g.edge - R * 0.6) continue; const like = 0.3 + (g.stage === 'field' ? grassDensity(x, z) : 0.5) + r.next() * 0.2; if (like <= best) continue;
+      const a = r.range(0, TAU), d = r.range(2.4, 5.2), x = p.x + Math.cos(a) * d, z = p.z + Math.sin(a) * d; if (hyp(x, z) > g.edge - R * 0.6 || (g.stage === 'wall' && g.wall.beyond(x, z, 0.8))) continue; const like = 0.3 + (g.stage === 'field' ? grassDensity(x, z) : 0.5) + r.next() * 0.2; if (like <= best) continue;
       const spot = (o: THREE.Vector3, off?: THREE.Vector3) => { for (let k = 0; k < 14; k++) { const b = r.range(0, TAU), q = R * r.range(0.25, 0.68), u = x + Math.cos(b) * q, v = z + Math.sin(b) * q; if (hyp(u, v) < g.edge - 1.6 && g.open(u, v) && hyp(u - p.x, v - p.z) > 2.6 && (!off || hyp(u - off.x, v - off.z) > WARD.apart)) { o.set(u, 0, v); return true; } } return false; };
       if (!spot(A) || !spot(B, A)) continue; best = like; this.at.set(x, 0, z); this.pos.copy(A); this.next.copy(B);
     }
