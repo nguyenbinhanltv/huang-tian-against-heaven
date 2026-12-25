@@ -1,11 +1,12 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { TAU, type Disposer, type Rng } from '../util';
+import { SOWN, Sown } from './sown';
 import { COMMON, type Shared } from './surface';
 
 export interface Patch { count: number; radius: number; colliders: number[][]; density: (x: number, z: number) => number; height: (x: number, z: number, d: number) => number; rust: (x: number, z: number) => number; /** 0 lit meadow, 1 storm-dark scrub, 2 moss-gold tufts of the valley floor */ dusk: number }
 
-/** One tuft and one wind-blown material, scattered as culled instanced cells. Bends away from fighters and shock rings. */
+/** One tuft and one wind-blown material, sown in beds. Bends away from fighters and shock rings. */
 export class Grass {
   private tuft: THREE.BufferGeometry; private mat: THREE.MeshLambertMaterial;
   constructor(shared: Shared, private res: Disposer, rnd: Rng) {
@@ -22,9 +23,10 @@ export class Grass {
     mat.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, shared);
       s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
-          attribute vec4 aVar; varying vec3 vHtW; varying vec4 vVar; varying float vK; uniform sampler2D tNoise; uniform float uTime,uWind; uniform vec4 uPush[8]; uniform vec4 uShock;`)
-        .replace('#include <project_vertex>', `
-          vec4 wp=instanceMatrix*vec4(transformed,1.); vec3 root=(instanceMatrix*vec4(0.,0.,0.,1.)).xyz; float k=clamp(position.y,0.,1.); float bend=k*k;
+          ${SOWN}
+          varying vec3 vHtW; varying vec4 vVar; varying float vK; uniform sampler2D tNoise; uniform float uTime,uWind; uniform vec4 uPush[8]; uniform vec4 uShock;`)
+        .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nobjectNormal=sownN(objectNormal);').replace('#include <project_vertex>', `
+          vec4 aVar=sownBy, wp=vec4(sown(transformed),1.); vec3 root=sown(vec3(0.)); float k=clamp(position.y,0.,1.); float bend=k*k;
           vec2 fl=texture2D(tNoise,root.xz*.021+vec2(uTime*.045,uTime*.02)*uWind).rb-.45; wp.xz+=(fl*vec2(.75,.4)+vec2(sin(uTime*2.6+root.x*1.7+aVar.x*6.),cos(uTime*2.1+root.z*1.9))*.045)*uWind*bend*wp.y*1.5;
           for(int i=0;i<8;i++){ vec2 d=wp.xz-uPush[i].xz; float q=1.-smoothstep(0.,uPush[i].w+.001,length(d)); if(uPush[i].w>0.){ wp.xz+=normalize(d+.001)*q*.42*bend; wp.y*=1.-.55*q; } }
           { vec2 d=wp.xz-uShock.xy; float L=length(d), q=exp(-pow((L-uShock.z)*1.1,2.))*uShock.w; wp.xz+=normalize(d+.001)*q*.7*bend; wp.y*=1.-.4*q; }
@@ -42,19 +44,14 @@ export class Grass {
   scatter(group: THREE.Group, rnd: Rng, o: Patch) { for (const _ of this.scattering(group, rnd, o)); }
   /** The same, stopping for breath now and then. */
   *scattering(group: THREE.Group, rnd: Rng, o: Patch): Generator<void> {
-    // Bucket tufts into cells so off-screen grass is culled.
-    const cell = 6.5, cells = new Map<string, { m: THREE.Matrix4; v: number[] }[]>(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), P = new THREE.Vector3(), S = new THREE.Vector3();
+    const rows: number[] = [];
     for (let i = 0; i < o.count; i++) {
       if (i % 500 === 499) yield;
       const a = rnd.range(0, TAU), R = o.radius * Math.sqrt(rnd.next()), x = Math.cos(a) * R, z = Math.sin(a) * R, d = o.density(x, z); if (rnd.next() > d) continue;
       let hit = false; for (const c of o.colliders) if (Math.hypot(x - c[0]!, z - c[1]!) < c[2]! * 0.8) { hit = true; break; } if (hit) continue;
-      const h = o.height(x, z, d), w = rnd.range(0.9, 1.5), m = new THREE.Matrix4().compose(P.set(x, -0.02, z), q.setFromAxisAngle(up, rnd.range(0, TAU)), S.set(w, h, w)), key = `${Math.floor(x / cell)},${Math.floor(z / cell)}`;
-      let list = cells.get(key); if (!list) cells.set(key, (list = [])); list.push({ m, v: [rnd.next(), rnd.next(), rnd.next() < o.rust(x, z) ? rnd.range(0.6, 1) : 0, o.dusk] });
+      const h = o.height(x, z, d), w = rnd.range(0.9, 1.5);
+      rows.push(x, -0.02, z, rnd.range(0, TAU), w, h, w, rnd.next(), rnd.next(), rnd.next() < o.rust(x, z) ? rnd.range(0.6, 1) : 0, o.dusk);
     }
-    for (const list of cells.values()) {
-      yield;
-      const g = this.res.add(new THREE.BufferGeometry()); g.index = this.tuft.index; g.setAttribute('position', this.tuft.getAttribute('position')); g.setAttribute('normal', this.tuft.getAttribute('normal')); g.setAttribute('aVar', new THREE.InstancedBufferAttribute(new Float32Array(list.flatMap((l) => l.v)), 4));
-      const im = this.res.add(new THREE.InstancedMesh(g, this.mat, list.length)); list.forEach((l, i) => im.setMatrixAt(i, l.m)); im.receiveShadow = true; im.computeBoundingSphere(); im.boundingSphere!.radius += 1; im.name = 'grass'; group.add(im);
-    }
+    const bed = yield* Sown.lay(this.tuft, this.mat, rows, 0.9, this.res); bed.mesh.name = 'grass'; group.add(bed);
   }
 }
