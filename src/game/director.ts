@@ -15,7 +15,7 @@ import type { MoodName } from './world/moods';
 const A = new THREE.Vector3(), B = new THREE.Vector3();
 
 /** `at` is where a fight is held, so whatever comes before it knows where to set the hero down. */
-interface Step { at?: Stage; /** The light it is held in, where it is not the place's own. */ mood?: MoodName; enter(): void; update(dt: number): boolean }
+interface Step { at?: Stage; /** The light it is held in, where it is not the place's own. */ mood?: MoodName; /** Here the way forks, and this is the pair of roads. */ fork?: number; enter(): void; update(dt: number): boolean }
 export type WaveId = 'vanguard' | 'skirmish' | 'captain' | 'banners' | 'ambush';
 export type PlaceId = 'grotto' | 'ledge' | 'court';
 /** `ring` grades what the last of a wave leaves on the ground. */
@@ -50,7 +50,7 @@ export class Director {
   /** Open the bamboo slips and carry on once one is taken. */
   offer(then: () => void) { this.g.sense.cut(); const g = this.g, cards = draft(rng, g.cardsTaken); if (!cards.length) { then(); return; } this.then = then; g.input.clear(); g.hud.hush(); ui.set({ phase: 'draft', cards, roads: [] }); }
   /** The way parts in two. The next steps wait until one is chosen. */
-  private fork(n: number): Step { let t = 0, asked = false; return { enter: () => { t = 0; asked = this.picked = false; }, update: (dt) => { t += dt; if (!asked && t > 0.5) { asked = true; this.part(n); } return this.picked; } }; }
+  private fork(n: number): Step { let t = 0, asked = false; return { fork: n, enter: () => { t = 0; asked = this.picked = false; }, update: (dt) => { t += dt; if (!asked && t > 0.5) { asked = true; this.part(n); } return this.picked; } }; }
   part(n: number) { const g = this.g; g.sense.cut(); g.input.clear(); g.hud.hush(); ui.set({ phase: 'draft', cards: [], roads: FORKS[n]! }); }
   /** Down that one, then. What waits on it takes its place among the steps. */
   take(r: RoadId) {
