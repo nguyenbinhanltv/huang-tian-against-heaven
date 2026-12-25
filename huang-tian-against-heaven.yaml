@@ -39,7 +39,7 @@ spec:
     spec:
       automountServiceAccountToken: false
       containers:
-      - image: ghcr.io/nguyenbinhanltv/huang-tian-against-heaven:06ad584848839cb91a44c1ca767d8623a32b4c92
+      - image: ghcr.io/nguyenbinhanltv/huang-tian-against-heaven:86318d776793dc040f8125053d09b21c0636e50e
         lifecycle:
           preStop:
             exec:
