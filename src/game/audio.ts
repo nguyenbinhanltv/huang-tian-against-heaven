@@ -17,7 +17,7 @@ const UNDER = 0.085, TUNE = 0.15;
 const force = (v: Voice) => Math.pow(volumes[v] / 100, 1.7);
 
 /** Small synthesised sound set (no audio files). Created on the first user gesture. */
-type Sfx = 'swing' | 'heave' | 'draw' | 'hit' | 'heavy' | 'parry' | 'dash' | 'bolt' | 'cast' | 'blade' | 'fire' | 'hurt' | 'soul' | 'break' | 'wave' | 'ui' | 'forge' | 'quench' | 'growl' | 'roar' | 'leave' | 'home' | 'find' | 'steal' | 'sear' | 'erupt' | 'brink' | 'beat' | 'snap' | 'mend' | 'spun' | 'gild' | 'pillar' | 'turned' | 'gleam' | 'lance' | 'swords' | 'loose' | 'clash' | 'ward' | 'unweave' | 'ranks' | 'drum' | 'answer' | 'drop' | 'vanish' | 'thud' | 'plunge' | 'shield';
+type Sfx = 'swing' | 'heave' | 'draw' | 'hit' | 'heavy' | 'parry' | 'dash' | 'bolt' | 'cast' | 'blade' | 'fire' | 'hurt' | 'soul' | 'break' | 'wave' | 'ui' | 'forge' | 'quench' | 'growl' | 'roar' | 'leave' | 'home' | 'find' | 'steal' | 'sear' | 'erupt' | 'surge' | 'brink' | 'beat' | 'snap' | 'mend' | 'spun' | 'gild' | 'pillar' | 'turned' | 'gleam' | 'lance' | 'swords' | 'loose' | 'clash' | 'ward' | 'unweave' | 'ranks' | 'drum' | 'answer' | 'drop' | 'vanish' | 'thud' | 'plunge' | 'shield';
 export class Sound {
   private ctx: BaseAudioContext | null = null; private master!: GainNode; private out!: GainNode; private around!: GainNode; private band!: GainNode; air: Air | null = null; score: Score | null = null; /** Where the sound in hand goes: straight on, or past an ear that knows where it came from. */ private bus!: AudioNode; /** Past the veil that muffles the world while the spirit is out. */ private clear!: GainNode; private veil!: BiquadFilterNode; private noise!: AudioBuffer; private lastAt = new Map<Sfx, number>();
   muted = false; /** Which side of the picture something is on, from -1 to 1, and how many metres from the hero. */ ear: (p: Vector3) => readonly [number, number] = () => [0, 0];
@@ -94,6 +94,7 @@ export class Sound {
       case 'find': for (const [i, f] of [784, 1175, 1568].entries()) this.tone(t + i * 0.07, 0.8, f, f * 1.003, 0.1, 'triangle', this.clear); break;
       case 'steal': this.hiss(t, 0.45, 260, 2600, 1.4, 0.6, 'bandpass', this.clear); this.tone(t, 0.5, 110, 330, 0.3, 'sawtooth', this.clear); this.tone(t + 0.3, 0.6, 990, 985, 0.08, 'triangle', this.clear); break;
       case 'sear': this.hiss(t, 1.5, 1500, 5200, 2.2, 0.2); this.tone(t, 1.45, 62, 118, 0.16); break;
+      case 'surge': this.hiss(t, 0.5, 2600, 700, 0.8, 0.45); this.tone(t, 0.34, 96, 60, 0.34, 'sawtooth'); break;
       case 'erupt': this.hiss(t, 0.24, 420, 3000, 0.7, 0.6); this.tone(t, 0.2, 150, 52, 0.5); break;
       case 'brink': this.tone(t, 0.9, 78, 30, 1, 'sine', this.clear); this.hiss(t, 0.5, 2600, 140, 0.6, 0.8); this.tone(t + 0.03, 1.3, 310, 622, 0.1, 'triangle', this.clear); this.tone(t + 0.03, 1.3, 313, 640, 0.07, 'sawtooth'); break;
       case 'beat': this.tone(t, 0.17, 62, 40, 0.95, 'sine', this.clear); this.tone(t + 0.19, 0.22, 52, 34, 0.7, 'sine', this.clear); break;

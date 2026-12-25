@@ -110,6 +110,8 @@ export const TRIBULATION = { rate: 2.6, telegraph: 0.85, heavyTelegraph: 1.15, r
  * [ours] `leap`: what lands runs on to the nearest foe, and from him to the next, `keep` of its force each time. `held`: a strike turned aside stays in the weapon for `secs`, and the next blow that lands lets it go. */
 /** Rain on stone: how much wetter than the storm is far gone, how fast it soaks in, seconds until it is dry again. */
 export const WET = { soak: 1.25, rate: 0.55, dry: 20 };
+/** Water in the hollows of the summit: how many, how wide, how far apart, the wetness at which they begin and at which they are full, how near a strike has to land (in its own radii beyond the edge), what of it whoever stands there gets, and how long that holds a soldier. */
+export const POOL = { count: 4, r: [1.5, 2.3], apart: 1.6, from: 0.22, full: 0.7, touch: 0.45, rim: 0.12, dmg: 1.1, hero: 0.7, bind: 0.8 };
 export const STORM = { red: 0.76, every: 4, race: [5, 16], rain: 1.2, wind: 0.6, dome: 1.95, gap: 0.075, leap: { reach: 5.5, most: 3, keep: 0.6, dmg: 0.6 }, held: { secs: 6, reach: 6.5, most: 4, keep: 0.75, dmg: 64, bind: 0.7 } };
 
 /** How often a frame is drawn. On screens faster than 60 a second a machine that is late with more than `slack` of `trial` frames draws at every second or third refresh, never less than `least` times a second; phones and tablets do from the start. The refresh is the shortest gap among `look` of them, but for `sure` that may be the clock's mistake. Where nothing moves the picture is drawn once every `rest` ms, after `settle` ms in which the camera comes to rest. */

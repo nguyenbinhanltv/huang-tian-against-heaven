@@ -150,6 +150,7 @@ export const en: Words = {
     coil: ['The stones in the grass took the light', 'Strike sparks all along the dragon to wake it.'],
     drill: ['The soldiers fall in', 'Parry every beat and their line breaks.'],
     shield: ['Blades glance off his shield', 'Get behind him, turn his blow, cast at him, or beat it down with the great blade.'],
+    pool: ['Water carries the lightning', 'When it lights up, step out of it, and let them stand in it.'],
     finish: ['Their stance is broken', 'Strike now for a finishing cut.'],
     pillar: ['Light will fall here', 'Leave the gold ring, or parry: it runs back to whoever called it.'],
     lent: ['Some of the light stayed with you', 'End a chain with the Talisman, key {n1}, and it falls where you aim.'],

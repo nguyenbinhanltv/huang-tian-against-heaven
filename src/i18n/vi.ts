@@ -148,6 +148,7 @@ export const vi: Words = {
     coil: ['Đá trong cỏ đã bắt sáng', 'Đánh tóe lửa dọc thân rồng để đánh thức nó.'],
     drill: ['Quân trời vào đội hình', 'Đỡ trọn từng nhịp thì đội hình tan.'],
     shield: ['Kiếm chỉ sượt trên khiên', 'Vòng ra sau, đỡ đòn, dùng phép, hoặc lấy cự nhận nện cho khiên hạ xuống.'],
+    pool: ['Nước dẫn lôi đình', 'Vũng nước sáng lên thì bước ra, để quân địch đứng lại trong đó.'],
     finish: ['Thế thủ đã vỡ', 'Đánh ngay để tung nhát kết liễu.'],
     pillar: ['Thiên quang sắp giáng', 'Rời khỏi vòng sáng, hoặc đỡ đúng lúc: ánh sáng sẽ chạy ngược về kẻ gọi nó.'],
     lent: ['Một phần ánh sáng ở lại với ngươi', 'Kết thúc chuỗi ấn bằng Phù, phím {n1}: ánh sáng sẽ giáng xuống chỗ ngươi nhắm.'],
