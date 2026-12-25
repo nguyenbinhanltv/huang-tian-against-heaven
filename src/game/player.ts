@@ -118,7 +118,7 @@ export class Player {
 
   /** [ref X-ExsgwHKQ8 72.3 to 74.3 s] He leads the sword formation with his hands, for as long as he stands still: both arms up while it rises, one palm out as it goes. */
   private lead() {
-    const c = this.g.formation.cue; if (!c) return false; const clip = c === 'up' ? 'chain_cast' : 'cast'; if (this.h.clip !== clip) this.h.play(clip, c === 'up' ? { at: this.h.hitTime(clip) + 0.05, speed: 0.1, fade: 0.14 } : { at: 0.1, fade: 0.07 }); return true;
+    const c = this.g.formation.cue || this.g.river.cue; if (!c) return false; const clip = c === 'up' ? 'chain_cast' : 'cast'; if (this.h.clip !== clip) this.h.play(clip, c === 'up' ? { at: this.h.hitTime(clip) + 0.05, speed: 0.1, fade: 0.14 } : { at: 0.1, fade: 0.07 }); return true;
   }
 
   update(dt: number) {

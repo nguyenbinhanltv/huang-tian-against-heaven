@@ -303,6 +303,19 @@
         "use": "tail sweep"
       },
       {
+        "id": "sword-river",
+        "t": 144,
+        "beat": "spell",
+        "camera": "high 3/4, still",
+        "lighting": "dark ground, blue light from the left",
+        "vfx": [
+          "river of saturated blue from the upper left corner to the middle of the lower edge",
+          "pale streaks along the flow, white splinters where it ends",
+          "blue spray to its left, violet haze to its right"
+        ],
+        "use": "three swords in a row"
+      },
+      {
         "id": "ledge-thorns",
         "t": 136.35,
         "beat": "finisher",
@@ -595,6 +608,15 @@
       }
     ],
     "measurements": {
+      "river": {
+        "slope": 45.2,
+        "wide": 0.316,
+        "tone": [
+          51,
+          57,
+          160
+        ]
+      },
       "crest": {
         "wide": 0.507,
         "deep": 0.382

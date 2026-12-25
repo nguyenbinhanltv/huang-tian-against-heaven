@@ -48,6 +48,7 @@
   "reveal": { "draws": 31, "triangles": 179997 },
   "rift": { "draws": 59, "triangles": 732175 },
   "ring": { "draws": 63, "triangles": 811665 },
+  "river": { "draws": 88, "triangles": 855387 },
   "rod": { "draws": 66, "triangles": 407218 },
   "rodburst": { "draws": 65, "triangles": 407628 },
   "sense": { "draws": 77, "triangles": 857162 },

@@ -76,7 +76,7 @@ export const ELEMENTS: Record<Element, { color: string; key: string }> = {
 };
 export const KINDS = Object.keys(ELEMENTS) as Element[];
 /** Ordered pairs inside a chain fuse into a stronger second node. */
-export type Fusion = 'writ' | 'edge' | 'ash' | 'conductor' | 'rain' | 'swords' | 'star' | 'burning' | 'wildfire';
+export type Fusion = 'writ' | 'edge' | 'ash' | 'conductor' | 'rain' | 'swords' | 'star' | 'burning' | 'wildfire' | /** Three swords in a row. */ 'river';
 export const FUSIONS: Partial<Record<`${Element}>${Element}`, Fusion>> = {
   'talisman>thunder': 'writ', 'talisman>blade': 'edge', 'talisman>flame': 'ash', 'blade>thunder': 'conductor', 'blade>flame': 'rain',
   'thunder>blade': 'swords', 'thunder>flame': 'star', 'flame>blade': 'burning', 'flame>thunder': 'wildfire',
@@ -199,6 +199,9 @@ export const SPIRES = { wind: 1.0, radius: 6.5, count: 14, height: 6.4, dmg: 1.0
 /** [ref 111.6 to 116.1 s] The great cut: he rises while the sea heaps up, red lightning runs into the blade, he holds it, the light breaks and the sea opens along a line through the hero.
  *  `lane` is the half width that hurts; the line is fixed when the light breaks. `far`, `high`, `side` place him against the hero. */
 export const TIDE = { rise: 2.45, gather: 0.95, hold: 0.8, flash: 0.24, after: 1.3, cuts: 2, again: 0.3, lane: 1.9, dmg: 1.35, far: 15, high: 9.6, side: 12.5 };
+
+/** [ref X-ExsgwHKQ8 144 s] The river of swords. The film shows it standing in the picture from its upper left corner to the middle of its lower edge; how long it takes is ours. It comes down in `gather` seconds, goes round over `arc` radians in `sweep`, its upper end up to `trail` radians behind, and falls to splinters in `fade`. It washes along whoever stands within `reach` metres (a push of 19 carries a soldier two and a half metres, a captain not one); `back`: how far the view draws back. */
+export const RIVER = { gather: 0.42, sweep: 0.62, fade: 0.5, arc: 2.5, trail: 0.5, reach: 11, dmg: 105, knock: 19, back: 0.3 };
 
 /** [ref X-ExsgwHKQ8 70 s] The rim of light a sweeping cut leaves in the air: a flat ring `radius` metres wide whose middle lies `ahead` of the hero, open at his back (`span`, radians). It opens with the blade in `open` seconds and hangs for `hang` more; then it tears. Ours: it takes a full set of charges, and while it hangs whatever flies within `deep` of it, below `tall`, falls out of the air. */
 export const CREST = { radius: 1.84, span: 4.4, ahead: 0.5, high: 0.95, open: 0.1, hang: 0.5, tear: 0.4, deep: 0.3, tall: 2.3 };
