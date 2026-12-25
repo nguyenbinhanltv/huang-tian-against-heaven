@@ -160,6 +160,7 @@ export const en: Words = {
     pillar: ['Light will fall here', 'Leave the gold ring, or parry: it runs back to whoever called it.'],
     lent: ['Some of the light stayed with you', 'End a chain with the Talisman, key {n1}, and it falls where you aim.'],
     lentTouch: ['Some of the light stayed with you', 'End a chain with the glowing Talisman and it falls where you aim.'],
+    chip: ['Old stone holds light', 'A flash beside the splinter goes out of it again, wherever you aim.'],
     rally: ['A banner of light', 'Whoever stands round it takes a third less and strikes sooner. Cut it down.'],
     rod: ['Heaven is aiming at you', 'With no seal woven, press {release}: a sword in the ground will draw the thunder.'],
     rodTouch: ['Heaven is aiming at you', 'With no seal woven, tap Release: a sword in the ground will draw the thunder.'],

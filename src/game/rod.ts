@@ -36,7 +36,7 @@ export class Rod {
     if (this.fuse > 0) { if ((this.fuse -= dt) <= 0) this.burst(); } else if (!T.active && !this.due) this.fuse = ROD.burst.wait; // the storm is over: it lets go of what it has
   }
   private burst() {
-    const g = this.g, B = ROD.burst, at = this.pos, full = 0.4 + 0.6 * this.heat; this.end(); this.rest = ROD.rest; TOP.copy(at).setY(1);
+    const g = this.g, B = ROD.burst, at = this.pos, full = 0.4 + 0.6 * this.heat; this.end(); g.chips.quarry(at, B.r); this.rest = ROD.rest; TOP.copy(at).setY(1);
     for (const t of g.targets()) { const x = t.pos.x - at.x, z = t.pos.z - at.z, d = hyp(x, z); if (t.alive && d < B.r + t.radius) t.takeHit({ dmg: B.dmg * full * g.mods.spell, dir: new THREE.Vector3(x, 0, z).divideScalar(d || 1), kind: 'spell', el: 'thunder', heavy: true, knock: B.knock * full, posture: 0.5, ang: 1.3 }); }
     g.fx.streaks.dome(at.clone().setY(0.25), B.r * 0.8, PAL.dome, 0.5); g.fx.streaks.star(TOP, 3.2, PAL.white, 0.3); g.fx.decals.add('shock', at.x, at.z, B.r * 1.4, PAL.bolt, 0.5); g.fx.parts.emit({ n: 46, at: TOP, spread: 0.7, dir: UP, cone: 1.5, speed: [3, 15], size: [0.05, 0.15], life: [0.3, 0.9], color: PAL.white, color2: PAL.violetSoft, shape: 'spark', stretch: 3, drag: 2.4, grav: 9 });
     g.fx.light(TOP, PAL.bolt, 150, 0.35); g.fx.onLight(0.8); g.shock(at, 1.4); g.rig.shake(0.5); g.stopTime(0.04); g.sound.play('snap', 1, at); g.sound.play('heavy', 1, at);

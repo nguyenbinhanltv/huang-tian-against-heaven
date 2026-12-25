@@ -27,7 +27,7 @@ const GROVES: [Kind, number, number, number][] = [
 export function plantTrees(colliders: number[][]): Spot[] {
   const rnd = new Rng(29), out: Spot[] = GROVES.map(([kind, x, z, s]) => ({ kind, x, z, s })), clear = (x: number, z: number, r: number) => colliders.every((c) => Math.hypot(x - c[0]!, z - c[1]!) > c[2]! * 0.85 + r) && out.every((t) => Math.hypot(x - t.x, z - t.z) > 1.5);
   for (let i = 0; i < 260 && out.length < GROVES.length + 34; i++) { const a = rnd.range(0, TAU), r = rnd.range(Math.sin(a) > 0.3 ? 20.5 : 18.5, 26.5), x = Math.cos(a) * r, z = Math.sin(a) * r; if (pathMask(x, z) < 0.35 && clear(x, z, 0.5)) out.push({ kind: rnd.pick<Kind>(['cypress_4', 'cypress_4', 'cypress_4', 'cypress_3']), x, z, s: rnd.range(0.9, 1.25) }); }
-  for (const t of out) colliders.push([t.x, t.z, KIND[t.kind].trunk! * t.s]);
+  for (const t of out) colliders.push([t.x, t.z, KIND[t.kind].trunk! * t.s, 1]); // the 1 says: wood
   return out;
 }
 
