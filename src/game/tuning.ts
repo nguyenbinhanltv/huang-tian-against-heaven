@@ -134,6 +134,8 @@ export const CLASH = { early: 0.07, late: 0.05, hold: 0.17, then: 0.04, reel: 0.
 export const TELL = { lead: 0.3, glint: 0.15 }; // [ref UeINBNgiOGY] the blade glints this long before it lands
 /** [ours] Marks for blows from outside the picture: `most` at once, no two closer than `apart` hundredths of the frame. One is empty `full` seconds before the blow lands and full when it does, whatever the blow. Whoever is marked has to be `back` in the picture before his mark goes out; below `low` the bars at the bottom hide him. It follows him round at the rate `turn`. An orb the hero has been told of has to pass him `wide` metres further off than it touches before its mark goes out: whoever steps in and out of its way would see it blink. */
 export const MARKS = { most: 4, full: 1.1, back: 0.94, low: 0.94, apart: 6, turn: 18, wide: 1 };
+/** [ours] The light round the edge of whoever the next cut will find is `gain` times brighter still, if more than one stands within `crowd` metres. It comes at the rate `on` and goes at the rate `off`. */
+export const REACH = { gain: 3, crowd: 9, on: 16, off: 9 };
 
 /** [ref c3yhmKDMYcw 25.3 to 28.2 s] What a foe's wide cut leaves in the ground, in seconds after it: gold until `hot`, black by `cold`, ink under ash until `fade`, nothing from `gone` on. */
 export const GOUGE = { hot: 0.45, cold: 0.9, fade: 2.8, gone: 3.15 };

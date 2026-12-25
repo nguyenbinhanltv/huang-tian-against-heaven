@@ -8,6 +8,10 @@ import { SWEEP } from './upgrades';
 import { ARMS, BLOW, CLASH, DRILL, GUARD_SHARE, LESSON, PLAYER, REALMS, SEGMENT_HP, SENSE, SWAP, WEAPONS, WOUND, type Attack, type Element, type WeaponId } from './tuning';
 import { Rng, clamp, col, damp, dampAngle, hyp, wrapAngle } from './util';
 
+/** How much faster than by himself he goes at somebody who stands farther off. */
+const LUNGE = 3.2;
+/** What he can cut out of. */
+const READY: readonly State[] = ['free', 'attack', 'dash', 'parry', 'cast'];
 type State = 'free' | 'attack' | 'finish' | 'dash' | 'parry' | 'cast' | 'hurt' | 'dead' | 'rite' | 'take' | 'sense';
 const ax = { x: 0, y: 0 }, V = new THREE.Vector3(), P = new THREE.Vector3(), TINT = Object.fromEntries(ARMS.map((w) => [w, w === 'jian' ? PAL.violet : col(WEAPONS[w].tint, w === 'cleaver' ? 0.6 : 1)])) as Record<WeaponId, THREE.Color>, TRAIL = Object.fromEntries(ARMS.map((w) => [w, col(WEAPONS[w].trail, w === 'cleaver' ? 0.8 : 1.5)])) as Record<WeaponId, THREE.Color>;
 const BOLT_TRAIL = col('#a65cff', 1.8), SEAR_TRAIL = col('#ff7a2c', 1.5), SHADE = { cost: 0.25, wait: 0.4, k: 1.5 }, /** What the body and the blade show after a blow. */ FLESH = new THREE.Color(0.115, 0.008, 0.022), EDGE = new THREE.Color(0.95, 0.055, 0.12), GHOST_C = col('#b9bcff', 1.5);
@@ -83,6 +87,13 @@ export class Player {
     this.addCharge(this.w.knacks.has('still') ? 2 : 1); this.heal(g.mods.parryHeal); g.brink.spin(1); this.iframes = Math.max(this.iframes, 0.35); this.parryT = Math.max(this.parryT, 0.1); this.h.flash(PAL.violetSoft, 0.12, 7); if (src?.alive) { src.stunT = Math.max(src.stunT, src.elite ? 1.0 : 1.7); src.takeHit({ dmg: 64 * g.mods.counter, dir: dir.clone(), kind: 'counter', heavy: true, knock: 7, posture: 1, ang: 0.35 }); }
     for (const t of g.targets()) if (t !== src && t.pos.distanceTo(this.pos) < 3.8 + t.radius) t.takeHit({ dmg: 34 * g.mods.counter, dir: V.copy(t.pos).sub(this.pos).setY(0).normalize().clone(), kind: 'counter', knock: 6, posture: 0.4, ang: -0.4 });
   }
+  /** How fast this hand swings this weapon. */
+  private pace(a: Attack) { return a.speed * this.w.swing * this.g.mods.haste * (1 + (1 - this.g.mods.load) * this.w.stat.weight / 420); }
+  /** Whom the next cut would find, if it began now: as far as the lunge carries him before the blow falls, and then the length of the blade. */
+  next(): Target | null {
+    if (!READY.includes(this.state)) return null; const t = this.soft(); if (!t) return null; const w = this.w, a = w.attacks[this.combo % w.attacks.length]!, reach = a.reach + w.far, run = a.lunge * LUNGE * Math.max(0, this.h.hitTime(a.clip, this.pace(a)) - 0.025); // the first moment goes into getting up to speed
+    return hyp(t.pos.x - this.pos.x, t.pos.z - this.pos.z) - t.radius <= run + Math.max(reach, a.blast ? reach * 0.62 + a.blast : 0) ? t : null;
+  }
   private soft(): Target | null { let best: Target | null = null, bs = 1e9; const a = Math.atan2(this.aim.x - this.pos.x, this.aim.z - this.pos.z); for (const t of this.g.targets()) { const dx = t.pos.x - this.pos.x, dz = t.pos.z - this.pos.z, d = hyp(dx, dz) - t.radius, off = Math.abs(wrapAngle(Math.atan2(dx, dz) - a)); if (d > 7.5 || t.unseen) continue; const s = d + off * 2.2 + (t.thing ? 1.4 : 0); if (s < bs) { bs = s; best = t; } } return best; }
   /** [ref 165.9 to 166.7 s] The Shadow-Bearer parts: an image of the hero steps in beside a foe and cuts, while the hero is elsewhere. */
   shade(at: Target | null, cost: number) {
@@ -90,8 +101,8 @@ export class Player {
     g.spells.after(0.1, () => { if (!t.alive) return; const r = t.radius + 1.15, x = t.pos.x + Math.sin(side) * r, z = t.pos.z + Math.cos(side) * r, dir = new THREE.Vector3(t.pos.x - x, 0, t.pos.z - z).normalize(); this.ghosts.spawn(this.h, GHOST_C, 0.42, { x, z, yaw: Math.atan2(dir.x, dir.z) }); g.fx.streaks.star(P.set(x, 1.2, z), 1.1, PAL.violetSoft, 0.2); t.takeHit({ dmg, dir, kind: 'melee', heavy: true, knock: 3, posture: 0.12, ang: this.luck.next() - 0.5, tint }); g.sound.play('blade'); });
   }
   private startAttack() {
-    const set = this.w.attacks, a = set[this.combo % set.length]!, sp = a.speed * this.w.swing * this.g.mods.haste * (1 + (1 - this.g.mods.load) * this.w.stat.weight / 420), t = this.soft(); this.atk = a; this.combo++; this.state = 'attack'; this.t = 0; this.struck = false; this.hitT = this.h.hitTime(a.clip, sp); this.atkDur = this.h.duration(a.clip, sp); this.h.play(a.clip, { speed: sp, fade: 0.05 }); this.h.trail.active = true; this.g.sound.play(this.w.armor ? 'heave' : 'swing');
-    if (t) { const dx = t.pos.x - this.pos.x, dz = t.pos.z - this.pos.z, d = hyp(dx, dz) - t.radius - this.w.stand; this.yaw = Math.atan2(dx, dz); this.lungeV = clamp(d / this.hitT, 0, a.lunge * 3.2); } else { if (this.g.input.aimWithMouse) this.yaw = Math.atan2(this.aim.x - this.pos.x, this.aim.z - this.pos.z); this.lungeV = a.lunge; }
+    const set = this.w.attacks, a = set[this.combo % set.length]!, sp = this.pace(a), t = this.soft(); this.atk = a; this.combo++; this.state = 'attack'; this.t = 0; this.struck = false; this.hitT = this.h.hitTime(a.clip, sp); this.atkDur = this.h.duration(a.clip, sp); this.h.play(a.clip, { speed: sp, fade: 0.05 }); this.h.trail.active = true; this.g.sound.play(this.w.armor ? 'heave' : 'swing');
+    if (t) { const dx = t.pos.x - this.pos.x, dz = t.pos.z - this.pos.z, d = hyp(dx, dz) - t.radius - this.w.stand; this.yaw = Math.atan2(dx, dz); this.lungeV = clamp(d / this.hitT, 0, a.lunge * LUNGE); } else { if (this.g.input.aimWithMouse) this.yaw = Math.atan2(this.aim.x - this.pos.x, this.aim.z - this.pos.z); this.lungeV = a.lunge; }
   }
   private strike() {
     const g = this.g, a = this.atk, w = this.w.stat, has = this.w.knacks, reach = a.reach + this.w.far, m = Math.sqrt(w.weight / 96), f = this.forward(V).clone(), at = this.pos.clone().addScaledVector(f, reach * 0.62), grit = 1 + ((has.has('defy') ? 0.5 : 0) + g.mods.wrath) * (1 - this.hp / this.maxHp); let mark: Target | null = null, lord = false; this.struck = true; const first = this.fresh > 0 ? SWAP.bonus : 1; this.fresh = 0; let n = 0, crits = 0; for (const t of g.targets()) { const dx = t.pos.x - this.pos.x, dz = t.pos.z - this.pos.z, d = hyp(dx, dz) - t.radius; const blast = a.blast && hyp(t.pos.x - at.x, t.pos.z - at.z) - t.radius < a.blast; if (!blast && (d > reach || (d > 0.4 && Math.abs(wrapAngle(Math.atan2(dx, dz) - this.yaw)) > a.arc / 2 + 0.25))) continue; n++; const crit = this.luck.next() < w.crit; if (crit) crits++; mark ??= t; lord ||= t.elite; const depth = has.has('far') ? 1 + 1.2 * clamp((d - 0.8) / (reach - 1.2), 0, 1) : has.has('rim') && d > reach * 0.5 ? 1.45 : 1; if (a.heavy && has.has('sear')) t.burnT = Math.max(t.burnT, 2.5 * g.mods.burn);

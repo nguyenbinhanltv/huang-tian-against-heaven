@@ -26,6 +26,7 @@ import { Post } from './post';
 import { Projectiles } from './projectiles';
 import { Formation } from './formation';
 import { Pillars } from './pillar';
+import { Reach } from './reach';
 import { Rifts } from './rifts';
 import { Brink } from './brink';
 import { Sense } from './sense';
@@ -71,7 +72,7 @@ export interface GameOptions { /** Ask the graphics card after every program whe
 export class Game {
   res = new Disposer(); hud: HudBridge; input = new Input(); sound = new Sound(); renderer!: THREE.WebGLRenderer; scene = new THREE.Scene(); rig!: CameraRig; post!: Post; shared!: Shared; kit!: Kit; fx!: Fx; shots!: Projectiles; spells!: Spells; tribulation!: Tribulation; rifts!: Rifts; pillars!: Pillars; formation!: Formation; brink!: Brink; player!: Player; forge!: Forge; arts!: Arts; well!: Well; private home: 'menu' | 'dead' | 'victory' = 'menu'; boss!: Boss; director!: Director; parley!: Parley; cache!: Cache; flood!: Flood; shades!: Shades; lands!: Lands; /** These five are missing until `lands` has built them. */ peak!: Peak; dell!: Dell; ledge!: Ledge; court!: Court; altar!: Altar; herbs!: Herbs; sense!: Sense; ward!: Ward; coil!: Coil; drill!: Drill; finish!: Finish; lesson!: Lesson; field!: Field; sky!: Sky; backdrop!: Backdrop; bot: Bot | null = null;
   foes: Mob[] = []; private pool: Mob[] = []; mods: Mods = baseMods(); stats = { kills: 0, parries: 0, clashes: 0, chains: 0, time: 0 }; /** How often each has come off since the page was opened: a whole chain of cuts, a cut right after trading weapons, all four elements in one chain, a breath stolen. The practice ground reads it. */ readonly did = { flow: 0, trade: 0, weave: 0, steal: 0 }; tokens = 0; maxTokens = 2; inFight = false; stage: Stage = 'field'; time = 0; manual = false; focusBoss = false; cardsTaken: Card[] = []; stones = 0; relics: Item[] = []; private redraws = 0; speed = 1;
-  /** Who strikes from outside the picture. */ readonly marks = new Marks(this);
+  /** Who strikes from outside the picture. */ readonly marks = new Marks(this); /** Whom the next cut will find. */ readonly reach = new Reach(this);
   readonly beds = new Beds(); private grass!: Grass; private raf = 0; private last = 0; readonly pace = new Pace(); private dead = false; private freeze = 0; private slowK = 1; private slowT = 0; private mood: Mood = cloneMood(MOODS.field); private moodTo: Mood = MOODS.field; private moodRate = 2; sun = new THREE.DirectionalLight(); private hemi = new THREE.HemisphereLight(); private diorama = new THREE.Group(); private shockT = 9; private shockK = 0; private lightning = 0; private dpr = 1; private cap = 1; private avg = 16; private dbgT = 0; private targetsBuf: Target[] = []; private w = 1; private h = 1; private ro: ResizeObserver | null = null; private slowFor = 0; private cleanFor = 0; private backoff = 4; private raised = false; fadeTo = 0; letterTo = 0; private fps = 60;
 
   /** Settles once everything the menu did not wait for is there: the lands further on, and the pictures of the well, unless those failed to come. */
@@ -231,7 +232,7 @@ export class Game {
     const c = this.cache; if (phase === 'run' && c.near && p.state === 'free') { V.copy(c.pos).setY(0.05).project(this.rig.cam); h.collect(true, (V.x * 0.5 + 0.5) * this.w, (0.5 - V.y * 0.5) * this.h); } else h.collect(false);
     const o = phase === 'run' && this.parley.near && !c.near ? this.parley.host : null; if (o) { V.copy(o.pos).setY(0.05).project(this.rig.cam); h.greet(true, (V.x * 0.5 + 0.5) * this.w, (0.5 - V.y * 0.5) * this.h); } else h.greet(false);
     this.plates(phase === 'run' || phase === 'paused'); if (touch) h.act(phase === 'run' && this.sense.on ? (this.sense.near ? 'steal' : '') : phase === 'run' && c.near ? 'collect' : o ? 'talk' : rise ? 'break' : '');
-    this.marks.update(phase === 'run', rdt, this.w, this.h, touch);
+    this.marks.update(phase === 'run', rdt, this.w, this.h, touch); this.reach.update(rdt, phase === 'run');
     const b = this.boss; h.boss(b.st !== 'gone' && b.st !== 'intro' && phase !== 'menu', b.hp / b.max, b.lag / b.max, b.phase, b.posture / BOSS.posture, b.openT / BOSS.open, b.burnT / (2.5 * this.mods.burn), b.markT / 6); if ((this.dbgT -= rdt) < 0) { this.dbgT = 0.25; const i = this.renderer.info; if (ui.get().debug) h.text('dbg', `${this.fps.toFixed(0)} fps  ${this.avg.toFixed(1)} ms\n${i.render.calls} draws  ${(i.render.triangles / 1000).toFixed(0)}k tris\n${i.memory.geometries} geo  ${i.memory.textures} tex  ${i.programs?.length ?? 0} prog\ndpr ${this.dpr.toFixed(2)}  ${this.w}x${this.h}\nfoes ${this.foes.length}  fx ${this.fx.parts.count}  ${this.rig.shot}`); }
   }
   private sx = 0; private sy = 0;
