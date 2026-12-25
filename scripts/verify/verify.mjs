@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // End-to-end check of the production build in headless Chromium with real WebGL. `pnpm verify` runs every part in parallel.
-//   --only scenes,input,touch,screens,journey,loop,skill,forge,tree,beast,parley,sense,ward,coil,storm,drill,reel,hurl,abyss,plain,whole,sown,finish,pillar,lent,lesson,tenth,weight,tidy,pace,shade,words,tongues,desk,lifecycle,perf,dist   run some parts      --url <base>   test a running deployment instead of ./dist
+//   --only scenes,input,touch,screens,journey,loop,skill,forge,tree,beast,parley,sense,ward,coil,storm,drill,reel,hurl,abyss,plain,whole,sown,finish,pillar,lent,lesson,tenth,vow,weight,tidy,pace,shade,words,tongues,desk,lifecycle,perf,dist   run some parts      --url <base>   test a running deployment instead of ./dist
 //   --engine webkit   run `screens` in Safari's engine
 //   --only lens   strike every kind of blow and see that `?lens=1` paints the ground it really hits
 //   --rebudget   with `scenes`: write what each scene costs now into scripts/verify/budget.json instead of holding it to that
@@ -36,6 +36,7 @@ import { pillar } from './pillar.mjs';
 import { lent } from './lent.mjs';
 import { lesson } from './lesson.mjs';
 import { tenth } from './tenth.mjs';
+import { vow } from './vow.mjs';
 import { weight } from './weight.mjs';
 import { tidy } from './tidy.mjs';
 import { pace } from './pace.mjs';
@@ -115,6 +116,7 @@ const parts = {
   async lent() { await lent({ browser, at, check, clean }); },
   async lesson() { await lesson({ browser, at, check, clean, shots }); },
   async tenth() { await tenth({ browser, at, check, clean, shots }); },
+  async vow() { await vow({ browser, at, check, clean, shots }); },
   // How much memory the game holds on to, on the graphics card and beside it.
   async weight() { await weight({ browser, at, check, clean, shots }); },
   // What the script leaves for the browser to clear up.

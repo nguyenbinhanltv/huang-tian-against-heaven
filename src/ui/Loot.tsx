@@ -47,7 +47,7 @@ export function Loot({ game }: { game: Game }) {
       <header><i className="beam" /><Trove cell={h.cell} /><h2>{ring}<em>{T.ring(W.tiers[h.tier])}</em></h2></header>
       <div className="well">{CARVED}<button className={now === -1 && rest.length ? 'lit' : ''} disabled={!h.stones} aria-label={T.loose(h.stones)} {...spot(-1)}>{h.stones > 0 && <Trove cell={0} />}<i className="comet" /></button></div>
       <p className="tally">{h.stones > 0 && <><Count n={h.stones} /><small>{T.stones}</small></>}</p>
-      <div className="cells">{h.items.map((x, i) => x ? <button key={x.id} className={i === now ? 'lit' : ''} style={css({ '--c': TIERS[x.tier].color, '--i': i })} aria-label={W.aloud(tale(x, W).name, tale(x, W).text)} {...spot(i)}><Trove cell={x.cell} /><i className="scroll" /><i className="comet" /></button> : <span key={i} />)}</div>
+      <div className="cells">{h.items.map((x, i) => x ? <button key={i + x.id} className={i === now ? 'lit' : ''} style={css({ '--c': TIERS[x.tier].color, '--i': i })} aria-label={W.aloud(tale(x, W).name, tale(x, W).text)} {...spot(i)}><Trove cell={x.cell} /><i className="scroll" /><i className="comet" /></button> : <span key={i} />)}</div>
       {it && <Card key={it.id} it={it} rows={open ? effects(it.id, game) : []} late={!!ash} />}{ash && <Card key={'ash' + ash.id} it={ash} rows={[]} gone end={() => setAsh(null)} />}
       <div className="acts"><button onClick={() => take(now)}><kbd>F</kbd><span>{T.take}</span></button><button onClick={all}><kbd>R</kbd><span>{T.all}</span></button><button onClick={() => { if (ready()) game.closeLoot(); }}><kbd>X</kbd><span>{T.leave}</span></button><p>{T.carry(stones)}</p></div>
     </section>);

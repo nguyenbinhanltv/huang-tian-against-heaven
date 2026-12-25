@@ -5,7 +5,7 @@ import { PAL } from './fx';
 import type { Game } from './Game';
 import { ui, type Say } from './store';
 import { LESSON as L, TENTH as T, type SoldierKind } from './tuning';
-import { rng, type Disposer } from './util';
+import { clamp, rng, type Disposer } from './util';
 import { Lanterns } from './world/lanterns';
 import type { Shared } from './world/surface';
 
@@ -33,13 +33,18 @@ const KEY = 'against-heaven.forms', A = new THREE.Vector3();
 
 /** [ours] Practice by moonlight. The game says each of its rules once, in the middle of a fight; here there is time for them. On the platform, at night, one form after another is named and explained, and somebody stands there to try it on who means no harm. Each that comes off gets a red seal and lights one of nine lanterns. The tenth is not taught: a last lantern comes to him of itself, and with it nine who mean it, three at a time. It burns as high as his life stands above a half, and once he has beaten them by its light he sets out with some of it in hand. */
 export class Lesson {
-  on = false; /** Which form is being taught, and how often it has come off since. */ at = 0; done = 0; /** Those with a seal. */ sealed = new Set<FormId>(); /** The tenth has its own, in gold. */ gold = false; readonly lamps: Lanterns;
+  on = false; /** Which form is being taught, and how often it has come off since. */ at = 0; done = 0; /** Those with a seal. */ sealed = new Set<FormId>(); /** The tenth has its own, in gold. */ gold = false; /** Its lantern is to go along on the next climb, and how often it has come all the way. */ along = false; up = 0; readonly lamps: Lanterns;
   /** Blows he has dashed past. */ passed = 0; /** The one he is dashing past, and his life as he set off. */ private past: Foe | null = null; private whole = 0;
   /** Who of those that came for the tenth still stands, how many threes have come, and how often its lantern has gone out since it is here. */ private band: Foe[] = []; private came = 0; lost = 0; /** Until that lantern comes. */ private due = 0;
   private from = 0; /** Until the next form is named. */ private wait = 0; /** Until somebody comes to be practised on. */ private empty = 0; /** Seconds since the last lantern was lit, or -1. */ private after = -1; /** What there is for all nine has been given, and the tenth may be spoken of. */ given = false;
-  constructor(private g: Game, shared: Shared, res: Disposer, /** Off for staged scenes and the autopilot. */ private keep: boolean) { this.lamps = new Lanterns(shared, res); if (keep) this.load(); }
-  private load() { try { const s = JSON.parse(localStorage.getItem(KEY) ?? 'null') as { sealed?: unknown; given?: unknown; gold?: unknown } | null; if (s && Array.isArray(s.sealed)) this.sealed = new Set(FORMS.filter((f) => (s.sealed as unknown[]).includes(f))); this.given = s?.given === true; this.gold = s?.gold === true; } catch { /* nothing kept, or something else: the seals start afresh */ } }
-  private save() { if (this.keep) try { localStorage.setItem(KEY, JSON.stringify({ sealed: [...this.sealed], given: this.given, gold: this.gold })); } catch { /* private windows may refuse; the seals then last until the page closes */ } }
+  constructor(private g: Game, shared: Shared, res: Disposer, /** Off for staged scenes and the autopilot. */ private keep: boolean) { this.lamps = new Lanterns(shared, res); if (keep) this.load(); this.show(); }
+  private load() { try { const s = JSON.parse(localStorage.getItem(KEY) ?? 'null') as { sealed?: unknown; given?: unknown; gold?: unknown; along?: unknown; up?: unknown } | null; if (s && Array.isArray(s.sealed)) this.sealed = new Set(FORMS.filter((f) => (s.sealed as unknown[]).includes(f))); this.given = s?.given === true; this.gold = s?.gold === true; this.along = this.gold && s?.along === true; this.up = clamp(Math.floor(Number(s?.up) || 0), 0, 999); } catch { /* nothing kept, or something else: the seals start afresh */ } }
+  private save() { if (this.keep) try { localStorage.setItem(KEY, JSON.stringify({ sealed: [...this.sealed], given: this.given, gold: this.gold, along: this.along, up: this.up })); } catch { /* private windows may refuse; the seals then last until the page closes */ } }
+  /** Whoever has the gold seal is asked on the first screen and on the last whether the lantern comes along. */
+  private show() { ui.set({ lamp: this.gold ? { on: this.along, up: this.up } : null }); }
+  take(on: boolean) { if (!this.gold) return; this.along = on; this.save(); this.show(); this.g.sound.play(on ? 'home' : 'quench'); }
+  /** It still burns at the very top. */
+  carried() { this.up++; this.save(); this.show(); }
   get id(): FormId | 'whole' { return FORMS[this.at] ?? 'whole'; }
   private get how(): Form { return HOW[FORMS[this.at] ?? 'flow']; }
   /** The tenth: nobody holds back. */ get last() { return this.at === LAST; }
@@ -94,7 +99,7 @@ export class Lesson {
   }
   /** Below half: the flame goes out, and nobody strikes a man in the dark. */
   private out() { const g = this.g; this.lost++; this.band.length = this.came = 0; this.empty = T.again; this.lamps.burn(0); this.lamps.spot(LAST, A).setY(0.5); g.fx.parts.emit({ n: 18, at: A, spread: 0.2, up: 0.8, speed: [0.3, 1.2], size: [0.12, 0.3], life: [0.6, 1.5], color: PAL.smoke, shape: 'smoke', grow: 1.6, drag: 1.2 }); g.pillars.clear(); g.shots.clear(); this.bow(); g.hud.line((W) => W.forms.last.out, 4); g.sound.play('quench'); }
-  private crown() { const g = this.g; this.gold = true; this.save(); this.band.length = 0; g.pillars.clear(); g.shots.clear(); this.lamps.burn(1); this.star(LAST); this.wait = L.rest; this.tell(); }
+  private crown() { const g = this.g; this.gold = true; this.save(); this.show(); this.band.length = 0; g.pillars.clear(); g.shots.clear(); this.lamps.burn(1); this.star(LAST); this.wait = L.rest; this.tell(); }
   private star(i: number) { const g = this.g; this.lamps.spot(i, A).setY(i === LAST ? T.high : 0.6); g.fx.streaks.star(A, i === LAST ? 2.6 : 1.6, PAL.gold, 0.4); g.fx.parts.emit({ n: i === LAST ? 60 : 26, at: A, spread: 0.25, up: 1.2, speed: [0.6, i === LAST ? 4 : 2.6], size: [0.03, 0.08], life: [0.5, 1.3], color: PAL.flare, color2: PAL.gold, shape: 'spark', stretch: 2, drag: 1.4 }); g.sound.play('thud'); g.sound.play('home'); }
   private next() {
     for (let i = 1; i < FORMS.length; i++) { const k = (this.at + i) % FORMS.length; if (!this.sealed.has(FORMS[k]!)) { this.go(k); return; } }
