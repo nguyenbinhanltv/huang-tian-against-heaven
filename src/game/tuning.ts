@@ -219,7 +219,7 @@ export type EnemyKind = SoldierKind | 'beast';
 export const BEAST = {
   scale: 0.74, hp: 4600, dmg: 62, qi: 90, speed: 2.7, radius: 0.95, height: 1.45, length: 3.1, segments: 12, posture: 3.4, stagger: 3.2, open: 1.45, flinch: 190, burst: 4.1,
   sweep: { wind: 0.6, reach: 5.45, inner: 2.45, arc: 4.71, hold: 0.3, tear: 0.3 }, slam: { reach: 2.9, arc: 1.9 }, roll: { wind: 0.62, speed: 14.5, time: 0.95, width: 1.05, steer: 0.55 },
-  /** [ours] Once it has lost a third of its life, and once more at two thirds, it springs `far` metres away from the hero, `high` off the ground, and comes rolling from there: so nobody who stays close misses its charge. */ spring: { at: [0.67, 0.34], far: 7.6, time: 0.62, high: 0.75 },
+  /** [ours] Once it has lost a third of its life, and once more at two thirds, it springs `far` metres away from the hero, `high` off the ground, and comes rolling from there: so nobody who stays close misses its charge. */ spring: { at: [0.67, 0.34], far: 7.6, time: 0.62, high: 0.75, /** For so long after it has landed one heavy blow still brings it down, as in the air. */ grace: 0.24 },
 };
 
 export const BOSS = { hp: 5600, dmg: 58, scale: 1.24, speed: 4.4, posture: 4, stagger: 3.6, /** [ref 99.5 to 109.5 s] Seconds he stays open once his stance is broken: the white ring under his bar runs out in exactly this time. */ open: 10, phase2: 0.55, phase3: 0.33 };
