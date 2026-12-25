@@ -78,6 +78,7 @@ export const vi: Words = {
     again: 'Đứng dậy lần nữa',
     menu: 'Màn hình chính',
   },
+  edicts: { of: (n) => `Thiên sắc: ${n}`, warded: ['Hộ Trận', 'Kẻ đứng trong vòng của hắn khó bị thương. Phá thế thủ thì vòng tắt.'], molten: ['Dung Địa', 'Hắn đánh vào đâu, đất nơi đó sẽ nổ. Đừng đứng lại.'], thunder: ['Lôi Giáng', 'Sau mỗi đòn của hắn, sét đánh xuống chỗ ngươi đứng. Rời đi, hoặc gạt nó.'], twofold: ['Song Ảnh', 'Có hai bóng hình. Chỉ kẻ thật mới đổ bóng xuống đất.'], command: ['Thống Quân', 'Lính ở gần hắn ra đòn không chờ lượt. Hãy dụ chúng ra xa.'] },
   hud: {
     boss: 'Thừa Ảnh',
     collect: 'Thu lấy',

@@ -80,6 +80,7 @@ export const en: Words = {
     again: 'Rise again',
     menu: 'Main menu',
   },
+  edicts: { of: (n) => `Heavenly edict: ${n}`, warded: ['Sheltering', 'Inside his circle nobody is easily hurt. Break his stance and it goes out.'], molten: ['Molten', 'Wherever he strikes, the ground will burst. Do not stay there.'], thunder: ['Thunderous', 'After each of his blows lightning falls where you stand. Move on, or turn it aside.'], twofold: ['Twofold', 'There are two of him. Only one casts a shadow.'], command: ['Commanding', 'Soldiers close to him do not wait their turn. Draw them away.'] },
   hud: {
     boss: 'Cheng Ying',
     collect: 'Collect',

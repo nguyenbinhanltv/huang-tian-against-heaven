@@ -76,6 +76,8 @@ export class Humanoid {
   }
   /** However the body turns under it, the arm keeps the shield between him and whoever he looks at. */
   private front(k: number) { const s = this.shield, a = this.arm[1]; if (!s || !a) return; s.updateWorldMatrix(true, false); const e = s.matrixWorld.elements, off = wrapAngle(Math.atan2(e[8]!, e[10]!) - this.root.rotation.y); if (Math.abs(off) < 0.02) return; a.bone.parent!.getWorldQuaternion(q1); a.bone.quaternion.premultiply(qi.copy(q1).invert().multiply(q2.setFromAxisAngle(UP, -clamp(off, -1.4, 1.4) * k)).multiply(q1)); }
+  /** Whether he throws a shadow. */
+  shaded(on: boolean) { if (this.dark === !on) return; this.dark = !on; this.root.traverse((o) => { if (o.name === 'shade') o.visible = on; }); } private dark = false;
   private ash: THREE.Material | null = null;
   /** He falls to ash, and his shadow with him; or he is whole again. */
   crumble(on: boolean) { if (!on && !this.ash) return; this.root.traverse((o) => { const m = o as THREE.SkinnedMesh; if (!m.isSkinnedMesh || m.name !== 'shade') return; if (!this.ash) this.own.push((this.ash = ashen(this.shared, this.uniforms))); if (on) { m.userData.men ??= m.customDepthMaterial; m.customDepthMaterial = this.ash; } else if (m.userData.men) m.customDepthMaterial = m.userData.men; }); }

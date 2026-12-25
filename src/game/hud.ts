@@ -1,4 +1,5 @@
 import type { Glyph } from '../i18n';
+import type { Edict } from './edicts';
 import type { PlaceId } from './director';
 import { named } from './keys';
 import { FORMS, LAST, type Lesson } from './lesson';
@@ -57,9 +58,9 @@ export class HudBridge {
     this.cls('pad', 'spark', charged > woven.length); this.cls('pad', 'loose', woven.length > 0 || free); this.cls('pad', 'ready', woven.length >= 2); // the same, on the buttons
     this.css('rune', '--c', woven.length >= 2 ? '#ff4a22' : lastE ? ELEMENTS[lastE].color : '#5b66ff'); // [ref] blue while charging, ember once a chain can be released
   }
-  bar(i: number, on: boolean, x = 0, y = 0, frac = 0, elite = false, flare = false, stun = false, /** The beast's emblem: how full the ring round it is, or -1 for no emblem. */ ring = -1) {
+  bar(i: number, on: boolean, x = 0, y = 0, frac = 0, elite = false, flare = false, stun = false, /** The beast's emblem: how full the ring round it is, or -1 for no emblem. */ ring = -1, /** What heaven has bidden him to carry. */ edict: Edict | '' = '') {
     const k = 'bar' + i; this.css(k, 'display', on ? 'block' : 'none'); if (!on) return;
-    this.css(k, 'transform', `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) translate(-50%,-50%)`);
+    this.css(k, 'transform', `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) translate(-50%,-50%)`); this.text(k + 'n', edict && words().edicts[edict][0]);
     this.css(k, '--fill', (frac * 100).toFixed(1) + '%'); this.cls(k, 'elite', elite); this.cls(k, 'flare', flare); this.cls(k, 'stun', stun); this.cls(k, 'great', ring >= 0); if (ring >= 0) { this.css(k, '--ring', ring.toFixed(3)); this.css(k, '--f', frac.toFixed(4)); }
   }
   /** Somebody strikes from outside the picture: where his mark is, how it is turned (upright it points up), how full it is, and whether his blade glints by now. */

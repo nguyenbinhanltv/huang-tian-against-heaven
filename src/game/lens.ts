@@ -31,6 +31,7 @@ const rolled = (t: number) => BEAST.roll.speed * (t < 0.18 ? (t * t) / 0.36 : t 
 export function blows(g: Game): Blow[] {
   const out: Blow[] = [], p = g.player, b = g.boss;
   for (const f of g.foes) {
+    if (f.kind !== 'beast' && f.hollow) continue;
     if (f.kind === 'beast') {
       const { roll, slam, sweep } = BEAST, wide = roll.width + 0.45, left = f.strikeAt - f.t;
       if (f.st === 'roll') out.push(blow('rush', f.pos, f.yaw, Math.max(0, rolled(roll.time) - rolled(f.t)), wide, 0));

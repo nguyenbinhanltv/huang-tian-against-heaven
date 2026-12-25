@@ -1,3 +1,4 @@
+import type { Edict } from '../game/edicts';
 import type { ArtId, Feat, Major, Point, SayKey, VesselId } from '../game/arts';
 import type { Voice } from '../game/audio';
 import type { PlaceId, WaveId } from '../game/director';
@@ -41,6 +42,8 @@ export interface Words {
   settings: { language: string; graphics: string; /** With the level it came to, once it is the one in use. */ auto: (level?: string) => string; level: Record<'high' | 'medium' | 'low', string>; screen: string; sound: string; full: string; grass: string; /** How much of a blow the picture passes on. */ feel: string; force: Record<'shake' | 'flash' | 'slow', string>; amount: Record<'full' | 'low' | 'off', string>; volume: string; /** What can be made quieter by itself. */ voice: Record<Voice, string> };
   pause: { title: string; resume: string; forge: string; leave: string };
   end: { won: Two; lost: string; reached: (realm: string) => string; kills: string; parries: string; clashes: string; chains: string; time: string; higher: (cycle: number) => string; fresh: string; again: string; menu: string };
+  /** What a captain carries from the second climb on: what stands over his bar, and what to do about it. */
+  edicts: Record<Edict, Two> & { of: (name: string) => string };
   hud: {
     boss: string; collect: string; talk: string; rise: string; /** With the key that does it. */ riseKey: string;
     omen: string; /** Before and after the number of bolts to come. */ bolts: Two; /** Under them, once red strikes fall too. */ red: string;

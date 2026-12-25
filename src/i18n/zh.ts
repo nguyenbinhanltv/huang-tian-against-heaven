@@ -83,6 +83,7 @@ export const zh: Words = {
     again: '再起',
     menu: '主菜单',
   },
+  edicts: { of: (n) => `天敕·${n}`, warded: ['护阵', '阵中之人难以重伤，破其架势则阵灭'], molten: ['熔地', '其招所及，地必崩裂，切勿久留'], thunder: ['落雷', '每招之后，雷落你立足之处，速移或格开'], twofold: ['双影', '其形有二，唯真身有影'], command: ['统军', '近其身之兵不待轮次便出手，引开他们'] },
   hud: {
     boss: '承影',
     collect: '收纳',

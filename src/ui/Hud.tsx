@@ -43,7 +43,7 @@ export const Hud = memo(function Hud({ hud }: { hud: HudBridge }) {
   const b = hud.bind, { hud: T, sense: S } = useWords();
   return (
     <div className="hud" ref={b('root')}>
-      {Array.from({ length: 10 }, (_, i) => <div key={i} className="foebar" ref={b('bar' + i)}><i /><b /></div>)}
+      {Array.from({ length: 10 }, (_, i) => <div key={i} className="foebar" ref={b('bar' + i)}><i /><b /><em ref={b(`bar${i}n`)} /></div>)}
       {Array.from({ length: MARKS.most }, (_, i) => <div key={i} className="mk" ref={b('mark' + i)} aria-hidden>{['bed', 'full'].map((k) => <svg key={k} className={k} viewBox="-50 -20 100 34"><path d={THORN} /></svg>)}</div>)}
       <div className="collect" ref={b('collect')} data-act="break"><p>{T.collect}</p><Cap of="break" /></div>
       <div className="collect" ref={b('greet')} data-act="break"><p>{T.talk}</p><Cap of="break" /></div>
