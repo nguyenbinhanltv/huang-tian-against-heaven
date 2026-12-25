@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // End-to-end check of the production build in headless Chromium with real WebGL. `pnpm verify` runs every part in parallel.
-//   --only scenes,input,touch,screens,journey,loop,skill,forge,tree,beast,parley,sense,ward,coil,storm,drill,reel,hurl,abyss,plain,whole,sown,finish,pillar,lent,lesson,tenth,vow,weight,tidy,pace,marks,comfort,sound,score,joypad,flow,hours,deck,shield,fall,edicts,craft,roads,deeds,rally,remnant,salvo,chips,snare,decoy,steps,chase,sheath,wet,pools,reach,shade,words,tongues,desk,lifecycle,perf,dist   run some parts      --url <base>   test a running deployment instead of ./dist
+//   --only scenes,input,touch,screens,journey,loop,skill,forge,tree,beast,parley,sense,ward,coil,storm,drill,reel,hurl,abyss,plain,whole,sown,finish,pillar,lent,lesson,tenth,vow,weight,tidy,pace,marks,comfort,sound,score,joypad,flow,hours,deck,shield,fall,edicts,craft,roads,deeds,rally,remnant,salvo,chips,snare,decoy,steps,chase,echo,sheath,wet,pools,reach,shade,words,tongues,desk,lifecycle,perf,dist   run some parts      --url <base>   test a running deployment instead of ./dist
 //   --engine webkit   run `screens` in Safari's engine
 //   --only lens   strike every kind of blow and see that `?lens=1` paints the ground it really hits
 //   --rebudget   with `scenes`: write what each scene costs now into scripts/verify/budget.json instead of holding it to that
@@ -24,6 +24,7 @@ import { deck } from './deck.mjs';
 import { chase } from './chase.mjs';
 import { chips } from './chips.mjs';
 import { craft } from './craft.mjs';
+import { echo } from './echo.mjs';
 import { edicts } from './edicts.mjs';
 import { fall } from './fall.mjs';
 import { pools } from './pools.mjs';
@@ -178,6 +179,8 @@ const parts = {
   async rally() { await rally({ browser, at, check, clean }); },
   // The envoys' beat in the drill.
   async salvo() { await salvo({ browser, at, check, clean }); },
+  // Afterimages along a chain of blows.
+  async echo() { await echo({ browser, at, check, clean }); },
   // Lightning where a stance breaks.
   async sheath() { await sheath({ browser, at, check, clean }); },
   // The beast struck in the middle of its spring.
