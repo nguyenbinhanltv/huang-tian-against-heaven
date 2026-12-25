@@ -58,6 +58,7 @@
   "swordfall": { "draws": 113, "triangles": 1103640 },
   "swords": { "draws": 70, "triangles": 728278 },
   "tailsweep": { "draws": 42, "triangles": 227461 },
+  "tenth": { "draws": 70, "triangles": 742332 },
   "thornburst": { "draws": 43, "triangles": 239759 },
   "thread": { "draws": 60, "triangles": 689481 },
   "thunder": { "draws": 67, "triangles": 415720 },

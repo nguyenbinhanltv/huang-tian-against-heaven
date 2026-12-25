@@ -162,6 +162,10 @@ export const vi: Words = {
       light: { name: 'Mượn Quang', keys: 'Đỡ cột sáng đúng lúc nó giáng. Rồi kết thúc chuỗi ấn bằng Phù, phím 1, và nhấn E.', touch: 'Đỡ cột sáng đúng lúc nó giáng. Rồi kết thúc chuỗi ấn bằng Phù đang sáng và chạm Tung.' },
       spirit: { name: 'Hồn Rời Xác', keys: 'Nhấn V, bay tới bên hắn rồi nhấn F để đoạt khí.', touch: 'Chạm Thần, bay tới bên hắn rồi chạm nút vừa sáng lên.' },
     },
+    last: {
+      name: 'Cô Đăng Bất Diệt', how: 'Chín kẻ kéo đến, và chúng đánh thật. Hạ hết trước khi đèn tắt: đèn cháy bằng nửa máu trên của ngươi.', gift: 'Mỗi lần lên đường đều có sẵn ánh sáng mượn trong tay.',
+      hail: ['Thức thứ mười không ai dạy', 'Nó tự tìm đến ngươi. Bọn chúng cũng vậy.'], out: ['Đèn của ngươi đã tắt', 'Không ai ra tay với kẻ đứng trong tối. Thở đi, bọn chúng sẽ trở lại.'], leave: ['Đêm ngắn lắm', 'Chín thức đã đủ để lên đường. Thức thứ mười sẽ chờ ngươi.'], won: ['Một ngọn đèn, vẫn còn cháy', 'Mang theo chút ánh sáng của nó mà lên đường.'],
+    },
   },
   notes: {
     seal: ['Phong ấn đã phá', 'Hồi sinh lực, linh châu đầy lại'],
@@ -170,7 +174,7 @@ export const vi: Words = {
     slots: (a, b) => `Linh châu ${a} → ${b}`,
     shards: (n) => `${n} mảnh ngộ tính`,
     stones: (n) => `${n} linh thạch`,
-    kept: 'Mang theo từ kiếp trước',
+    kept: 'Mang theo từ kiếp trước', lamp: 'Ánh đèn đi cùng ngươi',
   },
   sense: {
     herbs: {

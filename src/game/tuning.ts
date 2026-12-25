@@ -165,6 +165,9 @@ export const LENT = { keep: 14, fade: 3, tell: 0.42, dmg: 120, hold: 3.4, grip: 
 /** Practice by moonlight (ours). A blow takes `hurt` of what it would and never leaves less than `floor` of the hero's life; `mend` of it comes back every second, and `qi` spell charges. Whoever stands there to be practised on gets `whole` of his life back a second. `rest`: from one seal to the next form; `again`: until somebody takes the place of one who left. The captain comes with `worn` of his life. Nine lanterns hang `ring` metres from the middle in an arc `arc` radians wide, and `rise` seconds after the last is lit they are out of sight. */
 export const LESSON = { realm: 2, hurt: 0.35, floor: 0.25, mend: 0.08, qi: 0.6, whole: 0.3, rest: 2.4, again: 1.1, worn: 0.62, ring: 6.2, arc: 3.0, rise: 8 };
 
+/** The tenth form (ours), which is not taught. Its lantern burns for as long as the hero keeps more than `half` of his life. It comes `pause` seconds after the ninth seal, and `breath` later the first three do, `force` times as hardy as on the way up; the next three are there as soon as only `few` of them still stand. If it goes out they bow and are back after `again`; until then `mend` of his life returns every second. After `tries` of that the lanterns do not wait any longer. It hangs at his shoulder, `side` and `back` of him and `high` above the ground while nothing has touched him. */
+export const TENTH = { half: 0.5, force: 2, tokens: 3, few: 1, pause: 4.8, breath: 2.4, again: 4.2, tries: 3, mend: 0.35, side: -1.15, back: -0.55, high: 2.15 };
+
 /** The old man's leaves hang in the air behind him, turn to follow the hero, then come one after another. */
 export const VOLLEY = { count: 5, every: 0.13, speed: 17, dmg: 0.55, near: 3.4, far: 12, cooldown: 4.6 };
 /** Woken, or back on his feet, he slides away over the stones to make room for the leaves. */
