@@ -1,5 +1,5 @@
 /** Small synthesised sound set (no audio files). Created on the first user gesture. */
-type Sfx = 'swing' | 'heave' | 'draw' | 'hit' | 'heavy' | 'parry' | 'dash' | 'bolt' | 'cast' | 'blade' | 'fire' | 'hurt' | 'soul' | 'break' | 'wave' | 'ui' | 'forge' | 'quench' | 'growl' | 'roar' | 'leave' | 'home' | 'find' | 'steal' | 'sear' | 'erupt' | 'brink' | 'beat' | 'snap' | 'mend' | 'spun' | 'gleam' | 'lance' | 'swords' | 'loose' | 'clash' | 'ward' | 'unweave' | 'ranks' | 'drum' | 'answer' | 'drop' | 'vanish' | 'thud' | 'plunge';
+type Sfx = 'swing' | 'heave' | 'draw' | 'hit' | 'heavy' | 'parry' | 'dash' | 'bolt' | 'cast' | 'blade' | 'fire' | 'hurt' | 'soul' | 'break' | 'wave' | 'ui' | 'forge' | 'quench' | 'growl' | 'roar' | 'leave' | 'home' | 'find' | 'steal' | 'sear' | 'erupt' | 'brink' | 'beat' | 'snap' | 'mend' | 'spun' | 'gild' | 'pillar' | 'turned' | 'gleam' | 'lance' | 'swords' | 'loose' | 'clash' | 'ward' | 'unweave' | 'ranks' | 'drum' | 'answer' | 'drop' | 'vanish' | 'thud' | 'plunge';
 export class Sound {
   private ctx: AudioContext | null = null; private out!: GainNode; /** Past the veil that muffles the world while the spirit is out. */ private clear!: GainNode; private veil!: BiquadFilterNode; private noise!: AudioBuffer; private lastAt = new Map<Sfx, number>();
   muted = false;
@@ -64,6 +64,9 @@ export class Sound {
       case 'loose': this.hiss(t, 0.5, 5200, 620, 0.8, 0.6); this.tone(t, 0.4, 210, 70, 0.3); break;
       case 'gleam': this.tone(t, 0.55, 1760, 1768, 0.13, 'triangle'); this.tone(t + 0.03, 0.5, 2637, 2643, 0.07, 'triangle'); this.hiss(t, 0.3, 5200, 8200, 5, 0.12); break;
       case 'lance': this.hiss(t, 0.3, 7800, 700, 0.8, 0.85); this.tone(t, 0.24, 210, 48, 0.7); this.tone(t, 0.6, 1320, 1296, 0.12, 'triangle'); break;
+      case 'gild': this.hiss(t, 0.72, 1700, 7400, 3.5, 0.2); for (const [i, f] of [587, 784, 988, 1318].entries()) this.tone(t + i * 0.16, 0.5, f, f * 1.004, 0.075, 'triangle'); break; // dust of gold, climbing
+      case 'pillar': this.tone(t, 0.85, 112, 27, 1); this.hiss(t, 0.5, 8200, 500, 0.5, 0.9); for (const f of [392, 784, 1175, 1760]) this.tone(t, 1.3, f, f * 0.997, 0.08, 'triangle'); break;
+      case 'turned': this.hiss(t, 0.7, 700, 6800, 1, 0.5); for (const [i, f] of [784, 1175, 1760].entries()) this.tone(t + i * 0.05, 0.9, f, f * 1.5, 0.08, 'triangle'); this.tone(t, 0.6, 70, 160, 0.35); break;
       case 'spun': for (const [i, f] of [440, 659, 988].entries()) this.tone(t + i * 0.05, 0.6, f, f * 1.002, 0.07, 'triangle'); this.hiss(t, 0.3, 900, 3600, 2, 0.12); break;
       case 'mend': for (const [i, f] of [294, 440, 587, 880].entries()) this.tone(t + i * 0.06, 1.1, f, f * 1.002, 0.1, 'triangle', this.clear); this.hiss(t, 0.5, 300, 4200, 1, 0.3); break;
       case 'ranks': for (const [i, f] of [147, 220].entries()) { this.tone(t + i * 0.17, 0.55, f, f * 1.015, 0.2, 'sawtooth'); this.tone(t + i * 0.17, 0.5, f * 2, f * 2.02, 0.07, 'triangle'); } this.hiss(t, 0.3, 500, 1500, 1.4, 0.3); break; // a horn, a fifth up

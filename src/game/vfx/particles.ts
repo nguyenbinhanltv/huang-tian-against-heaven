@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { rng, type Disposer } from '../util';
 
-export const SHAPE = { dot: 0, spark: 1, smoke: 2, petal: 3, shard: 4 } as const;
+export const SHAPE = { dot: 0, spark: 1, smoke: 2, petal: 3, shard: 4, /** [ref c3yhmKDMYcw 75.28 s] a small upright flame that hangs in the air */ flame: 5, /** and a short bent stroke of gold */ curl: 6 } as const;
 export interface Emit {
   n: number; at: THREE.Vector3; spread?: number; dir?: THREE.Vector3; cone?: number; speed: [number, number]; up?: number; size: [number, number]; life: [number, number]; color: THREE.Color; color2?: THREE.Color;
   shape: keyof typeof SHAPE; add?: number; drag?: number; grav?: number; stretch?: number; grow?: number;
@@ -26,7 +26,9 @@ export class Particles {
         else if(vA.x<1.5){ float y=abs(vU.y), x=vU.x*.5+.5; a=smoothstep(1.,0.,y/(x*.9+.05))*smoothstep(1.,.86,abs(vU.x)); a*=a; col=mix(col,vec3(max(max(col.r,col.g),col.b)),smoothstep(.55,1.,a)); }
         else if(vA.x<2.5){ float n=texture2D(tNoise,vU*.17+vA.z).r; a=smoothstep(1.,.15,r+(n-.5)*1.1)*.8*smoothstep(1.,.8,r)*smoothstep(0.,.45,vY); /* fades before the edge of its card and toward the ground, so neither can slice it */ }
         else if(vA.x<3.5){ float x=vU.x*.5+.5, n=texture2D(tNoise,vec2(x*.4+vA.z,vU.y*.22+vA.z*3.)).r; float w=sin(x*3.14)*(1.-x*.45); a=smoothstep(w,w*.35,abs(vU.y)+(n-.5)*.75); col=mix(col,vec3(1.9,1.1,.45)*max(col.r,.4),smoothstep(.55,.05,x)*.7); }
-        else { a=step(abs(vU.x)*.8+abs(vU.y)*1.3,.8); col*=.6+.6*vU.x; }
+        else if(vA.x<4.5){ a=step(abs(vU.x)*.8+abs(vU.y)*1.3,.8); col*=.6+.6*vU.x; }
+        else if(vA.x<5.5){ float d=length(vec2(max(abs(vU.x)-.45,0.)*1.8,vU.y)); a=smoothstep(.52,.34,d)+.45*pow(max(1.-d,0.),1.6); col=mix(vec3(1.6,.55,.18)*col.r*.55,col,smoothstep(.56,.36,d)); }
+        else { float w=sin(vU.x*(2.2+vA.z*2.6)+vA.z*6.)*.5; a=smoothstep(.24,.08,abs(vU.y-w))*smoothstep(1.,.75,abs(vU.x)); }
         a*=vA.y; if(a<.003) discard; gl_FragColor=vec4(col*a,a*(1.-vC.a)); }`,
     }));
     this.mesh = new THREE.Mesh(g, m); this.mesh.frustumCulled = false; this.mesh.renderOrder = 20; this.mesh.name = 'particles';

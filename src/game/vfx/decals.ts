@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import { rng, type Disposer } from '../util';
 import type { Shared } from '../world/surface';
 
-export type DecalKind = 'ring' | 'shock' | 'warn' | 'scorch' | 'rune' | 'splat' | 'lane' | 'pool' | 'ward' | 'burst';
-const KIND: Record<DecalKind, number> = { ring: 0, shock: 1, warn: 2, scorch: 3, rune: 4, splat: 5, lane: 6, pool: 7, ward: 8, burst: 9 };
+export type DecalKind = 'ring' | 'shock' | 'warn' | 'scorch' | 'rune' | 'splat' | 'lane' | 'pool' | 'ward' | 'burst' | 'glare' | 'beam';
+const KIND: Record<DecalKind, number> = { ring: 0, shock: 1, warn: 2, scorch: 3, rune: 4, splat: 5, lane: 6, pool: 7, ward: 8, burst: 9, glare: 10, beam: 11 };
 export interface Decal { alive: boolean; x: number; y: number; z: number; sx: number; sz: number; rot: number; color: THREE.Color; kind: number; t: number; life: number; alpha: number; seed: number; spin: number; grow: number; hold: boolean }
 const MAX = 110;
 
@@ -18,7 +18,7 @@ export class Decals {
     const m = res.add(new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, uniforms: { ...shared },
       vertexShader: `attribute vec4 iP,iS,iC; varying vec2 vU; varying vec4 vC; varying vec4 vD; varying vec2 vS; // iP xyz rot; iS sx sz kind seed; iC rgb packed(alpha + progress)
-        void main(){ vU=position.xz; vC=vec4(iC.rgb,fract(iC.a)*1.0001); vD=vec4(iS.z,iS.w,floor(iC.a)/255.,0.); vS=iS.xy; vec2 q=position.xz*iS.xy; float c=cos(iP.w), s=sin(iP.w); vec3 w=vec3(iP.x+q.x*c+q.y*s,iP.y,iP.z-q.x*s+q.y*c); gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }`,
+        void main(){ vU=position.xz; vC=vec4(iC.rgb,fract(iC.a)*1.0001); vD=vec4(iS.z,iS.w,floor(iC.a)/255.,0.); vS=iS.xy; vec2 q=position.xz*iS.xy; float c=cos(iP.w), s=sin(iP.w); vec3 w=vec3(iP.x+q.x*c+q.y*s,iP.y,iP.z-q.x*s+q.y*c); if(iS.z>10.5){ vec3 q3=iP.xyz-normalize(vec3(viewMatrix[0][2],0.,viewMatrix[2][2]))*iS.x*(1.-smoothstep(.06,.15,vD.z*.6))+vec3(0.,(position.z*.5+.5)*iS.y,0.); w=q3+normalize(vec3(viewMatrix[0][0],0.,viewMatrix[2][0]))*position.x*iS.x*max((viewMatrix*vec4(q3,1.)).z/(viewMatrix*vec4(iP.xyz,1.)).z,.05); } /* the one that stands up: behind whoever is in it as long as it is wide, and as wide in the picture at the top as at its foot */ gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }`,
       fragmentShader: `uniform sampler2D tNoise; uniform float uTime; varying vec2 vU; varying vec4 vC; varying vec4 vD; varying vec2 vS;
         float ln(float d,float w){ return w/(abs(d)+w*.6); }
         void main(){ float r=length(vU), a=atan(vU.y,vU.x), p=vD.z, al=vC.a, sd=vD.y; vec3 c=vC.rgb; float k=vD.x, add=1.; vec3 col=vec3(0.); float o=0.; float edge=smoothstep(1.,.93,r);
@@ -30,6 +30,10 @@ export class Decals {
         else if(k<5.5){ float n=texture2D(tNoise,vU*.30+sd).r, n2=texture2D(tNoise,vU*.9+sd).a; float m=smoothstep(.40,.33,r*.52+(n-.5)*1.15+(n2-.5)*.42)*smoothstep(1.,.8,r); o=m*(.55+.4*n2); col=c*o*(.6+.8*n2); add=0.; }
         else if(k<6.5){ float z=vU.y*.5+.5, n=texture2D(tNoise,vec2(vU.x*.16+sd,z*.55-uTime*.05)).r, h=texture2D(tNoise,vec2(vU.x*.62+sd*3.,z*.07)).a, x=abs(vU.x)+(n-.5)*.16; /* drawn with a dry brush */ float ends=smoothstep(0.,.05,z)*smoothstep(1.,.90,z); col=c*(smoothstep(.80,.93,x)*(.55+.7*h)+.07+(.18+.75*smoothstep(.30,.72,h))*step(z,p)*(.35+.65*smoothstep(p-.45,p,z)))*smoothstep(1.02,.95,x)*ends; o=.16*ends*smoothstep(1.02,.9,x); }
         else if(k<7.5){ float n=texture2D(tNoise,vU*.22+uTime*.05+sd).r; col=c*pow(max(1.-r,0.),1.6)*(.45+n); o=pow(max(1.-r,0.),1.4)*.25; }
+        else if(k>10.5){ // [ref c3yhmKDMYcw 75.15 and 75.28 s] a column of light with a hard edge, widest as it lands; an eighth of a second later it is a hair, and that stands a while longer
+          float T=p*.6, x=abs(vU.x), y=vU.y*.5+.5, w=.86*mix(.5,1.,smoothstep(0.,.025,T))*mix(1.,.006,smoothstep(.06,.15,T)), s=min(.012,w), g=(1.-smoothstep(.2,.6,T))*smoothstep(1.,.86,y)*smoothstep(0.,.035,y), b=smoothstep(w+s,w-s,x); col=(vec3(.98,.95,.88)*b*mix(.55,1.,smoothstep(0.,.08,w-x))+c*exp(-max(x-w,0.)*16.)*.26*w*(1.-b)*smoothstep(1.,.9,x))*g; o=b*g*.95; }
+        else if(k>9.5){ // the same light lying on the ground, over the foot of the column: flat and pale, and browner toward its soft rim
+          float T=p*.45, q=r/mix(.62,1.,1.-exp(-T*45.)), g=exp(-max(T-.07,0.)*26.), b=smoothstep(.97,.76,q); col=mix(vec3(.96,.93,.84),vec3(.48,.35,.20),smoothstep(.42,.86,q))*b*g; o=b*g; }
         else if(k>8.5){ // [ref 51.6 s] smoke and light lying on the ground in a fan of rays, longest toward the lens
           vec2 q=vU/max(r,1e-3); float n=texture2D(tNoise,q*.42+sd).r, m=texture2D(tNoise,q*1.15+sd*3.+uTime*.012).a, w=texture2D(tNoise,vU*.55-q*uTime*.05).r; float L=.30+.42*n+.62*pow(m,2.5)+.10*q.y; float x=smoothstep(L,L*.12,r)*(.30+1.5*pow(m,2.))*(.55+.8*w)+exp(-r*r*26.)*.9; col=c*x*edge; }
         else { float n=texture2D(tNoise,vec2(a*.8,r*.4-uTime*.3)+sd).r; col=c*(pow(ln(r-.9,.012),1.4)+smoothstep(.55,.9,r)*step(r,.9)*n*.5)*edge; }

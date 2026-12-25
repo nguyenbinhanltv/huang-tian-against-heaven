@@ -1020,8 +1020,11 @@
       "skyColumn": {
         "tellSeconds": 0.75,
         "glintSeconds": 0.62,
-        "columnWidthFrac": 0.11,
-        "discWidthFrac": 0.27
+        "columnWidthFrac": 0.19,
+        "discWidthFrac": 0.26,
+        "columnOfDisc": 0.72,
+        "hairAfterSeconds": 0.13,
+        "hairWidthFrac": 0.002
       },
       "burst": {
         "stepSeconds": 0.125,

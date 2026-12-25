@@ -90,6 +90,7 @@ export class HudBridge {
     for (let i = 0; i < PLATES.herbs; i++) this.text(`herb${i}n`, ''); for (let i = 0; i < PLATES.souls; i++) { this.text(`soul${i}r`, ''); this.text(`soul${i}n`, ''); } for (const c of 'rnabfsk') this.text('read' + c, ''); for (const c of 'gnr') this.text('ward' + c, '');
   }
   toast(say: Say, color = '#cfd2ff') { this.speak('toast', say); this.css('toast', '--c', color); this.toastT = 1.1; }
+  /** Words are up that somebody may still be reading. */ get saying() { return this.lineT > 0; }
   line(say: Say, secs = 3.4) { this.speak('line', say); this.lineT = secs; }
   /** [ref 179.2 s] The name of a place, written down the upper left while the hero walks in. */
   place(id: PlaceId, secs = 4.2) { this.speak('place', (W) => W.places[id]); this.placeT = secs; }

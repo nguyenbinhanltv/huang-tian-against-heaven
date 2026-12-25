@@ -129,6 +129,12 @@ export class Fx {
     if (this.wet) this.onRipple(p.x, p.z, 2.4); else this.decals.add('scorch', p.x, p.z, r * 0.95, c, 5); if (heavy) this.decals.add('pool', p.x, p.z, r * 1.7, PAL.redSoft, 1.6, { alpha: 0.8 });
     const at = A.clone().setY(0.2); this.parts.emit({ n: heavy ? 34 : 20, at, spread: 0.2, dir: U, cone: 1.1, speed: [4, 15], size: [0.05, 0.12], life: [0.2, 0.65], color: PAL.white, color2: c, shape: 'spark', stretch: 3.5, drag: 2.5, grav: 14 }); this.parts.emit({ n: 7, at, spread: 0.4, speed: [0.6, 2.2], up: 1, size: [0.6, 1.3], life: [0.5, 1.1], color: PAL.smoke, shape: 'smoke', add: 0.15, grow: 1.4, drag: 2 }); this.streaks.glow(A.clone().setY(0.5), heavy ? 3.4 : sky ? 2.2 : 2.7, sky && !heavy ? PAL.dome : PAL.blueSoft, 0.4); this.streaks.glow(A.clone().setY(0.4), sky ? 0.6 : 1.2, PAL.white, 0.3); this.light(at, c, heavy ? 190 : 120, 0.28); this.onLight(heavy ? 0.9 : 0.55);
   }
+  /** [ref c3yhmKDMYcw 75.1 to 75.4 s] A column of light lands at `p` and spreads into a disc `r` metres wide; when it is gone, small upright flames of gold still hang in the air. */
+  pillar(p: THREE.Vector3, r: number, wide: number, high: number) { const D = this.decals;
+    if (this.wet) this.onRipple(p.x, p.z, 3); else D.add('scorch', p.x, p.z, r * 0.8, PAL.gold, 4.5); const light = [D.add('beam', p.x, p.z, r * wide, PAL.gold, 0.6, { sz: high, rot: 0, y: 0 }), D.add('glare', p.x, p.z, r, PAL.gold, 0.45)]; // in this order: the disc lies over the foot of the column
+    this.parts.emit({ n: 24, at: A.copy(p).setY(1.3), spread: r * 1.05, dir: B.set(0, -1, 0), cone: 0.02, speed: [0.1, 0.3], size: [0.08, 0.17], life: [0.5, 1.3], color: PAL.flare, color2: PAL.glint, shape: 'flame', stretch: 26, drag: 0.3 }); this.parts.emit({ n: 26, at: A.copy(p).setY(0.2), spread: r * 0.65, speed: [0.8, 4.2], up: 0.6, size: [0.08, 0.19], life: [0.35, 0.9], color: PAL.gold, color2: PAL.goldSoft, shape: 'curl', stretch: 1.2, drag: 3.4 });
+    this.light(A.copy(p).setY(0.3), PAL.paleGold, 90, 0.34); return light;
+  }
   /** [ours] The current jumps from one body to the next. */
   leap(a: THREE.Vector3, b: THREE.Vector3, red = false) {
     const c = red ? PAL.red : PAL.bolt; this.bolts.strike(a, b, c, { width: 0.12, life: 0.34, amp: 0.62, branch: 2, bead: 1 }); this.streaks.glow(b, 1.15, red ? PAL.redSoft : PAL.blueSoft, 0.3); this.streaks.star(b, 0.9, red ? PAL.red : PAL.white, 0.16); this.light(b, c, 30, 0.2);
