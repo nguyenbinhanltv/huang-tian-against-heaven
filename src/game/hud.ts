@@ -30,8 +30,10 @@ export class HudBridge {
   thread(spun: number, on: boolean, beat: number, left: number) { this.css('thread', '--spun', (on ? 1 : spun).toFixed(3)); this.cls('thread', 'whole', spun >= 1 && !on); this.cls('thread', 'taut', on); this.cls('hp', 'brink', on); if (!on) return; const k = beat.toFixed(2); this.css('hp', '--beat', k); this.css('thread', '--beat', k); this.css('thread', '--left', left.toFixed(3)); }
   /** [ours] The card of the form being taught: its number and name, what to do, a bead for every time it has to come off, and a seal once it has. */
   form(on: boolean, l: Lesson) {
-    this.cls('form', 'on', on && !l.over); this.cls('form', 'over', on && l.over); if (!on || l.over) return; const W = words().forms, f = W.list[l.id]; this.text('formk', W.count(l.at + 1, FORMS.length)); this.text('formn', f.name); this.text('formt', ui.get().touch ? f.touch : f.keys); this.css('form', '--need', String(l.need)); this.css('form', '--done', String(l.done)); this.cls('form', 'sealed', l.won);
+    this.cls('form', 'on', on && !l.over); this.cls('form', 'over', on && l.over); if (!on || l.over) return; this.taught = l; this.card(l); this.css('form', '--need', String(l.need)); this.css('form', '--done', String(l.done)); this.cls('form', 'sealed', l.won);
   }
+  private taught: Lesson | null = null;
+  private card(l: Lesson) { const W = words().forms, f = W.list[l.id]; this.text('formk', W.count(l.at + 1, FORMS.length)); this.text('formn', f.name); this.text('formt', ui.get().touch ? f.touch : f.keys); }
   /** Borrowed light waits for a talisman. */
   lent(on: boolean) { this.cls('arms', 'lent', on); this.cls('pad', 'lent', on); }
   /** Which hilt the seal at the bottom right shows. */
@@ -92,7 +94,7 @@ export class HudBridge {
   /** The language changed: what is still on screen, or fading from it, is said again. A paused game writes nothing by itself. */
   renew() {
     const left = { toast: this.toastT, line: this.lineT, place: this.placeT }; for (const [k, say] of this.said) { this.speak(k, say); this.cls(k, 'on', left[k] > 0); }
-    for (const [k, g] of this.signs) this.glyph(k, g); this.act(this.doing);
+    for (const [k, g] of this.signs) this.glyph(k, g); this.act(this.doing); if (this.taught) this.card(this.taught);
     // Plates that are put away keep no words of the old language; those in use are written again by `Game.plates`.
     for (let i = 0; i < PLATES.herbs; i++) this.text(`herb${i}n`, ''); for (let i = 0; i < PLATES.souls; i++) { this.text(`soul${i}r`, ''); this.text(`soul${i}n`, ''); } for (const c of 'rnabfsk') this.text('read' + c, ''); for (const c of 'gnr') this.text('ward' + c, '');
   }
