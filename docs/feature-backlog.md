@@ -20,7 +20,6 @@ Nothing at the moment: the twenty rows that stood here on 2026-12-25 are in the 
 
 | Seconds | Scene | Notes |
 | --- | --- | --- |
-| 53 to 57 | A blue meadow at night | Night light; what spirit sense uses can serve again |
 | 68.6 to 72.3 | Misty shallows, a pale rock ledge | The place only; what the sweep leaves in the air there is in (CREST) |
 | 159 | A round stone table with steps, among floating rocks | Where the forge stands; ours is a screen |
 
