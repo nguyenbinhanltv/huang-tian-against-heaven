@@ -2,14 +2,20 @@ import * as THREE from 'three';
 import { Disposer, Rng, TAU, smooth } from '../util';
 import { MASK_SIZE, fbm, grassDensity, rustMask } from './noise';
 import { coilBed, makeDragonTexture } from './dragon';
-import { Grass } from './grass';
+import { tufts, type Grass } from './grass';
 import { injectVaryings, type Shared } from './surface';
+
+/** [ref] Where the meadow's grass stands: clumps of long lavender blades with short turf between them; colour drifts come from the plants in flora.ts. */
+export function meadow(colliders: number[][], quality: number) {
+  const rnd = new Rng(6), clump = (x: number, z: number) => smooth(0.40, 0.66, fbm(x * 0.55 + 3, z * 0.55, 4096, 77, 3));
+  return tufts(rnd, { count: Math.round(62000 * quality), radius: 29.5, colliders, density: (x, z) => grassDensity(x, z), height: (x, z, d) => rnd.range(0.24, 0.36) * (0.55 + 0.45 * d) * (1 + 1.05 * clump(x, z)) * (1 - 0.8 * coilBed(x, z)) /* it lies bare enough to be seen */, rust: (x, z) => rustMask(x, z) * 0.07 + 0.008, dusk: 0 });
+}
 
 /** The cliff-top meadow: ground, lavender grass, small ochre flowers and the cloud sea below. */
 export class Field {
   group = new THREE.Group(); /** Shared by every stage that stands above the clouds. */ sea = new THREE.Group();
   private cloud: THREE.ShaderMaterial;
-  constructor(shared: Shared, mask: THREE.Texture, colliders: number[][], res: Disposer, quality: number, grass: Grass) {
+  constructor(shared: Shared, mask: THREE.Texture, /** Where its tufts stand: see `meadow`. */ turf: readonly number[], res: Disposer, grass: Grass) {
     // Ground disc that falls away past the rim.
     const rings = 44, seg = 128, pos: number[] = [0, 0, 0], idx: number[] = [];
     for (let r = 1; r <= rings; r++) for (let s = 0; s < seg; s++) {
@@ -43,7 +49,7 @@ export class Field {
     gm.customProgramCacheKey = () => 'ground';
     const ground = new THREE.Mesh(gg, gm); ground.receiveShadow = true; ground.name = 'ground'; this.group.add(ground);
 
-    this.plant(grass, colliders, quality);
+    for (const _ of grass.planting(this.group, turf));
 
     this.cloud = res.add(new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, uniforms: { ...shared, uA: { value: new THREE.Color('#5d6377') }, uB: { value: new THREE.Color('#aab0c2') }, uFog: { value: new THREE.Color('#555') } },
@@ -55,10 +61,4 @@ export class Field {
     for (const [y, k] of [[-15, 0], [-11.5, 1]] as const) { const m = new THREE.Mesh(res.add(new THREE.CircleGeometry(k ? 200 : 420, 48)), this.cloud); m.rotation.x = -Math.PI / 2; m.position.y = y; m.renderOrder = -5 + k; this.sea.add(m); }
   }
   setCloud(a: THREE.Color, b: THREE.Color, fog: THREE.Color) { this.cloud.uniforms.uA!.value.copy(a); this.cloud.uniforms.uB!.value.copy(b); this.cloud.uniforms.uFog!.value.copy(fog); }
-
-  private plant(grass: Grass, colliders: number[][], quality: number) {
-    // [ref] Clumps of long lavender blades with short turf between them; colour drifts come from the plants in flora.ts.
-    const rnd = new Rng(6), clump = (x: number, z: number) => smooth(0.40, 0.66, fbm(x * 0.55 + 3, z * 0.55, 4096, 77, 3));
-    grass.scatter(this.group, rnd, { count: Math.round(62000 * quality), radius: 29.5, colliders, density: grassDensity, height: (x, z, d) => rnd.range(0.24, 0.36) * (0.55 + 0.45 * d) * (1 + 1.05 * clump(x, z)) * (1 - 0.8 * coilBed(x, z)) /* it lies bare enough to be seen */, rust: (x, z) => rustMask(x, z) * 0.07 + 0.008, dusk: 0 });
-  }
 }

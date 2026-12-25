@@ -41,8 +41,8 @@ jobs:
           for _ in $(seq 20); do curl -sf http://localhost:8080/healthz && break; sleep 1; done
           curl -sf http://localhost:8080/ | grep -q 'id="root"'
           for f in $(curl -sf http://localhost:8080/assets/manifest.json | jq -r '.assets[] | .url // empty, .files[]?' | sort -u); do curl -sf -o /dev/null -w "%{http_code} $f\n" "http://localhost:8080/$f"; done
-          # Script, style and one model: sent as brotli or gzip, whichever is asked for, named for what they are, and the same underneath.
-          for f in $(curl -sf http://localhost:8080/ | grep -o 'assets/index-[^"]*\.\(js\|css\)') $(curl -sf http://localhost:8080/assets/manifest.json | jq -r .assets.arena.url); do
+          # The scripts, the style and one model: sent as brotli or gzip, whichever is asked for, named for what they are, and the same underneath.
+          for f in $(curl -sf http://localhost:8080/ | grep -o 'assets/\(index\|engine\|fetch\)-[^"]*\.\(js\|css\)') $(curl -sf http://localhost:8080/assets/manifest.json | jq -r .assets.arena.url); do
             curl -sf "http://localhost:8080/$f" > plain
             for as in br gzip; do
               curl -sf -D head -H "Accept-Encoding: $as" "http://localhost:8080/$f" > sent

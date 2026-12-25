@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { SHADE } from './plain';
+import { NEEDS } from './needs';
 import { ui } from './store';
 import type { Game } from './Game';
 import type { EnemyKind, Stage } from './tuning';
@@ -10,18 +11,16 @@ import type { Grass } from './world/grass';
 import { Ledge } from './world/ledge';
 import { Peak } from './world/peak';
 
-/** `needs` are entries of the asset manifest, `foes` those who are first met there. */
-interface Land { at: Stage; needs: readonly string[]; foes: readonly EnemyKind[]; build(g: Game, grass: Grass, q: number): { roots: THREE.Object3D[]; sow?: Generator<void> } }
+/** `foes` are those who are first met there. */
+interface Land { at: keyof typeof NEEDS; foes: readonly EnemyKind[]; build(g: Game, grass: Grass, q: number): { roots: THREE.Object3D[]; sow?: Generator<void> } }
 /** In the order a run comes upon them. */
 const LANDS: readonly Land[] = [
-  { at: 'dell', needs: ['dell', 'carving', 'captain'], foes: ['captain'], build: (g, grass, q) => { const a = (g.dell = new Dell(g.kit, g.shared, g.res)); return { roots: [a.group], sow: a.sow(grass, q) }; } },
-  { at: 'peak', needs: ['peak'], foes: [], build: (g, grass, q) => { const a = (g.peak = new Peak(g.kit, g.shared)); g.backdrop.stacks(); return { roots: [a.group, g.backdrop.peak], sow: a.sow(grass, q) }; } },
-  { at: 'altar', needs: ['altar'], foes: [], build: (g) => ({ roots: [(g.altar = new Altar(g.kit, g.shared, g.res)).group] }) },
-  { at: 'ledge', needs: ['ledge', 'strata', 'beast'], foes: ['beast'], build: (g, grass, q) => { const a = (g.ledge = new Ledge(g.kit, g.shared, g.res)); return { roots: [a.group], sow: a.sow(grass, q) }; } },
-  { at: 'court', needs: ['court', 'cloud', 'elder'], foes: ['elder'], build: (g) => ({ roots: [(g.court = new Court(g.kit, g.shared, g.res)).group] }) },
+  { at: 'dell', foes: ['captain'], build: (g, grass, q) => { const a = (g.dell = new Dell(g.kit, g.shared, g.res)); return { roots: [a.group], sow: a.sow(grass, q) }; } },
+  { at: 'peak', foes: [], build: (g, grass, q) => { const a = (g.peak = new Peak(g.kit, g.shared)); g.backdrop.stacks(); return { roots: [a.group, g.backdrop.peak], sow: a.sow(grass, q) }; } },
+  { at: 'altar', foes: [], build: (g) => ({ roots: [(g.altar = new Altar(g.kit, g.shared, g.res)).group] }) },
+  { at: 'ledge', foes: ['beast'], build: (g, grass, q) => { const a = (g.ledge = new Ledge(g.kit, g.shared, g.res)); return { roots: [a.group], sow: a.sow(grass, q) }; } },
+  { at: 'court', foes: ['elder'], build: (g) => ({ roots: [(g.court = new Court(g.kit, g.shared, g.res)).group] }) },
 ];
-/** What the menu does not wait for. */
-export const LATER: ReadonlySet<string> = new Set(LANDS.flatMap((l) => l.needs));
 
 /** Seen by nothing but the small camera that shows new things to the graphics card, and what only the sun sees of them by nothing but its own. */
 const HIDDEN = 31, DARK = 30;
@@ -50,10 +49,10 @@ export class Lands {
 
   /** Settles once every land stands. A file that cannot be had is asked for until it can. */
   async bring(dead: () => boolean) {
-    const g = this.g, got: Promise<void>[] = []; for (const [i, l] of LANDS.entries()) got.push((got[i - 2] ?? Promise.resolve()).then(async () => { await Promise.all(l.needs.map((id) => this.fetch(id, dead))); })); // two on their way at a time, so that the next one needed gets most of the line
+    const g = this.g, got: Promise<void>[] = []; for (const [i, l] of LANDS.entries()) got.push((got[i - 2] ?? Promise.resolve()).then(async () => { await Promise.all(NEEDS[l.at].map((id) => this.fetch(id, dead))); })); // two on their way at a time, so that the next one needed gets most of the line
     if (dead()) return; g.scene.traverse((o) => { if (o instanceof THREE.Light) o.layers.enable(HIDDEN); }); this.eye = g.post.composer.readBuffer.clone(); this.eye.setSize(16, 16); g.res.add(this.eye);
     for (const [i, l] of LANDS.entries()) {
-      await got[i]; if (dead()) return; for (const k of l.needs) for (const t of g.kit.reliefs[k] ?? []) { await this.pour(t, dead); if (dead()) return; } await this.frame(); if (dead()) return; const { roots, sow } = l.build(g, this.grass, this.q); for (const o of roots) if (!o.parent) { o.visible = false; g.scene.add(o); }
+      await got[i]; if (dead()) return; for (const k of NEEDS[l.at]) for (const t of g.kit.reliefs[k] ?? []) { await this.pour(t, dead); if (dead()) return; } await this.frame(); if (dead()) return; const { roots, sow } = l.build(g, this.grass, this.q); for (const o of roots) if (!o.parent) { o.visible = false; g.scene.add(o); }
       if (sow) { this.from = performance.now(); while (!sow.next().done) { await this.breathe(); if (dead()) return; } } g.beds.add(roots[0]!);
       const born = l.foes.map((k) => g.breed(k)); for (const f of born) roots.push(f.h.root, f.h.trail.mesh);
       this.from = performance.now(); for (const o of roots) for (const _ of g.kit.casts.under(o)) { await this.breathe(); if (dead()) return; }

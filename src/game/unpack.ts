@@ -19,7 +19,8 @@ export function lists(j: Layout): List[] {
   j.accessors.forEach((a, i) => { if (a.bufferView === undefined) return; const v = j.bufferViews[a.bufferView]!, w = WIDTH[a.componentType]!, parts = PARTS[a.type]!, at = (v.byteOffset ?? 0) + (a.byteOffset ?? 0); if (!seen.has(at)) { seen.add(at); out.push({ i, at, n: a.count, parts, w, step: v.byteStride ?? parts * w, idx: corners.has(i) }); } });
   return out;
 }
-const breath = () => new Promise<void>((ok) => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); ok(); }; c.port2.postMessage(0); }); // unlike a timer, not held back on a page nobody sees
+/** Somebody else's turn. */
+export const breath = () => new Promise<void>((ok) => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); ok(); }; c.port2.postMessage(0); }); // unlike a timer, not held back on a page nobody sees
 
 /**
  * Undo scripts/pack.ts and give back the .glb it was made from. A plain .glb, as the dev server sends it, passes through.

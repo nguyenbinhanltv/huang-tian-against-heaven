@@ -47,17 +47,22 @@ export class Grass {
   }
   /** The weaker the machine, the sooner a tuft counts as far off. */
   ease(q: Quality) { const [a, b] = AWAY[q]; this.away.value.set(a, b); this.far.from = b; }
-  scatter(group: THREE.Group, rnd: Rng, o: Patch) { for (const _ of this.scattering(group, rnd, o)); }
-  /** The same, stopping for breath now and then. */
-  *scattering(group: THREE.Group, rnd: Rng, o: Patch): Generator<void> {
-    const rows: number[] = [];
-    for (let i = 0; i < o.count; i++) {
-      if (i % 500 === 499) yield;
-      const a = rnd.range(0, TAU), R = o.radius * Math.sqrt(rnd.next()), x = Math.cos(a) * R, z = Math.sin(a) * R, d = o.density(x, z); if (rnd.next() > d) continue;
-      let hit = false; for (const c of o.colliders) if (Math.hypot(x - c[0]!, z - c[1]!) < c[2]! * 0.8) { hit = true; break; } if (hit) continue;
-      const h = o.height(x, z, d), w = rnd.range(0.9, 1.5);
-      rows.push(x, -0.02, z, rnd.range(0, TAU), w, h, w, rnd.next(), rnd.next(), rnd.next() < o.rust(x, z) ? rnd.range(0.6, 1) : 0, o.dusk);
-    }
+  /** Work out where every tuft stands, then plant them. Stops for breath now and then. */
+  *scattering(group: THREE.Group, rnd: Rng, o: Patch): Generator<void> { yield* this.planting(group, yield* tufts(rnd, o)); }
+  *planting(group: THREE.Group, rows: readonly number[]): Generator<void> {
     const bed = yield* Sown.lay(this.tuft, this.mat, rows, 0.9, this.res, this.far); bed.mesh.name = 'grass'; bed.far!.name = 'grass_far'; group.add(bed);
   }
+}
+
+/** Where each tuft of a patch stands, how it is turned and tinted: the numbers `Sown` keeps. Needs nothing but numbers, so it can be done before there is anything to plant. */
+export function* tufts(rnd: Rng, o: Patch): Generator<void, number[]> {
+  const rows: number[] = [], stones = Float64Array.from(o.colliders.flatMap(([x, z, r]) => [x!, z!, (r! * 0.8) ** 2]));
+  for (let i = 0; i < o.count; i++) {
+    if (i % 500 === 499) yield;
+    const a = rnd.range(0, TAU), R = o.radius * Math.sqrt(rnd.next()), x = Math.cos(a) * R, z = Math.sin(a) * R, d = o.density(x, z); if (rnd.next() > d) continue;
+    let hit = false; for (let j = 0; j < stones.length && !hit; j += 3) { const dx = x - stones[j]!, dz = z - stones[j + 1]!; hit = dx * dx + dz * dz < stones[j + 2]!; } if (hit) continue;
+    const h = o.height(x, z, d), w = rnd.range(0.9, 1.5);
+    rows.push(x, -0.02, z, rnd.range(0, TAU), w, h, w, rnd.next(), rnd.next(), rnd.next() < o.rust(x, z) ? rnd.range(0.6, 1) : 0, o.dusk);
+  }
+  return rows;
 }

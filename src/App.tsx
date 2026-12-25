@@ -18,7 +18,7 @@ const q = new URLSearchParams(location.search);
 export function App() {
   const canvas = useRef<HTMLCanvasElement>(null), stage = useRef<HTMLDivElement>(null), hud = useMemo(() => new HudBridge(), []), [game, setGame] = useState<Game | null>(null), { phase, freelook, touch } = useUi(), { view } = useWords();
   useEffect(() => {
-    const c = canvas.current!; let off: (() => void) | undefined, lens: Lens | undefined; const bot = q.get('bot') === '1', g = new Game(c, hud, { quality: quality(), auto: automatic(), bot, debug: q.get('debug') === '1', keep: !bot && !q.get('scene') });
+    const c = canvas.current!; let off: (() => void) | undefined, lens: Lens | undefined; const bot = q.get('bot') === '1', g = new Game(c, hud, { quality: quality(), auto: automatic(), bot, debug: q.get('debug') === '1', proof: import.meta.env.DEV || q.size > 0 /* players come without anything behind the address, whoever is looking for mistakes does not */, keep: !bot && !q.get('scene') });
     const pad = new TouchPad(g.input, stage.current!, { on: () => ui.get().touch, set: (on) => ui.set({ touch: on }) }), wake = () => { if (g.sound.awake && !document.hidden) g.sound.unlock(); }; window.addEventListener('pointerup', wake);
     window.__HT__ = { game: g, ui, lastDispose: window.__HT__?.lastDispose ?? null, ready: false };
     const boot = setTimeout(() => {

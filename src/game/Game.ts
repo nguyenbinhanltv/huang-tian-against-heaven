@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { Arts } from './arts';
-import { loadKit, type Kit } from './assets';
+import { ahead } from './ahead';
+import { contents, loadKit, type Kit } from './assets';
 import { Boss } from './boss';
 import { Bot } from './bot';
 import { CameraRig } from './camera';
@@ -9,7 +10,8 @@ import { Director } from './director';
 import { Cache, TIERS, grant, tale, type Item } from './loot';
 import { Foe } from './enemies';
 import { Beast } from './beast';
-import { LATER, Lands, bare } from './lands';
+import { Lands, bare } from './lands';
+import { LATER } from './needs';
 import { Lesson } from './lesson';
 import { Forge } from './forge';
 import { Fx } from './fx';
@@ -38,7 +40,7 @@ import { Disposer, Rng, damp, hyp, rng } from './util';
 import { Well } from './well';
 import { Backdrop } from './world/backdrop';
 import { Beds } from './world/beds';
-import { Flora, plantTrees } from './world/flora';
+import { Flora } from './world/flora';
 import { Grass } from './world/grass';
 import type { Dell } from './world/dell';
 import type { Ledge } from './world/ledge';
@@ -55,9 +57,7 @@ import { Coil } from './coil';
 import { Drill } from './drill';
 import { Finish } from './finish';
 import { Pace } from './pace';
-import { makeMaskTexture, makeNoiseTexture } from './world/noise';
 import { Sky } from './world/sky';
-import { makeSigilTexture } from './world/sigil';
 import { makeShared, patchDiorama, type Shared } from './world/surface';
 
 const V = new THREE.Vector3(), W = new THREE.Vector3(), SUN = new THREE.Vector3(), /** The ring at the hero's feet, and the same while borrowed light is with him. */ RING = new THREE.Color('#7a6cff').multiplyScalar(1.25), LIT = new THREE.Color('#ffab38').multiplyScalar(1.5);
@@ -65,7 +65,7 @@ const V = new THREE.Vector3(), W = new THREE.Vector3(), SUN = new THREE.Vector3(
 export type Mob = Foe | Beast;
 /** While these are up the world stands still. */
 const STILL: ReadonlySet<Phase> = new Set<Phase>(['paused', 'arms', 'loot', 'loading', 'error', 'victory']), NONE: readonly number[][] = [], SHADOW: Record<Quality, number> = { high: 2048, medium: 1024, low: 1024 }, EDGES: Record<Quality, number> = { high: 4, medium: 2, low: 0 }, MEADOW: Record<Quality, number> = { high: 1, medium: 0.6, low: 0.4 };
-export interface GameOptions { quality: Quality; /** Nobody chose the level, so it may fall when the machine cannot keep up. */ auto: boolean; bot: boolean; debug: boolean; /** Read and write the player's meridian tree. */ keep: boolean }
+export interface GameOptions { /** Ask the graphics card after every program whether it is sound, and say so if not. Each time it lets us wait for the answer. */ proof: boolean; quality: Quality; /** Nobody chose the level, so it may fall when the machine cannot keep up. */ auto: boolean; bot: boolean; debug: boolean; /** Read and write the player's meridian tree. */ keep: boolean }
 export class Game {
   res = new Disposer(); hud: HudBridge; input = new Input(); sound = new Sound(); renderer!: THREE.WebGLRenderer; scene = new THREE.Scene(); rig!: CameraRig; post!: Post; shared!: Shared; kit!: Kit; fx!: Fx; shots!: Projectiles; spells!: Spells; tribulation!: Tribulation; rifts!: Rifts; pillars!: Pillars; formation!: Formation; brink!: Brink; player!: Player; forge!: Forge; arts!: Arts; well!: Well; private home: 'menu' | 'dead' | 'victory' = 'menu'; boss!: Boss; director!: Director; parley!: Parley; cache!: Cache; flood!: Flood; shades!: Shades; lands!: Lands; /** These five are missing until `lands` has built them. */ peak!: Peak; dell!: Dell; ledge!: Ledge; court!: Court; altar!: Altar; herbs!: Herbs; sense!: Sense; ward!: Ward; coil!: Coil; drill!: Drill; finish!: Finish; lesson!: Lesson; field!: Field; sky!: Sky; backdrop!: Backdrop; bot: Bot | null = null;
   foes: Mob[] = []; private pool: Mob[] = []; mods: Mods = baseMods(); stats = { kills: 0, parries: 0, clashes: 0, chains: 0, time: 0 }; /** How often each has come off since the page was opened: a whole chain of cuts, a cut right after trading weapons, all four elements in one chain, a breath stolen. The practice ground reads it. */ readonly did = { flow: 0, trade: 0, weave: 0, steal: 0 }; tokens = 0; maxTokens = 2; inFight = false; stage: Stage = 'field'; time = 0; manual = false; focusBoss = false; cardsTaken: Card[] = []; stones = 0; relics: Item[] = []; private redraws = 0; speed = 1;
@@ -78,12 +78,12 @@ export class Game {
 
   async init() {
     const r = (this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: false, powerPreference: 'high-performance', stencil: false }));
-    this.measure(); this.cap = this.dpr = sharpness(this.opt.quality, this.w, this.h); ui.set({ level: this.opt.quality }); r.setPixelRatio(this.dpr); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.NoToneMapping; r.info.autoReset = false; r.setSize(this.w, this.h, false);
-    this.kit = await loadKit(this.res, this.opt.quality, LATER, (p) => { if (!this.dead) ui.set({ progress: p * 0.8 }); }); if (this.dead) return;
-    const { noise, lean } = makeNoiseTexture(); this.res.add(noise); this.res.add(lean); this.shared = makeShared(noise, this.res.add(makeSigilTexture())); const trees = plantTrees(this.kit.colliders), mask = this.res.add(makeMaskTexture(this.kit.colliders));
+    this.measure(); this.cap = this.dpr = sharpness(this.opt.quality, this.w, this.h); ui.set({ level: this.opt.quality }); r.setPixelRatio(this.dpr); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.NoToneMapping; r.info.autoReset = false; r.debug.checkShaderErrors = this.opt.proof; r.setSize(this.w, this.h, false);
+    // Everything is asked for at once, and whatever needs no model is worked out while the models are on their way.
+    const man = await contents(); if (this.dead) return; const stones = (man.assets.arena!.colliders ??= []), q = MEADOW[this.opt.quality], [kit, { noise, lean, sigil, trees, mask, turf }] = await Promise.all([loadKit(man, this.res, this.opt.quality, LATER, (p) => { if (!this.dead) ui.set({ progress: p * 0.8 }); }), ahead(stones, q, this.res)]); this.kit = kit; if (this.dead) return; this.shared = makeShared(noise, sigil);
     this.scene.fog = new THREE.FogExp2('#777', 0.014); this.rig = new CameraRig(this.w / this.h, this.canvas); this.scene.add(this.hemi, this.sun, this.sun.target);
     const s = this.sun.shadow; this.sun.castShadow = true; s.mapSize.setScalar(SHADOW[this.opt.quality]); s.camera.near = 1; s.camera.far = 90; s.bias = -0.0006; s.normalBias = 0.035; s.radius = 2.5; s.camera.layers.enable(SHADE);
-    this.sky = new Sky(this.shared, this.res); const grass = (this.grass = new Grass(this.shared, this.res, new Rng(5))), q = MEADOW[this.opt.quality]; grass.ease(this.opt.quality); this.field = new Field(this.shared, mask, this.kit.colliders, this.res, q, grass); this.field.group.add(new Flora(this.kit, this.shared, this.res, trees, this.kit.colliders, q).group); this.lands = new Lands(this, grass, q); this.beds.add(this.field.group); this.shades = new Shades(this.res); this.flood = new Flood(this.shared, this.res, this.shades, lean); this.backdrop = new Backdrop(this.kit, this.shared, this.res); this.buildDiorama(); this.scene.add(this.sky.group, this.field.sea, this.field.group, this.backdrop.peak, this.flood.group, this.diorama, this.backdrop.field, this.backdrop.flood);
+    this.sky = new Sky(this.shared, this.res); const grass = (this.grass = new Grass(this.shared, this.res, new Rng(5))); grass.ease(this.opt.quality); this.field = new Field(this.shared, mask, turf, this.res, grass); this.field.group.add(new Flora(this.kit, this.shared, this.res, trees, this.kit.colliders, q).group); this.lands = new Lands(this, grass, q); this.beds.add(this.field.group); this.shades = new Shades(this.res); this.flood = new Flood(this.shared, this.res, this.shades, lean); this.backdrop = new Backdrop(this.kit, this.shared, this.res); this.buildDiorama(); this.scene.add(this.sky.group, this.field.sea, this.field.group, this.backdrop.peak, this.flood.group, this.diorama, this.backdrop.field, this.backdrop.flood);
     this.herbs = new Herbs(this.kit, this.shared, this.res); this.scene.add(this.herbs.mesh); this.fx = new Fx(this.res, this.shared); this.fx.onRipple = (x, z, k) => { if (this.stage === 'boss') this.flood.ripple(x, z, this.time, k); }; this.fx.onLight = (k) => { this.lightning = Math.max(this.lightning, k); }; this.scene.add(this.fx.group);
     this.shots = new Projectiles(this); this.scene.add(this.shots.group); this.spells = new Spells(this); this.tribulation = new Tribulation(this); this.rifts = new Rifts(this); this.pillars = new Pillars(this); this.formation = new Formation(this); this.brink = new Brink(this); this.forge = new Forge(this); this.arts = new Arts(this.opt.keep); this.player = new Player(this); this.boss = new Boss(this); this.director = new Director(this); this.cache = new Cache(this); this.parley = new Parley(this); this.ward = new Ward(this); this.coil = new Coil(this); this.fx.onFlash = (p, k) => this.coil.flash(p, k); this.drill = new Drill(this); this.finish = new Finish(this); this.sense = new Sense(this); this.lesson = new Lesson(this, this.shared, this.res, this.opt.keep); this.scene.add(this.lesson.lamps.mesh); if (this.opt.bot) this.bot = new Bot(this);
     this.post = new Post(r, this.scene, this.rig.cam, EDGES[this.opt.quality]); this.well = new Well(this.arts, this.shared, this.res, this.post, (s) => this.sound.play(s), (id) => ui.set({ mark: id })); this.ring = this.fx.decals.add('ring', 0, 0, 0.76, RING, 1, { hold: true, alpha: 0.85 }); this.fx.decals.pinned = this.ring;
