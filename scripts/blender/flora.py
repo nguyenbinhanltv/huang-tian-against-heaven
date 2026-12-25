@@ -57,10 +57,10 @@ cypress('cypress_3', 1.25, .95, 5, 30, 14, .14)
 cypress('cypress_4', 4.8, 1.35, 4, 64, 23, .12, 1.2)  # the rim belt: fewer, larger fronds
 
 # ---- fern -------------------------------------------------------------------
-b = Builder(); rnd = random.Random(21)
+b = Builder(); rnd = random.Random(21); AFAR = {k: [] for k in ('fern', 'ember')}  # what the far selves below are made from
 for i in range(10):
     a = TAU * i / 10 + rnd.uniform(-.25, .25); o = Vector((math.cos(a), math.sin(a), 0)); L = rnd.uniform(.42, .72)
-    frond(b, o * -.03, UP * 1.0 + o * rnd.uniform(.5, .9), o, L, L * .10, rnd.uniform(1.0, 1.7), hexc('#1b2026'), hexc('#4d5763') if i % 4 else hexc('#7c8598'), rnd, 5, 2, .2)
+    f = (o * -.03, UP * 1.0 + o * rnd.uniform(.5, .9), o, L, L * .10, rnd.uniform(1.0, 1.7), hexc('#1b2026'), hexc('#4d5763') if i % 4 else hexc('#7c8598')); AFAR['fern'].append(f); frond(b, *f, rnd, 5, 2, .2)
 b.build('fern', 70); tri['fern'] = b.tris
 
 # ---- spike grass: stiff pale blades on bare dirt ----------------------------
@@ -107,11 +107,11 @@ b = Builder(); rnd = random.Random(51)
 for i in range(13):
     o = unit(rnd); h = rnd.uniform(.30, .66); l = rnd.uniform(.12, .46)
     P = lambda t: o * l * t + UP * h * (t ** .8) + o.cross(UP) * .06 * math.sin(t * 6 + i)
-    strip(b, [P(t) for t in (0, .4, .75, 1)], .009, hexc('#1d0f0d'), hexc('#7a2a14'))
+    strip(b, [P(t) for t in (0, .4, .75, 1)], .009, hexc('#1d0f0d'), hexc('#7a2a14')); twigs, flecks = [], []; AFAR['ember'].append(((P(0), P(.5), P(1)), twigs, flecks))
     for k in range(5):
         t = rnd.uniform(.3, .98); d = (unit(rnd) * .8 + o * .4 + UP * rnd.uniform(.5, 1.1)).normalized(); s = rnd.uniform(.08, .18); a = P(t)
-        strip(b, [a, a + d * s], .006, hexc('#5a1d10'), hexc('#c8501c'))
-        for _ in range(4): fleck(b, a + d * s * rnd.uniform(.5, 1.1) + Vector((rnd.gauss(0, .02), rnd.gauss(0, .02), 0)), rnd.uniform(.012, .024), rnd, rnd.choice((hexc('#e8682a'), hexc('#a5341a'), hexc('#f19a4c'), hexc('#6d2216'))))
+        strip(b, [a, a + d * s], .006, hexc('#5a1d10'), hexc('#c8501c')); twigs.append((a, a + d * s))
+        for _ in range(4): f = (a + d * s * rnd.uniform(.5, 1.1) + Vector((rnd.gauss(0, .02), rnd.gauss(0, .02), 0)), rnd.uniform(.012, .024)); col = rnd.choice((hexc('#e8682a'), hexc('#a5341a'), hexc('#f19a4c'), hexc('#6d2216'))); flecks.append((*f, col)); fleck(b, *f, rnd, col)
 b.build('ember', 80); tri['ember'] = b.tris
 
 # ---- coral thorn: tangled, bone-violet, leafless --------------------------------
@@ -131,4 +131,24 @@ def thorn(p, d, L, r, depth):
 for i in range(4):
     o = unit(rnd); thorn(o * .06, (o * .9 + UP * .8).normalized(), .55, .022, 3)
 b.build('coral', 60); tri['coral'] = b.tris
+
+# ---- the same plants from afar ---------------------------------------------------
+# Beyond some fifteen metres a fleck of these is two or three points of the picture wide. There a plant is drawn with a third of the triangles: the same stems, and fewer, larger leaves that cover as much.
+
+
+def shoot(b, pts, w, c0, c1):
+    """A stem of one face and a tip."""
+    m = b.mat(leaf); s = (pts[2] - pts[0]).normalized().cross(Vector((.3, .9, .2))).normalized() * w; b.face((b.vert(pts[0] - s, c0), b.vert(pts[0] + s, c0), b.vert(pts[1] + s * .7, c0.lerp(c1, .5)), b.vert(pts[1] - s * .7, c0.lerp(c1, .5))), m)
+    n = len(b.v); b.face((n - 1, n - 2, b.vert(pts[2], c1)), m)
+
+
+b = Builder(); rnd = random.Random(22)
+for f in AFAR['fern']: frond(b, *f[:4], f[4] * 1.5, *f[5:], rnd, 3, 0, .2)  # as wide as its fingers reached
+b.build('fern_far', 70); tri['fern_far'] = b.tris
+b = Builder(); rnd = random.Random(52)
+for pts, twigs, flecks in AFAR['ember']:
+    shoot(b, pts, .009, hexc('#1d0f0d'), hexc('#7a2a14'))
+    for a, e in twigs[::2]: s = (e - a).normalized().cross(Vector((.3, .9, .2))).normalized() * .010; b.face((b.vert(a - s, hexc('#5a1d10')), b.vert(a + s, hexc('#5a1d10')), b.vert(e, hexc('#c8501c'))), b.mat(leaf))
+    for q, s, col in flecks[::3]: fleck(b, q, s * 1.7, rnd, col)
+b.build('ember_far', 80); tri['ember_far'] = b.tris
 export('flora', dict(kind='foliage', tris=sum(tri.values()), parts=tri))

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { Quality } from '../device';
 import type { Disposer } from '../util';
 
 /** One plant in a list: where it stands (three), how it is turned, how large it is (three), and four numbers for whoever paints it. */
@@ -14,8 +15,8 @@ export const SOWN = `attribute vec4 aAt,aBy,aOf;
   vec3 sownN(vec3 n){ return sownT(n/aBy.xyz); }
   #define sownBy (aOf*${MOST}.)`;
 
-/** How the plants of a bed look from further off: other triangles between the same points, for every cell that lies beyond `from` metres. By then the painter should have made the two look alike. */
-export interface Lite { index: THREE.BufferAttribute; from: number }
+/** How the plants of a bed look from further off: another shape, for every cell that lies beyond `from` metres, sooner on a weaker machine. By then the two should look alike. */
+export interface Lite { shape: THREE.BufferGeometry; from: Record<Quality, number> }
 interface Cell { x: number; y: number; z: number; r: number; from: number; n: number; taken: boolean; near: boolean; lite: boolean; d: number }
 const VIEW = new THREE.Matrix4(), SIGHT = new THREE.Frustum(), EYE = new THREE.Vector3(), /** The six edges of the picture as plain numbers: which way is in (3), and how far off the middle. */ EDGE = new Float64Array(24);
 
@@ -25,12 +26,12 @@ const VIEW = new THREE.Matrix4(), SIGHT = new THREE.Frustum(), EYE = new THREE.V
  * three.js asks a thing with levels of detail which one the camera should see, right before it looks at what hangs below it. That is the moment this needs, so it passes for one.
  */
 export class Sown extends THREE.LOD {
-  readonly mesh: THREE.Mesh<THREE.InstancedBufferGeometry>; /** Those far off. */ readonly far: THREE.Mesh<THREE.InstancedBufferGeometry> | null = null; /** How many of those drawn are far off. */ away = 0; /** How many plants there are, how many are in the list, how often it was made. */ readonly count: number; drawn = 0; lists = 0;
+  readonly mesh: THREE.Mesh<THREE.InstancedBufferGeometry>; /** Those far off. */ readonly far: THREE.Mesh<THREE.InstancedBufferGeometry> | null = null; /** How many of those drawn are far off. */ away = 0; /** How many plants there are, how many are in the list, how often it was made. */ readonly count: number; drawn = 0; lists = 0; /** How good the picture is meant to be. */ grade: Quality = 'high';
   private part = 1; private border = 0; private fresh = false; private list: THREE.InstancedInterleavedBuffer; private want: Cell[] = [];
   private constructor(geo: THREE.BufferGeometry, mat: THREE.Material, res: Disposer, private all: Int16Array, private cells: Cell[], private lite?: Lite) {
     super(); this.count = all.length / WIDE; this.list = new THREE.InstancedInterleavedBuffer(new Int16Array(all.length), WIDE); this.list.setUsage(THREE.DynamicDrawUsage);
-    const make = (index: THREE.BufferAttribute | null) => { const g = res.add(new THREE.InstancedBufferGeometry()), m = new THREE.Mesh(g, mat); g.index = index; for (const [k, a] of Object.entries(geo.attributes)) g.setAttribute(k, a); g.instanceCount = 0; this.begin(g, 0); m.frustumCulled = false; m.receiveShadow = true; this.add(m); return m; };
-    this.mesh = make(geo.index); if (lite) { this.far = make(lite.index); this.far.visible = false; }
+    const make = (geo: THREE.BufferGeometry) => { const g = res.add(new THREE.InstancedBufferGeometry()), m = new THREE.Mesh(g, mat); g.index = geo.index; for (const [k, a] of Object.entries(geo.attributes)) g.setAttribute(k, a); g.instanceCount = 0; this.begin(g, 0); m.frustumCulled = false; m.receiveShadow = true; this.add(m); return m; };
+    this.mesh = make(geo); if (lite) { this.far = make(lite.shape); this.far.visible = false; }
   }
   /** The plants of `g` begin with the `n`th of the list. A new place needs new attributes: three.js looks at the old ones only once. */
   private begin(g: THREE.InstancedBufferGeometry, n: number) { ['aAt', 'aBy', 'aOf'].forEach((k, i) => g.setAttribute(k, new THREE.InterleavedBufferAttribute(this.list, 4, n * WIDE + i * 4, true))); }
@@ -51,7 +52,7 @@ export class Sown extends THREE.LOD {
   /** Make the list anew for the next picture. */
   again() { this.fresh = false; }
   override update(camera: THREE.Camera) {
-    VIEW.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).multiply(this.matrixWorld); SIGHT.setFromProjectionMatrix(VIEW, camera.coordinateSystem, (camera as THREE.PerspectiveCamera).reversedDepth); const from = this.lite?.from ?? Infinity; let miss = !this.fresh || from !== this.border, near = 0; this.border = from; this.worldToLocal(EYE.setFromMatrixPosition(camera.matrixWorld));
+    VIEW.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).multiply(this.matrixWorld); SIGHT.setFromProjectionMatrix(VIEW, camera.coordinateSystem, (camera as THREE.PerspectiveCamera).reversedDepth); const from = this.lite?.from[this.grade] ?? Infinity; let miss = !this.fresh || from !== this.border, near = 0; this.border = from; this.worldToLocal(EYE.setFromMatrixPosition(camera.matrixWorld));
     for (let i = 0; i < 6; i++) { const { normal: v, constant } = SIGHT.planes[i]!, k = i * 4; EDGE[k] = v.x; EDGE[k + 1] = v.y; EDGE[k + 2] = v.z; EDGE[k + 3] = constant; }
     for (const c of this.cells) {
       const { x, y, z, r } = c; let deep = Infinity; for (let k = 0; k < 24; k += 4) { const e = EDGE[k]! * x + EDGE[k + 1]! * y + EDGE[k + 2]! * z + EDGE[k + 3]!; if (e < deep) deep = e; } if (!(c.near = deep >= -r - SPARE)) continue;

@@ -159,12 +159,12 @@ b = Builder(); rnd = random.Random(43)  # rosette: strap leaves lying out flat, 
 for i in range(13):
     a = TAU * i / 13 + rnd.uniform(-.2, .2); o = Vector((math.cos(a), math.sin(a), 0)); blade(b, o * .02 + UP * .03, o * .8 + UP * rnd.uniform(.5, 1.1), o, rnd.uniform(.32, .50), rnd.uniform(.034, .048), rnd.uniform(.45, .7), hexc('#3d5518'), hexc('#c3c847'), rnd, 4, .4, 1.35)
 b.build('rosette', 70); tri['rosette'] = b.tris
-b = Builder(); rnd = random.Random(47)  # weeds: thin stems with paired leaves
+b = Builder(); rnd = random.Random(47); AFAR = []  # weeds: thin stems with paired leaves
 for i in range(9):
-    o = unit(rnd); h = rnd.uniform(.22, .52); l = rnd.uniform(.05, .22); P = lambda t: o * l * t * t + UP * h * t; b.tube([P(0), P(.5), P(1)], [.007, .005, .003], hexc('#4b5a2a'), {}, wood, 3, (False, False))
+    o = unit(rnd); h = rnd.uniform(.22, .52); l = rnd.uniform(.05, .22); P = lambda t: o * l * t * t + UP * h * t; b.tube([P(0), P(.5), P(1)], [.007, .005, .003], hexc('#4b5a2a'), {}, wood, 3, (False, False)); pairs = []; AFAR.append(((P(0), P(.5), P(1)), pairs))
     for k in range(6):
         t = .25 + .75 * k / 5; d = unit(rnd)
-        for s in (-1, 1): blade(b, P(t), d * s + UP * .5, d * s, rnd.uniform(.07, .12), rnd.uniform(.018, .028), .5, hexc('#4d6a26'), hexc('#a7b45e'), rnd, 2)
+        for s in (-1, 1): f = (P(t), d * s + UP * .5, d * s, rnd.uniform(.07, .12), rnd.uniform(.018, .028)); pairs.append(f); blade(b, *f, .5, hexc('#4d6a26'), hexc('#a7b45e'), rnd, 2)
 b.build('weed', 70); tri['weed'] = b.tris
 b = Builder(); m = b.mat(leaf); rnd = random.Random(53)  # maple leaves, fallen flat
 for i in range(7):
@@ -173,4 +173,9 @@ for i in range(7):
     for p, q in zip(ring, ring[1:]): b.face((c, q, p), m)
     e = o + R3 @ Vector((0, -s * .9, 0)); b.face((c, b.vert(e + R3 @ Vector((.004, 0, 0)), col * .5), b.vert(e - R3 @ Vector((.004, 0, 0)), col * .5)), m)
 b.build('litter', 80); tri['litter'] = b.tris
+b = Builder(); rnd = random.Random(48); m = b.mat(leaf); C0, C1 = hexc('#4d6a26'), hexc('#a7b45e')  # weeds from afar: a stem of one face and a tip, and a leaf is a single triangle that covers as much
+for pts, pairs in AFAR:
+    s = (pts[2] - pts[0]).normalized().cross(Vector((.3, .9, .2))).normalized() * .006; stem = hexc('#4b5a2a'); v = [b.vert(p, stem) for p in (pts[0] - s, pts[0] + s, pts[1] + s * .7, pts[1] - s * .7, pts[2])]; b.face(v[:4], m); b.face((v[3], v[2], v[4]), m)
+    for o, d, out, L, W in pairs: d = (d.normalized() + (out * .4 - UP) * .2).normalized(); s = d.cross(out + UP * .01).normalized() * W * 1.25; k = rnd.uniform(.78, 1.22); q = o + d * L * .28; b.face((b.vert(q - s, C0.lerp(C1, .3) * k), b.vert(q + s, C0.lerp(C1, .3) * k), b.vert(o + d * L * .95, C1 * k)), m)
+b.build('weed_far', 70); tri['weed_far'] = b.tris
 export('dell', dict(kind='diorama', tris=sum(tri.values()), parts=tri, colliders=colliders, radius=PLAY))
