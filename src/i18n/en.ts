@@ -126,6 +126,7 @@ export const en: Words = {
     beast: 'It smells the thunder on you.',
     held: 'The thunder is in your steel. Your next blow lets it go.',
     demon: 'First they said you had died. Then they called you a demon.',
+    aloft: 'Heaven has lost its way. Then I will be the one to teach it.',
     why: 'Why did you come back?',
     tide: ['The tide rises', 'Dash as the light breaks'],
     shade: ['Only his shadow is left', 'The true one stirs the water'],
@@ -181,7 +182,7 @@ export const en: Words = {
   vow: {
     take: 'Take the lantern along', how: 'It burns on the upper half of your life. While it does, fallen rings hold more.', up: (n) => (n === 1 ? 'Burned all the way up once' : `Burned all the way up ${n} times`),
     go: 'It burns on the upper half of your life', out: ['Your lantern is out', 'It waits for your next climb. Rings are what they were.'], ring: 'A richer ring by lamplight', name: 'Lantern', lit: 'Still burning',
-    where: { field: 'Out on the meadow', dell: 'Out in the grotto', ledge: 'Out on the ledge', court: 'Out at the court', peak: 'Out in the storm', altar: 'Out on the mound', boss: 'Out in the duel' },
+    where: { field: 'Out on the meadow', dell: 'Out in the grotto', ledge: 'Out on the ledge', court: 'Out at the court', peak: 'Out in the storm', altar: 'Out on the mound', boss: 'Out in the duel', pavilion: 'Out at the top' },
   },
   sense: {
     herbs: {

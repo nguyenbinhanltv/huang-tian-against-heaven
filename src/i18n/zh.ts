@@ -114,6 +114,7 @@ export const zh: Words = {
     beast: '它嗅到了你身上的雷',
     held: '劫雷已入兵刃，下一击便会放出。',
     demon: '他们先说你死了，又说你是天魔',
+    aloft: '天既失道，便由我来教它。',
     why: '你为何还要回来',
     tide: ['潮生', '光破之际，闪身而过'],
     shade: ['但见其影', '能动水者，方为真影'],
@@ -169,7 +170,7 @@ export const zh: Words = {
   vow: {
     take: '携灯同行', how: '灯靠上半截气血燃着，灯不灭，所落之戒更为珍贵。', up: (n) => `长明登顶 ${n} 次`,
     go: '灯靠上半截气血燃着', out: ['你的灯灭了', '它等你下次登天，落戒复归寻常。'], ring: '灯下得宝戒', name: '孤灯', lit: '犹自未灭',
-    where: { field: '灭于草野', dell: '灭于谷底', ledge: '灭于断崖', court: '灭于云台', peak: '灭于劫雷', altar: '灭于破境', boss: '灭于决战' },
+    where: { field: '灭于草野', dell: '灭于谷底', ledge: '灭于断崖', court: '灭于云台', peak: '灭于劫雷', altar: '灭于破境', boss: '灭于决战', pavilion: '灭于绝顶' },
   },
   sense: {
     herbs: {

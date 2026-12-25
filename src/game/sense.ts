@@ -48,7 +48,7 @@ export class Sense {
   /** In real time: the spirit is not slowed by what it slows. */
   update(dt: number) {
     const g = this.g, p = g.player, inp = g.input; this.cool -= dt;
-    if (this.st === 'off') { if (!inp.peek('sense')) return; if (this.cool > 0.5 && inp.take('sense')) g.hud.toast((W) => W.sense.rest, '#9fb6ff'); /* too soon after the last time */ if (!this.ready) return; inp.take('sense'); this.leave(); }
+    if (this.st === 'off') { if (g.player.state === 'rest' || !inp.peek('sense')) return; if (this.cool > 0.5 && inp.take('sense')) g.hud.toast((W) => W.sense.rest, '#9fb6ff'); /* too soon after the last time */ if (!this.ready) return; inp.take('sense'); this.leave(); }
     this.t += dt; this.wait -= dt; this.rush -= dt; this.fight = g.foes.some((f) => f.alive); if (this.st !== 'back' && p.state !== 'sense') this.recall();
     if (this.st === 'leave') { this.k = smooth(0, SENSE.dark, this.t); this.glow = smooth(0.14, SENSE.leave, this.t); if (this.t >= SENSE.leave) { this.st = 'out'; this.t = 0; } }
     else if (this.st === 'out') this.fly(dt);

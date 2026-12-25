@@ -6,8 +6,8 @@
    "id": "hero",
    "url": "assets/hero.glb",
    "skin": "assets/hero.webp",
-   "bytes": 1730154,
-   "hash": "4575ef977f118860",
+   "bytes": 1738602,
+   "hash": "ec03491bc7eb8960",
    "skinHash": "0e28a402c20998aa",
    "nodes": [
     "hero"
@@ -43,6 +43,7 @@
     "take",
     "meditate",
     "sense",
+    "rest",
     "hit",
     "death"
    ],
@@ -164,6 +165,10 @@
     },
     "sense": {
      "duration": 2.4,
+     "hit": null
+    },
+    "rest": {
+     "duration": 3.2,
      "hit": null
     },
     "hit": {
@@ -1639,6 +1644,32 @@
    ],
    "bytes": 869262,
    "hash": "ab0bc939cc6d29a3"
+  },
+  "pavilion": {
+   "id": "pavilion",
+   "url": "assets/pavilion.glb",
+   "bytes": 1090556,
+   "hash": "6ac722ebbdd11a26",
+   "nodes": [
+    "pavilion_growth",
+    "pavilion_stone",
+    "pavilion_wood"
+   ],
+   "materials": [
+    "leaf",
+    "stone",
+    "wood"
+   ],
+   "animations": [],
+   "kind": "diorama",
+   "tris": 36244,
+   "parts": {
+    "stone": 16016,
+    "wood": 16534,
+    "growth": 3694
+   },
+   "seat": [0,0.47,0],
+   "radius": 0.6
   },
   "well": {
    "span": [80,50],

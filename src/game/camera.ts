@@ -9,7 +9,7 @@ export class CameraRig {
   /** The trailer is framed for 16:9. Wider screens simply see more to the sides; a squarer one opens its angle part of the way, so the fight does not run out of the frame. */
   private wide = 1;
   fit(aspect: number) { this.cam.aspect = aspect; this.wide = aspect < 16 / 9 ? Math.min(1.3, Math.sqrt(16 / 9 / aspect)) : 1; this.cam.fov = this.angle(); this.cam.updateProjectionMatrix(); }
-  private angle() { const f = lerp(FOV, FOV * 0.94, this.punch); return this.wide === 1 ? f : (Math.atan(Math.tan((f * D2R) / 2) * this.wide) * 2) / D2R; }
+  private angle() { const s = CAMERA[this.shot], w = 'fov' in s ? s.fov : FOV, f = lerp(w, w * 0.94, this.punch); return this.wide === 1 ? f : (Math.atan(Math.tan((f * D2R) / 2) * this.wide) * 2) / D2R; }
   cam: THREE.PerspectiveCamera; shot: Shot = 'menu'; private p = { ...CAMERA.menu } as { dist: number; pitch: number; lift: number; lead: number }; focus = new THREE.Vector3(); yaw = 0; targetYaw = 0; private trauma = 0; private punch = 0; private t = 0; orbit: OrbitControls | null = null; rate = 2.2;
   constructor(aspect: number, private dom: HTMLElement) { this.cam = new THREE.PerspectiveCamera(FOV, aspect, 0.3, 900); this.fit(aspect); }
   setShot(s: Shot, rate = 2.2, snap = false) { this.shot = s; this.rate = rate; if (snap) Object.assign(this.p, CAMERA[s]); }

@@ -5,7 +5,7 @@ import { ready } from './browser.mjs';
 /** The first two are an iPhone SE and a 13 mini with Safari's bar still on the glass. */
 export const SIZES = [[667, 331], [812, 325], [667, 375], [844, 390], [915, 412], [1024, 768], [1180, 820]];
 export const LANGS = ['en', 'vi', 'zh'];
-const SCREENS = ['', 'stance', 'boss', 'inheritance', 'loot', 'armoury', 'parley', 'herbs', 'steal', 'meridians', 'lesson', 'lesson+paused', 'tenth', 'tenth+paused', '+paused', '+victory', '!', '+victory!'], phone = (w, h) => Math.min(w, h) < 600;
+const SCREENS = ['', 'stance', 'boss', 'inheritance', 'loot', 'armoury', 'parley', 'herbs', 'steal', 'meridians', 'lesson', 'lesson+paused', 'tenth', 'tenth+paused', '+paused', '+victory', '!', 'aloft+victory!'], phone = (w, h) => Math.min(w, h) < 600;
 
 /** A page on a machine with fingers and no mouse. Long phones get the notch of an iPhone. */
 async function hold(browser, url, w, h, dpr = 2, touch = true) {

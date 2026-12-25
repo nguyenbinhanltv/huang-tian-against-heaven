@@ -495,6 +495,19 @@
         "use": "hostile answer"
       },
       {
+        "id": "pavilion-planet",
+        "t": 220.0,
+        "beat": "ending",
+        "camera": "low behind the hero, looking up past him, wide, and still",
+        "lighting": "from behind, off the bright edge of the planet; everything near is a dark grey shape",
+        "vfx": [
+          "cloud bands along the edge of the planet",
+          "violet haze behind the right column",
+          "drifting rocks"
+        ],
+        "use": "pavilion, framing and light"
+      },
+      {
         "id": "sense-leave",
         "t": 51.95,
         "beat": "spirit sense",
@@ -549,6 +562,26 @@
       }
     ],
     "measurements": {
+      "pavilion": {
+        "headX": 0.6875,
+        "headTop": 0.7,
+        "railTop": 0.79,
+        "columnX": 0.42,
+        "limb": [
+          [
+            0.15,
+            0.722
+          ],
+          [
+            0.4375,
+            0.489
+          ],
+          [
+            0.6,
+            0.25
+          ]
+        ]
+      },
       "playerHeightFrac": {
         "field": 0.17,
         "boss": 0.11,

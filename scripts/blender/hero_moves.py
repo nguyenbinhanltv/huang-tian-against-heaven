@@ -326,6 +326,11 @@ def arts():
         b = lambda by, beats=1: wave(t, 72, by, beats)
         return dict(turn=(2 * b(.1),), loc=(.008 * b(.2), 0, .02 + .018 * b(0)), hips=(8 + b(.05), 2, -14), spine=(-6 - 1.2 * b(.08), 0, 3), chest=(-11 - 2 * b(.14), 1, 6), look=(8 + 2 * b(.3), 14 + 2.5 * b(.24)), foot_L=(.11, -.17 + .012 * b(.2), .15 + .012 * b(.1), 6, 44 + 3 * b(.3)), foot_R=(-.10, .10 + .014 * b(.26), .10 + .012 * b(.16), -20, 54 + 3 * b(.36)), knee_L=(6,), knee_R=(-6,), air=(1,),
                     hand=(-74 + 2 * b(.24), -48 + 3 * b(.2), .97), blade=(-46 + 3 * b(.34), -44 + 3 * b(.3), -70), elbow_R=(36,), on=(0,), at=(-.095,), off=(66 - 2 * b(.24), -46 + 3 * b(.22), .95), palm=(-10 + 4 * b(.34), 0, 0), elbow_L=(36,))
+    def bench(t):
+        """[ref 219 to 224 s] The climb is over: he sits on a bench, one foot drawn back, his weight on one hand, and looks up. Empty-handed."""
+        b = lambda by, beats=1: wave(t, 96, by, beats)
+        return dict(turn=(0,), loc=(0, .02, -.405 + .004 * b(.25)), hips=(4, 0, -6), spine=(5 - .8 * b(.3), 0, 3), chest=(7 - 2 * b(.36), 1, 6), look=(16 + 3 * b(.1), 17 + 1.5 * b(.45)), foot_L=(.14, -.60, 0, 14, 0), foot_R=(-.17, -.36, 0, -22, 26), knee_L=(6,), knee_R=(-10,), air=(1,),
+                    hand=(-14, -55 + .8 * b(.36), .92), blade=(20, -34, -60), elbow_R=(48,), on=(0,), at=(0,), off=(72, -66 + .6 * b(.36), .93), palm=(-46, 0, 0), elbow_L=(30,))
     struck = P(REST, loc=(.01, .10, -.13), hips=(-4, 0, -4), spine=(-10, 0, 12), chest=(-16, 4, 16), look=(16, 14), foot_R=(-.17, .30, 0, -38, 4), foot_L=(.13, -.26, 0, 8, -10), hand=(-82, -22, .93), blade=(-62, -8, 0), off=(64, -14, .88), palm=(-20, 0, 0), elbow_L=(44,), elbow_R=(44,))
     hit = play([(0, REST), (1.8, struck), (3.6, P(struck, loc=(.01, .115, -.16), spine=(2, 0, 8), chest=(8, 2, 10), look=(6, -16), hand=(-74, -40, .92), blade=(-54, -28, 0), off=(40, -40, .80))), (6.5, P(REST, loc=(.005, .06, -.12), foot_R=(-.16, .22, .02, -36, 10), chest=(8, 0, 8), look=(2, -9))), (10, REST)], .3)
     # His knees give, he hangs on for a moment, then goes down on his face, the sword arm out in front.
@@ -334,7 +339,7 @@ def arts():
     death = play([(0, P(struck, turn=(0,))), (4, P(struck, loc=(.01, .06, -.26), hips=(4, 0, -2), spine=(4, 0, 6), chest=(12, 0, 8), look=(4, -24), foot_L=(.13, -.10, 0, 6, 30), foot_R=(-.15, .28, 0, -24, 40), hand=(-70, -46, .92), blade=(-60, -40, 0), off=(40, -48, .80), air=(1,))),
                   (9, P(knees, loc=(.0, .02, -.50), hips=(6, 0, 0), spine=(10, 0, 4), chest=(18, 0, 6), look=(2, -38), hand=(-58, -58, .94), blade=(-46, -18, 0), off=(40, -60, .92), elbow_R=(34,), elbow_L=(34,))), (12.5, P(knees, loc=(.0, .0, -.51), hips=(12, 0, 0), spine=(14, 0, 4), chest=(20, 0, 6), look=(4, -44), hand=(-54, -58, .94), blade=(-42, -16, 0), off=(40, -60, .92))),
                   (18, P(prone, loc=(.01, -.24, -.72), hips=(58, 3, 6), foot_L=(.16, .50, 0, 16, 82), foot_R=(-.14, .56, 0, -12, 82), look=(28, -62), hand=(-30, -30, .97), blade=(-20, -8, -30))), (21, prone), (22.4, P(prone, loc=(.02, -.345, -.838), hips=(81, 6, 10))), (24, prone), (26, prone)], .3)
-    return dict(cast=cast, chain_cast=chain, take=take, meditate=sit, sense=hang, hit=hit, death=death)
+    return dict(cast=cast, chain_cast=chain, take=take, meditate=sit, sense=hang, rest=bench, hit=hit, death=death)
 
 
 def table():
@@ -360,7 +365,7 @@ def hang_sleeves(frames, loop, dt):
 
 # ---------------------------------------------------------------- into the file
 RATE = 2                                                                         # samples per frame: a cut turns 60 degrees in a thirtieth of a second
-LOOPS = ('idle', 'run', 'h_idle', 'h_run', 'p_idle', 'p_run', 'meditate', 'sense')
+LOOPS = ('idle', 'run', 'h_idle', 'h_run', 'p_idle', 'p_run', 'meditate', 'sense', 'rest')
 BONES = R.ORDER + ['sleeve_L', 'sleeve_R']
 
 

@@ -1,5 +1,6 @@
 {
   "abyss": { "draws": 40, "triangles": 190698 },
+  "aloft": { "draws": 26, "triangles": 85770 },
   "armoury": { "draws": 66, "triangles": 894445 },
   "bladerain": { "draws": 73, "triangles": 907328 },
   "bloodstep": { "draws": 67, "triangles": 862452 },

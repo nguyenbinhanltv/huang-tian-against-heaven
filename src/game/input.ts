@@ -27,7 +27,7 @@ export class Input {
       if (e.code === 'KeyM') return this.onMeta('mute');
       if (e.code === 'KeyE' && !this.enabled()) return this.onMeta('tree'); // in a fight E releases the chain
       if (!this.enabled()) return;
-      this.held.add(e.code); const a = KEYS[e.code];
+      this.held.add(e.code); this.tapped = true; const a = KEYS[e.code];
       if (a) { e.preventDefault(); this.press(a); if (a === 'attack') this.attackHeld = true; }
       if (e.code.startsWith('Arrow')) e.preventDefault();
     });
@@ -43,8 +43,10 @@ export class Input {
   detach() { this.off.forEach((f) => f()); this.off = []; this.clear(); }
   clear() { this.held.clear(); this.buf.clear(); this.attackHeld = false; this.stick = null; }
   /** Releasing a chain is a commitment, so it waits out a full stagger; quick actions expire sooner. */
-  press(a: Action) { this.buf.set(a, a === 'release' ? 0.45 : a === 'attack' ? 0.16 : 0.22); }
+  press(a: Action) { this.tapped = true; this.buf.set(a, a === 'release' ? 0.45 : a === 'attack' ? 0.16 : 0.22); }
   peek(a: Action) { return (this.buf.get(a) ?? 0) > 0; }
+  /** Something was pressed since this was last asked, no matter what or where: a key that does nothing, a finger on bare glass. */
+  any() { const v = this.tapped; this.tapped = false; this.buf.clear(); return v; } tapped = false;
   take(a: Action) { const v = this.peek(a); if (v) this.buf.delete(a); return v; }
   tick(dt: number) { for (const [k, v] of this.buf) { if (v - dt <= 0) this.buf.delete(k); else this.buf.set(k, v - dt); } }
   axis(out: { x: number; y: number }) {

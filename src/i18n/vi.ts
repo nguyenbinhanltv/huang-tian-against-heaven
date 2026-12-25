@@ -124,6 +124,7 @@ export const vi: Words = {
     beast: 'Nó đánh hơi thấy sấm sét trên người ngươi.',
     held: 'Sấm đã nằm trong binh khí. Nhát đánh tới sẽ thả nó ra.',
     demon: 'Thoạt đầu chúng nói ngươi đã chết. Rồi chúng gọi ngươi là thiên ma.',
+    aloft: 'Trời đã lạc đạo. Vậy ta sẽ làm thầy của Trời.',
     why: 'Vì sao ngươi còn trở về?',
     tide: ['Triều dâng', 'Ánh sáng bừng lên thì lướt ngay'],
     shade: ['Chỉ còn thấy bóng', 'Bóng nào lay động mặt nước là bóng thật'],
@@ -179,7 +180,7 @@ export const vi: Words = {
   vow: {
     take: 'Mang đèn theo', how: 'Đèn cháy bằng nửa máu trên. Đèn còn sáng thì nhẫn rơi ra quý hơn.', up: (n) => `Đã sáng tới đỉnh ${n} lần`,
     go: 'Cháy bằng nửa máu trên của ngươi', out: ['Đèn của ngươi đã tắt', 'Nó đợi ngươi ở lần sau. Nhẫn rơi ra lại như thường.'], ring: 'Nhẫn quý hơn dưới ánh đèn', name: 'Ngọn đèn', lit: 'Vẫn còn cháy',
-    where: { field: 'Tắt ngoài đồng cỏ', dell: 'Tắt dưới đáy cốc', ledge: 'Tắt ở Đoạn Nhai', court: 'Tắt trên Vân Đài', peak: 'Tắt giữa kiếp lôi', altar: 'Tắt lúc đột phá', boss: 'Tắt trong trận cuối' },
+    where: { field: 'Tắt ngoài đồng cỏ', dell: 'Tắt dưới đáy cốc', ledge: 'Tắt ở Đoạn Nhai', court: 'Tắt trên Vân Đài', peak: 'Tắt giữa kiếp lôi', altar: 'Tắt lúc đột phá', boss: 'Tắt trong trận cuối', pavilion: 'Tắt trên đỉnh' },
   },
   sense: {
     herbs: {

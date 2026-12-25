@@ -15,6 +15,7 @@ export const CAMERA = {
   still: { dist: 23, pitch: 50, lift: 0.8, lead: 0.2 }, // [ours] the third act: room for the shadows all round the hero
   reveal: { dist: 11.5, pitch: -9.5, lift: 2.75, lead: 0 }, // [ref] water-level, tilted up; boss about 35% of frame height under the pagoda
   lanterns: { dist: 11.5, pitch: -5.5, lift: 2.1, lead: 5 }, // [ours] low behind the hero, as nine lanterns climb past the moon
+  aloft: { dist: 6.03, pitch: -16, lift: 2.263, lead: 0, fov: 44 }, // [ref 219 to 224 s] from the floor of the pavilion, up past the hero's back to the planet
   menu: { dist: 7.2, pitch: 7, lift: 1.7, lead: 3 },
 } as const;
 export type Shot = keyof typeof CAMERA;
@@ -85,7 +86,7 @@ export const CHAIN_CADENCE = 0.24;
 export const FORMATION = {
   count: 300, inner: 2.8, outer: 6, gate: 1.5, rise: 0.7, hold: 0.6, fly: 0.43, reach: 4.2, /** The swords go after a captain or a boss who was inside, this far from the middle; he can walk 13 m before the last of them lands. */ chase: 14, spin: 3.4, end: 90,
   /** How far the view draws back as they go, as a share of its distance; less where walls or water's edge stand near. The film goes to 1.84 times. */
-  back: { field: 0.82, peak: 0.35, altar: 0, dell: 0.2, ledge: 0.45, court: 0.4, boss: 0.25 } satisfies Record<Stage, number>,
+  back: { field: 0.82, peak: 0.35, altar: 0, dell: 0.2, ledge: 0.45, court: 0.4, boss: 0.25, pavilion: 0 } satisfies Record<Stage, number>,
   ways: { blade: { beats: 10, every: 0.12, dmg: 16 }, thunder: { beats: 7, every: 0.17, dmg: 22 }, flame: { beats: 5, every: 0.22, dmg: 26 }, talisman: { beats: 3, every: 0.42, dmg: 52 } } satisfies Record<Element, { beats: number; every: number; dmg: number }>,
 };
 
@@ -211,6 +212,8 @@ export const WARD = { radius: 6, blows: [4, 6, 8], rise: 1.6, hint: 0.26, shelte
  *  [ours] It sleeps, and light wakes it: a flash of at least `flash` struck within `near` metres of its body, whoever struck it, lights that one of its `lengths` for `stay` seconds. Once all are lit the light runs from tail to head in `run` seconds, and everyone of the host is thrown down as it passes him; the hero gets all his charges and `heal` of his life. Then it sleeps for `rest` seconds. */
 export const COIL = { mid: 11.1, sway: [[3, 0.6, 0.38], [7, 1.9, 0.22]] as const, half: 1.1, lengths: 6, flash: 24, near: 2.6, stay: 60, run: 1.7, rest: 25, dmg: 50, stun: 2.6, open: 4, knock: 6, heal: 0.25 };
 
-export type Stage = 'field' | 'dell' | 'ledge' | 'court' | 'peak' | 'altar' | 'boss';
-export const ARENA = { radius: 23.5, peakRadius: 13, dellRadius: 14.5, ledgeRadius: 12.5, courtRadius: 11.5, altarRadius: 2.6, bossRadius: 30 };
-export const stageRadius = (s: Stage) => (s === 'boss' ? ARENA.bossRadius : s === 'peak' ? ARENA.peakRadius : s === 'dell' ? ARENA.dellRadius : s === 'ledge' ? ARENA.ledgeRadius : s === 'court' ? ARENA.courtRadius : s === 'altar' ? ARENA.altarRadius : ARENA.radius);
+export type Stage = 'field' | 'dell' | 'ledge' | 'court' | 'peak' | 'altar' | 'boss' | 'pavilion';
+/** After the last blow: seconds until the frame is dark, until his line comes, until a key or a tap may end it (whoever is still striking out does not mean to), and until the last screen comes by itself. */
+export const ALOFT = { dark: 0.9, line: 1.3, said: 5.2, hold: 2.4, rest: 7.5 } as const;
+export const ARENA = { radius: 23.5, peakRadius: 13, dellRadius: 14.5, ledgeRadius: 12.5, courtRadius: 11.5, altarRadius: 2.6, pavilionRadius: 0.6, bossRadius: 30 };
+export const stageRadius = (s: Stage) => (s === 'boss' ? ARENA.bossRadius : s === 'peak' ? ARENA.peakRadius : s === 'dell' ? ARENA.dellRadius : s === 'ledge' ? ARENA.ledgeRadius : s === 'court' ? ARENA.courtRadius : s === 'altar' ? ARENA.altarRadius : s === 'pavilion' ? ARENA.pavilionRadius : ARENA.radius);
