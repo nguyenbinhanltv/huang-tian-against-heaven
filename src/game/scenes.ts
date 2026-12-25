@@ -60,7 +60,7 @@ export function stageScene(g: Game, name: SceneName): number {
     case 'trek': case 'trekrain': // [ours] on the road between two lands, and on the last one, where it rains
       realm(2); g.trek.begin(name === 'trekrain'); for (let i = 0; i < 84; i++) g.tick(1 / 60); return 1;
     case 'wall': case 'wallclear': { // [PV 20 and 32 s] on the wall, while the sand flies and once it has come to rest
-      realm(2); g.director.stand('wall'); if (name === 'wallclear') { g.wall.blow(false, true); g.setMood('wallClear', 0); } at(-0.5, 3.4, Math.PI * 0.92); p.god = true; for (const [k, x, z] of [['captain', 1.5, -0.4], ['spear', -1.9, -0.9], ['caster', 3.2, -6.4]] as const) g.spawn(k, x, z, 6); settle(70); for (const f of g.foes) { f.stunT = 9; f.st = 'stun'; } g.hud.hush(); return 1; }
+      realm(2); g.director.stand('wall'); if (name === 'wallclear') { g.wall.blow(false, true); g.setMood('wallClear', 0); } at(-0.5, 3.4, Math.PI * 0.92); p.god = true; for (const [k, x, z] of [['captain', 1.5, -0.4], ['spear', -1.9, -0.9], ['caster', 0.1, -3]] as const) g.spawn(k, x, z, 6); settle(70); for (const f of g.foes) { f.stunT = 9; f.st = 'stun'; } g.hud.hush(); return 1; }
     case 'marsh': case 'reedswords': { // [ref 72.9 and 74.8 s] among the reeds at night, and the swords of the formation over them
       realm(3); g.director.stand('marsh'); at(-0.6, 3.6); p.god = true; for (const [k, x, z] of [['captain', 1.7, -0.2], ['spear', -2.4, -0.6], ['spear', 0.4, -2.6]] as const) g.spawn(k, x, z, 9); settle(70); for (const f of g.foes) { f.stunT = 9; f.st = 'stun'; } g.hud.hush(); if (name === 'marsh') return 1;
       g.formation.due = 1; g.formation.call('blade', new Vector3(0, 0, -1), 1); for (let i = 0; i < 84; i++) g.tick(1 / 60); return 1; }

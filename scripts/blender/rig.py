@@ -194,7 +194,7 @@ def clips():
              thigh_L=(-6, -10, 0), shin_L=(98, 0, 0), foot_L=(40, 0, 0), thigh_R=(-6, 10, 0), shin_R=(98, 0, 0), foot_R=(40, 0, 0))
     bent = M(sunk, loc=(0, -.02, -.49), spine=(14, 0, 2), chest=(20, 0, 3), neck=(10, 0, 0), head=(30, 0, 6), upperarm_R=(-22, 12, 0), upperarm_L=(-22, -12, 0))
     gone = M(sunk, loc=(0, -.34, -.85), hips=(84, 0, 12), spine=(0, 0, 0), chest=(-4, 0, 4), neck=(-4, 0, 8), head=(-8, 0, 48), upperarm_R=(4, 66, 0), forearm_R=(-10, 0, 0), hand_R=(20, 0, 0), upperarm_L=(-128, -34, 0), forearm_L=(-40, 0, 0), thigh_L=(2, -8, 0), shin_L=(20, 0, 0), thigh_R=(-6, 12, 0), shin_R=(34, 0, 0))
-    C['death_knees'] = ([(0, h), (6, sunk), (12, bent), (17, M(bent, loc=(0, -.04, -.50), head=(36, 0, 8))), (24, M(gone, loc=(0, -.26, -.70), hips=(62, 0, 10), thigh_L=(-18, -9, 0), shin_L=(64, 0, 0), thigh_R=(-24, 11, 0), shin_R=(70, 0, 0))), (28, gone), (34, gone)], None)
+    C['death_knees'] = ([(0, h), (6, sunk), (12, bent), (17, M(bent, loc=(0, -.04, -.50), head=(36, 0, 8))), (24, M(gone, loc=(0, -.26, -.63), hips=(62, 0, 10), thigh_L=(-18, -9, 0), shin_L=(64, 0, 0), thigh_R=(-24, 11, 0), shin_R=(70, 0, 0))), (28, gone), (34, gone)], None)
     med = lambda k: dict(loc=(0, 0, -.42 + .03 * k), hips=(2, 0, 0), spine=(2 - k, 0, 0), chest=(0 + 2 * k, 0, 0), head=(4, 0, 0),
                          thigh_L=(-82, -46, 0), shin_L=(118, 0, -30), foot_L=(30, 0, 0), thigh_R=(-82, 46, 0), shin_R=(118, 0, 30), foot_R=(30, 0, 0),
                          upperarm_L=(-26, -26, 0), forearm_L=(-52, 0, 34), hand_L=(-30, 0, 0), upperarm_R=(-26, 26, 0), forearm_R=(-52, 0, -34), hand_R=(90, 0, 0))

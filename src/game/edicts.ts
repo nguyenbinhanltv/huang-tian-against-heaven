@@ -32,7 +32,7 @@ export class Edicts {
   blow(f: Foe, yaw: number, arc: number, dmg: number) {
     if (f.hollow) return; const g = this.g, p = g.player, far = ENEMY[f.kind].reach;
     if (f.edict === 'molten') { const M = EDICT.molten; if (arc) g.rifts.lay(f, yaw, far + M.out, GROOVE.arc * arc * M.wide, dmg * GROOVE.dmg); else g.rifts.lay(f, yaw, far - 0.3, M.thrust, dmg * GROOVE.dmg); }
-    if (f.edict === 'thunder') { const T = EDICT.thunder; g.tribulation.call(p.pos.x + p.vel.x * T.lead, p.pos.z + p.vel.z * T.lead, T.r, T.wait, dmg * T.dmg, 'bolt'); g.fx.crackle(f.h.base, f.h.tip); }
+    if (f.edict === 'thunder') { const T = EDICT.thunder, lead = p.state === 'hurt' ? T.flung : T.lead; g.tribulation.call(p.pos.x + p.vel.x * lead, p.pos.z + p.vel.z * lead, T.r, T.wait, dmg * T.dmg, 'bolt'); g.fx.crackle(f.h.base, f.h.tip); }
   }
   /** Somebody has struck the one who is not there. */
   burst(f: Foe) {

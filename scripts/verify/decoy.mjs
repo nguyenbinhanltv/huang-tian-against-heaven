@@ -3,12 +3,12 @@ import { open, ready } from './browser.mjs';
 
 export async function decoy({ browser, at, check, clean }) {
   const j = JSON.stringify, s = await open(browser, at('scene=stance&lang=en&q=low'), { width: 960, height: 540 }); await ready(s.page);
-  const r = await s.page.evaluate(() => {
+  const r = await s.page.evaluate(async () => {
     const g = window.__HT__.game, p = g.player, K = g.decoy, T = 1 / 120, out = {}, tick = (n = 1) => { for (let i = 0; i < n; i++) g.tick(T); }, wait = (t) => tick(Math.round(t / T)); g.manual = true;
     const bare = (own = true) => { g.startRun(7); g.director.hold(); g.inFight = true; p.realm = 2; p.hp = p.maxHp; p.god = true; wait(0.1); g.input.clear(); g.input.virtual = { x: 0, y: 0 }; K.clear(); K.own = own; p.place(0, 6, Math.PI); p.iframes = 0; }, post = (k, x, z) => { const f = g.spawn(k, x, z, 6); wait(1); f.pos.set(x, 0, z); f.hp = f.max = 1e5; f.stunT = 0; f.st = 'stalk'; f.t = 0; f.cd = f.lanceCd = f.bloodCd = f.skyCd = 99; return f; };
     const dash = (x = 1, y = 0) => { g.input.virtual = { x, y }; g.input.press('dash'); tick(2); g.input.virtual = { x: 0, y: 0 }; const n = K.left; wait(0.4); return n; };
     // won, not given: a new climb has none, the climb after a duel has it
-    bare(false); out.none = [dash(), K.alive]; g.continueRun(); out.won = K.own; out.told = [...document.querySelectorAll('body *')].some((e) => !e.children.length && e.textContent === 'The Parted Shadow'); g.startRun(9); out.fresh = K.own;
+    bare(false); out.none = [dash(), K.alive]; g.continueRun(); out.won = K.own; for (let i = 0; i < 20 && !document.body.textContent.includes('The Parted Shadow'); i++) await new Promise((r) => setTimeout(r, 50)); out.told = [...document.querySelectorAll('body *')].some((e) => !e.children.length && e.textContent === 'The Parted Shadow'); g.startRun(9); out.fresh = K.own;
     // it stands where the dash began, for its time, and not again at once
     { bare(); const a = K.left; dash(); out.where = [+K.at.x.toFixed(1), +K.at.z.toFixed(1), K.left - a, K.ghosts.group.children.filter((o) => o.visible).length]; const n = K.left; dash(-1); out.again = K.left - n; let t = 0.8; while (K.alive && t < 6) { tick(); t += T; } out.secs = +t.toFixed(1); out.after = K.ghosts.group.children.filter((o) => o.visible).length; wait(6 - t); p.dashN = 2; const m = K.left; dash(); out.next = K.left - m; }
     // a spearman's thrust goes for it; the hero, off to the side, is left alone
@@ -20,7 +20,7 @@ export async function decoy({ browser, at, check, clean }) {
     // who is not taken in
     { bare(); const f = post('spear', 0, 3); dash(1); const seen = () => K.seen(f) === K.at; out.who = { stalk: seen() }; f.st = 'rank'; out.who.rank = seen(); f.st = 'stalk'; f.temper = 'calm'; out.who.guest = seen(); f.temper = null; g.setStage('dell'); out.who.gone = K.alive; bare(); const n = K.left; g.inFight = false; dash(1); out.who.peace = K.left - n; g.inFight = true; g.setStage('boss'); K.rest = 0; dash(1); out.who.sea = K.left - n; g.setStage('field'); }
     // the mark over a foe who has turned to the shadow
-    { bare(); const f = post('spear', 0, 3.6); dash(1); f.st = 'wind'; f.move = 'e_thrust'; f.t = 0; f.strikeAt = 0.5; f.struck = false; p.place(4.4, 5, 0); const a = f.threat(p.pos); K.clear(); const b = f.threat(p.pos); out.mark = [a, +b.toFixed(1)]; }
+    { bare(); const f = post('spear', 0, 3.6); dash(1); f.st = 'wind'; f.move = 'e_thrust'; f.t = 0; f.strikeAt = 0.5; f.struck = false; p.place(0, 7.4, 0); f.lockYaw = 0; const a = f.threat(p.pos); K.clear(); const b = f.threat(p.pos); out.mark = [a, +b.toFixed(1)]; }
     { bare(); const calls = () => { g.renderer.info.reset(); g.render(); return g.renderer.info.render.calls; }; dash(1); const on = calls(); K.ghosts.group.visible = false; out.draws = on - calls(); K.ghosts.group.visible = true; }
     return out;
   });

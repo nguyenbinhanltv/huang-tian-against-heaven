@@ -10,7 +10,7 @@ import { Rng, hyp } from './util';
 import type { Decal } from './vfx/decals';
 
 /** One that has been called and has yet to fall. */
-interface Call { by: Foe; at: THREE.Vector3; t: number; dmg: number; mark: Decal; lit: boolean; dust: number; /** Seconds later than a single one, in a row. */ late?: number; /** The other callers of the row, if it is the last of one. */ row?: Foe[] }
+interface Call { by: Foe; at: THREE.Vector3; t: number; dmg: number; mark: Decal; lit: boolean; dust: number; /** Seconds later than a single one, in a row. */ late?: number; /** The other callers of the row, if it is the last of one. */ row?: Foe[]; /** All who called it: their own light does nothing to them. */ kin?: Foe[] }
 /** One that was turned aside and is on its way back to whoever called it. */
 interface Way { at: THREE.Vector3; to: Foe; goal: THREE.Vector3; t: number; dmg: number; burnt: number; beam: Decal; glare: Decal; had: Set<Target>; row: Foe[] }
 const A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), DOWN = new THREE.Vector3(0, -1, 0), TAU = Math.PI * 2;
@@ -36,7 +36,7 @@ export class Pillars {
   /** Three together: a row that walks up to the hero from their side. The first of them calls the last, which falls where he was. */
   row(by: Foe[], dmg: number) {
     const g = this.g, p = g.player, T = STEPS, end = A.copy(p.pos).addScaledVector(p.vel, PILLAR.lead).setY(0).clone(), way = end.clone().sub(by[0]!.pos).setY(0).normalize(); g.confine(end, 0.3); this.nextRow = g.time + T.rest; this.next = g.time + PILLAR.gap + T.beat * (by.length - 1); this.rows++;
-    by.forEach((f, i) => { const back = i, late = (by.length - 1 - i) * T.beat, at = end.clone().addScaledVector(way, -T.apart * back); this.list.push({ by: f, at, t: 0, dmg: dmg * T.dmg, late, mark: g.fx.decals.add('warn', at.x, at.z, PILLAR.r / 0.95, PAL.goldSoft, PILLAR.tell + late, { hold: true, alpha: 0.9 }), lit: false, dust: 0, row: i ? undefined : by.slice(1) }); });
+    by.forEach((f, i) => { const back = i, late = (by.length - 1 - i) * T.beat, at = end.clone().addScaledVector(way, -T.apart * back); this.list.push({ by: f, at, t: 0, dmg: dmg * T.dmg, late, mark: g.fx.decals.add('warn', at.x, at.z, PILLAR.r / 0.95, PAL.goldSoft, PILLAR.tell + late, { hold: true, alpha: 0.9 }), lit: false, dust: 0, row: i ? undefined : by.slice(1), kin: by }); });
     g.sound.play('gild', 1, end); g.hud.toast((W) => W.hud.row, '#ffd58a');
   }
   /** He was struck down, or struck hard, before it fell. */
@@ -60,7 +60,7 @@ export class Pillars {
   private land(c: Call) {
     const g = this.g, p = g.player, near = (t: { pos: THREE.Vector3 }) => hyp(t.pos.x - c.at.x, t.pos.z - c.at.z); this.fallen++; const light = g.fx.pillar(c.at, PILLAR.disc, PILLAR.wide, PILLAR.high); g.sound.play('pillar', 1, c.at); g.shock(c.at, 1.1); g.rig.shake(near(p) < 6 ? 0.45 : 0.2);
     const met = near(p) < PILLAR.r + 0.2 ? p.hurt(c.dmg, c.by.pos.clone(), true) : 'none'; if (met === 'hit') g.fx.pearl.clear(); /* a grey ball on so much white; in the film he stands in it as a dark shape */ if (met === 'parry') { for (const q of light) q.t = Math.max(q.t, 0.1); /* what is left of it goes out at once */ this.turn(c); }
-    for (const t of g.targets()) if (t !== c.by && near(t) < PILLAR.r + t.radius) t.takeHit({ dmg: c.dmg * PILLAR.foes, dir: t.pos.clone().sub(c.at).setY(0).normalize(), kind: 'spell', el: 'talisman', heavy: true, quiet: true, blaze: 0.3, knock: 4 });
+    for (const t of g.targets()) if (t !== c.by && !c.kin?.includes(t as Foe) && near(t) < PILLAR.r + t.radius) t.takeHit({ dmg: c.dmg * PILLAR.foes, dir: t.pos.clone().sub(c.at).setY(0).normalize(), kind: 'spell', el: 'talisman', heavy: true, quiet: true, blaze: 0.3, knock: 4 });
   }
   /** The light bends over and goes home. */
   private turn(c: Call) {

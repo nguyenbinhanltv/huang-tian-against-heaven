@@ -112,7 +112,7 @@ export class Beast implements Target {
   /** Whether the ground gives out before it could stop. */
   private ends() { for (let q = 0.4; q <= ABYSS.run; q += 0.4) if (this.g.over(this.pos.x + V.x * q, this.pos.z + V.z * q)) return true; return false; }
   /** The hindquarters take up room too: one more circle behind the one every blow is measured against. */
-  private shove() { const p = this.g.player; if (this.st === 'cling' || this.st === 'heave' || p.state === 'dash' || p.state === 'dead' || this.st === 'roll') return; const x = this.pos.x - Math.sin(this.yaw) * 1.05, z = this.pos.z - Math.cos(this.yaw) * 1.05, dx = p.pos.x - x, dz = p.pos.z - z, d = hyp(dx, dz), m = 1.05; if (d < m && d > 1e-4) { p.pos.x += (dx / d) * (m - d); p.pos.z += (dz / d) * (m - d); this.g.confine(p.pos, 0.42); } }
+  private shove() { const p = this.g.player; if (this.st === 'cling' || this.st === 'heave' || p.state === 'dash' || p.state === 'dead' || this.st === 'roll' || this.st === 'spring' /* it flies over him; he can go after it */) return; const x = this.pos.x - Math.sin(this.yaw) * 1.05, z = this.pos.z - Math.cos(this.yaw) * 1.05, dx = p.pos.x - x, dz = p.pos.z - z, d = hyp(dx, dz), m = 1.05; if (d < m && d > 1e-4) { p.pos.x += (dx / d) * (m - d); p.pos.z += (dz / d) * (m - d); this.g.confine(p.pos, 0.42); } }
   /** Return to the pool. */
   park() { this.alive = false; this.token = false; this.st = 'gone'; this.h.root.visible = false; this.h.trail.clear(); }
 }
