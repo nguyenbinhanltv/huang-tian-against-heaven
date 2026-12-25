@@ -195,7 +195,7 @@ export type SoldierKind = keyof typeof ENEMY;
 /** The art of each weapon, for `cost` charges: the clip it is struck with and how fast, and its blow in units of a plain one. Jian: how fast the wave goes and how far, half its width and how it bows. Cleaver: how far the blow reaches, from how far it drags, how near it leaves them and how fast it hauls. Thorn: its flight, the blow on the way home, half the width it takes going and coming, how long it stays out and how far he may leave it. */
 export const CRAFT = {
   cost: 1,
-  jian: { clip: 'atk2', pace: 1.05, k: 3, posture: 0.16, speed: 17, far: 11, wide: 1.5, bow: 2.6 },
+  jian: { clip: 'atk2', pace: 0.62, k: 3.8, posture: 0.16, speed: 17, far: 11, wide: 1.5, bow: 2.6 },
   cleaver: { clip: 'h_atk2', pace: 1, k: 2.1, posture: 0.3, r: 4.2, pull: 6.4, near: 1.5, haul: 11 },
   thorn: { clip: 'p_atk4', pace: 1.25, speed: 27, k: 2.2, back: 2.8, posture: 0.14, far: 9.5, wide: 0.55, sweep: 1.1, home: 30, stay: 7, leash: 24 },
 } as const;
