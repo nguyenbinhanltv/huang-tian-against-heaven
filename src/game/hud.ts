@@ -49,15 +49,15 @@ export class HudBridge {
   /** [ref] The player's bars burn orange once the boss calls the tide. */
   ember(on: boolean) { this.cls('hp', 'ember', on); this.cls('gauge', 'ember', on); }
   /** `free`: with nothing woven, the release has something else to do. */
-  pips(n: number, charged: number, woven: readonly Element[], free = false) {
+  pips(n: number, charged: number, woven: readonly Element[], free = false, /** The chain he carries, when a release would let it go. */ own: readonly Element[] | null = null) {
     for (let i = 0; i < 5; i++) {
       this.css('pip' + i, 'display', i < n ? 'block' : 'none');
-      const e = woven[i]; this.cls('pip' + i, 'on', i < charged || !!e); this.cls('pip' + i, 'woven', !!e);
-      this.css('pip' + i, '--c', e ? ELEMENTS[e].color : '#8d92ff'); this.glyph('pipg' + i, e ?? '');
+      const e = woven[i], o = own?.[i]; this.cls('pip' + i, 'own', !e && !!o); this.cls('pip' + i, 'on', i < charged || !!e); this.cls('pip' + i, 'woven', !!e);
+      this.css('pip' + i, '--c', e ?? o ? ELEMENTS[(e ?? o)!].color : '#8d92ff'); this.glyph('pipg' + i, e ?? o ?? '');
     }
     const lastE = woven[woven.length - 1];
     this.cls('rune', 'ready', woven.length >= 2); this.cls('rune', 'lit', woven.length > 0 || charged > 0);
-    this.cls('pad', 'spark', charged > woven.length); this.cls('arms', 'spark', charged > woven.length); this.cls('pad', 'loose', woven.length > 0 || free); this.cls('pad', 'ready', woven.length >= 2); // the same, on the buttons
+    this.cls('pad', 'spark', charged > woven.length); this.cls('arms', 'spark', charged > woven.length); this.cls('pad', 'loose', woven.length > 0 || free || !!own); this.cls('pad', 'ready', woven.length >= 2); // the same, on the buttons
     this.css('rune', '--c', woven.length >= 2 ? '#ff4a22' : lastE ? ELEMENTS[lastE].color : '#5b66ff'); // [ref] blue while charging, ember once a chain can be released
   }
   bar(i: number, on: boolean, x = 0, y = 0, frac = 0, elite = false, flare = false, stun = false, /** The beast's emblem: how full the ring round it is, or -1 for no emblem. */ ring = -1, /** What heaven has bidden him to carry. */ edict: Edict | '' = '') {

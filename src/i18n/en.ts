@@ -402,6 +402,23 @@ export const en: Words = {
     store: 'Keep here',
     use: 'Use',
   },
+  book: {
+    title: 'Book of Seals',
+    lead: 'Three seals, never the same twice in a row. Each chain you let go in a fight is written down here.',
+    found: (n, of) => `${n} of ${of} written down`,
+    unknown: 'Not written yet. Let it go once in a fight, and you will know what its last seal does.',
+    carry: 'Carry as my own',
+    carried: 'Carried as my own',
+    how: 'With nothing woven, {release} lets it go at once, for three charges.',
+    howTouch: 'With nothing woven, Release lets it go at once, for three charges.',
+    wrote: 'Written in the Book of Seals',
+    closes: {
+      talisman: { name: 'Rooted Close', text: 'Soldiers near the blow are rooted to the spot and marked.' },
+      blade: { name: 'Parting Close', text: 'Four more swords go out to whoever else is near.' },
+      thunder: { name: 'Leaping Close', text: 'Lightning leaps on from foe to foe, up to four times.' },
+      flame: { name: 'Lingering Close', text: 'The ground goes on burning for three seconds.' },
+    },
+  },
   vessels: { ren: 'Conception vessel', du: 'Governing vessel', chong: 'Penetrating vessel', qiao: 'Yang motility vessel' },
   points: {
     huiyin: 'Huiyin', qugu: 'Qugu', zhongji: 'Zhongji', guanyuan: 'Guanyuan', shimen: 'Shimen', qihai: 'Qihai', yinjiao: 'Yinjiao', shenque: 'Shenque', shuifen: 'Shuifen', xiawan: 'Xiawan', jianli: 'Jianli',

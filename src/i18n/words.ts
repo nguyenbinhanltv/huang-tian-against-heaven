@@ -115,6 +115,8 @@ export interface Words {
     title: string; /** Stands before the cost, where one short word can. */ price: string; hold: string; poor: string; far: string; shards: (n: number) => string; sets: string; reset: string; sure: string; sureTouch: string; effects: string; leave: string;
     open: (n: number, of: number) => string; nothing: string; keep: string; knots: (n: number) => string; empty: string; store: string; use: string;
   };
+  /** The Book of Seals. */
+  book: { title: string; lead: string; found: (n: number, of: number) => string; unknown: string; carry: string; carried: string; how: string; howTouch: string; /** Under the name of a chain that was new. */ wrote: string; /** What the last of three seals does. */ closes: Record<Element, { name: string; text: string }> };
   vessels: Record<VesselId, string>;
   points: Record<Point, string>;
   majors: Record<Major, string>;

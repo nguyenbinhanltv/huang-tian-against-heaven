@@ -400,6 +400,23 @@ export const vi: Words = {
     store: 'Lưu vào đây',
     use: 'Dùng',
   },
+  book: {
+    title: 'Ấn phổ',
+    lead: 'Ba ấn nối nhau, hai ấn liền kề không trùng. Chuỗi nào đã tung khi giao chiến sẽ được ghi vào đây.',
+    found: (n, of) => `Đã ghi ${n} trên ${of} chuỗi`,
+    unknown: 'Chưa ghi. Hãy tung ra một lần khi giao chiến để biết ấn cuối làm gì.',
+    carry: 'Chọn làm ấn riêng',
+    carried: 'Đang là ấn riêng',
+    how: 'Khi chưa kết ấn, nhấn {release} sẽ tung ngay cả chuỗi, tốn ba ô.',
+    howTouch: 'Khi chưa kết ấn, chạm nút Tung sẽ tung ngay cả chuỗi, tốn ba ô.',
+    wrote: 'Đã ghi vào ấn phổ',
+    closes: {
+      talisman: { name: 'Định Thân Kết', text: 'Quân lính quanh điểm rơi bị ghim tại chỗ và mang ấn.' },
+      blade: { name: 'Phân Kiếm Kết', text: 'Thêm bốn thanh kiếm bay tới những kẻ khác ở gần.' },
+      thunder: { name: 'Truyền Lôi Kết', text: 'Sét nhảy từ kẻ này sang kẻ khác, tối đa bốn lần.' },
+      flame: { name: 'Dư Hỏa Kết', text: 'Mặt đất cháy tiếp trong ba giây.' },
+    },
+  },
   vessels: { ren: 'Nhâm mạch', du: 'Đốc mạch', chong: 'Xung mạch', qiao: 'Dương Kiều mạch' },
   points: {
     huiyin: 'Hội Âm', qugu: 'Khúc Cốt', zhongji: 'Trung Cực', guanyuan: 'Quan Nguyên', shimen: 'Thạch Môn', qihai: 'Khí Hải', yinjiao: 'Âm Giao', shenque: 'Thần Khuyết', shuifen: 'Thủy Phân', xiawan: 'Hạ Quản', jianli: 'Kiến Lý',

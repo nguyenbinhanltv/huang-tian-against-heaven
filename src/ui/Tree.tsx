@@ -3,6 +3,7 @@ import type { Game } from '../game/Game';
 import { TREE, knot, told } from '../game/arts';
 import { useUi, useWords } from '../game/store';
 import { STAR } from './Glyph';
+import { Book } from './Book';
 import { Tip } from './Keys';
 
 const CRYSTAL = <svg className="crystal" viewBox="0 0 24 32" aria-hidden><path d="M7 5 L14 0 L20 7 L23 17 L17 29 L10 32 L3 24 L1 13 Z" /><path className="f1" d="M14 0 L12 11 L3 24 L1 13 L7 5 Z" /><path className="f2" d="M12 11 L20 7 L23 17 L17 29 L14 20 Z" /><path className="f3" d="M12 11 L14 20 L10 32 L3 24 Z" /></svg>;
@@ -13,16 +14,16 @@ const ARCS = <svg viewBox="-70 -70 140 140" aria-hidden>{[0, 90, 180, 270].map((
 
 /** [ref 209 to 218 s] The meridian tree. The well itself is drawn by the game; this is what is written over it, and the hands that move it. */
 export function Tree({ game }: { game: Game }) {
-  const { phase, arts, mark, touch } = useUi(), W = useWords(), T = W.tree, hands = useRef(new Map<number, { x: number; y: number }>()), open = phase === 'tree', box = useRef<HTMLElement>(null), grip = useRef<{ x: number; y: number; far: boolean } | null>(null), [panel, setPanel] = useState<'' | 'sets' | 'effects'>(''), [sure, setSure] = useState(false), well = game.well;
+  const { phase, arts, mark, touch } = useUi(), W = useWords(), T = W.tree, hands = useRef(new Map<number, { x: number; y: number }>()), open = phase === 'tree', box = useRef<HTMLElement>(null), grip = useRef<{ x: number; y: number; far: boolean } | null>(null), [panel, setPanel] = useState<'' | 'sets' | 'effects' | 'book'>(''), [sure, setSure] = useState(false), well = game.well;
   useEffect(() => { if (open) { box.current?.focus(); setPanel(''); setSure(false); } }, [open]);
   useLayoutEffect(() => { if (open && mark) well.place(); }, [open, mark, well]);
   useEffect(() => { if (!sure) return; const t = setTimeout(() => setSure(false), 3500); return () => clearTimeout(t); }, [sure]);
-  const reset = () => { if (!arts.open.length) return; if (!sure) { setSure(true); return; } setSure(false); game.arts.reset(); well.light(); game.sound.play('quench'); }, flip = (p: 'sets' | 'effects') => { setPanel(panel === p ? '' : p); game.sound.play('ui'); };
+  const reset = () => { if (!arts.open.length) return; if (!sure) { setSure(true); return; } setSure(false); game.arts.reset(); well.light(); game.sound.play('quench'); }, flip = (p: 'sets' | 'effects' | 'book') => { setPanel(panel === p ? '' : p); game.sound.play('ui'); };
   const keep = (i: number) => { game.arts.store(i); game.sound.play('forge'); }, use = (i: number) => { if (game.arts.recall(i)) { well.light(); game.sound.play('soul'); } };
   useEffect(() => {
     if (!open) return; const down = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return; const on = e.target instanceof HTMLButtonElement, d = ({ ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] } as Record<string, [number, number]>)[e.code];
-      if (d) well.step(...d); else if ((e.code === 'Enter' || e.code === 'Space') && !on) { if (!e.repeat) well.hold(true); } else if (e.repeat) return; else if (e.code === 'KeyQ') flip('sets'); else if (e.code === 'KeyW') reset(); else if (e.code === 'KeyE') flip('effects'); else if (e.code === 'Equal' || e.code === 'NumpadAdd') well.zoom(0.8); else if (e.code === 'Minus' || e.code === 'NumpadSubtract') well.zoom(1.25); else if (e.code === 'Escape' && panel) setPanel(''); else return;
+      if (d) well.step(...d); else if ((e.code === 'Enter' || e.code === 'Space') && !on) { if (!e.repeat) well.hold(true); } else if (e.repeat) return; else if (e.code === 'KeyQ') flip('sets'); else if (e.code === 'KeyW') reset(); else if (e.code === 'KeyE') flip('effects'); else if (e.code === 'KeyR') flip('book'); else if (e.code === 'Equal' || e.code === 'NumpadAdd') well.zoom(0.8); else if (e.code === 'Minus' || e.code === 'NumpadSubtract') well.zoom(1.25); else if (e.code === 'Escape' && panel) setPanel(''); else return;
       e.preventDefault(); e.stopImmediatePropagation();
     }, up = (e: KeyboardEvent) => { if (e.code === 'Enter' || e.code === 'Space') well.hold(false); };
     window.addEventListener('keydown', down, true); window.addEventListener('keyup', up, true); return () => { window.removeEventListener('keydown', down, true); window.removeEventListener('keyup', up, true); };
@@ -48,8 +49,10 @@ export function Tree({ game }: { game: Game }) {
         <button aria-expanded={panel === 'sets'} onClick={() => flip('sets')}><Tip k="Q" n={2} /><span>{T.sets}</span></button>
         <button disabled={!arts.open.length} onClick={reset}><Tip k="W" n={8} /><span className={sure ? 'warn' : ''}>{sure ? (touch ? T.sureTouch : T.sure) : T.reset}</span></button>
         <button aria-expanded={panel === 'effects'} onClick={() => flip('effects')}><Tip k="E" n={3} /><span>{T.effects}</span></button>
+        <button aria-expanded={panel === 'book'} onClick={() => flip('book')}><Tip k="R" n={11} /><span>{W.book.title}</span></button>
         <button className="out" onClick={() => game.closeTree()}><Tip k="Esc" n={1} /><span>{T.leave}</span></button>
       </div>
+      {panel === 'book' && <Book game={game} />}
       {panel === 'effects' && <aside className="sheet"><h3>{T.effects}<small>{T.open(arts.open.length, TREE.knots.length)}</small></h3>{rows.length ? <dl>{rows.map(([n, a, b]) => <div key={n}><dt>{n}</dt><dd><s>{a}</s>{b}</dd></div>)}</dl> : <p>{T.nothing}</p>}</aside>}
       {panel === 'sets' && <aside className="sheet"><h3>{T.sets}<small>{T.keep}</small></h3><ul>{arts.presets.map((p, i) => <li key={i} style={{ '--i': i } as CSSProperties}><span>{p ? T.knots(p.length) : T.empty}</span><button onClick={() => keep(i)} disabled={!arts.open.length}>{T.store}</button><button onClick={() => use(i)} disabled={!p}>{T.use}</button></li>)}</ul></aside>}
     </section>);

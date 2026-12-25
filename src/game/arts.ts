@@ -1,6 +1,8 @@
+import { RECIPES, read } from './book';
 import type { Words } from '../i18n';
 import { DEEDS, type DeedId } from './deeds';
 import { ui } from './store';
+import type { Element } from './tuning';
 import { Rng, clamp, hyp } from './util';
 import { applyCard, baseMods, cardOf, change, dec, type Card, type Mods, type Row } from './upgrades';
 
@@ -107,27 +109,31 @@ export function told(k: Knot, W: Words): { name: string; text: string } {
 export const SHARDS = { rite: 2, duel: 4, gift: 3, /** Once, for all nine forms of the practice ground. */ forms: 3, /** For a lantern that still burns when the duel is won. */ lamp: 3, /** Once, for each of the twelve deeds. */ deed: 1 } as const;
 
 const KEY = 'against-heaven.meridians';
-interface Saved { /** Since the deeds; what was kept before has none. */ deeds?: string[]; /** Captains and elders beaten; not there before the first. */ rivals?: number; open: string[]; shards: number; presets: (string[] | null)[]; last: string }
-export interface ArtsView { deeds: readonly DeedId[]; open: readonly string[]; shards: number; presets: readonly (readonly string[] | null)[] }
+interface Saved { /** Since the deeds; what was kept before has none. */ deeds?: string[]; /** Captains and elders beaten; not there before the first. */ rivals?: number; /** Chains of three he has let go, and the one he carries as his own. */ book?: string[]; own?: string; open: string[]; shards: number; presets: (string[] | null)[]; last: string }
+export interface ArtsView { deeds: readonly DeedId[]; book: readonly string[]; own: string; open: readonly string[]; shards: number; presets: readonly (readonly string[] | null)[] }
 
 /** Which knots are open, what is left to spend, and the browser's copy of both. */
 export class Arts {
-  readonly tree = TREE; open = new Set<string>(); /** What he has done at least once. */ readonly deeds = new Set<DeedId>(); shards: number = SHARDS.gift; /** Captains and elders he has beaten, in all his climbs. */ rivals = 0; presets: (string[] | null)[] = [null, null, null]; private last = ''; private given = new Set<string>(); /** Off for staged scenes and the autopilot, which must neither read nor change what the player has. */ keep: boolean;
+  readonly tree = TREE; open = new Set<string>(); /** What he has done at least once. */ readonly deeds = new Set<DeedId>(); shards: number = SHARDS.gift; /** Captains and elders he has beaten, in all his climbs. */ rivals = 0; /** The chains written down in the Book of Seals, and his own among them. */ readonly book = new Set<string>(); own = ''; /** His own, seal by seal: with nothing woven it is let go as one. */ mine: readonly Element[] | null = null; presets: (string[] | null)[] = [null, null, null]; private last = ''; private given = new Set<string>(); /** Off for staged scenes and the autopilot, which must neither read nor change what the player has. */ keep: boolean;
   constructor(keep: boolean) { this.keep = keep; if (keep) this.load(); this.tell(); }
   private load() {
     try {
       const s = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Partial<Saved> | null; if (!s) return; const known = (a: unknown) => (Array.isArray(a) ? a.filter((x): x is string => typeof x === 'string' && TREE.by.has(x)) : []);
-      this.open = new Set(known(s.open)); this.shards = clamp(Math.floor(Number(s.shards) || 0), 0, 9999); this.presets = [0, 1, 2].map((i) => { const p = s.presets?.[i]; return p ? known(p) : null; }); this.last = typeof s.last === 'string' ? s.last : ''; this.rivals = clamp(Math.floor(Number(s.rivals) || 0), 0, 9999); for (const d of DEEDS) if (Array.isArray(s.deeds) && s.deeds.includes(d)) this.deeds.add(d);
+      this.open = new Set(known(s.open)); this.shards = clamp(Math.floor(Number(s.shards) || 0), 0, 9999); this.presets = [0, 1, 2].map((i) => { const p = s.presets?.[i]; return p ? known(p) : null; }); this.last = typeof s.last === 'string' ? s.last : ''; this.rivals = clamp(Math.floor(Number(s.rivals) || 0), 0, 9999); if (Array.isArray(s.book)) for (const k of s.book) if (RECIPES.has(k)) this.book.add(k); this.own = typeof s.own === 'string' && this.book.has(s.own) ? s.own : ''; this.mine = this.own ? read(this.own) : null; for (const d of DEEDS) if (Array.isArray(s.deeds) && s.deeds.includes(d)) this.deeds.add(d);
     } catch { /* storage may be blocked or hold something else: start afresh */ }
   }
-  private save() { if (this.keep) try { localStorage.setItem(KEY, JSON.stringify({ open: [...this.open], shards: this.shards, presets: this.presets, last: this.last, deeds: [...this.deeds], ...(this.rivals && { rivals: this.rivals }) } satisfies Saved)); } catch { /* private windows may refuse; the tree then lasts until the page closes */ } }
-  private tell() { ui.set({ arts: { open: [...this.open], shards: this.shards, presets: [...this.presets], deeds: [...this.deeds] } }); }
+  private save() { if (this.keep) try { localStorage.setItem(KEY, JSON.stringify({ open: [...this.open], shards: this.shards, presets: this.presets, last: this.last, deeds: [...this.deeds], ...(this.rivals && { rivals: this.rivals }), ...(this.book.size && { book: [...this.book] }), ...(this.own && { own: this.own }) } satisfies Saved)); } catch { /* private windows may refuse; the tree then lasts until the page closes */ } }
+  private tell() { ui.set({ arts: { open: [...this.open], shards: this.shards, presets: [...this.presets], deeds: [...this.deeds], book: [...this.book], own: this.own } }); }
   private done() { this.save(); this.tell(); }
   /** Next to something open, or the head of a vessel. */
   reach(k: Knot) { return k.root || k.links.some((l) => this.open.has(l)); }
   can(k: Knot) { return !this.open.has(k.id) && this.reach(k) && this.shards >= k.cost; }
   unlock(id: string) { const k = knot(id); if (!k || !this.can(k)) return false; this.open.add(id); this.shards -= k.cost; this.done(); return true; }
   gain(n: number) { this.shards += n; ui.note((W) => W.notes.shards(n), '#b9c4ff'); this.done(); }
+  /** A chain of three, let go for the first time. */
+  write(key: string) { if (this.book.has(key)) return false; this.book.add(key); this.done(); return true; }
+  /** Take a chain out of the book as his own. Nothing, and he has none. */
+  carry(key: string) { this.own = this.book.has(key) ? key : ''; this.mine = this.own ? read(this.own) : null; this.done(); }
   /** One more captain or elder has fallen to him. */
   beat() { this.rivals++; this.save(); }
   /** A deed done for the first time gives a shard. */

@@ -389,6 +389,23 @@ export const zh: Words = {
     store: '存于此',
     use: '取用',
   },
+  book: {
+    title: '印谱',
+    lead: '三印相连，相邻不可相同。交战中施放过的印链会记入此谱。',
+    found: (n, of) => `已记 ${n} / ${of}`,
+    unknown: '尚未记入。交战中施放一次，便知末印之效。',
+    carry: '设为本命印',
+    carried: '已是本命印',
+    how: '未结印时按 {release}，立即施放整条印链，耗三格灵力。',
+    howTouch: '未结印时点“释”字，立即施放整条印链，耗三格灵力。',
+    wrote: '已记入印谱',
+    closes: {
+      talisman: { name: '定身结', text: '落点附近的兵卒被钉在原地，并留下印记。' },
+      blade: { name: '分剑结', text: '另有四剑飞向附近的其他敌人。' },
+      thunder: { name: '传雷结', text: '天雷在敌人之间接连跳跃，至多四次。' },
+      flame: { name: '余火结', text: '地面续燃三秒。' },
+    },
+  },
   vessels: { ren: '任脉', du: '督脉', chong: '冲脉', qiao: '阳跷脉' },
   points: {
     huiyin: '会阴', qugu: '曲骨', zhongji: '中极', guanyuan: '关元', shimen: '石门', qihai: '气海', yinjiao: '阴交', shenque: '神阙', shuifen: '水分', xiawan: '下脘', jianli: '建里',
