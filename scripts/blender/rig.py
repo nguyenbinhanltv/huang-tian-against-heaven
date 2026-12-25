@@ -185,7 +185,7 @@ def clips():
     # Spun round by a cut from the side, arms flung out, and down on his face with his back to whoever cut him.
     whirl = M(STANCE, loc=(0, .04, -.07), hips=(-2, 0, 72), spine=(-4, 0, 16), chest=(-8, 0, 24), neck=(0, 0, 0), head=(8, 0, -22), upperarm_R=(-26, 84, 0), forearm_R=(-14, 0, 0), hand_R=(40, 0, 0), upperarm_L=(18, -74, 0), forearm_L=(-16, 0, 0),
               thigh_L=(-22, -14, 0), shin_L=(34, 0, 0), foot_L=(-4, 0, 0), thigh_R=(12, 14, 0), shin_R=(30, 0, 0), foot_R=(-20, 0, 0))
-    prone = M(whirl, loc=(0, 0, -.85), hips=(86, 0, 196), spine=(-3, 0, 4), chest=(-6, 0, 0), neck=(-6, 0, 10), head=(-8, 0, 44), upperarm_R=(-136, 40, 0), forearm_R=(-34, 0, 0), hand_R=(10, 0, 0), upperarm_L=(-20, -62, 0), forearm_L=(-40, 0, 0), thigh_L=(4, -10, 0), shin_L=(16, 0, 0), foot_L=(40, 0, 0), thigh_R=(-14, 16, 0), shin_R=(46, 0, 0), foot_R=(40, 0, 0))
+    prone = M(whirl, loc=(0, 0, -.85), hips=(86, 0, 196), spine=(-3, 0, 4), chest=(-6, 0, 0), neck=(-6, 0, 10), head=(-8, 0, 44), upperarm_R=(-136, 40, 0), forearm_R=(-34, 0, 0), hand_R=(10, 0, 0), upperarm_L=(2, -68, 0), forearm_L=(-12, 0, 0), thigh_L=(4, -10, 0), shin_L=(16, 0, 0), foot_L=(40, 0, 0), thigh_R=(-14, 16, 0), shin_R=(46, 0, 0), foot_R=(40, 0, 0))
     turned = [(0, h), (5, whirl), (10, M(whirl, loc=(0, .02, -.26), hips=(16, 0, 150), spine=(10, 0, 8), chest=(12, 0, 8), head=(16, 0, 0), thigh_L=(-52, -10, 0), shin_L=(74, 0, 0), thigh_R=(-14, 12, 0), shin_R=(76, 0, 0))),
               (17, M(prone, loc=(0, -.02, -.66), hips=(66, 0, 188), thigh_L=(-22, -10, 0), shin_L=(58, 0, 0), thigh_R=(-24, 14, 0), shin_R=(70, 0, 0))), (21, prone), (27, prone)]
     C['death_turn'] = (turned, None); C['death_turn_m'] = ([(f, mirror(p)) for f, p in turned], None)
@@ -193,7 +193,7 @@ def clips():
     sunk = M(STANCE, loc=(0, 0, -.47), hips=(4, 0, -4), spine=(-3, 0, 0), chest=(-8, 0, 0), neck=(4, 0, 0), head=(12, 0, 0), upperarm_R=(8, 14, 0), forearm_R=(-12, 0, 0), hand_R=(48, 0, 0), upperarm_L=(8, -14, 0), forearm_L=(-14, 0, 0), hand_L=(0, 0, 0),
              thigh_L=(-6, -10, 0), shin_L=(98, 0, 0), foot_L=(40, 0, 0), thigh_R=(-6, 10, 0), shin_R=(98, 0, 0), foot_R=(40, 0, 0))
     bent = M(sunk, loc=(0, -.02, -.49), spine=(14, 0, 2), chest=(20, 0, 3), neck=(10, 0, 0), head=(30, 0, 6), upperarm_R=(-22, 12, 0), upperarm_L=(-22, -12, 0))
-    gone = M(sunk, loc=(0, -.34, -.85), hips=(84, 0, 12), spine=(0, 0, 0), chest=(-4, 0, 4), neck=(-4, 0, 8), head=(-8, 0, 48), upperarm_R=(-30, 58, 0), forearm_R=(-44, 0, 0), hand_R=(20, 0, 0), upperarm_L=(-128, -34, 0), forearm_L=(-40, 0, 0), thigh_L=(-4, -8, 0), shin_L=(24, 0, 0), thigh_R=(-22, 12, 0), shin_R=(50, 0, 0))
+    gone = M(sunk, loc=(0, -.34, -.85), hips=(84, 0, 12), spine=(0, 0, 0), chest=(-4, 0, 4), neck=(-4, 0, 8), head=(-8, 0, 48), upperarm_R=(4, 66, 0), forearm_R=(-10, 0, 0), hand_R=(20, 0, 0), upperarm_L=(-128, -34, 0), forearm_L=(-40, 0, 0), thigh_L=(2, -8, 0), shin_L=(20, 0, 0), thigh_R=(-6, 12, 0), shin_R=(34, 0, 0))
     C['death_knees'] = ([(0, h), (6, sunk), (12, bent), (17, M(bent, loc=(0, -.04, -.50), head=(36, 0, 8))), (24, M(gone, loc=(0, -.26, -.70), hips=(62, 0, 10), thigh_L=(-18, -9, 0), shin_L=(64, 0, 0), thigh_R=(-24, 11, 0), shin_R=(70, 0, 0))), (28, gone), (34, gone)], None)
     med = lambda k: dict(loc=(0, 0, -.42 + .03 * k), hips=(2, 0, 0), spine=(2 - k, 0, 0), chest=(0 + 2 * k, 0, 0), head=(4, 0, 0),
                          thigh_L=(-82, -46, 0), shin_L=(118, 0, -30), foot_L=(30, 0, 0), thigh_R=(-82, 46, 0), shin_R=(118, 0, 30), foot_R=(30, 0, 0),

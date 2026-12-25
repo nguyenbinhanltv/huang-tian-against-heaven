@@ -16,7 +16,7 @@ const SHARE = [0.36, 0.28, 0.21, 0.15], SHORT = [0.52, 0.28, 0.2], STIFF = [95, 
 const LEG = new Float64Array(4), LINE = new Float64Array(16);
 /** How far forward the back of the skirt is at height `h`; `n` numbers of it are written. */
 const behind = (h: number, n: number) => { for (let i = 2; i < n; i += 2) { const y0 = LINE[i - 2]!, z0 = LINE[i - 1]!, y1 = LINE[i]!, z1 = LINE[i + 1]!; if (h <= y0 && h > y1) return z0 + ((z1 - z0) * (h - y0)) / (y1 - y0); } return h > LINE[0]! ? 9 : LINE[n - 1]!; };
-const q1 = new THREE.Quaternion(), e1 = new THREE.Euler(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), qi = new THREE.Quaternion(), M1 = new THREE.Matrix4();
+const UP = new THREE.Vector3(0, 1, 0), q2 = new THREE.Quaternion(), q1 = new THREE.Quaternion(), e1 = new THREE.Euler(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), qi = new THREE.Quaternion(), M1 = new THREE.Matrix4();
 /** How a blow runs through a body: what share of it each joint takes, and how much the head stays behind while the chest is thrown. It is furthest after 0.12 s, when the white of the blow has gone and there is something to see. */
 const JOLT = { stiff: 100, damp: 9, push: 6.4, most: 0.62, joints: [['spine', 0.34], ['chest', 0.5], ['head', 0.3]] as const, lag: 0.05 };
 interface Joint { bone: THREE.Object3D; k: number; p: THREE.Quaternion; pi: THREE.Quaternion; was: THREE.Quaternion; head: boolean }
@@ -74,6 +74,8 @@ export class Humanoid {
     for (const n of ['shoulder_L', 'upperarm_L', 'forearm_L', 'hand_L']) { const bone = this.bones.get(n)!; this.arm.push({ bone, to: bone.quaternion.clone(), was: bone.quaternion.clone() }); }
     M1.copy(s.matrixWorld).invert().multiply(new THREE.Matrix4().makeTranslation(at).premultiply(this.model.matrixWorld)).decompose(w.position, w.quaternion, w.scale); s.add(w); this.shield = w; this.mixer.stopAllAction(); this.cur = null; this.clip = ''; this.casts.now(w);
   }
+  /** However the body turns under it, the arm keeps the shield between him and whoever he looks at. */
+  private front(k: number) { const s = this.shield, a = this.arm[1]; if (!s || !a) return; s.updateWorldMatrix(true, false); const e = s.matrixWorld.elements, off = wrapAngle(Math.atan2(e[8]!, e[10]!) - this.root.rotation.y); if (Math.abs(off) < 0.02) return; a.bone.parent!.getWorldQuaternion(q1); a.bone.quaternion.premultiply(qi.copy(q1).invert().multiply(q2.setFromAxisAngle(UP, -clamp(off, -1.4, 1.4) * k)).multiply(q1)); }
   private ash: THREE.Material | null = null;
   /** He falls to ash, and his shadow with him; or he is whole again. */
   crumble(on: boolean) { if (!on && !this.ash) return; this.root.traverse((o) => { const m = o as THREE.SkinnedMesh; if (!m.isSkinnedMesh || m.name !== 'shade') return; if (!this.ash) this.own.push((this.ash = ashen(this.shared, this.uniforms))); if (on) { m.userData.men ??= m.customDepthMaterial; m.customDepthMaterial = this.ash; } else if (m.userData.men) m.customDepthMaterial = m.userData.men; }); }
@@ -112,7 +114,7 @@ export class Humanoid {
   socket(name: string, out: THREE.Vector3) { return this.bones.get('socket_' + name)!.getWorldPosition(out); }
 
   update(dt: number) {
-    this.t += dt; this.unbend(); this.mixer.update(dt); if (this.guard > 0.001) { this.propped = true; for (const a of this.arm) { a.was.copy(a.bone.quaternion); a.bone.quaternion.slerp(a.to, this.guard); } } this.flex(dt); const f = this.uniforms.uFlash.value, e = this.steel.uFlash.value; f.w = Math.max(0, f.w - dt * this.flashDecay); if (this.hot.w > 0) { this.hot.w -= dt; e.set(this.hot.x, this.hot.y, this.hot.z, 0.94 * clamp(this.hot.w / 0.18)); } else e.copy(f);
+    this.t += dt; this.unbend(); this.mixer.update(dt); if (this.guard > 0.001) { this.propped = true; for (const a of this.arm) { a.was.copy(a.bone.quaternion); a.bone.quaternion.slerp(a.to, this.guard); } this.front(this.guard); } this.flex(dt); const f = this.uniforms.uFlash.value, e = this.steel.uFlash.value; f.w = Math.max(0, f.w - dt * this.flashDecay); if (this.hot.w > 0) { this.hot.w -= dt; e.set(this.hot.x, this.hot.y, this.hot.z, 0.94 * clamp(this.hot.w / 0.18)); } else e.copy(f);
     const yaw = this.root.rotation.y; if (dt > 0) this.yawRate = damp(this.yawRate, clamp(wrapAngle(yaw - this.lastYaw) / dt, -9, 9), 14, dt); this.lastYaw = yaw;
     this.root.updateMatrixWorld(true); this.cloth(Math.min(dt, 0.034));
     if (this.tipN && this.baseN) { this.tipN.getWorldPosition(this.tip); this.baseN.getWorldPosition(this.base); this.trail.push(this.base, this.tip, dt); }
