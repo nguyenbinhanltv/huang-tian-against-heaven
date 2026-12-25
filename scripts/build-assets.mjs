@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // pnpm assets:build [--force] [--only a,b]
 // Runs the Blender scripts (one process per asset, in parallel), optimises the GLBs and writes public/assets/manifest.json.
-// `skin` is a picture kept with the scripts that the model wears; it ships beside the model.
+// `skin` is a picture kept with the scripts that the model wears; it ships beside the model, and once more at half the size for machines that never show anybody large enough to need all of it.
 // `images` jobs make pictures instead of exporting a model: for the interface, or (kind `relief`) height maps for the game's shaders, or (kind `late`) textures fetched after the menu is up.
 // Assets whose scripts have not changed are reused from .assets-cache.
 import { spawn } from 'node:child_process';
@@ -48,9 +48,9 @@ const sha = (s) => createHash('sha256').update(s).digest('hex').slice(0, 16);
 const made = (j) => (j.images ?? [j.id + '.glb']).every((f) => existsSync(join(CACHE, f)));
 const keyOf = (j) => sha([j.script, ...j.deps].map((f) => readFileSync(join(S, f), f.endsWith('.npz') ? 'latin1' : 'utf8')).join('\0') + j.args.join());
 
-function blender(j) {
+function blender(j, to = CACHE) {
   return new Promise((ok, bad) => {
-    const p = spawn(BLENDER, ['-b', '--factory-startup', '--python-exit-code', '3', '-P', join(S, j.script), '--', CACHE, ...j.args]);
+    const p = spawn(BLENDER, ['-b', '--factory-startup', '--python-exit-code', '3', '-P', join(S, j.script), '--', ...(to ? [to] : []), ...j.args]);
     let log = ''; p.stdout.on('data', (d) => (log += d)); p.stderr.on('data', (d) => (log += d));
     p.on('error', (e) => bad(new Error(`Could not start Blender (${BLENDER}): ${e.message}. Run pnpm run setup.`)));
     p.on('close', (c) => (c === 0 && made(j) ? ok() : bad(new Error(`${j.id} failed (exit ${c})\n${log.slice(-2500)}`))));
@@ -72,8 +72,10 @@ async function finish(j) {
   await doc.transform(dedup(), resample(), prune({ keepLeaves: true, keepAttributes: true }), quantize({ quantizePosition: 14, quantizeNormal: 10, quantizeColor: 8, quantizeTexcoord: 16, quantizeWeight: 8 }));
   const file = join(OUT, j.id + '.glb');
   await io.write(file, doc);
-  const skin = j.skin && `${j.id}.webp`; if (skin) copyFileSync(join(S, j.skin), join(OUT, skin));
-  return { id: j.id, url: `assets/${j.id}.glb`, ...(skin && { skin: `assets/${skin}` }), bytes: statSync(file).size + (skin ? statSync(join(OUT, skin)).size : 0), hash: sha(readFileSync(file)), ...(skin && { skinHash: sha(readFileSync(join(OUT, skin))) }), nodes: r.listNodes().filter((n) => n.getMesh()).map((n) => n.getName()), materials: r.listMaterials().map((m) => m.getName()), animations: r.listAnimations().map((a) => a.getName()), ...meta };
+  const skin = j.skin && `${j.id}.webp`, half = j.skin && `${j.id}-half.webp`, size = (f) => statSync(join(OUT, f)).size, print = (f) => sha(readFileSync(join(OUT, f))); if (skin) {
+    copyFileSync(join(S, j.skin), join(OUT, skin)); const kept = `${j.id}-half-${print(skin)}.webp`; if (!existsSync(join(CACHE, kept))) await blender({ id: kept, script: 'half.py', args: [join(S, j.skin), join(CACHE, kept)], images: [kept] }, ''); copyFileSync(join(CACHE, kept), join(OUT, half));
+  }
+  return { id: j.id, url: `assets/${j.id}.glb`, ...(skin && { skin: `assets/${skin}`, half: `assets/${half}`, spare: size(skin) - size(half) }), bytes: statSync(file).size + (skin ? size(skin) : 0), hash: sha(readFileSync(file)), ...(skin && { skinHash: print(skin), halfHash: print(half) }), nodes: r.listNodes().filter((n) => n.getMesh()).map((n) => n.getName()), materials: r.listMaterials().map((m) => m.getName()), animations: r.listAnimations().map((a) => a.getName()), ...meta };
 }
 const t0 = Date.now(), jobs = JOBS.filter((j) => !only || only.includes(j.id)), entries = {};
 const prev = existsSync(join(OUT, 'manifest.json')) ? JSON.parse(readFileSync(join(OUT, 'manifest.json'), 'utf8')).assets : {};
