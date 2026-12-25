@@ -3,7 +3,7 @@ import { Disposer, Rng, TAU, smooth } from '../util';
 import { MASK_SIZE, fbm, grassDensity, rustMask } from './noise';
 import { coilBed, makeDragonTexture } from './dragon';
 import { tufts, type Grass } from './grass';
-import { injectVaryings, type Shared } from './surface';
+import { injectVaryings, soak, type Shared } from './surface';
 
 /** [ref] Where the meadow's grass stands: clumps of long lavender blades with short turf between them; colour drifts come from the plants in flora.ts. */
 export function meadow(colliders: number[][], quality: number) {
@@ -45,6 +45,7 @@ export class Field {
           cl=mix(cl,vec3(.60,.62,.56)*(.62+.55*c.a)*mix(1.,.80,m.r),inlay*.92); diffuseColor.rgb=cl*m.b*htGobo(p); htH=inlay*.30+b.r*.35+c.a*.30+texture2D(tNoise,p*2.3).a*.10-cr*.8-cut*.75; }`)
         .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n normal=htBump(normal,htH,.085);')
         .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n if(uCoilRun.x>.003){ float l=htCoilLit(along,0.); l=l*2.6/(1.+.55*l); totalEmissiveRadiance+=mix(vec3(.06,.13,.42),vec3(.30,.44,.80),inlay*inlay)*inlay*l*(.45+.55*htGrain); }');
+      soak(s, -0.2, 0.5);
     };
     gm.customProgramCacheKey = () => 'ground';
     const ground = new THREE.Mesh(gg, gm); ground.receiveShadow = true; ground.name = 'ground'; this.group.add(ground);

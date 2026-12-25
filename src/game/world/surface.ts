@@ -12,16 +12,17 @@ export interface Shared {
   uTime: { value: number }; /** Seconds of drift a storm has driven the clouds ahead of the clock. */ uRace: { value: number }; /** A flash inside the sea of clouds: where (x, z in the world) and how strong. */ uSheet: { value: THREE.Vector3 }; tNoise: { value: THREE.Texture }; uGobo: { value: number }; uFogLow: { value: THREE.Vector3 };
   uWind: { value: number }; uPush: { value: THREE.Vector4[] }; uShock: { value: THREE.Vector4 }; /** Chest of the hero, so foliage in front of it can thin out. */ uHero: { value: THREE.Vector3 }; uMist: { value: THREE.Color }; /** The formation on the ground: x, z, radius, how plainly it shows. */ uWard: { value: THREE.Vector4 }; /** Once it is the hero's: where the eye was, in radii from the middle, how far the blue has come from there, how much of its time is left. */ uTurn: { value: THREE.Vector4 }; tWard: { value: THREE.Texture };
   /** Light struck low among the blades, one for each of the flashes in `fx`: x, z, how far it carries, how hot it still is. */ uHearth: { value: THREE.Vector4[] }; uHearthC: { value: THREE.Color[] }; /** The hottest of them; nothing is worked out while it is 0. */ uHot: { value: number };
+  /** Rain on the ground: how wet the stone is, and how thick the drops fall on it. Nothing is worked out while it is dry. */ uWet: { value: THREE.Vector2 };
   /** The dragon in the ground: how brightly each of its lengths shines. */ uCoil: { value: number[] }; /** Whether any does, where the light that runs along it has got to (0 tail, 1 head), how strong that is. */ uCoilRun: { value: THREE.Vector3 };
 }
 export const makeShared = (noise: THREE.Texture, ward: THREE.Texture): Shared => ({
   uTime: { value: 0 }, uRace: { value: 0 }, uSheet: { value: new THREE.Vector3() }, tNoise: { value: noise }, uGobo: { value: 1 }, uFogLow: { value: new THREE.Vector3(-16, 3, 0) }, uWind: { value: 1 },
   uPush: { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, -99, 0, 0)) }, uShock: { value: new THREE.Vector4(0, 0, 0, 0) }, uHero: { value: new THREE.Vector3() }, uMist: { value: new THREE.Color('#888') }, uWard: { value: new THREE.Vector4(0, 0, 1, 0) }, uTurn: { value: new THREE.Vector4(0, 0, 0, 1) }, tWard: { value: ward },
-  uHearth: { value: Array.from({ length: HEARTH.count }, () => new THREE.Vector4(0, 0, 1, 0)) }, uHearthC: { value: Array.from({ length: HEARTH.count }, () => new THREE.Color()) }, uHot: { value: 0 }, uCoil: { value: Array.from({ length: COIL.lengths }, () => 0) }, uCoilRun: { value: new THREE.Vector3() },
+  uHearth: { value: Array.from({ length: HEARTH.count }, () => new THREE.Vector4(0, 0, 1, 0)) }, uHearthC: { value: Array.from({ length: HEARTH.count }, () => new THREE.Color()) }, uHot: { value: 0 }, uWet: { value: new THREE.Vector2() }, uCoil: { value: Array.from({ length: COIL.lengths }, () => 0) }, uCoilRun: { value: new THREE.Vector3() },
 });
 
 export const COMMON = /* glsl */ `
-uniform sampler2D tNoise; uniform float uTime; uniform float uGobo; uniform vec3 uFogLow; uniform vec3 uMist; uniform vec4 uWard; uniform vec4 uTurn; uniform sampler2D tWard; uniform vec4 uHearth[${HEARTH.count}]; uniform vec3 uHearthC[${HEARTH.count}]; uniform float uHot; uniform float uCoil[${COIL.lengths}]; uniform vec3 uCoilRun;
+uniform sampler2D tNoise; uniform float uTime; uniform float uGobo; uniform vec3 uFogLow; uniform vec3 uMist; uniform vec4 uWard; uniform vec4 uTurn; uniform sampler2D tWard; uniform vec4 uHearth[${HEARTH.count}]; uniform vec3 uHearthC[${HEARTH.count}]; uniform float uHot; uniform vec2 uWet; uniform float uCoil[${COIL.lengths}]; uniform vec3 uCoilRun;
 varying vec3 vHtW;
 // Dappled canopy light sliding slowly over the ground.
 float htGobo(vec2 p){ vec2 d=vec2(uTime*.0035,uTime*.0021); float old=step(1.01,uGobo), a=texture2D(tNoise,p*mix(.041,.030,old)+d+old*vec2(.62,.18)).r, b=texture2D(tNoise,p*.12-d*1.7).a, c=texture2D(tNoise,p*.022+.4).r;
@@ -43,6 +44,9 @@ vec3 htHearth(vec3 c,float own,float k){ if(uHot+uCoilRun.x<.003) return c; vec3
   if(uHot>.003) for(int i=0;i<${HEARTH.count};i++){ vec4 h=uHearth[i]; if(h.w<.003) continue; float r=length(vHtW.xz-h.xy)/h.z; if(r>1.) continue; float f=1.-r*r; f*=f*h.w; q+=f; s+=uHearthC[i]*f*mix(1.30-.60*k,.25+.85*k,smoothstep(.05,.65,r)); }
   if(q<.003) return c; // in so much light nothing keeps its own colour
   return mix(c,dot(c,vec3(.3,.59,.11))*s/max(max(s.r,s.g),s.b),min(q*1.1,.85))+s*(.22+.95*own*own)*(.35+1.15*texture2D(tNoise,vHtW.xz*.9+vHtW.y*.5).a); }
+// Drops on wet stone: every cell of two grids has one that lands at its own place and moment and leaves a ring behind. Which way the water leans.
+vec2 htRings(vec2 p){ vec2 g=vec2(0.); for(int i=0;i<2;i++){ vec2 q=p*(i==0?2.1:3.3)+float(i)*7.7, id=floor(q), d=fract(q)-.5; vec3 h=fract(sin(vec3(dot(id,vec2(127.1,311.7)),dot(id,vec2(269.5,183.3)),dot(id,vec2(113.5,71.9)))+float(i))*43758.5);
+  float s=uTime*(1.3+.5*h.x)+h.y*9., t=fract(s); if(fract(h.z+floor(s)*.618)>uWet.y) continue; d-=(h.xy-.5)*.42; float r=length(d), w=(r-t*.30)*30.; g+=d/max(r,.03)*sin(clamp(w,-3.1416,3.1416))*(1.-t)*(1.-t); } return g; }
 vec3 htBump(vec3 N, float h, float s){ vec3 px=dFdx(-vViewPosition), py=dFdy(-vViewPosition); float hx=dFdx(h)*s, hy=dFdy(h)*s; vec3 r1=cross(py,N), r2=cross(N,px); float det=dot(px,r1); return normalize(abs(det)*N-sign(det)*(hx*r1+hy*r2)); }
 vec4 htTri(vec3 p, vec3 n, float s){ vec3 w=pow(abs(n),vec3(4.)); w/=w.x+w.y+w.z; return texture2D(tNoise,p.zy*s)*w.x+texture2D(tNoise,p.xz*s)*w.y+texture2D(tNoise,p.xy*s)*w.z; }
 `;
@@ -66,6 +70,13 @@ export function injectVaryings(s: Shader) {
   s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${COMMON}\nvarying vec3 vHtN;`).replace('#include <fog_fragment>', FOG);
 }
 
+/** What rain does to a surface that has just been painted and has its bumps in `htH`: it darkens, and the water gathers in whatever lies lower than `lo` to `hi`. There it is level, smooth, carries the clouds, and shows a ring for every drop. Dry, all of it costs three comparisons. */
+export function soak(s: Shader, lo = 0, hi = 0.8) {
+  const F = '#include <roughnessmap_fragment>', E = '#include <emissivemap_fragment>', f = (x: number) => x.toFixed(3);
+  s.fragmentShader = s.fragmentShader.replace(F, `float htFilm=0.; if(uWet.x>.003){ float flat_=smoothstep(.55,.92,normalize(vHtN).y); vec4 a=texture2D(tNoise,vHtW.xz*.083+.3); htFilm=uWet.x*flat_*smoothstep(.38,.62,(1.-smoothstep(${f(lo)},${f(hi)},htH))*.62+a.r*.55-.30+uWet.x*.14); diffuseColor.rgb*=1.-uWet.x*mix(.14,.34,flat_)*(1.-.4*htFilm); }\n${F}\n roughnessFactor=mix(mix(roughnessFactor,.55,uWet.x*.7),.10,htFilm);`)
+    .replace(E, `${E}\n if(htFilm>.003){ vec2 rg=uWet.y>.003?htRings(vHtW.xz)*.16:vec2(0.); normal=normalize(mix(normal,(viewMatrix*vec4(rg.x,1.,rg.y,0.)).xyz,htFilm)); vec3 V=normalize(vViewPosition), R=(vec4(reflect(-V,normal),0.)*viewMatrix).xyz; float fr=pow(clamp(1.-dot(normal,V),0.,1.),3.), sky=smoothstep(.30,.72,texture2D(tNoise,vHtW.xz*.02+R.xz/max(R.y,.2)*.16+uTime*.003).r); totalEmissiveRadiance+=uMist*(.16+1.5*fr)*(.35+1.5*sky)*htFilm; diffuseColor.rgb*=1.-.5*htFilm; }`);
+}
+const WET = new Set(['summit', 'altar', 'dale', 'stone', 'rock', 'crag']);
 /** Weathered stone, rock, bark and bronze for the diorama. */
 export function patchDiorama(mat: THREE.MeshStandardMaterial, shared: Shared, kind: 'dale' | 'summit' | 'altar' | 'vale' | 'bark' | 'crag' | 'stone' | 'rock' | 'wood' | 'leaf' | 'metal' | 'glow') {
   mat.onBeforeCompile = (s) => {
@@ -105,6 +116,7 @@ export function patchDiorama(mat: THREE.MeshStandardMaterial, shared: Shared, ki
     }[kind];
     s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>\nfloat htH=0.; vec3 htP=vec3(0.); { vec3 N=normalize(vHtN); ${body} float up=smoothstep(-.1,.7,N.y); diffuseColor.rgb*=mix(1.,htGobo(vHtW.xz+vHtW.y*.4),.35+.65*up); }`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n ${kind === 'crag' || kind === 'vale' || kind === 'wood' || kind === 'bark' ? 'normal=normalize(normal+(viewMatrix*vec4(htP,0.)).xyz)' : `normal=htBump(normal,htH,${{ rock: '.22', summit: '.16', altar: '.075' }[kind as string] ?? '.05'})`};`);
+    if (WET.has(kind)) soak(s, ...(kind === 'summit' ? [0.35, 0.95] : []));
   };
   mat.customProgramCacheKey = () => 'dio-' + kind;
   if (kind === 'leaf') mat.side = THREE.DoubleSide;
