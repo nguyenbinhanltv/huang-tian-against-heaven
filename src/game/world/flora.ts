@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { bakeGeometry, type Kit } from '../assets';
 import { TAU, type Disposer, Rng, smooth } from '../util';
 import { PLATFORM_R, fbm, grassDensity, pathMask, rustMask } from './noise';
+import { SOWN, Sown } from './sown';
 import { COMMON, type Shared } from './surface';
 
 export type Kind = 'bamboo_1' | 'bamboo_2' | 'rosette' | 'weed' | 'litter' | 'cypress_1' | 'cypress_2' | 'cypress_3' | 'cypress_4' | 'fern' | 'spike' | 'sprig' | 'ember' | 'coral';
@@ -45,7 +46,7 @@ export class Flora {
   }
 }
 
-/** Turns a list of spots into culled, instanced cells, one model per kind. */
+/** Turns a list of spots into plants: small ones into one bed for each kind, trees, which throw shadows, into cells. */
 export class Planter {
   constructor(private shared: Shared, private res: Disposer) {}
   plant(group: THREE.Group, root: THREE.Object3D, spots: Spot[], rnd: Rng) { for (const _ of this.planting(group, root, spots, rnd)); }
@@ -55,25 +56,28 @@ export class Planter {
     for (const kind of (Object.keys(KIND) as Kind[]).filter((k) => spots.some((s) => s.kind === k))) {
       /* wrapped, because quantisation keeps the real size in the node's own transform */ const geo = bakeGeometry(new THREE.Group().add(root.getObjectByName(kind)!.clone()), this.res), mat = this.material(kind), cells = new Map<string, Spot[]>();
       for (const s of spots) if (s.kind === kind) { const k = `${Math.floor(s.x / cell)},${Math.floor(s.z / cell)}`; let l = cells.get(k); if (!l) cells.set(k, (l = [])); l.push(s); }
+      const tree = KIND[kind].cast, rows: number[] = [], one = (s: Spot) => { const turn = rnd.range(0, TAU), x = s.s * rnd.range(0.9, 1.15), y = s.s * rnd.range(0.88, 1.12), z = s.s * rnd.range(0.9, 1.15), k = rnd.range(0.78, 1.22); return [s.x, -0.03, s.z, turn, x, y, z, k * rnd.range(0.94, 1.06), k, k * rnd.range(0.94, 1.08), 0] as const; };
+      if (!tree) { for (const l of cells.values()) for (const s of l) rows.push(...one(s)); yield; const bed = yield* Sown.lay(geo, mat, rows, 0.6, this.res); bed.mesh.name = kind; group.add(bed); continue; }
       for (const l of cells.values()) {
         yield; const im = this.res.add(new THREE.InstancedMesh(geo, mat, l.length));
-        l.forEach((s, i) => { im.setMatrixAt(i, m.compose(P.set(s.x, -0.03, s.z), q.setFromAxisAngle(up, rnd.range(0, TAU)), S.set(s.s * rnd.range(0.9, 1.15), s.s * rnd.range(0.88, 1.12), s.s * rnd.range(0.9, 1.15)))); const k = rnd.range(0.78, 1.22); im.setColorAt(i, c.setRGB(k * rnd.range(0.94, 1.06), k, k * rnd.range(0.94, 1.08))); });
-        im.castShadow = KIND[kind].cast; im.receiveShadow = true; im.computeBoundingSphere(); im.boundingSphere!.radius += 0.6; im.name = kind; group.add(im);
+        l.forEach((s, i) => { const [x, y, z, turn, a, b, d, r, e, f] = one(s); im.setMatrixAt(i, m.compose(P.set(x, y, z), q.setFromAxisAngle(up, turn), S.set(a, b, d))); im.setColorAt(i, c.setRGB(r, e, f)); });
+        im.castShadow = im.receiveShadow = true; im.computeBoundingSphere(); im.boundingSphere!.radius += 0.6; im.name = kind; group.add(im);
       }
     }
   }
   private material(kind: Kind) {
-    const k = KIND[kind], own = { uSway: { value: new THREE.Vector4(k.h, k.sway, k.push, k.glow) } }, mat = this.res.add(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }));
+    const k = KIND[kind], bed = !k.cast, own = { uSway: { value: new THREE.Vector4(k.h, k.sway, k.push, k.glow) } }, mat = this.res.add(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }));
     mat.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, this.shared, own);
-      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vHtW; varying float vK; uniform sampler2D tNoise; uniform float uTime,uWind; uniform vec4 uPush[8],uShock,uSway;')
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + (bed ? SOWN : '') + '\nvarying vec3 vHtW; varying float vK; uniform sampler2D tNoise; uniform float uTime,uWind; uniform vec4 uPush[8],uShock,uSway;')
         .replace('#include <project_vertex>', `
-          vec4 wp=instanceMatrix*vec4(transformed,1.); vec3 root=(instanceMatrix*vec4(0.,0.,0.,1.)).xyz; float k=clamp(position.y/uSway.x,0.,1.), bend=k*k;
+          ${bed ? 'vec4 wp=vec4(sown(transformed),1.); vec3 root=sown(vec3(0.));' : 'vec4 wp=instanceMatrix*vec4(transformed,1.); vec3 root=(instanceMatrix*vec4(0.,0.,0.,1.)).xyz;'} float k=clamp(position.y/uSway.x,0.,1.), bend=k*k;
           vec2 gust=texture2D(tNoise,root.xz*.021+vec2(uTime*.045,uTime*.02)*uWind).rb-.45; wp.xz+=(gust*vec2(1.3,.7)+vec2(sin(uTime*1.9+wp.y*2.3+root.x),cos(uTime*1.6+wp.y*1.9+root.z))*.22)*uSway.y*uWind*bend;
           if(uSway.z>0.) for(int i=0;i<8;i++){ vec2 d=wp.xz-uPush[i].xz; float r=uPush[i].w; if(r>0.){ float p=1.-smoothstep(0.,r+.001,length(d)); wp.xz+=normalize(d+.001)*p*uSway.z*bend; wp.y*=1.-.45*p*k; } }
           { vec2 d=wp.xz-uShock.xy; float L=length(d), p=exp(-pow((L-uShock.z)*1.1,2.))*uShock.w; wp.xz+=normalize(d+.001)*p*uSway.y*3.*bend; }
           vHtW=wp.xyz; vK=k; vec4 mvPosition=modelViewMatrix*wp; gl_Position=projectionMatrix*mvPosition;`)
         .replace('#include <worldpos_vertex>', 'vec4 worldPosition=modelMatrix*wp;');
+      if (bed) s.vertexShader = s.vertexShader.replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nobjectNormal=sownN(objectNormal);').replace('#include <color_vertex>', '#include <color_vertex>\nvColor.rgb*=sownBy.rgb;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${COMMON.replace(/vec3 htBump[^\n]*\n/, '')}\nvarying float vK; uniform vec4 uSway; uniform vec3 uHero;`)
         .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
           { vec3 eye=cameraPosition, ab=uHero-eye; float t=clamp(dot(vHtW-eye,ab)/dot(ab,ab),0.,1.), d=length(vHtW-eye-ab*t), keep=max(.14,smoothstep(.75,1.9,d/mix(.45,1.,t))); keep=max(keep,step(.93,t)); keep=min(keep,smoothstep(6.8,8.6,length(vHtW-eye))); // nothing looms right in front of the lens
@@ -83,6 +87,6 @@ export class Planter {
         .replace('#include <opaque_fragment>', 'outgoingLight+=tint*uSway.w*smoothstep(.25,1.,vK);\n#include <opaque_fragment>')
         .replace('#include <fog_fragment>', 'gl_FragColor.rgb=htWard(gl_FragColor.rgb+tint*1.6*htHearth(vec3(0.),.5,vK));\n#ifdef USE_FOG\n float hf=1.-exp(-fogDensity*fogDensity*vFogDepth*vFogDepth); gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,hf);\n#endif');
     };
-    mat.customProgramCacheKey = () => 'flora'; return mat;
+    mat.customProgramCacheKey = () => (bed ? 'flora' : 'tree'); return mat;
   }
 }

@@ -83,6 +83,13 @@ export class Fx {
     this.streaks.star(at, stone ? 1.15 : 0.8, PAL.goldSoft, 0.18); if (!stone) { this.parts.emit({ n: 12, at, spread: 0.15, dir: w, cone: 1, speed: [2, 8], size: [0.03, 0.07], life: [0.2, 0.5], color: PAL.goldSoft, color2: PAL.ember, shape: 'spark', stretch: 2.6, drag: 3, grav: 8 }); return; }
     this.parts.emit({ n: 26, at, spread: 0.4, dir: out, cone: 0.95, speed: [2.5, 9.5], size: [0.035, 0.1], life: [0.45, 1.1], color: PAL.grit, color2: PAL.smoke, shape: 'dot', add: 0, stretch: 1.3, drag: 1.2, grav: 13 }); this.parts.emit({ n: 10, at: A.copy(p).setY(2.4), spread: 0.8, speed: [0.2, 1.2], size: [0.05, 0.1], life: [0.8, 1.6], color: PAL.dust, shape: 'petal', drag: 1.5, grav: 3 }); this.decals.add('shock', p.x, p.z, 1.9, PAL.dust, 0.4); this.light(at, PAL.ember, 36, 0.24);
   }
+  /** [ours] Somebody goes over the edge along `w`: grit and pebbles break off and go with him. */
+  verge(p: THREE.Vector3, w: THREE.Vector3) {
+    this.parts.emit({ n: 22, at: A.copy(p).setY(0.05), spread: 0.45, dir: B.copy(w).addScaledVector(U, 0.7).normalize(), cone: 0.7, speed: [1.2, 5.5], size: [0.04, 0.12], life: [0.7, 1.5], color: PAL.grit, color2: PAL.smoke, shape: 'dot', add: 0, stretch: 1.2, drag: 0.6, grav: 13 });
+    this.parts.emit({ n: 9, at: A.copy(p).setY(0.12), spread: 0.5, dir: w, cone: 1, speed: [0.5, 2.2], size: [0.4, 0.9], life: [0.6, 1.2], color: PAL.dust, shape: 'smoke', add: 0.1, grow: 1.5, drag: 2.4 });
+  }
+  /** The mist at height `y` closes over him: it is pushed out in a ring and rises a little in the middle. */
+  swallow(p: THREE.Vector3, y: number) { for (const [n, up, v] of [[16, 0.12, 3.2], [8, 1.4, 1.6]] as const) this.parts.emit({ n, at: A.copy(p).setY(y + 0.1), spread: 0.5, speed: [0.5, v], up, size: [0.7, 1.5], life: [0.9, 1.7], color: PAL.spray, shape: 'smoke', add: 0.1, grow: 1.7, drag: 2 }); }
   /** A wide cut close to the ground. Water keeps no mark of it. */
   gouge(at: THREE.Vector3, yaw: number, r: number, span: number) { if (!this.wet) this.scars.arc('gouge', at, yaw, r, span); }
   stroke(at: THREE.Vector3, yaw: number, r: number, span: number, force: number) { if (!this.wet) this.scars.arc(force > 1.5 ? 'torn' : 'stroke', at, yaw, r, span, force); }

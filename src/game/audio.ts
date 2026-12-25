@@ -1,5 +1,5 @@
 /** Small synthesised sound set (no audio files). Created on the first user gesture. */
-type Sfx = 'swing' | 'heave' | 'draw' | 'hit' | 'heavy' | 'parry' | 'dash' | 'bolt' | 'cast' | 'blade' | 'fire' | 'hurt' | 'soul' | 'break' | 'wave' | 'ui' | 'forge' | 'quench' | 'growl' | 'roar' | 'leave' | 'home' | 'find' | 'steal' | 'sear' | 'erupt' | 'brink' | 'beat' | 'snap' | 'mend' | 'spun' | 'gleam' | 'lance' | 'swords' | 'loose' | 'clash' | 'ward' | 'unweave' | 'ranks' | 'drum' | 'answer' | 'drop' | 'vanish' | 'thud';
+type Sfx = 'swing' | 'heave' | 'draw' | 'hit' | 'heavy' | 'parry' | 'dash' | 'bolt' | 'cast' | 'blade' | 'fire' | 'hurt' | 'soul' | 'break' | 'wave' | 'ui' | 'forge' | 'quench' | 'growl' | 'roar' | 'leave' | 'home' | 'find' | 'steal' | 'sear' | 'erupt' | 'brink' | 'beat' | 'snap' | 'mend' | 'spun' | 'gleam' | 'lance' | 'swords' | 'loose' | 'clash' | 'ward' | 'unweave' | 'ranks' | 'drum' | 'answer' | 'drop' | 'vanish' | 'thud' | 'plunge';
 export class Sound {
   private ctx: AudioContext | null = null; private out!: GainNode; /** Past the veil that muffles the world while the spirit is out. */ private clear!: GainNode; private veil!: BiquadFilterNode; private noise!: AudioBuffer; private lastAt = new Map<Sfx, number>();
   muted = false;
@@ -35,6 +35,7 @@ export class Sound {
       case 'hit': this.hiss(t, 0.1, 2600, 500, 0.8, 0.7); this.tone(t, 0.12, 190, 60, 0.6); break;
       case 'heavy': this.hiss(t, 0.28, 3200, 200, 0.6, 0.9); this.tone(t, 0.3, 140, 36, 1); break;
       case 'thud': this.tone(t, 0.26, n ? 104 : 150, 32, 1); this.hiss(t, 0.12, n ? 900 : 1500, 160, 0.6, 0.9); if (n) this.hiss(t + 0.07, 0.6, 2600, 420, 0.7, 0.3); break;
+      case 'plunge': this.hiss(t, 1.3, 2300, 170, 0.8, 0.5); this.tone(t, 1.1, 330, 62, 0.22, 'triangle'); for (const q of [0.16, 0.3, 0.52]) this.hiss(t + q, 0.05, 2600, 900, 2, 0.4 - q * 0.5); break; // air, and the stones that went with him
       case 'parry': for (const f of [1870, 2790, 4160]) this.tone(t, 0.7, f, f * 0.985, 0.25, 'triangle'); this.hiss(t, 0.35, 6000, 700, 0.7, 0.8); this.tone(t, 0.4, 110, 30, 0.9); break;
       case 'clash': for (const f of [1240, 1975, 3320]) this.tone(t, 0.42, f, f * 1.006, 0.2, 'triangle'); this.hiss(t, 0.16, 7400, 2600, 1.6, 0.75); this.tone(t, 0.16, 210, 90, 0.6); this.hiss(t + 0.17, 0.2, 3400, 300, 0.7, 0.6); this.tone(t + 0.17, 0.26, 130, 38, 0.8); break; // the ring of it, then the cut
       case 'dash': this.hiss(t, 0.22, 500, 2400, 0.9, 0.4); break;

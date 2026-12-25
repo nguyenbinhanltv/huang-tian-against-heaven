@@ -225,8 +225,17 @@ roar = track((0, stand(0)), (.35, dict(down, neck=(16, 0, 0), head=(14, 0, 0))),
 flinch = dict(fan(lift=5, spread=-3), loc=(0, .14, -.06), hips=(4, 6, 6), spine=(-6, 0, 8), chest=(-8, 0, 10), neck=(-14, 0, 10), head=(-12, 0, 8), jaw=(16, 0, 0))
 prone = dict(fan(lift=-9, spread=8), **legs(58, 26), loc=(0, .05, -.62)); prone.update(hips=(0, 10, 0), spine=(3, 0, 4), chest=(4, -6, 6), neck=(14, 0, 12), head=(8, 10, 10), jaw=(14, 0, 0))
 side = dict(fan(lift=-7, yaw=3, spread=3), **legs(44, 6), loc=(-.35, .1, -.58)); side.update(hips=(0, 84, 0), spine=(8, 0, 10), chest=(8, 0, 12), neck=(10, 0, 10), head=(10, 0, 10), jaw=(18, 0, 0))
+def cling(t, per=1.0):
+    """[ours] Over the brink: held by the foreclaws alone, the hind legs scraping at the rock below, the tails lashing for balance."""
+    s = osc(t, per); out = dict(fan(lift=-4 + 5 * osc(t, per, .2), spread=9, wave=11, ph=t / per), loc=(.03 * s, -.10, -.62), hips=(-46, 4 * s, 3 * s), spine=(8, 0, -4 * s), chest=(12, 0, -4 * s), neck=(10, 0, 6 * s), head=(12, 0, 8 * s), jaw=(12 + 8 * s, 0, 0), upperarm_L=(-52, -16, 0), upperarm_R=(-52, 16, 0), forearm_L=(12 + 5 * s, 0, 0), forearm_R=(12 - 5 * s, 0, 0), hand_L=(-24, 0, 0), hand_R=(-24, 0, 0))
+    for n, k in (('L', 1), ('R', -1)): q = osc(t, per / 2, .25 * k); out.update({'thigh_' + n: (26 + 26 * q, -8 * k, 0), 'shin_' + n: (34 - 24 * q, 0, 0), 'foot_' + n: (-14, 0, 0)})
+    return out
+
+
 CLIPS = {  # seconds, pose at t, moment of contact, how much of the ball is held round its own centre
     'q_idle': (2.0, stand, None), 'q_walk': (1.0, walk, None), 'q_sweep': (1.45, sweep, HIT), 'q_slam': (1.45, slam, .70), 'q_curl': (.60, track((0, stand(0)), (.14, dict(down, loc=(0, .05, -.1))), (.50, ball), (.60, ball)), None), 'q_ball': (.40, lambda t: dict(ball, hips=(360 * t / .40, 0, 0)), None),
+    'q_brink': (1.0, cling, None), 'q_heave': (.9, track((0, cling(0)), (.18, dict(cling(0), loc=(0, -.14, -.74))), (.52, dict(rear, loc=(0, .10, .02), jaw=(24, 0, 0))), (.70, down), (.9, stand(.9))), None),
+    'q_spring': (.62, track((0, stand(0)), (.13, dict(down, loc=(0, -.10, -.34))), (.30, dict(rear, loc=(0, .16, .16), hips=(-16, 0, 0), spine=(8, 0, 0), chest=(10, 0, 0), neck=(6, 0, 0), jaw=(20, 0, 0), upperarm_L=(-44, -14, 0), upperarm_R=(-44, 14, 0), thigh_L=(38, 0, 0), thigh_R=(38, 0, 0), shin_L=(10, 0, 0), shin_R=(10, 0, 0))), (.50, dict(down, loc=(0, .12, -.30))), (.62, stand(.62))), None),  # [ours] off all fours and backwards, to have room for the charge
     'q_open': (.55, track((0, ball), (.30, dict(down)), (.55, stand(0))), None), 'q_roar': (1.9, roar, .75), 'q_hit': (.42, track((0, stand(0)), (.08, flinch), (.42, stand(.42))), None), 'q_down': (.60, track((0, flinch), (.35, prone), (.60, mix(prone, stand(), .04))), None), 'q_death': (1.1, track((0, flinch), (.30, dict(rear, hips=(-10, 24, 0))), (.72, side), (.86, dict(side, loc=(-.35, .1, -.54))), (1.1, side)), None),
 }
 SOFT = {'q_curl': lambda t: smooth(.10, .50, t), 'q_ball': lambda t: 1, 'q_open': lambda t: 1 - smooth(0, .34, t)}; CORE = ['hips', 'spine', 'chest', 'neck', 'head']
