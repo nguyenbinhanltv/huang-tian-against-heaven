@@ -124,6 +124,7 @@ export const vi: Words = {
     skirmish: 'Thiên binh lại giáng xuống.',
     captain: 'Phụng mệnh trời, diệt kẻ nghịch.',
     banners: 'Thiên la địa võng.',
+    ambush: 'Không ai qua bậc thang này mà còn sống.',
   },
   places: {
     grotto: ['Hồi Hoàn Động Thiên', 'Đáy cốc, nơi thiên cơ bị phong cấm'],
@@ -224,6 +225,11 @@ export const vi: Words = {
     broken: 'Phá trận',
   },
   coil: { wakes: 'Rồng đá thức giấc' },
+  roads: { title: 'Đường rẽ hai ngả', hard: 'Đường hiểm', easy: 'Đường êm', how: 'Nhấp vào thẻ tre, hoặc nhấn 1, 2',
+    banner: { name: 'Dưới Rừng Cờ', verse: ['Cờ phướn rợp trời', 'của báu nằm sâu'], risk: 'Ba toán quân kéo tới thay vì hai, toán cuối do một tướng dẫn đầu.', gift: 'Nhẫn của hắn có thêm một bảo vật.' },
+    mist: { name: 'Lối Trong Sương', verse: ['Ít ai biết lối này', 'có suối chảy bên đường'], risk: 'Mỗi toán bớt một người, nhưng chiếc nhẫn để lại cũng kém hơn.', gift: 'Uống nước suối, hồi một phần ba sinh lực.' },
+    bones: { name: 'Bậc Thang Xương', verse: ['Kẻ đi trước còn đó', 'chưa ai bước xuống'], risk: 'Một tướng mang thiên sắc cùng hai lính đang chờ trên bậc thang.', gift: 'Hắn giữ một chiếc nhẫn trữ vật hạng tốt nhất.' },
+    spring: { name: 'Thềm Dược Thảo', verse: ['Từ sau cơn mưa', 'chưa có ai qua'], risk: 'Không ai chờ ở đây, cũng không được gì.', gift: 'Dược thảo hồi nửa sinh lực và tụ đầy mọi ô ấn.' } },
   draft: {
     title: 'Chọn một truyền thừa',
     seal: '',

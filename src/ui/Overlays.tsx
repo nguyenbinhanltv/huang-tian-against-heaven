@@ -1,6 +1,6 @@
 import { Arms } from './Arms';
 import { Forms } from './Forms';
-import { Flame, Inherit, Notes } from './Inherit';
+import { Flame, Inherit, Roads, Notes } from './Inherit';
 import { Keys, Tip } from './Keys';
 import { Loot } from './Loot';
 import { Parley } from './Parley';
@@ -17,7 +17,7 @@ import { useUi, useWords } from '../game/store';
 const wide = () => { if (/Android/.test(navigator.userAgent) && !installed()) void fill(true); };
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
-export function Overlays({ game }: { game: Game | null }) { return <><Flame />{game && <Inherit game={game} />}{game && <Arms game={game} />}{game && <Loot game={game} />}{game && <Parley game={game} />}{game && <Tree game={game} />}<Notes /><Screen game={game} />{game && <Keys game={game} />}</>; }
+export function Overlays({ game }: { game: Game | null }) { return <><Flame />{game && <Inherit game={game} />}{game && <Roads game={game} />}{game && <Arms game={game} />}{game && <Loot game={game} />}{game && <Parley game={game} />}{game && <Tree game={game} />}<Notes /><Screen game={game} />{game && <Keys game={game} />}</>; }
 /** What to press, or where to put a thumb. */
 function Hands({ className }: { className?: string }) {
   const { touch, pad } = useUi(), W = useWords(), B = W.bind, on: Record<string, string> = pad ? { move: B.stick, cut: label('attack', W), swap: label('swap', W), parry: label('parry', W), weave: B.cross, other: `${label('arms', W)} · ${label('pause', W)}` } : {};

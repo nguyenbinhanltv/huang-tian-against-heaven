@@ -8,21 +8,26 @@ import { PARLEY_AT } from './world/court';
 import { draft } from './upgrades';
 import { hyp, rng } from './util';
 import { Deck } from './deck';
+import { PAL } from './fx';
+import { FORKS, REST, type RoadId } from './roads';
 import type { MoodName } from './world/moods';
 
 const A = new THREE.Vector3(), B = new THREE.Vector3();
 
 /** `at` is where a fight is held, so whatever comes before it knows where to set the hero down. */
 interface Step { at?: Stage; /** The light it is held in, where it is not the place's own. */ mood?: MoodName; enter(): void; update(dt: number): boolean }
-export type WaveId = 'vanguard' | 'skirmish' | 'captain' | 'banners';
+export type WaveId = 'vanguard' | 'skirmish' | 'captain' | 'banners' | 'ambush';
 export type PlaceId = 'grotto' | 'ledge' | 'court';
 /** `ring` grades what the last of a wave leaves on the ground. */
-const WAVES: { id: WaveId; at: 'field' | 'dell'; ring: 0 | 1 | 2; /** The grade of the formation the host lays there. */ ward?: 1 | 2; /** Which group arrives drawn up for the drill. */ line: 0 | 1; /** The hour, where it is not the usual one. */ mood?: MoodName; groups: EnemyKind[][] }[] = [
+interface Wave { id: WaveId; at: 'field' | 'dell'; ring: 0 | 1 | 2; /** So many treasures more in it. */ more?: number; /** The grade of the formation the host lays there. */ ward?: 1 | 2; /** Which group arrives drawn up for the drill, or -1. */ line: number; /** The hour, where it is not the usual one. */ mood?: MoodName; groups: EnemyKind[][] }
+const WAVES: Wave[] = [
   { id: 'vanguard', at: 'field', ring: 0, line: 1, groups: [['spear', 'spear', 'spear'], ['spear', 'spear', 'caster']] },
   { id: 'skirmish', at: 'dell', ring: 1, line: 1, groups: [['spear', 'spear', 'caster'], ['spear', 'spear', 'spear', 'caster', 'caster']] },
   { id: 'captain', at: 'dell', ring: 1, ward: 1, line: 0, groups: [['captain', 'spear', 'spear'], ['spear', 'spear', 'caster', 'caster']] },
   { id: 'banners', at: 'field', ring: 2, ward: 2, line: 1, mood: 'fieldDusk', groups: [['captain', 'caster', 'caster'], ['captain', 'spear', 'spear', 'caster']] },
 ];
+/** The last wave down either road, and who waits before the ledge down the hard one. */
+const LAST = WAVES[3]!, BY: Partial<Record<RoadId, Wave>> = { banner: { ...LAST, more: 1, groups: [...LAST.groups, ['captain', 'spear', 'spear']] }, mist: { ...LAST, ring: 1, ward: 1 }, bones: { id: 'ambush', at: 'field', ring: 2, line: -1, mood: 'fieldDusk', groups: [['captain', 'spear', 'spear']] } };
 
 /** Encounter flow: waves, drafts, tribulations, then the duel. Loops with a stronger host each cycle. */
 export class Director {
@@ -37,13 +42,22 @@ export class Director {
   }
   private when(s: Stage, go: () => void) { if (this.open(s, 0.1)) go(); else this.g.spells.after(0.1, () => this.when(s, go)); }
   begin(cycle: number) {
-    this.cycle = cycle; this.scale = 1 + (cycle - 1) * 0.6; this.g.maxTokens = Math.min(4, 1 + cycle); this.inTrial = false; this.then = null; this.early = false; this.dark = 0; this.g.lands.rush = false; const w = WAVES.map((x) => this.wave(x)), start = this.g.player.realm; this.steps = cycle === 1 ? [w[0]!, this.draft(), this.descend(), w[1]!, this.trial(1), this.draft(true), w[2]!, this.trial(2), this.draft(true), w[3]!, this.draft(), this.hunt(), this.meet(), this.duel()] : [this.descend(true), w[1]!, this.draft(), w[2]!, this.trial(start + 1), this.draft(true), w[3]!, this.draft(), this.hunt(), this.meet(), this.duel()]; this.i = 0; this.t = 0; this.steps[0]!.enter();
+    this.cycle = cycle; this.scale = 1 + (cycle - 1) * 0.6; this.g.maxTokens = Math.min(4, 1 + cycle); this.inTrial = false; this.then = null; this.early = false; this.road = ''; this.dark = 0; this.g.lands.rush = false; const w = WAVES.map((x) => this.wave(x)), start = this.g.player.realm; this.steps = cycle === 1 ? [w[0]!, this.draft(), this.descend(), w[1]!, this.trial(1), this.draft(true), w[2]!, this.trial(2), this.draft(true), w[3]!, this.draft(), this.hunt(), this.meet(), this.duel()] : [this.descend(true), w[1]!, this.draft(), w[2]!, this.trial(start + 1), this.draft(true), this.fork(0), w[3]!, this.draft(), this.fork(1), this.hunt(), this.meet(), this.duel()]; this.i = 0; this.t = 0; this.steps[0]!.enter();
   }
   /** Jump straight to a step kind for scripted scenes. */
   hold() { this.steps = [{ enter() {}, update: () => false }]; this.i = 0; this.inTrial = false; }
   cardPicked() { this.picked = true; const f = this.then; this.then = null; f?.(); }
   /** Open the bamboo slips and carry on once one is taken. */
-  offer(then: () => void) { this.g.sense.cut(); const g = this.g, cards = draft(rng, g.cardsTaken); if (!cards.length) { then(); return; } this.then = then; g.input.clear(); g.hud.hush(); ui.set({ phase: 'draft', cards }); }
+  offer(then: () => void) { this.g.sense.cut(); const g = this.g, cards = draft(rng, g.cardsTaken); if (!cards.length) { then(); return; } this.then = then; g.input.clear(); g.hud.hush(); ui.set({ phase: 'draft', cards, roads: [] }); }
+  /** The way parts in two. The next steps wait until one is chosen. */
+  private fork(n: number): Step { let t = 0, asked = false; return { enter: () => { t = 0; asked = this.picked = false; }, update: (dt) => { t += dt; if (!asked && t > 0.5) { asked = true; this.part(n); } return this.picked; } }; }
+  part(n: number) { const g = this.g; g.sense.cut(); g.input.clear(); g.hud.hush(); ui.set({ phase: 'draft', cards: [], roads: FORKS[n]! }); }
+  /** Down that one, then. What waits on it takes its place among the steps. */
+  take(r: RoadId) {
+    const g = this.g, p = g.player, w = BY[r], rest = REST[r]; this.picked = true; this.road = r; if (rest) { const was = p.hp; p.hp = Math.min(p.maxHp, p.hp + p.maxHp * rest.life); if (rest.charge) p.charge = p.slots - p.woven.length; g.fx.streaks.column(A.copy(p.pos).setY(0), 7, 0.6, PAL.wisp, 0.9); g.sound.play('soul'); if (p.hp > was) ui.note((W) => W.roads[r].name, '#a8e6c8'); }
+    if (w) this.steps.splice(this.i + 1, r === 'bones' ? 0 : 1, this.wave(w, r));
+  }
+  /** The last one taken. */ road: RoadId | '' = '';
   /** Turn down the slips on offer for three others. */
   redraw() { ui.set({ cards: draft(rng, this.g.cardsTaken, ui.get().cards) }); }
   /** A breakthrough can be forced in the middle of a wave, but not where the way back is cut off. */
@@ -54,8 +68,8 @@ export class Director {
   }
   /** `more` keeps later fights as tight as they were before the hero carried treasures into them. */
   private ring(kinds: EnemyKind[], more = 1, /** Its captains carry an edict. */ sworn = false) { const p = this.g.player.pos, a0 = rng.range(0, 6.28); kinds.forEach((k, i) => { const a = a0 + (i / kinds.length) * 6.283 + rng.range(-0.3, 0.3), r = k === 'caster' ? 8.5 : 6.5; let x = p.x + Math.cos(a) * r, z = p.z + Math.sin(a) * r; const l = hyp(x, z), R = stageRadius(this.g.stage) - 2.5; if (l > R) { x *= R / l; z *= R / l; } this.g.spells.after(i * 0.16, () => { if (ui.get().phase !== 'run') return; const f = this.g.spawn(k, x, z, this.scale * more); if (sworn && k === 'captain') this.g.edicts.give(f as Foe, undefined, [...(this.g.ward.standing ? ['warded' as const] : []), ...(kinds.filter((q) => q === 'captain').length > 1 ? ['twofold' as const] : [])]); }); }); }
-  private wave(w: (typeof WAVES)[number]): Step {
-    let gi = 0, wait = 0, left = false; const g = this.g, groups = this.deck.deal(w.groups, w.line, this.cycle), mood: MoodName = w.at === 'field' && this.cycle % 2 === 0 ? 'fieldNight' : (w.mood ?? w.at); return { at: w.at, mood, enter: () => { gi = 0; wait = 1.1; left = false; g.inFight = true; if (g.mods.prime) g.player.addCharge(99); if (g.stage !== w.at) this.settle(w.at, mood); g.setMood(mood, 2); g.rig.setShot(groups[0]!.includes('captain') ? 'elite' : w.at, 1.4); g.hud.line((W) => W.waves[w.id]); ui.set({ wave: w.id }); if (w.ward) g.ward.lay(w.ward + this.cycle - 1); else g.ward.clear(); g.edicts.begin(); g.drill.arm(this.cycle); }, update: (dt) => { wait -= dt; const alive = g.foes.filter((f) => f.alive && !(f as Foe).hollow).length; if (gi < groups.length && wait <= 0 && alive <= (gi ? 1 : 0)) { if (gi === w.line) g.drill.soon(); this.ring(groups[gi++]!, 1 + 0.1 * WAVES.indexOf(w), this.cycle > 1); wait = 1.4; } const last = gi >= groups.length && wait <= 0; if (last && !alive && !left) { left = true; const won = g.ward.broken; /* whoever laid it carried more */ g.ward.fade(); g.vow.leave(g.foes[g.foes.length - 1]?.pos ?? g.player.pos, won && w.ring < 2 ? 2 : w.ring, g.edicts.fell > 0); }
+  private wave(w: Wave, by?: RoadId): Step {
+    let gi = 0, wait = 0, left = false; const g = this.g, rank = WAVES.findIndex((x) => x.id === w.id), groups = this.deck.deal(w.groups, w.line, this.cycle); if (by === 'mist') for (const q of groups) { const i = Math.max(q.lastIndexOf('spear'), q.lastIndexOf('caster')); if (i >= 0 && q.length > 2) q.splice(i, 1); } const mood: MoodName = w.at === 'field' && this.cycle % 2 === 0 ? 'fieldNight' : (w.mood ?? w.at); return { at: w.at, mood, enter: () => { gi = 0; wait = 1.1; left = false; g.inFight = true; if (g.mods.prime) g.player.addCharge(99); if (g.stage !== w.at) this.settle(w.at, mood); g.setMood(mood, 2); g.rig.setShot(groups[0]!.includes('captain') ? 'elite' : w.at, 1.4); g.hud.line((W) => W.waves[w.id]); ui.set({ wave: w.id }); if (w.ward) g.ward.lay(w.ward + this.cycle - 1); else g.ward.clear(); g.edicts.begin(); g.drill.arm(this.cycle); }, update: (dt) => { wait -= dt; const alive = g.foes.filter((f) => f.alive && !(f as Foe).hollow).length; if (gi < groups.length && wait <= 0 && alive <= (gi ? 1 : 0)) { if (gi === w.line) g.drill.soon(); this.ring(groups[gi++]!, 1 + 0.1 * (rank < 0 ? 3 : rank), this.cycle > 1); wait = 1.4; } const last = gi >= groups.length && wait <= 0; if (last && !alive && !left) { left = true; const won = g.ward.broken; /* whoever laid it carried more */ g.ward.fade(); g.vow.leave(g.foes[g.foes.length - 1]?.pos ?? g.player.pos, won && w.ring < 2 ? 2 : w.ring, g.edicts.fell > 0, w.more); }
       const over = last && !g.foes.length && !g.fx.souls.length; if (over) g.inFight = false; return over && !g.cache.waiting && !g.sense.on; } };
   }
   /** Set the hero down where the next fight is, with no fade: whoever calls this has already darkened the frame, or nothing is on screen yet. */

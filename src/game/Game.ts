@@ -43,6 +43,7 @@ import { dress, keep, type Lang } from '../i18n';
 import { ui, type Phase } from './store';
 import { Tribulation } from './tribulation';
 import { ARMS, BOSS, BRINK, ELEMENTS, LESSON, REALMS, STORM, WET, stageRadius, type EnemyKind, type SoldierKind, type Stage } from './tuning';
+import type { RoadId } from './roads';
 import { applyCard, baseMods, type Card, type Mods } from './upgrades';
 import { Disposer, Rng, damp, hyp, rng } from './util';
 import { Well } from './well';
@@ -166,6 +167,8 @@ export class Game {
   /** Next cycle keeps the build and scales the host. */
   continueRun() { const c = ui.get().cycle + 1; this.clearRun(); this.arts.join(this.mods); this.forge.refresh(); this.setStage('field'); this.setMood('field', 0.5); this.player.hp = this.player.maxHp; this.player.place(0, 5); this.rig.setShot('field', 1.9); ui.set({ phase: 'run', cycle: c }); this.director.begin(c); this.lamplight(); this.vow.begin(); }
   pickCard(c: Card) { applyCard(c.id, this.mods); this.arts.took(c.id); this.forge.refresh(); this.cardsTaken.push(c); if (c.id === 'body') this.player.hp = this.player.maxHp; this.sound.play('ui'); this.input.clear(); ui.set({ phase: 'run', taken: [...this.cardsTaken], cards: [] }); ui.note((W) => W.cards[c.id].name, c.el ? ELEMENTS[c.el].color : undefined); this.director.cardPicked(); }
+  /** One of two roads. */
+  takeRoad(r: RoadId) { if (ui.get().phase !== 'draft' || !ui.get().roads.includes(r)) return; this.sound.play('ui'); this.input.clear(); ui.set({ phase: 'run', roads: [] }); this.director.take(r); }
   clearRun() { this.sense?.cut(); this.ward?.clear(); this.coil?.clear(); this.drill?.clear(); this.finish?.clear(); this.vow?.end(); this.lesson?.end(); for (const f of this.foes) { f.park(); this.pool.push(f); } this.foes = []; this.tokens = 0; this.boss?.park(); this.shots?.clear(); this.spells?.clear(); this.tribulation?.clear(); this.shared?.uWet.value.set(0, 0); this.pools?.clear(); this.edicts?.clear(); this.craft?.clear(); this.rifts?.clear(); this.pillars?.clear(); this.formation?.clear(); this.brink?.clear(); this.fx?.clear(); this.cache?.clear(); this.parley?.clear(); this.hud.hush(); this.freeze = 0; this.slowT = 0; this.inFight = false; this.focusBoss = false; this.fadeTo = 0; this.letterTo = 0; if (this.post) { this.post.fade = 0; this.post.letter = 0; } this.hud.boss(false); this.input.clear(); this.input.virtual = null; }
   onPlayerDeath() { this.inFight = false; this.spells.after(1.5, () => ui.set({ phase: 'dead', stats: { ...this.stats, lamp: this.vow.fate } })); }
 

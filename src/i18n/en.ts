@@ -126,6 +126,7 @@ export const en: Words = {
     skirmish: 'The heavenly host descends again.',
     captain: 'By heaven’s mandate, strike down the rebel.',
     banners: 'Nets above, snares below.',
+    ambush: 'Nobody passes the stair alive.',
   },
   places: {
     grotto: ['The Returning Grotto', 'Valley floor, where heaven’s secrets are sealed'],
@@ -226,6 +227,11 @@ export const en: Words = {
     broken: 'Formation broken',
   },
   coil: { wakes: 'The dragon wakes' },
+  roads: { title: 'The way parts here', hard: 'The hard road', easy: 'The easy road', how: 'Click a slip, or press 1 or 2',
+    banner: { name: 'Under the Banners', verse: ['Where flags crowd the sky', 'the spoils lie deepest'], risk: 'Three companies come instead of two, and the last is led by a captain.', gift: 'His ring holds one treasure more.' },
+    mist: { name: 'Path in the Mist', verse: ['Few feet find this trail', 'a spring runs beside it'], risk: 'Every company is a man short, but the ring they leave is a poorer one.', gift: 'A drink at the spring gives back a third of your life.' },
+    bones: { name: 'Stair of Bones', verse: ['Others climbed before you', 'they are still here'], risk: 'A captain with a heavenly edict waits on the stair with two of his men.', gift: 'He guards a storage ring of the best kind.' },
+    spring: { name: 'Herb Terrace', verse: ['Nobody has come by', 'since the rain'], risk: 'Nothing waits here, and nothing is won.', gift: 'The herbs give back half your life and fill the whole chain.' } },
   draft: {
     title: 'Choose one inheritance',
     seal: '',

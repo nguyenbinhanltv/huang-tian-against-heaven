@@ -1,3 +1,4 @@
+import type { RoadId } from '../game/roads';
 import type { Edict } from '../game/edicts';
 import type { ArtId, Feat, Major, Point, SayKey, VesselId } from '../game/arts';
 import type { Voice } from '../game/audio';
@@ -78,6 +79,8 @@ export interface Words {
   ward: { grade: (n: number) => string; name: string; /** How many blows put the eye out. */ rule: (blows: number) => string; broken: string };
   /** The dragon in the meadow's ground. */
   coil: { wakes: string };
+  /** Where the way forks: the name and two lines for the slips (at most 28 letters each), what waits there and what it brings. */
+  roads: Record<RoadId, { name: string; verse: Two; risk: string; gift: string }> & { title: string; hard: string; easy: string; how: string };
   draft: { title: string; /** Stamped in red before how often a slip may be taken. */ seal: string; held: (n: number, of: number) => string; stacks: (n: number) => string; once: string; redraw: string; carry: (stones: number) => string; how: (n: number) => string; tap: string };
   cards: Record<CardId, { name: string; /** Two lines, one to a slip: at most 28 letters each. */ verse: Two; text: string }>;
   /** What each number is called where a card or a treasure shows it before and after. */

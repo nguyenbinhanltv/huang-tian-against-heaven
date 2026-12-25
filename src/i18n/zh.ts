@@ -114,7 +114,7 @@ export const zh: Words = {
   formations: { talisman: '封灵剑阵', blade: '万剑归宗', thunder: '雷狱剑阵', flame: '焚天剑轮' },
   fusions: { writ: '天敕', edge: '封刃', ash: '烬印', conductor: '引雷', rain: '锻雨', swords: '雷剑', star: '坠星', burning: '焚剑', wildfire: '雷火' },
   realms: { foundation: '筑基境', core: '金丹境', soul: '元婴境', spirit: '化神境' },
-  waves: { vanguard: '道友请留步', skirmish: '天兵再临', captain: '奉天讨逆', banners: '天罗地网' },
+  waves: { vanguard: '道友请留步', skirmish: '天兵再临', captain: '奉天讨逆', banners: '天罗地网', ambush: '白骨阶上，无人生还' },
   places: {
     grotto: ['洄寰洞天', '谷底　天机禁闭之地'],
     ledge: ['断崖', '崖边　棘尾鲮之穴'],
@@ -214,6 +214,11 @@ export const zh: Words = {
     broken: '破阵',
   },
   coil: { wakes: '石龙苏醒' },
+  roads: { title: '前路两分', hard: '险途', easy: '坦途', how: '点选竹简，或按 1、2',
+    banner: { name: '旌旗之下', verse: ['旗蔽长空', '宝藏愈深'], risk: '来敌三队而非两队，末队由统领亲率。', gift: '其戒中多藏一件宝物。' },
+    mist: { name: '雾中小径', verse: ['行人罕至', '清泉相伴'], risk: '每队少一人，然所遗之戒亦次一等。', gift: '饮泉一口，复三成有余气血。' },
+    bones: { name: '白骨阶', verse: ['前人登阶', '至今未归'], risk: '一名身负天敕的统领率二卒守于阶上。', gift: '他护着一枚上品储物戒。' },
+    spring: { name: '药草台', verse: ['雨后至今', '无人经过'], risk: '此处无人拦路，亦无所得。', gift: '灵草复半数气血，蓄势尽满。' } },
   draft: {
     title: '择一而承',
     seal: '承',
