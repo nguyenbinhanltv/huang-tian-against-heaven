@@ -56,7 +56,7 @@ export const vi: Words = {
     force: { shake: 'Rung', flash: 'Chớp sáng', slow: 'Quay chậm' },
     amount: { full: 'đủ', low: 'ít', off: 'tắt' },
     volume: 'Âm lượng',
-    voice: { blows: 'Giao đấu', place: 'Cảnh vật' },
+    voice: { blows: 'Giao đấu', place: 'Cảnh vật', score: 'Nhạc' },
   },
   pause: { title: 'Tạm dừng', resume: 'Chơi tiếp', forge: 'Lò rèn', leave: 'Bỏ lượt này' },
   end: {

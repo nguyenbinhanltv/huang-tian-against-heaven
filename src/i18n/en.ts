@@ -58,7 +58,7 @@ export const en: Words = {
     force: { shake: 'Shake', flash: 'Flashes', slow: 'Slow motion' },
     amount: { full: 'full', low: 'low', off: 'off' },
     volume: 'Volume',
-    voice: { blows: 'Fight', place: 'Surroundings' },
+    voice: { blows: 'Fight', place: 'Surroundings', score: 'Music' },
   },
   pause: { title: 'Paused', resume: 'Resume', forge: 'Forge', leave: 'Leave run' },
   end: {

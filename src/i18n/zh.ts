@@ -61,7 +61,7 @@ export const zh: Words = {
     force: { shake: '震动', flash: '闪光', slow: '慢镜' },
     amount: { full: '全', low: '弱', off: '关' },
     volume: '音量',
-    voice: { blows: '打斗', place: '环境' },
+    voice: { blows: '打斗', place: '环境', score: '配乐' },
   },
   pause: { title: '暂停', resume: '继续', forge: '炼器', leave: '放弃此行' },
   end: {

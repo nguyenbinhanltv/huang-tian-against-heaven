@@ -32,6 +32,7 @@ import { Brink } from './brink';
 import { Sense } from './sense';
 import { stageScene, type SceneName } from './scenes';
 import { Sound } from './audio';
+import type { Cue } from './score';
 import { Spells } from './spells';
 import { sharpness, type Quality } from './device';
 import { dress, keep, type Lang } from '../i18n';
@@ -214,7 +215,7 @@ export class Game {
   scene_(name: SceneName) { return stageScene(this, name); }
 
   tick(rdt: number) {
-    if (ui.get().phase === 'tree') { this.sound.scene('well', 0, 0, false, rdt); this.well.update(rdt); this.post.apply(MOODS.well, this.time, rdt); return; }
+    if (ui.get().phase === 'tree') { this.sound.scene('well', 0, 0, false, rdt); this.sound.music('well'); this.well.update(rdt); this.post.apply(MOODS.well, this.time, rdt); return; }
     const phase = ui.get().phase, running = !STILL.has(phase); let dt = running ? rdt : 0; if (this.freeze > 0 && running) { this.freeze -= rdt; dt = rdt * 0.015; } else if (this.slowT > 0 && running) { this.slowT -= rdt; dt = rdt * this.slowK; } dt *= this.sense.pace;
     this.time += dt; this.shared.uTime.value = this.time; if (phase === 'run') { this.stats.time += dt; this.input.tick(rdt); this.updateAim(); this.bot?.update(dt); this.sense.update(rdt); this.director.update(dt); this.lesson.update(dt); } else if (phase === 'talk') this.parley.update(dt); else if (phase === 'draft') this.player.iframes = Math.max(this.player.iframes, 0.3); // the world lives on behind the slips, but nothing may hurt
     this.player.update(dt); this.finish.update(dt); const their = dt * this.finish.still; for (let i = this.foes.length - 1; i >= 0; i--) { const f = this.foes[i]!; f.update(their * this.ward.drag(f)); if (f.st === 'gone') { f.park(); this.foes.splice(i, 1); this.pool.push(f); } } this.boss.update(their); this.spells.update(dt); this.shots.update(their); if (dt > 0) this.tribulation.update(their); this.rifts.update(their); this.pillars.update(their); this.formation.update(dt); this.ward.update(dt); this.coil.update(dt); this.drill.update(their); this.brink.update(dt); this.fx.updateSouls(this.player.pos, dt, (v) => this.player.gain(v)); this.cache.update(dt); this.player.ghosts.update(dt); this.sense.feed(dt); this.herbs.update(dt, this.sense.k);
@@ -233,7 +234,13 @@ export class Game {
     this.shockT += dt; s.uShock.value.z = this.shockT * 15; s.uShock.value.w = Math.max(0, 1 - this.shockT / 0.75) * this.shockK; const eye = this.sense.focus; s.uHero.value.copy(eye ?? this.player.pos).setY(1); const ps = s.uPush.value; ps[0]!.set(this.player.pos.x, 0, this.player.pos.z, 0.85 + this.player.vel.length() * 0.03); for (let i = 1; i < 8; i++) { const t = this.foes[i - 1]; if (t && t.st !== 'gone') ps[i]!.set(t.pos.x, 0, t.pos.z, t.radius > 1 ? 1.9 : 0.8); else ps[i]!.w = 0; } if (eye && !ps[7]!.w) ps[7]!.set(eye.x, 0, eye.z, 0.9);
     this.post.sense = this.sense.k; if (eye) { V.copy(this.sense.pos).project(this.rig.cam); this.post.wisp.set(V.x * 0.5 + 0.5, V.y * 0.5 + 0.5, this.sense.shine); }
     this.post.fade = damp(this.post.fade, this.fadeTo, 7, rdt); this.post.letter = damp(this.post.letter, this.letterTo, 4, rdt); this.post.apply(m, this.time, rdt);
-    const ph = ui.get().phase; this.sound.scene(this.moodTo === MOODS.moon ? 'night' : this.stage, m.wind * (1 + STORM.wind * T.fury), m.rain * (1 + STORM.rain * T.fury), ph !== 'menu' && STILL.has(ph), rdt);
+    const ph = ui.get().phase; this.sound.scene(this.moodTo === MOODS.moon ? 'night' : this.stage, m.wind * (1 + STORM.wind * T.fury), m.rain * (1 + STORM.rain * T.fury), ph !== 'menu' && STILL.has(ph), rdt); this.sound.music(this.cue(ph), this.drill.on);
+  }
+  /** Which part of the story this is, for the music. */
+  private cue(ph: Phase): Cue {
+    if (ph === 'dead') return 'fallen'; if (ph === 'victory') return 'won'; if (ph === 'menu') return 'calm'; if (ph === 'loading' || ph === 'error') return 'none'; const b = this.boss;
+    if (this.lesson.on) return 'night'; if (this.tribulation.active) return 'trial'; if (b.alive && b.st !== 'intro' && b.st !== 'gone') return b.phase === 1 ? 'act1' : b.phase === 2 ? 'act2' : 'act3';
+    if (!this.inFight) return 'calm'; return this.foes.some((f) => f.alive && (f.elite || f.kind === 'beast') && f.st !== 'guest') ? 'elite' : 'fight';
   }
   private syncHud(rdt: number, phase: string) {
     const h = this.hud, p = this.player; h.cls('root', 'cine', this.boss.st === 'intro' || this.lesson.over); h.tick(rdt); h.arm(p.arm); h.lent(this.pillars.lent.left > 0); { const l = this.lesson; h.form(l.on && phase === 'run', l); } h.hp(p.hp / p.maxHp, (this.brink.on && this.brink.t > BRINK.rise ? Math.min(p.hp + this.brink.owed, p.maxHp * BRINK.safe) : p.lag) / p.maxHp, p.segments); h.thread(this.brink.spun, this.brink.on, this.brink.beat, this.brink.left / BRINK.time); h.gauge(p.gaugeMax === Infinity ? 1 : p.gauge / p.gaugeMax, p.ascendant); h.ember(this.stage === 'boss' && this.boss.phase === 2 && this.boss.alive); h.pips(p.slots, Math.floor(p.charge + 1e-3) + p.woven.length, p.woven, this.tribulation.rod.ready); const rise = phase === 'run' && this.director.mayBreak && !this.cache.near && !this.sense.on, touch = ui.get().touch; h.prompt(rise);
