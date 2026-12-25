@@ -27,13 +27,17 @@ export const PLAYER = {
 
 export type WeaponId = 'jian' | 'cleaver' | 'thorn';
 /** `k` scales the weapon's own damage. `blast` also hurts everything near the point of impact. */
-export interface Attack { clip: string; speed: number; k: number; reach: number; arc: number; lunge: number; roll: number; heavy?: boolean; big?: boolean; blast?: number; /** What it leaves on the ground: 0.3 a single thin arc of ink, 1 three of them side by side, 2 what the great blade tears up. */ mark?: number }
+export interface Attack { clip: string; speed: number; k: number; reach: number; arc: number; lunge: number; roll: number; heavy?: boolean; big?: boolean; blast?: number; /** What it leaves on the ground: 0.3 a single thin arc of ink, 1 three of them side by side, 2 what the great blade tears up. */ mark?: number; /** How much more it shakes a stance than its weight does. */ posture?: number }
 export interface Weapon {
   idle: string; run: string; pace: number; trail: string; tint: string; armor: boolean;
   /** Shown on the weapon table and used as they stand: length in cm, `guard` turns away a share of each blow, `flow` scales the chain charge won per hit. */
   stat: { dmg: number; length: number; weight: number; guard: number; flow: number; crit: number; critDmg: number };
   attacks: readonly Attack[];
+  /** [ours] What a dash turns into, and what answers a turned blow. Neither is part of the chain. */
+  rush: Attack; riposte: Attack;
 }
+/** [ours] `from`: this far into a dash a cut may grow out of it. `turn`: whoever stands this far to either side of the way is still the one it is meant for. `window`: how long after a timed parry the next blow is a riposte. */
+export const FLOW = { from: 0.1, turn: 0.6, window: 0.5, far: 6, stop: 0.09 };
 /** Damage of a plain hit is `BLOW * stat.dmg * k`. */
 export const BLOW = 16.25, GUARD_SHARE = 400;
 /** [ref 122 to 130 s] The hero trades weapons in the middle of a fight. The first cut after a trade lands harder. */
@@ -47,6 +51,7 @@ export const WEAPONS: Record<WeaponId, Weapon> = { // [ref 163 to 166 s] the sam
       { clip: 'atk1', speed: 1.3, k: 1, reach: 2.7, arc: 2.2, lunge: 5.5, roll: 0.35, mark: 0.3 }, { clip: 'atk2', speed: 1.3, k: 1.08, reach: 2.7, arc: 2.2, lunge: 5.0, roll: -0.5, mark: 1 },
       { clip: 'atk3', speed: 1.35, k: 1.46, reach: 2.9, arc: 1.7, lunge: 6.5, roll: 1.25, big: true }, { clip: 'atk4', speed: 1.25, k: 2.23, reach: 3.7, arc: 1.2, lunge: 11, roll: 0.15, heavy: true, big: true },
     ],
+    rush: { clip: 'atk4', speed: 1.45, k: 2.2, reach: 3.7, arc: 1.2, lunge: 11, roll: 0.15, big: true }, riposte: { clip: 'atk3', speed: 1.5, k: 2.9, reach: 3.1, arc: 1.7, lunge: 9, roll: 1.25, heavy: true, big: true, posture: 0.35 },
   },
   cleaver: {
     idle: 'h_idle', run: 'h_run', pace: 0.88, trail: '#ffa23c', tint: '#ffb04e', armor: true,
@@ -55,6 +60,7 @@ export const WEAPONS: Record<WeaponId, Weapon> = { // [ref 163 to 166 s] the sam
       { clip: 'h_atk1', speed: 1.25, k: 1.05, reach: 3.5, arc: 3.0, lunge: 4.5, roll: 0.2, big: true, mark: 2 }, { clip: 'h_atk2', speed: 1.2, k: 1.15, reach: 3.5, arc: 6.3, lunge: 3.5, roll: -0.15, big: true, mark: 2 },
       { clip: 'h_atk3', speed: 1.3, k: 2.5, reach: 3.9, arc: 1.0, lunge: 6, roll: 1.4, heavy: true, big: true, blast: 2.3 },
     ],
+    rush: { clip: 'h_atk1', speed: 1.4, k: 1.4, reach: 3.6, arc: 3.0, lunge: 8, roll: 0.2, big: true, mark: 2 }, riposte: { clip: 'h_atk3', speed: 1.5, k: 3.2, reach: 3.9, arc: 1.0, lunge: 8, roll: 1.4, heavy: true, big: true, blast: 2.3, posture: 0.35 },
   },
   thorn: {
     idle: 'p_idle', run: 'p_run', pace: 1.04, trail: '#ff4438', tint: '#ff5a48', armor: false,
@@ -63,6 +69,7 @@ export const WEAPONS: Record<WeaponId, Weapon> = { // [ref 163 to 166 s] the sam
       { clip: 'p_atk1', speed: 1.3, k: 1, reach: 3.8, arc: 0.75, lunge: 4.5, roll: 0.1 }, { clip: 'p_atk2', speed: 1.35, k: 1.05, reach: 3.8, arc: 0.75, lunge: 4.5, roll: -0.12 },
       { clip: 'p_atk3', speed: 1.3, k: 1.2, reach: 3.5, arc: 2.8, lunge: 3.5, roll: 0.3, big: true, mark: 1 }, { clip: 'p_atk4', speed: 1.25, k: 2.3, reach: 4.6, arc: 0.8, lunge: 13, roll: 0.05, heavy: true, big: true },
     ],
+    rush: { clip: 'p_atk4', speed: 1.4, k: 1.75, reach: 4.6, arc: 0.8, lunge: 13, roll: 0.05, big: true }, riposte: { clip: 'p_atk3', speed: 1.5, k: 2.9, reach: 3.8, arc: 2.0, lunge: 11, roll: 0.3, heavy: true, big: true, posture: 0.35 },
   },
 };
 

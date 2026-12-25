@@ -24,8 +24,8 @@ export const vi: Words = {
   keys: {
     move: ['{up} {left} {down} {right}', 'Di chuyển'],
     cut: ['Chuột trái hoặc {attack}', 'Chém liên hoàn. Ra đòn đúng lúc địch chém xuống là đối đao'],
-    parry: ['Chuột phải hoặc {parry}', 'Đỡ đòn. Ba lần se được một sợi chỉ mạng'],
-    dash: ['{dash}', 'Lướt'],
+    parry: ['Chuột phải hoặc {parry}', 'Đỡ đòn, chém ngay để phản kích. Ba lần se được một sợi chỉ mạng'],
+    dash: ['{dash}', 'Lướt. Chém giữa chừng để lao thẳng tới'],
     swap: ['{swap} hoặc con lăn', 'Đổi vũ khí'],
     weave: ['{n1} {n2} {n3} {n4}', 'Kết một ấn'],
     release: ['{release}', 'Tung chuỗi ấn. Đủ bốn hệ thì gọi kiếm trận'],
@@ -41,8 +41,8 @@ export const vi: Words = {
   touches: {
     stick: ['Ngón cái trái', 'Di chuyển: chạm đâu, cần gạt hiện ở đó'],
     cut: ['Chém', 'Chạm để chém liên hoàn, hoặc giữ. Ra đòn đúng lúc địch chém xuống là đối đao'],
-    parry: ['Đỡ', 'Gạt đòn đúng lúc nó tới. Ba lần se được một sợi chỉ mạng'],
-    dash: ['Lướt', 'Lách xuyên qua đòn, theo hướng cần gạt'],
+    parry: ['Đỡ', 'Gạt đòn, chém ngay để phản kích. Ba lần được sợi chỉ mạng'],
+    dash: ['Lướt', 'Lách qua đòn, hoặc chém giữa chừng'],
     weave: ['Bốn hệ', 'Kết một ấn'],
     release: ['Tung', 'Thả cả chuỗi ấn. Đủ bốn hệ thì gọi kiếm trận'],
     swap: ['Chuôi vũ khí', 'Đổi vũ khí'],

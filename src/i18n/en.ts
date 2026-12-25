@@ -26,8 +26,8 @@ export const en: Words = {
   keys: {
     move: ['{up} {left} {down} {right}', 'Move'],
     cut: ['Left click or {attack}', 'Blade chain. Strike as a foe strikes and the blades clash'],
-    parry: ['Right click or {parry}', 'Parry. Three of them spin a life thread'],
-    dash: ['{dash}', 'Dash'],
+    parry: ['Right click or {parry}', 'Parry, then strike at once to answer. Three spin a life thread'],
+    dash: ['{dash}', 'Dash. Strike in the middle of it to cut straight on'],
     swap: ['{swap} or wheel', 'Trade weapons'],
     weave: ['{n1} {n2} {n3} {n4}', 'Weave a spell node'],
     release: ['{release}', 'Release the chain. All four elements call the swords'],
@@ -43,8 +43,8 @@ export const en: Words = {
   touches: {
     stick: ['Left thumb', 'Move: the stick appears where you touch'],
     cut: ['Attack', 'Tap for the blade chain, or hold. Strike as a foe strikes and the blades clash'],
-    parry: ['Parry', 'Turn a blow back as it lands. Three spin a life thread'],
-    dash: ['Dash', 'Slip through, the way the stick points'],
+    parry: ['Parry', 'Turn a blow, strike to answer. Three spin a life thread'],
+    dash: ['Dash', 'Slip through, or strike out of it'],
     weave: ['Four elements', 'Weave a spell node'],
     release: ['Release', 'Let the chain go. All four elements call the swords'],
     swap: ['The hilt', 'Trade weapons'],
