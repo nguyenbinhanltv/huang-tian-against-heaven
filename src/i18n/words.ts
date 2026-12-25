@@ -7,7 +7,7 @@ import type { FormId } from '../game/lesson';
 import type { ItemId, RingId } from '../game/loot';
 import type { HerbId } from '../game/world/herbs';
 import type { LineId, ReplyId } from '../game/parley';
-import type { Element, EnemyKind, Fusion, RealmId, WeaponId } from '../game/tuning';
+import type { Element, EnemyKind, Fusion, RealmId, Stage, WeaponId } from '../game/tuning';
 import type { CardId, Mods } from '../game/upgrades';
 
 /** Signs that are one or two characters in Chinese. The other languages draw them instead: see `.glyph` in styles.css. */
@@ -60,6 +60,8 @@ export interface Words {
   /** The practice ground. */
   forms: { title: string; /** What each is counted as, in the list and on the card. */ nth: (n: number) => string; count: (n: number, of: number) => string; /** Said as it begins, and once all nine are sealed. */ hail: Two; all: Two; /** What each is called and how it is done, with keys and by touch. */ list: Record<FormId, { name: string; keys: string; touch: string }>; /** The tenth: its name, what it asks, and what it is good for afterwards. Said as its lantern comes, as it goes out, after the last try, and once it has not gone out. */ last: { name: string; how: string; gift: string; hail: Two; out: Two; leave: Two; won: Two } };
   notes: { seal: Two; /** Enough blows turned aside to spin a whole one. */ thread: string; /** Of the tenth form, as he sets out. */ lamp: string; life: (from: number, to: number) => string; slots: (from: number, to: number) => string; shards: (n: number) => string; stones: (n: number) => string; kept: string };
+  /** [ours] The lantern of the tenth form, taken along on a climb. */
+  vow: { take: string; how: string; /** How often it has come all the way. */ up: (n: number) => string; /** As he sets out. */ go: string; out: Two; /** A better ring by its light. */ ring: string; /** On the last screen: what it is, and what became of it. */ name: string; lit: string; where: Record<Stage, string> };
   /** What the spirit reads once it is out of the body. */
   sense: {
     /** Two short lines: what is told of it, then what it gives. At most 8 characters each in Chinese, where they are written downwards. */

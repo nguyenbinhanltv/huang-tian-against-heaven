@@ -44,11 +44,11 @@ const RINGS = [{ ring: 'jade', tier: 0, cell: 13 }, { ring: 'bamboo', tier: 1, c
 export const tale = (it: Item, W: Words): { name: string; text: string; lore: string } => (it.part ? { ...W.parts[it.id as PartId], lore: W.fits[part(it.id)!.of ?? 'any'] } : it.stones ? { name: W.purse.names[it.stones < 500 ? 0 : 1], text: W.purse.text(it.stones), lore: W.purse.lore } : W.items[it.id as ItemId]);
 const DEFS = new Map<string, Def>([...TREASURES, ...REMEDIES].map((d) => [d.id, d])), plain = ({ mod: _m, use: _u, rows: _r, ...it }: Def): Item => it;
 
-/** What a ring of this grade holds: loose stones, a purse, a remedy, and one treasure (two in the best rings). */
-export function fill(grade: 0 | 1 | 2, owned: readonly Item[], parts: readonly string[], only?: readonly string[]): Haul {
+/** What a ring of this grade holds: loose stones, a purse, a remedy, and one treasure (two in the best rings, and `more` if somebody has earned them). */
+export function fill(grade: 0 | 1 | 2, owned: readonly Item[], parts: readonly string[], only?: readonly string[], more = 0): Haul {
   const left = TREASURES.filter((d) => !owned.some((o) => o.id === d.id)), items: Item[] = [], near = (n: number) => Math.round(n * rng.range(0.8, 1.25));
   if (only) for (const id of only) { const p = part(id); items.push(p ? blank(p) : plain(DEFS.get(id)!)); }
-  else { for (let i = 0; i < (grade === 2 ? 2 : 1); i++) { if (!left.length) { items.push(purse(near(700))); continue; } let k = rng.next() * left.reduce((a, d) => a + (grade === 2 ? d.tier + 1 : 4 - d.tier), 0), n = 0; while ((k -= grade === 2 ? left[n]!.tier + 1 : 4 - left[n]!.tier) > 0 && n < left.length - 1) n++; items.push(plain(left.splice(n, 1)[0]!)); }
+  else { for (let i = 0; i < (grade === 2 ? 2 : 1) + more; i++) { if (!left.length) { items.push(purse(near(700))); continue; } let k = rng.next() * left.reduce((a, d) => a + (grade === 2 ? d.tier + 1 : 4 - d.tier), 0), n = 0; while ((k -= grade === 2 ? left[n]!.tier + 1 : 4 - left[n]!.tier) > 0 && n < left.length - 1) n++; items.push(plain(left.splice(n, 1)[0]!)); }
     const loose = PARTS.filter((p) => !parts.includes(p.id)); if (loose.length) { const w = loose.map((p) => [[4, 2], [4, 3], [2, 4], [1, 4]][p.tier]![grade === 2 ? 1 : 0]!); let k = rng.next() * w.reduce((a, b) => a + b, 0), n = 0; while ((k -= w[n]!) > 0 && n < w.length - 1) n++; items.push(blank(loose[n]!)); }
     items.push(plain(REMEDIES[rng.next() < 0.6 ? 0 : 1]!)); items.push(purse(near(grade === 2 ? 620 : 160))); }
   return { ...RINGS[grade], stones: near([240, 460, 980][grade]!), items };
@@ -60,9 +60,10 @@ export function grant(it: Item, g: Game) { if (it.part) { g.forge.own(it.id); re
 const A = new THREE.Vector3(), REACH = 2.3;
 /** A storage ring left on the ground by the last of a wave: a blue point under a sliver of light. It borrows the shared effect pools, so there is nothing of its own to dispose. */
 export class Cache {
-  on = false; pos = new THREE.Vector3(); haul: Haul | null = null; private stage: Stage = 'field'; private t = 0; private beat = 0; private seen = false; private linger = 0; private lift = -1; private wish = 0;
+  on = false; pos = new THREE.Vector3(); haul: Haul | null = null; private stage: Stage = 'field'; private t = 0; private beat = 0; private seen = false; private linger = 0; private lift = -1; private wish = 0; private gilt = false;
   constructor(private g: Game) {}
-  drop(at: THREE.Vector3, haul: Haul) { this.on = true; this.seen = false; this.lift = -1; this.wish = 0; this.t = this.beat = 0; this.haul = haul; this.stage = this.g.stage; this.pos.copy(at).setY(0); this.g.confine(this.pos, 1); this.g.fx.streaks.star(A.copy(this.pos).setY(0.3), 1.6, PAL.blueSoft, 0.5); this.g.sound.play('soul'); }
+  /** `gilt`: it lies there in the light of a lantern. */
+  drop(at: THREE.Vector3, haul: Haul, gilt = false) { this.gilt = gilt; this.on = true; this.seen = false; this.lift = -1; this.wish = 0; this.t = this.beat = 0; this.haul = haul; this.stage = this.g.stage; this.pos.copy(at).setY(0); this.g.confine(this.pos, 1); this.g.fx.streaks.star(A.copy(this.pos).setY(0.3), gilt ? 2.1 : 1.6, gilt ? PAL.gold : PAL.blueSoft, 0.5); this.g.sound.play('soul'); }
   clear() { this.on = false; this.haul = null; this.lift = -1; this.wish = 0; }
   /** The next step of the run waits while this is true: until the ring is emptied, or left behind once opened. */
   get waiting() { return this.on; }
@@ -80,6 +81,6 @@ export class Cache {
     if (!this.seen && this.t > 7) { const dx = p.pos.x - this.pos.x, dz = p.pos.z - this.pos.z, d = hyp(dx, dz); if (d > 1.8) { const k = Math.min(d - 1.8, 4.5 * dt) / d; this.pos.x += dx * k; this.pos.z += dz * k; } } // nobody has to hunt for it: it comes over by itself
     A.copy(this.pos).setY(0.22); const s = g.fx.streaks;
     if (this.lift >= 0) { this.lift += dt / 0.34; const k = Math.min(1, this.lift), h = p.h.socket('aura_core', new THREE.Vector3()); A.lerp(h, k * k); A.y += Math.sin(k * Math.PI) * 0.9; g.fx.parts.emit({ n: 3, at: A, spread: 0.05, speed: [0, 0.4], size: [0.07, 0.13], life: [0.16, 0.34], color: PAL.blueSoft, color2: PAL.violet, shape: 'dot' }); s.glow(A, 0.3, PAL.blueSoft, 0.1); if (k >= 1) { this.lift = -1; g.openLoot(); } return; }
-    if (this.beat <= 0) { this.beat = 0.09; const k = 0.85 + 0.15 * Math.sin(this.t * 3.1); s.glow(A, 0.46 * k, PAL.blue, 0.26); s.glow(A, 0.17, PAL.white, 0.24); s.column(A.setY(0.3), 0.95, 0.032, PAL.goldSoft, 0.3); A.setY(0.42); s.column(A, 0.6, 0.022, PAL.white, 0.3); if (rng.next() < 0.4) g.fx.parts.emit({ n: 1, at: A.setY(0.2), spread: 0.2, speed: [0, 0.2], up: 0.8, size: [0.02, 0.045], life: [0.6, 1.2], color: PAL.blueSoft, color2: PAL.violet, shape: 'dot' }); }
+    if (this.beat <= 0) { this.beat = 0.09; const k = 0.85 + 0.15 * Math.sin(this.t * 3.1); s.glow(A, 0.46 * k, this.gilt ? PAL.gold : PAL.blue, 0.26); s.glow(A, 0.17, PAL.white, 0.24); s.column(A.setY(0.3), this.gilt ? 1.5 : 0.95, this.gilt ? 0.05 : 0.032, PAL.goldSoft, 0.3); A.setY(0.42); s.column(A, 0.6, 0.022, PAL.white, 0.3); if (rng.next() < 0.4) g.fx.parts.emit({ n: 1, at: A.setY(0.2), spread: 0.2, speed: [0, 0.2], up: 0.8, size: [0.02, 0.045], life: [0.6, 1.2], color: PAL.blueSoft, color2: PAL.violet, shape: 'dot' }); }
   }
 }

@@ -175,7 +175,7 @@ export const en: Words = {
       spirit: { name: 'Out of the Body', keys: 'Press {sense}, fly to him, and steal his breath with {break}.', touch: 'Tap Sense, fly to him, and tap the button that lights up.' },
     },
     last: {
-      name: 'One Lamp Unquenched', how: 'Nine come, and they mean it. Fell them all before your lantern goes out: it burns on the upper half of your life.', gift: 'Every climb begins with borrowed light in your hand.',
+      name: 'One Lamp Unquenched', how: 'Nine come, and they mean it. Fell them all before your lantern goes out: it burns on the upper half of your life.', gift: 'Every climb begins with borrowed light in your hand, and the lantern can come along.',
       hail: ['The tenth is not taught', 'It comes to you. So do they.'], out: ['Your lantern is out', 'Nobody strikes a man in the dark. Breathe. They will come again.'], leave: ['The night is short', 'Nine are enough to climb with. The tenth can wait for you.'], won: ['One lamp, and it still burns', 'Take some of its light up with you.'],
     },
   },
@@ -187,6 +187,11 @@ export const en: Words = {
     shards: (n) => many(n, 'insight shard'),
     stones: (n) => many(n, 'spirit stone'),
     kept: 'Kept from your last life', lamp: 'Its light goes with you',
+  },
+  vow: {
+    take: 'Take the lantern along', how: 'It burns on the upper half of your life. While it does, fallen rings hold more.', up: (n) => (n === 1 ? 'Burned all the way up once' : `Burned all the way up ${n} times`),
+    go: 'It burns on the upper half of your life', out: ['Your lantern is out', 'It waits for your next climb. Rings are what they were.'], ring: 'A richer ring by lamplight', name: 'Lantern', lit: 'Still burning',
+    where: { field: 'Out on the meadow', dell: 'Out in the grotto', ledge: 'Out on the ledge', court: 'Out at the court', peak: 'Out in the storm', altar: 'Out on the mound', boss: 'Out in the duel' },
   },
   sense: {
     herbs: {

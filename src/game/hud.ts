@@ -30,8 +30,8 @@ export class HudBridge {
   /** The red thread tied to the bar: as much of it as is spun; or all that bears him now, beating as his heart does and wearing thin with his time. */
   thread(spun: number, on: boolean, beat: number, left: number) { this.css('thread', '--spun', (on ? 1 : spun).toFixed(3)); this.cls('thread', 'whole', spun >= 1 && !on); this.cls('thread', 'taut', on); this.cls('hp', 'brink', on); if (!on) return; const k = beat.toFixed(2); this.css('hp', '--beat', k); this.css('thread', '--beat', k); this.css('thread', '--left', left.toFixed(3)); }
   /** [ours] The card of the form being taught: its number and name, what to do, a bead for every time it has to come off, and a seal once it has. */
-  form(on: boolean, l: Lesson) {
-    this.cls('form', 'on', on && !l.over); this.cls('form', 'over', on && l.over); this.cls('hp', 'vow', on && l.last && !l.over); if (!on || l.over) return; this.taught = l; this.card(l); this.cls('form', 'gold', l.last); this.css('form', '--need', String(l.need)); this.css('form', '--done', String(l.done)); this.cls('form', 'sealed', l.won);
+  form(on: boolean, l: Lesson, /** A lantern burns on the upper half of his life. */ lamp: boolean) {
+    this.cls('form', 'on', on && !l.over); this.cls('form', 'over', on && l.over); this.cls('hp', 'vow', lamp || (on && l.last && !l.over)); if (!on || l.over) return; this.taught = l; this.card(l); this.cls('form', 'gold', l.last); this.css('form', '--need', String(l.need)); this.css('form', '--done', String(l.done)); this.cls('form', 'sealed', l.won);
   }
   private taught: Lesson | null = null;
   private card(l: Lesson) {

@@ -173,7 +173,7 @@ export const vi: Words = {
       spirit: { name: 'Hồn Rời Xác', keys: 'Nhấn {sense}, bay tới bên hắn rồi nhấn {break} để đoạt khí.', touch: 'Chạm Thần, bay tới bên hắn rồi chạm nút vừa sáng lên.' },
     },
     last: {
-      name: 'Cô Đăng Bất Diệt', how: 'Chín kẻ kéo đến, và chúng đánh thật. Hạ hết trước khi đèn tắt: đèn cháy bằng nửa máu trên của ngươi.', gift: 'Mỗi lần lên đường đều có sẵn ánh sáng mượn trong tay.',
+      name: 'Cô Đăng Bất Diệt', how: 'Chín kẻ kéo đến, và chúng đánh thật. Hạ hết trước khi đèn tắt: đèn cháy bằng nửa máu trên của ngươi.', gift: 'Mỗi lần lên đường đều có sẵn ánh sáng mượn trong tay, và có thể mang đèn theo.',
       hail: ['Thức thứ mười không ai dạy', 'Nó tự tìm đến ngươi. Bọn chúng cũng vậy.'], out: ['Đèn của ngươi đã tắt', 'Không ai ra tay với kẻ đứng trong tối. Thở đi, bọn chúng sẽ trở lại.'], leave: ['Đêm ngắn lắm', 'Chín thức đã đủ để lên đường. Thức thứ mười sẽ chờ ngươi.'], won: ['Một ngọn đèn, vẫn còn cháy', 'Mang theo chút ánh sáng của nó mà lên đường.'],
     },
   },
@@ -185,6 +185,11 @@ export const vi: Words = {
     shards: (n) => `${n} mảnh ngộ tính`,
     stones: (n) => `${n} linh thạch`,
     kept: 'Mang theo từ kiếp trước', lamp: 'Ánh đèn đi cùng ngươi',
+  },
+  vow: {
+    take: 'Mang đèn theo', how: 'Đèn cháy bằng nửa máu trên. Đèn còn sáng thì nhẫn rơi ra quý hơn.', up: (n) => `Đã sáng tới đỉnh ${n} lần`,
+    go: 'Cháy bằng nửa máu trên của ngươi', out: ['Đèn của ngươi đã tắt', 'Nó đợi ngươi ở lần sau. Nhẫn rơi ra lại như thường.'], ring: 'Nhẫn quý hơn dưới ánh đèn', name: 'Ngọn đèn', lit: 'Vẫn còn cháy',
+    where: { field: 'Tắt ngoài đồng cỏ', dell: 'Tắt dưới đáy cốc', ledge: 'Tắt ở Đoạn Nhai', court: 'Tắt trên Vân Đài', peak: 'Tắt giữa kiếp lôi', altar: 'Tắt lúc đột phá', boss: 'Tắt trong trận cuối' },
   },
   sense: {
     herbs: {
