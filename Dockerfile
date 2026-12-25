@@ -9,8 +9,8 @@ RUN PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 pnpm install --frozen-lockfile
 COPY index.html tsconfig.json vite.config.ts ./
 COPY public ./public
 COPY src ./src
-COPY scripts/pack.ts ./scripts/
-RUN pnpm build && find dist -type f \( -name '*.js' -o -name '*.css' -o -name '*.json' -o -name '*.bin' \) -exec gzip -9 -k {} +
+COPY scripts/pack.ts scripts/squeeze.ts ./scripts/
+RUN pnpm build && node scripts/squeeze.ts dist
 
 FROM --platform=linux/amd64 nginxinc/nginx-unprivileged:1.29-alpine
 COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf

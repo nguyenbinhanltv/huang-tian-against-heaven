@@ -5,6 +5,7 @@ artifacts
 docs
 scripts/*
 !scripts/pack.ts
+!scripts/squeeze.ts
 .git
 .claude
 .assets-cache
