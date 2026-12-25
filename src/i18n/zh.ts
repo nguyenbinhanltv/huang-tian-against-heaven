@@ -116,7 +116,7 @@ export const zh: Words = {
   pad: { attack: '斩击', dash: '闪身', parry: '格挡', release: '释放连印', labels: false, weave: (el) => `结${el}印`, swap: '更换兵器', sense: '神识', art: '绝技', pause: '暂停', turn: '请横屏游玩' },
   elements: { talisman: '符', blade: '剑', thunder: '雷', flame: '炎' },
   formations: { talisman: '封灵剑阵', blade: '万剑归宗', thunder: '雷狱剑阵', flame: '焚天剑轮' },
-  fusions: { writ: '天敕', edge: '封刃', ash: '烬印', conductor: '引雷', rain: '锻雨', swords: '雷剑', star: '坠星', burning: '焚剑', wildfire: '雷火', river: '剑河' },
+  fusions: { writ: '天敕', edge: '封刃', ash: '烬印', conductor: '引雷', rain: '锻雨', swords: '雷剑', star: '坠星', burning: '焚剑', wildfire: '雷火', river: '剑河', wheel: '雷轮' },
   realms: { foundation: '筑基境', core: '金丹境', soul: '元婴境', spirit: '化神境' },
   waves: { vanguard: '道友请留步', skirmish: '天兵再临', captain: '奉天讨逆', banners: '天罗地网', ambush: '白骨阶上，无人生还' },
   places: {

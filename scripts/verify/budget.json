@@ -110,5 +110,6 @@
   "wardours": { "draws": 73, "triangles": 810677 },
   "well": { "draws": 21, "triangles": 87475 },
   "whirl": { "draws": 92, "triangles": 993319 },
+  "wheel": { "draws": 63, "triangles": 709277 },
   "wound": { "draws": 61, "triangles": 709654 }
 }

@@ -124,6 +124,7 @@ export const en: Words = {
     burning: 'Burning Swords',
     wildfire: 'Wildfire Storm',
     river: 'River of Swords',
+    wheel: 'Wheel of Thunder',
   },
   realms: { foundation: 'Foundation', core: 'Golden Core', soul: 'Nascent Soul', spirit: 'Spirit Severing' },
   waves: {
