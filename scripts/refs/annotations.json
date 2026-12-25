@@ -303,6 +303,19 @@
         "use": "tail sweep"
       },
       {
+        "id": "thunder-wheel",
+        "t": 141,
+        "beat": "spell",
+        "camera": "high 3/4, still",
+        "lighting": "pale mist over shallow water",
+        "vfx": [
+          "wheel of white mist, pale grains along its rim",
+          "orbits of threads and sparks in its hole, the upper edge of the hole burning white",
+          "webs of lightning on the ground below it"
+        ],
+        "use": "three thunders in a row"
+      },
+      {
         "id": "sword-river",
         "t": 144,
         "beat": "spell",
@@ -608,6 +621,19 @@
       }
     ],
     "measurements": {
+      "wheel": {
+        "wide": 1.11,
+        "mist": [
+          175,
+          183,
+          212
+        ],
+        "hole": [
+          110,
+          110,
+          134
+        ]
+      },
       "river": {
         "slope": 45.2,
         "wide": 0.316,

@@ -106,6 +106,7 @@ export const vi: Words = {
     burning: 'Phần Kiếm',
     wildfire: 'Lôi Hỏa',
     river: 'Kiếm Hà',
+    wheel: 'Lôi Luân',
   },
   realms: { foundation: 'Trúc Cơ', core: 'Kim Đan', soul: 'Nguyên Anh', spirit: 'Hóa Thần' },
   waves: {

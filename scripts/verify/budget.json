@@ -77,5 +77,6 @@
   "wardfall": { "draws": 79, "triangles": 825659 },
   "wardours": { "draws": 73, "triangles": 810683 },
   "well": { "draws": 21, "triangles": 87475 },
+  "wheel": { "draws": 63, "triangles": 709277 },
   "wound": { "draws": 61, "triangles": 709654 }
 }
