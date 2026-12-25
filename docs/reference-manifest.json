@@ -20,6 +20,19 @@
         "burst": "Dash and parry smear the frame radially with RGB split for about 0.35 s."
       },
       "measurements": {
+        "river": {
+          "slope": 45.2,
+          "wide": 0.316,
+          "tone": [
+            51,
+            57,
+            160
+          ]
+        },
+        "crest": {
+          "wide": 0.507,
+          "deep": 0.382
+        },
         "grove": {
           "ring": 0.048,
           "dark": 0.146,

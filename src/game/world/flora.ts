@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { bakeGeometry, type Kit } from '../assets';
+import type { Quality } from '../device';
 import { TAU, type Disposer, Rng, smooth } from '../util';
 import { PLATFORM_R, fbm, grassDensity, pathMask, rustMask } from './noise';
 import { SOWN, Sown } from './sown';
@@ -12,6 +13,8 @@ const KIND: Record<Kind, { h: number; sway: number; push: number; glow: number; 
   cypress_4: { h: 5, sway: 0.16, push: 0, glow: 0.1, cast: true, trunk: 0.62 }, fern: { h: 0.6, sway: 0.07, push: 0.3, glow: 0.05, cast: false }, spike: { h: 0.6, sway: 0.09, push: 0.35, glow: 0.12, cast: false }, sprig: { h: 0.65, sway: 0.12, push: 0.4, glow: 0.22, cast: false }, ember: { h: 0.65, sway: 0.08, push: 0.3, glow: 0.55, cast: false }, coral: { h: 0.9, sway: 0.03, push: 0.12, glow: 0.12, cast: false },
   bamboo_1: { h: 7, sway: 0.34, push: 0, glow: 0.03, cast: true, trunk: 0.8 }, bamboo_2: { h: 2.8, sway: 0.2, push: 0.3, glow: 0.03, cast: true, trunk: 0.42 }, rosette: { h: 0.4, sway: 0.03, push: 0.12, glow: 0.05, cast: false }, weed: { h: 0.5, sway: 0.06, push: 0.3, glow: 0.04, cast: false }, litter: { h: 1, sway: 0, push: 0, glow: 0.03, cast: false },
 };
+/** Metres from which a small plant is drawn as its far self: a third of the triangles, fewer and larger leaves. On a picture with fewer points nobody sees the difference even from close by. */
+const AFAR: Record<Quality, number> = { high: 13, medium: 0, low: 0 };
 export const trunkOf = (k: Kind) => KIND[k].trunk ?? 0;
 export interface Spot { kind: Kind; x: number; z: number; s: number }
 
@@ -54,10 +57,10 @@ export class Planter {
   *planting(group: THREE.Group, root: THREE.Object3D, spots: Spot[], rnd: Rng): Generator<void> {
     const cell = 9, up = new THREE.Vector3(0, 1, 0), P = new THREE.Vector3(), S = new THREE.Vector3(), q = new THREE.Quaternion(), m = new THREE.Matrix4(), c = new THREE.Color();
     for (const kind of (Object.keys(KIND) as Kind[]).filter((k) => spots.some((s) => s.kind === k))) {
-      /* wrapped, because quantisation keeps the real size in the node's own transform */ const geo = bakeGeometry(new THREE.Group().add(root.getObjectByName(kind)!.clone()), this.res), mat = this.material(kind), cells = new Map<string, Spot[]>();
+      const shape = (o: THREE.Object3D) => bakeGeometry(new THREE.Group().add(o.clone()), this.res) /* wrapped, because quantisation keeps the real size in the node's own transform */, geo = shape(root.getObjectByName(kind)!), plain = root.getObjectByName(`${kind}_far`), mat = this.material(kind), cells = new Map<string, Spot[]>();
       for (const s of spots) if (s.kind === kind) { const k = `${Math.floor(s.x / cell)},${Math.floor(s.z / cell)}`; let l = cells.get(k); if (!l) cells.set(k, (l = [])); l.push(s); }
       const tree = KIND[kind].cast, rows: number[] = [], one = (s: Spot) => { const turn = rnd.range(0, TAU), x = s.s * rnd.range(0.9, 1.15), y = s.s * rnd.range(0.88, 1.12), z = s.s * rnd.range(0.9, 1.15), k = rnd.range(0.78, 1.22); return [s.x, -0.03, s.z, turn, x, y, z, k * rnd.range(0.94, 1.06), k, k * rnd.range(0.94, 1.08), 0] as const; };
-      if (!tree) { for (const l of cells.values()) for (const s of l) rows.push(...one(s)); yield; const bed = yield* Sown.lay(geo, mat, rows, 0.6, this.res); bed.mesh.name = kind; group.add(bed); continue; }
+      if (!tree) { for (const l of cells.values()) for (const s of l) rows.push(...one(s)); yield; const bed = yield* Sown.lay(geo, mat, rows, 0.6, this.res, plain && { shape: shape(plain), from: AFAR }); bed.mesh.name = kind; if (bed.far) bed.far.name = `${kind}_far`; group.add(bed); continue; }
       for (const l of cells.values()) {
         yield; const im = this.res.add(new THREE.InstancedMesh(geo, mat, l.length));
         l.forEach((s, i) => { const [x, y, z, turn, a, b, d, r, e, f] = one(s); im.setMatrixAt(i, m.compose(P.set(x, y, z), q.setFromAxisAngle(up, turn), S.set(a, b, d))); im.setColorAt(i, c.setRGB(r, e, f)); });

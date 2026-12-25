@@ -1,0 +1,32 @@
+// The rim of light a sweep leaves in the air: when it comes, what it stops, and what it does not.
+import { join } from 'node:path';
+import { open, ready } from './browser.mjs';
+
+const stage = () => {
+  const { game: g } = window.__HT__, p = g.player, T = (n) => { for (let i = 0; i < n; i++) g.tick(1 / 60); }; g.manual = true; cancelAnimationFrame(g.raf); g.input.clear();
+  /** Alone on the paving with this weapon, so many charges, and the combo at this blow. */
+  const set = (arm, charge, n) => { g.clearRun(); g.startRun(4); T(5); g.director.steps[g.director.i].update = () => {}; for (const f of g.foes) f.park(); g.foes.length = 0; g.shots.clear(); g.crest.clear(); p.god = false; p.hp = p.maxHp; p.iframes = 0; p.place(0, 4, Math.PI); p.arm = arm; p.h.wield(arm); p.state = 'free'; p.fresh = 0; p.charge = charge ?? p.slots; p.combo = n; };
+  const sweep = (arm) => p.w.attacks.findIndex((a) => a.crest);
+  /** One blow up the picture, until it has landed. */
+  const cut = () => { p.yaw = Math.PI; p.aim.set(0, 0, -20); g.input.aimWithMouse = true; p.startAttack(); let i = 0; while (!p.struck && i++ < 90) g.tick(1 / 60); return g.crest.left; };
+  /** Something flying at him from this side; 0 is where he looks. */
+  const bolt = (a, far = 3.4, kind = 'orb') => { const q = g.crest.left > 0 ? g.crest.pos : p.pos, from = p.pos.clone().set(q.x + Math.sin(Math.PI + a) * far, 1.1, q.z + Math.cos(Math.PI + a) * far); g.shots.fire({ kind, from, dir: p.pos.clone().setY(1.1).sub(from), speed: 14, dmg: 20, hostile: true }); };
+  window.T = { g, p, tick: T, set, sweep, cut, bolt };
+};
+export async function crest({ browser, at, check, clean, shots }) {
+  const j = JSON.stringify, s = await open(browser, at('seed=4&lang=en&q=low'), { width: 960, height: 540 }); await ready(s.page); await s.page.evaluate(() => window.__HT__.game.late); await s.page.evaluate(stage);
+  const r = await s.page.evaluate(() => {
+    const { g, p, tick, set, sweep, cut, bolt } = window.T, out = {}, toast = () => document.querySelector('#hud, .hud, body').textContent.includes('Cut Out of the Air');
+    out.arms = ['jian', 'cleaver', 'thorn'].map((arm) => { set(arm, undefined, 0); p.combo = sweep(arm); const full = cut() > 0.5; set(arm, 0.9, 0); p.combo = sweep(arm); const low = cut() > 0; set(arm, undefined, 0); p.combo = sweep(arm) ? 0 : 1; const other = cut() > 0; return [full, low, other]; });
+    const hit = (a, kind) => { set('jian'); p.combo = sweep('jian'); cut(); tick(8); const hp = p.hp, n = g.crest.cut; bolt(a, 3.4, kind); let i = 0; while (g.shots.list.some((x) => !x.gone && x.hostile) && i++ < 40) tick(1); return [g.crest.cut - n, p.hp < hp]; };
+    out.front = hit(0); out.side = hit(1.6); out.back = hit(Math.PI); out.leaf = hit(0.3, 'leaf');
+    set('jian'); p.combo = sweep('jian'); cut(); out.told = g.crest.cut; g.render(); const with_ = g.renderer.info.render.calls; out.pair = [g.fx.slashes.mesh.visible, g.fx.slashes.g.instanceCount]; const span = []; let n = 0; while (g.crest.left > 0 && n < 90) { tick(1); n++; } out.hangs = +(n / 60).toFixed(2); const hp = p.hp; p.pos.set(0, 0, 4); bolt(0, 2.6); tick(25); n += 25; out.late = [g.crest.cut, p.hp < hp]; while (g.fx.slashes.mesh.visible && n < 200) { tick(1); n++; } out.gone = +(n / 60).toFixed(2); out.calls = with_;
+    set('jian'); p.combo = sweep('jian'); cut(); const at0 = g.crest.pos.clone(); tick(12); const at1 = g.crest.pos.clone(); p.pos.x += 3; tick(3); out.stays = [at1.distanceTo(at0) < 1.2, g.crest.pos.distanceTo(at1) < 0.01]; out.ours = (() => { const f = g.spawn('spear', 0, -2, 1); f.st = 'idle'; f.update = () => {}; const from = p.pos.clone().set(g.crest.pos.x, 1.1, g.crest.pos.z); g.shots.fire({ kind: 'blade', from, dir: f.pos.clone().sub(p.pos).setY(0), target: f, turn: 9, speed: 30, dmg: 5 }); const h = f.hp; tick(30); return f.hp < h; })();
+    g.clearRun(); out.clear = [g.crest.left, g.crest.cut, g.fx.slashes.mesh.visible]; return out;
+  });
+  check('crest', 'with a full breath the sweep of each weapon leaves a rim of light, with less none, and no other blow does', r.arms.every((a) => j(a) === '[true,false,false]'), j(r.arms)); check('crest', 'a bolt from before him or from the side falls out of the air in it', j(r.front) === '[1,false]' && j(r.side) === '[1,false]', j([r.front, r.side])); check('crest', 'so do the old man\'s leaves', j(r.leaf) === '[1,false]', j(r.leaf)); check('crest', 'his back is open', j(r.back) === '[0,true]', j(r.back));
+  check('crest', 'it hangs for six tenths of a second and is torn after one', Math.abs(r.hangs - 0.6) < 0.05 && r.gone < 1.1 + 0.45, j([r.hangs, r.gone])); check('crest', 'after that a bolt hurts again', j(r.late) === '[0,true]', j(r.late)); check('crest', 'it stays where the blade went round, and his own swords pass', r.stays.every(Boolean) && r.ours, j([r.stays, r.ours])); check('crest', 'it is one of the cuts that are drawn in one call', r.pair[0] && r.pair[1] >= 1 && r.pair[1] <= 2, j([r.pair, r.calls])); check('crest', 'a new game takes it away', j(r.clear) === '[0,0,false]', j(r.clear));
+  const seen = await s.page.evaluate(() => { const { g, p, tick, set, sweep, cut, bolt } = window.T; set('jian'); p.combo = sweep('jian'); cut(); tick(4); bolt(0.5); tick(9); g.render(); return [g.crest.cut, document.body.textContent.includes('Cut Out of the Air')]; }); check('crest', 'the first time it is named', j(seen) === '[1,true]', j(seen)); await s.page.screenshot({ path: join(shots, 'crest-cut.jpg'), type: 'jpeg', quality: 88 });
+  const minute = await s.page.evaluate(() => { const { g, p } = window.T, thrown = new Set(); let n = 0, on = false; g.clearRun(); g.startRun(12); p.god = true; window.T.tick(5); g.director.steps[g.director.i].update = () => {}; for (const f of g.foes) f.park(); g.foes.length = 0; for (const [k, x, z] of [['caster', 6, -4], ['caster', -6, -4], ['spear', 0, -2]]) { const f = g.spawn(k, x, z, 1); f.hp = f.max = 1e6; } for (let i = 0; i < 3600; i++) { g.input.held.clear(); const t = g.nearest(p.pos, 30); if (t) { p.aim.copy(t.pos); g.input.press('attack'); } p.charge = p.slots; g.tick(1 / 60); for (const x of g.shots.list) if (x.hostile && x.dmg > 0) thrown.add(x); if (g.crest.left > 0 !== on) { on = !on; if (on) n++; } } return [n, g.crest.cut, thrown.size]; }); check('crest', 'in a minute between two envoys, never out of breath, it stops some of what they throw and far from all', minute[1] > 1 && minute[1] < minute[2] * 0.6, j(minute));
+  await clean('crest', s); await s.ctx.close();
+}

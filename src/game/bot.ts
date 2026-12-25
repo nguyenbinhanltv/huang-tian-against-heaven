@@ -6,7 +6,7 @@ import { LINES } from './parley';
 import { ui } from './store';
 import { hyp } from './util';
 
-const PLANS: Element[][] = [['talisman', 'thunder', 'flame', 'blade'], ['blade', 'flame', 'thunder', 'blade'], ['thunder', 'blade', 'flame', 'thunder']]; const KEY = { talisman: 'n1', blade: 'n2', thunder: 'n3', flame: 'n4' } as const;
+const PLANS: Element[][] = [['talisman', 'thunder', 'flame', 'blade'], ['blade', 'flame', 'thunder', 'blade'], ['thunder', 'blade', 'flame', 'thunder'], ['blade', 'blade', 'blade', 'talisman']]; const KEY = { talisman: 'n1', blade: 'n2', thunder: 'n3', flame: 'n4' } as const;
 /** Self-play driver (?bot=1). It uses the same input buffer a player does, so the whole loop can be verified unattended. */
 export class Bot {
   private t = 0; private plan = 0; private think = 0; private side = 1; private dodge = 0; private want: WeaponId = 'jian'; private pick = 0;

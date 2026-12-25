@@ -1046,8 +1046,8 @@
   "flora": {
    "id": "flora",
    "url": "assets/flora.glb",
-   "bytes": 1412124,
-   "hash": "97c45cb710a1e217",
+   "bytes": 1427320,
+   "hash": "d180e72bdc18a8f0",
    "nodes": [
     "coral",
     "cypress_1",
@@ -1055,7 +1055,9 @@
     "cypress_3",
     "cypress_4",
     "ember",
+    "ember_far",
     "fern",
+    "fern_far",
     "spike",
     "sprig"
    ],
@@ -1065,7 +1067,7 @@
    ],
    "animations": [],
    "kind": "foliage",
-   "tris": 33441,
+   "tris": 33750,
    "parts": {
     "cypress_1": 12662,
     "cypress_2": 7856,
@@ -1075,7 +1077,9 @@
     "spike": 51,
     "sprig": 138,
     "ember": 468,
-    "coral": 2976
+    "coral": 2976,
+    "fern_far": 140,
+    "ember_far": 169
    }
   },
   "herbs": {
@@ -1428,8 +1432,8 @@
   "dell": {
    "id": "dell",
    "url": "assets/dell.glb",
-   "bytes": 1369760,
-   "hash": "1c80dcdfc7990834",
+   "bytes": 1378772,
+   "hash": "b87a68decf115f57",
    "nodes": [
     "bamboo_1",
     "bamboo_2",
@@ -1441,7 +1445,8 @@
     "dell_wall",
     "litter",
     "rosette",
-    "weed"
+    "weed",
+    "weed_far"
    ],
    "materials": [
     "wood",
@@ -1454,7 +1459,7 @@
    ],
    "animations": [],
    "kind": "diorama",
-   "tris": 70144,
+   "tris": 70279,
    "parts": {
     "court": 13392,
     "seal": 3036,
@@ -1466,7 +1471,8 @@
     "bamboo_2": 3484,
     "rosette": 182,
     "weed": 756,
-    "litter": 77
+    "litter": 77,
+    "weed_far": 135
    },
    "colliders": [
     [-12.2,-12.8,1.19],

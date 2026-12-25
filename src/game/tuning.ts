@@ -30,7 +30,7 @@ export const PLAYER = {
 
 export type WeaponId = 'jian' | 'cleaver' | 'thorn';
 /** `k` scales the weapon's own damage. `blast` also hurts everything near the point of impact. */
-export interface Attack { clip: string; speed: number; k: number; reach: number; arc: number; lunge: number; roll: number; heavy?: boolean; big?: boolean; blast?: number; /** What it leaves on the ground: 0.3 a single thin arc of ink, 1 three of them side by side, 2 what the great blade tears up. */ mark?: number; /** How much more it shakes a stance than its weight does. */ posture?: number }
+export interface Attack { clip: string; speed: number; k: number; reach: number; arc: number; lunge: number; roll: number; heavy?: boolean; big?: boolean; blast?: number; /** The sweep of the combo, which may leave a rim of light in the air (CREST). */ crest?: true; /** What it leaves on the ground: 0.3 a single thin arc of ink, 1 three of them side by side, 2 what the great blade tears up. */ mark?: number; /** How much more it shakes a stance than its weight does. */ posture?: number }
 export interface Weapon {
   idle: string; run: string; pace: number; trail: string; tint: string; armor: boolean;
   /** Shown on the weapon table and used as they stand: length in cm, `guard` turns away a share of each blow, `flow` scales the chain charge won per hit. */
@@ -51,7 +51,7 @@ export const WEAPONS: Record<WeaponId, Weapon> = { // [ref 163 to 166 s] the sam
     idle: 'idle', run: 'run', pace: 1, trail: '#8d84ff', tint: '#7f6bff', armor: false,
     stat: { dmg: 1.6, length: 131, weight: 96, guard: 20, flow: 1, crit: 0.1, critDmg: 1.5 },
     attacks: [
-      { clip: 'atk1', speed: 1.3, k: 1, reach: 2.7, arc: 2.2, lunge: 5.5, roll: 0.35, mark: 0.3 }, { clip: 'atk2', speed: 1.3, k: 1.08, reach: 2.7, arc: 2.2, lunge: 5.0, roll: -0.5, mark: 1 },
+      { clip: 'atk1', speed: 1.3, k: 1, reach: 2.7, arc: 2.2, lunge: 5.5, roll: 0.35, mark: 0.3 }, { clip: 'atk2', speed: 1.3, k: 1.08, reach: 2.7, arc: 2.2, lunge: 5.0, roll: -0.5, mark: 1, crest: true },
       { clip: 'atk3', speed: 1.35, k: 1.46, reach: 2.9, arc: 1.7, lunge: 6.5, roll: 1.25, big: true }, { clip: 'atk4', speed: 1.25, k: 2.23, reach: 3.7, arc: 1.2, lunge: 11, roll: 0.15, heavy: true, big: true },
     ],
     rush: { clip: 'atk4', speed: 1.45, k: 2.2, reach: 3.7, arc: 1.2, lunge: 11, roll: 0.15, big: true }, riposte: { clip: 'atk3', speed: 1.5, k: 2.9, reach: 3.1, arc: 1.7, lunge: 9, roll: 1.25, heavy: true, big: true, posture: 0.35 },
@@ -60,7 +60,7 @@ export const WEAPONS: Record<WeaponId, Weapon> = { // [ref 163 to 166 s] the sam
     idle: 'h_idle', run: 'h_run', pace: 0.88, trail: '#ffa23c', tint: '#ffb04e', armor: true,
     stat: { dmg: 2.8, length: 241, weight: 304, guard: 77, flow: 0.8, crit: 0, critDmg: 1.35 },
     attacks: [
-      { clip: 'h_atk1', speed: 1.25, k: 1.05, reach: 3.5, arc: 3.0, lunge: 4.5, roll: 0.2, big: true, mark: 2 }, { clip: 'h_atk2', speed: 1.2, k: 1.15, reach: 3.5, arc: 6.3, lunge: 3.5, roll: -0.15, big: true, mark: 2 },
+      { clip: 'h_atk1', speed: 1.25, k: 1.05, reach: 3.5, arc: 3.0, lunge: 4.5, roll: 0.2, big: true, mark: 2 }, { clip: 'h_atk2', speed: 1.2, k: 1.15, reach: 3.5, arc: 6.3, lunge: 3.5, roll: -0.15, big: true, mark: 2, crest: true },
       { clip: 'h_atk3', speed: 1.3, k: 2.5, reach: 3.9, arc: 1.0, lunge: 6, roll: 1.4, heavy: true, big: true, blast: 2.3 },
     ],
     rush: { clip: 'h_atk1', speed: 1.4, k: 1.4, reach: 3.6, arc: 3.0, lunge: 8, roll: 0.2, big: true, mark: 2 }, riposte: { clip: 'h_atk3', speed: 1.5, k: 3.2, reach: 3.9, arc: 1.0, lunge: 8, roll: 1.4, heavy: true, big: true, blast: 2.3, posture: 0.35 },
@@ -70,7 +70,7 @@ export const WEAPONS: Record<WeaponId, Weapon> = { // [ref 163 to 166 s] the sam
     stat: { dmg: 1.25, length: 258, weight: 175, guard: -22, flow: 0.78, crit: 0.34, critDmg: 2.2 },
     attacks: [
       { clip: 'p_atk1', speed: 1.3, k: 1, reach: 3.8, arc: 0.75, lunge: 4.5, roll: 0.1 }, { clip: 'p_atk2', speed: 1.35, k: 1.05, reach: 3.8, arc: 0.75, lunge: 4.5, roll: -0.12 },
-      { clip: 'p_atk3', speed: 1.3, k: 1.2, reach: 3.5, arc: 2.8, lunge: 3.5, roll: 0.3, big: true, mark: 1 }, { clip: 'p_atk4', speed: 1.25, k: 2.3, reach: 4.6, arc: 0.8, lunge: 13, roll: 0.05, heavy: true, big: true },
+      { clip: 'p_atk3', speed: 1.3, k: 1.2, reach: 3.5, arc: 2.8, lunge: 3.5, roll: 0.3, big: true, mark: 1, crest: true }, { clip: 'p_atk4', speed: 1.25, k: 2.3, reach: 4.6, arc: 0.8, lunge: 13, roll: 0.05, heavy: true, big: true },
     ],
     rush: { clip: 'p_atk4', speed: 1.4, k: 1.75, reach: 4.6, arc: 0.8, lunge: 13, roll: 0.05, big: true }, riposte: { clip: 'p_atk3', speed: 1.5, k: 2.9, reach: 3.8, arc: 2.0, lunge: 11, roll: 0.3, heavy: true, big: true, posture: 0.35 },
   },
@@ -85,7 +85,7 @@ export const ELEMENTS: Record<Element, { color: string; key: string }> = {
 };
 export const KINDS = Object.keys(ELEMENTS) as Element[];
 /** Ordered pairs inside a chain fuse into a stronger second node. */
-export type Fusion = 'writ' | 'edge' | 'ash' | 'conductor' | 'rain' | 'swords' | 'star' | 'burning' | 'wildfire';
+export type Fusion = 'writ' | 'edge' | 'ash' | 'conductor' | 'rain' | 'swords' | 'star' | 'burning' | 'wildfire' | /** Three swords in a row. */ 'river';
 export const FUSIONS: Partial<Record<`${Element}>${Element}`, Fusion>> = {
   'talisman>thunder': 'writ', 'talisman>blade': 'edge', 'talisman>flame': 'ash', 'blade>thunder': 'conductor', 'blade>flame': 'rain',
   'thunder>blade': 'swords', 'thunder>flame': 'star', 'flame>blade': 'burning', 'flame>thunder': 'wildfire',
@@ -248,6 +248,12 @@ export const SPIRES = { wind: 1.0, radius: 6.5, count: 14, height: 6.4, dmg: 1.0
 /** [ref 111.6 to 116.1 s] The great cut: he rises while the sea heaps up, red lightning runs into the blade, he holds it, the light breaks and the sea opens along a line through the hero.
  *  `lane` is the half width that hurts; the line is fixed when the light breaks. `far`, `high`, `side` place him against the hero. */
 export const TIDE = { rise: 2.45, gather: 0.95, hold: 0.8, flash: 0.24, after: 1.3, cuts: 2, again: 0.3, lane: 1.9, dmg: 1.35, far: 15, high: 9.6, side: 12.5 };
+
+/** [ref X-ExsgwHKQ8 144 s] The river of swords. The film shows it standing in the picture from its upper left corner to the middle of its lower edge; how long it takes is ours. It comes down in `gather` seconds, goes round over `arc` radians in `sweep`, its upper end up to `trail` radians behind, and falls to splinters in `fade`. It washes along whoever stands within `reach` metres (a push of 19 carries a soldier two and a half metres, a captain not one); `back`: how far the view draws back. */
+export const RIVER = { gather: 0.42, sweep: 0.62, fade: 0.5, arc: 2.5, trail: 0.5, reach: 11, dmg: 105, knock: 19, back: 0.3 };
+
+/** [ref X-ExsgwHKQ8 70 s] The rim of light a sweeping cut leaves in the air: a flat ring `radius` metres wide whose middle lies `ahead` of the hero, open at his back (`span`, radians). It opens with the blade in `open` seconds and hangs for `hang` more; then it tears. Ours: it takes a full set of charges, and while it hangs whatever flies within `deep` of it, below `tall`, falls out of the air. */
+export const CREST = { radius: 1.84, span: 4.4, ahead: 0.5, high: 0.95, open: 0.1, hang: 0.5, tear: 0.4, deep: 0.3, tall: 2.3 };
 
 /** [ref X-ExsgwHKQ8 174 to 178 s] The hole in the air that leads to the hidden valley: it opens `far` metres from the hero, `high` over the ground, and lets through whoever comes within `near` metres. The air swims as far as `wide` heights of the frame round it. The curtain has `fans` fans of bamboo leaves, shuts in `shut` seconds and parts in `part`. The rest is ours: after `tell` seconds a line speaks of it, and after `come` seconds it comes to the hero. */
 export const GROVE = { far: 6.4, high: 1.25, near: 1.1, wide: 0.21, tell: 0.7, come: 14, shut: 1.15, part: 1.1, fans: 48 };

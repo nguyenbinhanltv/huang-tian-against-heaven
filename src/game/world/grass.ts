@@ -22,7 +22,7 @@ export class Grass {
       p.push(ox + lx, h * 0.96, oz + lz); const mid = [0, 0, 0.5, 0.5, 1].flatMap((t) => [ox + lx * t * t, oz + lz * t * t, i < FAR.keep ? FAR.wide : 0]);
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(Array.from({ length: 15 }, (_, k) => (k % 3 === 1 ? 1 : 0)), 3)); g.setAttribute('aMid', new THREE.Float32BufferAttribute(mid, 3)); g.setIndex([0, 1, 2, 1, 3, 2, 2, 3, 4]); blades.push(g);
     }
-    this.tuft = res.add(mergeGeometries(blades)!); blades.forEach((b) => b.dispose()); this.far = { index: new THREE.Uint16BufferAttribute(Array.from({ length: FAR.keep }, (_, i) => [i * 5, i * 5 + 1, i * 5 + 4]).flat(), 1), from: 0 }; this.ease('high');
+    this.tuft = res.add(mergeGeometries(blades)!); blades.forEach((b) => b.dispose()); const shape = res.add(new THREE.BufferGeometry()); for (const [k, a] of Object.entries(this.tuft.attributes)) shape.setAttribute(k, a); shape.setIndex(Array.from({ length: FAR.keep }, (_, i) => [i * 5, i * 5 + 1, i * 5 + 4]).flat()); this.far = { shape, from: { high: AWAY.high[1], medium: AWAY.medium[1], low: AWAY.low[1] } }; this.ease('high');
     const mat = (this.mat = res.add(new THREE.MeshLambertMaterial({ side: THREE.DoubleSide })));
     mat.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, shared, { uAway: this.away });
@@ -45,8 +45,8 @@ export class Grass {
     };
     mat.customProgramCacheKey = () => 'grass';
   }
-  /** The weaker the machine, the sooner a tuft counts as far off. */
-  ease(q: Quality) { const [a, b] = AWAY[q]; this.away.value.set(a, b); this.far.from = b; }
+  /** The weaker the machine, the sooner a tuft begins to thin out. */
+  ease(q: Quality) { const [a, b] = AWAY[q]; this.away.value.set(a, b); }
   /** Work out where every tuft stands, then plant them. Stops for breath now and then. */
   *scattering(group: THREE.Group, rnd: Rng, o: Patch): Generator<void> { yield* this.planting(group, yield* tufts(rnd, o)); }
   *planting(group: THREE.Group, rows: readonly number[]): Generator<void> {
