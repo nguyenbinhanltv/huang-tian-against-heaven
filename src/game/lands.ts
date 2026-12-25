@@ -79,8 +79,8 @@ export class Lands {
   private async fetch(id: string, dead: () => boolean) { for (let wait = 2; !dead(); wait = Math.min(15, wait * 2)) { try { await this.g.kit.bring(id); return; } catch (e) { console.warn(`${id} has not come yet:`, e); await new Promise((ok) => setTimeout(ok, wait * 1000)); } } }
 
   private get pace() { return this.rush || !this.g.inFight || ui.get().phase !== 'run' ? PACE.calm : PACE.fight; }
-  /** Let the game have a frame. A page nobody sees gets none, so a clock stands by. */
-  private frame() { return new Promise<void>((ok) => { const go = () => { clearTimeout(t); cancelAnimationFrame(f); this.from = performance.now(); ok(); }, t = setTimeout(go, 150), f = requestAnimationFrame(go); }); }
+  /** Let the game have a frame. A page nobody sees gets none, so a clock stands by. While the graphics card is away nothing goes on. */
+  private async frame() { await new Promise<void>((ok) => { const go = () => { clearTimeout(t); cancelAnimationFrame(f); ok(); }, t = setTimeout(go, 150), f = requestAnimationFrame(go); }); await this.g.sight; this.from = performance.now(); }
   private breathe() { return performance.now() - this.from < this.pace.ms ? null : this.frame(); }
 
   /** Hand a picture over in strips. In one piece the largest holds everything up for a tenth of a second. */
@@ -88,7 +88,7 @@ export class Lands {
     const r = this.g.renderer, { width: w, height: h } = t.image as ImageBitmap, src = new THREE.Texture(t.image), from = new THREE.Box2(), at = new THREE.Vector2(); let lost = false; const gone = () => { lost = true; }; r.domElement.addEventListener('webglcontextlost', gone);
     t.source.dataReady = false; t.needsUpdate = true; r.initTexture(t); t.generateMipmaps = false;
     for (let y = 0; y < h && !dead(); y = from.max.y) { await this.frame(); if (dead()) break; from.min.set(0, y); from.max.set(w, Math.min(h, y + Math.ceil(this.pace.px / w))); at.set(0, y); t.generateMipmaps = from.max.y === h; r.copyTextureToTexture(src, t, from, at); }
-    t.source.dataReady = true; if (lost) t.needsUpdate = true; r.domElement.removeEventListener('webglcontextlost', gone);
+    t.source.dataReady = true; if (lost) t.needsUpdate = true; else this.g.kit.prints.shed(t); r.domElement.removeEventListener('webglcontextlost', gone);
   };
   /** The first sight of a thing is dear: its program is compiled, the driver builds a pipeline for it, and its shapes cross over to the graphics card. All of that happens here, a little in each frame, on a target nobody sees. */
   private async show(roots: THREE.Object3D[], dead: () => boolean) {

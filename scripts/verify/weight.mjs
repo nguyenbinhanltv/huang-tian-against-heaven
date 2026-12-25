@@ -1,0 +1,43 @@
+// What a page of the game holds on to: pictures on the graphics card, pictures unpacked in main memory, and what is left of the files. A phone that runs out of room for them closes the page.
+import { join } from 'node:path';
+import { open, ready } from './browser.mjs';
+
+/** Keeps count, from before the game begins, of every picture that is unpacked and every one the graphics card is given. */
+const scales = () => {
+  const G = WebGL2RenderingContext.prototype, tex = new Map(), pics = new Set(), make = window.createImageBitmap.bind(window), shut = ImageBitmap.prototype.close, many = { made: 0 }, B = { 0x8229: 1, 0x8058: 4, 0x8c43: 4, 0x881a: 8 };
+  window.createImageBitmap = async (...a) => { const m = await make(...a); many.made++; pics.add(m); return m; }; ImageBitmap.prototype.close = function () { pics.delete(this); shut.call(this); };
+  const store = G.texStorage2D, drop = G.deleteTexture; G.texStorage2D = function (t, l, f, w, h) { tex.set(this.getParameter(this.TEXTURE_BINDING_2D), { f, w, h, l }); return store.call(this, t, l, f, w, h); }; G.deleteTexture = function (t) { tex.delete(t); return drop.call(this, t); };
+  const mb = (n) => +(n / 1048576).toFixed(1); window.__scales = { many, forget: () => tex.clear(), pics: () => mb([...pics].reduce((s, p) => s + p.width * p.height * 4, 0)), card: () => { const all = [...tex.values()], room = (t) => t.w * t.h * (B[t.f] ?? 4) * (t.l > 1 ? 4 / 3 : 1); return { mb: mb(all.reduce((s, t) => s + room(t), 0)), grey: all.filter((t) => t.f === 0x8229).map((t) => t.w).sort((a, b) => b - a), wall: all.filter((t) => t.w === 4096).length, widest: Math.max(0, ...all.filter((t) => t.f !== 0x8229 && t.w !== 4096).map((t) => t.w * t.h)) }; } };
+  /** What the canvas shows, small. The page's policy forbids making functions out of text later on. */ window.__look = () => { const g = window.__HT__.game, c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 160; c.height = 90; g.render(); x.drawImage(g.renderer.domElement, 0, 0, 160, 90); return [...x.getImageData(0, 0, 160, 90).data]; };
+};
+const apart = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += Math.abs(a[i] - b[i]); return +(s / a.length).toFixed(2); }, bright = (a) => +(a.reduce((s, v, i) => s + (i % 4 === 3 ? 0 : v), 0) / (a.length * 0.75)).toFixed(1);
+
+export async function weight({ browser, at, check, clean, shots }) {
+  const j = JSON.stringify, chromium = browser.browserType().name() === 'chromium', until = (p, f, ms = 30000) => p.waitForFunction(f, null, { timeout: ms, polling: 50 }).then(() => true, () => false);
+  await Promise.all([
+    // A phone, from the menu into a fight and back.
+    (async () => {
+      const s = await open(browser, at('seed=4&lang=en&q=medium'), { width: 844, height: 390, dpr: 2, touch: true, init: scales }), p = s.page; await ready(p); const weigh = () => p.evaluate(() => ({ pics: window.__scales.pics(), ...window.__scales.card() })), menu = await weigh();
+      check('weight', 'once the graphics card has a picture, no unpacked copy is kept', menu.pics < 1, `${menu.pics} MB`); check('weight', 'height maps take one channel, not four', j(menu.grey) === '[2048,2048,1024,1024,1024]', j(menu)); check('weight', 'a phone gets the picture people wear at half the size', menu.widest <= 1440 * 752, j(menu));
+      const said = await p.evaluate(async () => { const { game: g } = window.__HT__, pic = () => g.well.tSlip.value.image.toDataURL().length; g.manual = true; const en = pic(); g.startRun(4); g.step(4); return en; }), run = await weigh(); check('weight', 'the wall of the well is taken down while he fights', menu.wall === 1 && !run.wall && run.mb < 40 && run.mb < menu.mb - 55, `${menu.mb} MB of pictures at the menu, ${run.mb} in a fight`);
+      const back = await p.evaluate(async () => { const { game: g, ui } = window.__HT__; g.speak('zh'); g.player.god = false; g.player.iframes = 0; g.player.hurt(1e5, g.player.pos.clone(), true); for (let i = 0; i < 400 && ui.get().phase !== 'dead'; i++) g.tick(1 / 60); g.tick(1 / 60); return ui.get().phase; }), hung = await until(p, () => window.__scales.card().wall === 1 && window.__HT__.game.well.ready); const dead = await weigh();
+      const seen = await p.evaluate(async () => { const { game: g } = window.__HT__; g.openTree(); for (let i = 0; i < 150; i++) g.tick(1 / 60); g.well.settle(); g.tick(1 / 60); return [window.__look(), g.well.tSlip.value.image.toDataURL().length]; }); await p.screenshot({ path: join(shots, 'weight-well.jpg'), type: 'jpeg', quality: 88 });
+      check('weight', 'and hung again as soon as he has fallen', back === 'dead' && hung && dead.pics < 1 && dead.mb < menu.mb + 1 && bright(seen[0]) > 12, j([back, hung, dead, bright(seen[0])])); check('weight', 'the slips on it are in the language he has changed to meanwhile', seen[1] !== said, j([said, seen[1]]));
+      const quick = await p.evaluate(async () => { const { game: g, ui } = window.__HT__, wait = (ms) => new Promise((ok) => setTimeout(ok, ms)); g.closeTree(); for (let i = 0; i < 6; i++) { g.startRun(5 + i); g.tick(1 / 60); await wait(i * 7); g.toMenu(); g.tick(1 / 60); await wait(i * 9); } const had = g.well.ready; for (let i = 0; i < 200 && !g.well.ready; i++) await wait(50); return [ui.get().phase, had, g.well.ready, window.__scales.card().wall, window.__scales.pics()]; }); check('weight', 'in and out in quick succession leaves one wall and no loose picture', quick[0] === 'menu' && quick[2] && quick[3] === 1 && quick[4] < 1, j(quick));
+      if (chromium) { const c = await s.ctx.newCDPSession(p); await c.send('HeapProfiler.enable'); await c.send('HeapProfiler.collectGarbage'); await p.waitForTimeout(200); await c.send('HeapProfiler.collectGarbage'); const u = await c.send('Runtime.getHeapUsage'), mb = (n) => +(n / 1048576).toFixed(1); check('weight', 'nothing is kept of the files the models came in', u.backingStorageSize === undefined || mb(u.backingStorageSize) < 48, `${mb(u.backingStorageSize ?? 0)} MB of numbers, ${mb(u.usedSize)} MB of objects`); }
+      await clean('weight', s); const left = await p.evaluate(() => { const g = window.__HT__.game, m = g.dispose(); return [m.textures, m.geometries, window.__scales.pics()]; }); check('weight', 'leaving closes every picture', left[0] <= 1 && left[1] === 0 && left[2] === 0, j(left)); await s.ctx.close();
+    })(),
+    // The graphics card is taken away in the middle of a run, when nothing but the card has the pictures.
+    (async () => {
+      const s = await open(browser, at('scene=ledge&lang=en&q=low'), { width: 960, height: 540, init: scales }), p = s.page; await ready(p);
+      const r = await p.evaluate(async () => {
+        const see = window.__look, { game: g, ui } = window.__HT__, x = g.renderer.getContext().getExtension('WEBGL_lose_context'), wait = (ms) => new Promise((ok) => setTimeout(ok, ms)), out = {}; g.manual = true; cancelAnimationFrame(g.raf);
+        const here = async (name, times) => { g.step(g.scene_(name)); const was = see(), made = window.__scales.many.made; for (let i = 0; i < times; i++) { window.__scales.forget(); x.loseContext(); await wait(40); x.restoreContext(); await wait(i < times - 1 ? 1 : 30); } const dark = ui.get().lost; for (let i = 0; i < 200 && ui.get().lost; i++) await wait(25); out[name] = [was, see(), dark, ui.get().lost, window.__scales.many.made - made, window.__scales.pics()]; };
+        await here('ledge', 1); await here('dell', 1); await here('court', 2); return out;
+      });
+      for (const [name, how] of [['ledge', 'is there again when the card comes back'], ['dell', 'has its carving again'], ['court', 'also when the card goes a second time before the first is over']]) { const [was, now, , lost, made, pics] = r[name]; check('weight', `the ${name} ${how}`, !lost && apart(was, now) < 0.6 && bright(was) > 10 && made >= 5 && pics < 1, j({ apart: apart(was, now), bright: bright(was), lost, made, pics })); }
+      await p.screenshot({ path: join(shots, 'weight-back.jpg'), type: 'jpeg', quality: 88 }); const odd = s.problems.filter((x) => !/object does not belong to this context|Sync object does not exist|CONTEXT_LOST/.test(x)); check('weight', 'and nothing is drawn before the pictures are unpacked', !odd.length, odd.join(' | ').slice(0, 300));
+      const gone = await p.evaluate(async () => { const g = window.__HT__.game, x = g.renderer.getContext().getExtension('WEBGL_lose_context'), wait = (ms) => new Promise((ok) => setTimeout(ok, ms)); x.loseContext(); await wait(40); x.restoreContext(); await wait(0); g.dispose(); await wait(600); return window.__scales.pics(); }); check('weight', 'leaving while they are being unpacked closes them too', gone === 0, `${gone} MB`); await s.ctx.close();
+    })(),
+  ]);
+}

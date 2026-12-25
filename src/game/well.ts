@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { ARTS, TREE, knot, type Arts, type Knot } from './arts';
 import type { Kit } from './assets';
 import type { Post } from './post';
+import { RAW } from './prints';
 import { words } from './store';
 import type { Shared } from './world/surface';
 import { Rng, clamp, damp, hyp, type Disposer } from './util';
@@ -21,7 +22,7 @@ export interface Panes { card: HTMLElement | null; ring: HTMLElement | null }
 export class Well {
   scene = new THREE.Scene(); cam = new THREE.PerspectiveCamera(FOV, 16 / 9, 0.5, 400); panes: Panes = { card: null, ring: null }; /** The slip's picture in units, and the share of its height the bamboo fills. */ readonly slip = { w: 0.64, h: 4.28, full: 0.955 }; mark = ''; /** Shares of a full hold, 0 to 1. */ press = 0;
   private t = { value: 0 }; private grown = { value: 0 }; private wallMix = { value: 0 }; private tWall: { value: THREE.Texture }; private tDepth: { value: THREE.Texture }; private tSlip: { value: THREE.Texture };
-  private view = { x: 0, y: 0, w: 120 }; private want = { x: 0, y: 0, w: WIDE }; private rate = 4; private clock = 0; private stage = 0; private holding = false; private fired = false; private aspect = 16 / 9; private px = 1920; private py = 1080; private ready = false; private focus = { x: -13, y: 15.4 };
+  private view = { x: 0, y: 0, w: 120 }; private want = { x: 0, y: 0, w: WIDE }; private rate = 4; private clock = 0; private stage = 0; private holding = false; private fired = false; private aspect = 16 / 9; private px = 1920; private py = 1080; private ready = false; /** Somebody may come and look. */ private awake = true; private turn = 0; private hang?: () => Promise<void>; private strip?: () => void; private focus = { x: -13, y: 15.4 };
   private veins!: THREE.BufferGeometry; private dots!: THREE.InstancedBufferGeometry; private slips!: THREE.BufferGeometry; private span = new Map<string, [number, number]>(); private index = new Map<string, number>(); private ink: THREE.Mesh[] = []; private paths: THREE.Vector2[][] = []; private lit = new Set<string>();
   constructor(private arts: Arts, private shared: Shared, private res: Disposer, private post: Post, private sound: (s: 'ui' | 'soul' | 'break' | 'draw') => void, private pick: (id: string) => void) {
     const flat = (hex: number) => { const t = res.add(new THREE.DataTexture(new Uint8Array([hex >> 16, (hex >> 8) & 255, hex & 255, 255]), 1, 1)); t.needsUpdate = true; return t; };
@@ -113,14 +114,20 @@ export class Well {
 
   /** The pictures come after the menu is up: nobody should wait for them to start a run. */
   async load(kit: Kit, r: THREE.WebGLRenderer, pour: (t: THREE.Texture, dead: () => boolean) => Promise<void>, dead: () => boolean) {
-    const [wall, depth, slip] = await Promise.all(kit.well.files!.map(kit.picture)); if (dead() || !wall || !depth || !slip) { for (const b of [wall, depth, slip]) b?.close(); return; }
-    const tex = (b: ImageBitmap | HTMLCanvasElement, srgb: boolean) => { const t = this.res.add(new THREE.Texture(b)); t.flipY = false; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 4; return t; };
-    this.blank = slip; this.res.add({ dispose: () => slip.close() }); const c = document.createElement('canvas'); c.width = SHEET.w * ARTS.length; c.height = SHEET.h; this.letter(c);
-    const [w, d, s] = [tex(wall, true), tex(depth, false), tex(c, true)]; await pour(w, dead); await pour(d, dead); if (dead()) return; s.needsUpdate = true; r.initTexture(s); this.tWall.value = w; this.tDepth.value = d; this.tSlip.value = s; this.ready = true;
+    const [wall, depth, slip] = (await Promise.all(kit.well.files!.map(kit.file))) as [Blob, Blob, Blob], blank = await createImageBitmap(slip, RAW); if (dead()) { blank.close(); return; }
+    this.blank = blank; this.res.add({ dispose: () => blank.close() }); const c = document.createElement('canvas'), s = (this.sheet = this.res.add(new THREE.Texture(c))), bare = [this.tWall.value, this.tDepth.value] as const, none = this.tSlip.value; c.width = SHEET.w * ARTS.length; c.height = SHEET.h; this.letter(c); s.flipY = false; s.colorSpace = THREE.SRGBColorSpace; s.anisotropy = 4; s.needsUpdate = true;
+    this.hang = async () => {
+      const n = ++this.turn, gone = () => dead() || n !== this.turn, [w, d] = await Promise.all([kit.prints.make(wall), kit.prints.make(depth)]); w.colorSpace = THREE.SRGBColorSpace; d.format = THREE.RedFormat; w.anisotropy = d.anisotropy = 4;
+      if (!gone()) await pour(w, gone); if (!gone()) await pour(d, gone); if (gone()) { kit.prints.drop(w); kit.prints.drop(d); return; } r.initTexture(s); this.tWall.value = w; this.tDepth.value = d; this.tSlip.value = s; this.ready = true;
+    };
+    this.strip = () => { this.turn++; if (!this.ready) return; this.ready = false; this.wallMix.value = 0; kit.prints.drop(this.tWall.value); kit.prints.drop(this.tDepth.value); [this.tWall.value, this.tDepth.value] = bare; this.tSlip.value = none; s.dispose(); };
+    if (this.awake) await this.hang();
   }
-  private blank?: ImageBitmap;
+  /** Sixty megabytes of pictures lie on the graphics card between two lives. While he fights they are taken down, and hung again as soon as he has fallen or won. */
+  wake(on: boolean) { if (on === this.awake) return; this.awake = on; if (!on) this.strip?.(); else this.hang?.().catch((e: unknown) => console.warn('The well stays dark:', e)); }
+  private blank?: ImageBitmap; private sheet?: THREE.Texture;
   /** The language changed. */
-  label() { const t = this.tSlip.value; if (!this.ready) return; this.letter(t.image as HTMLCanvasElement); t.needsUpdate = true; }
+  label() { const t = this.sheet; if (!t) return; this.letter(t.image as HTMLCanvasElement); t.needsUpdate = true; }
   /** Every technique's name on its own slip, in the present language: one character under another in Chinese, a line turned on its side in the others. */
   private letter(c: HTMLCanvasElement) {
     const slip = this.blank!, x = c.getContext('2d')!, { w, h } = SHEET, W = words(), face = getComputedStyle(document.documentElement).getPropertyValue('--ti');
@@ -144,7 +151,7 @@ export class Well {
   }
 
   /** [ref 209 to 211.5 s] The view falls back until the whole well is in sight, the tree lights up in it, then the view drops onto one part. */
-  enter() { this.clock = 0; this.stage = 0; this.press = 0; this.holding = false; this.grown.value = 0; Object.assign(this.view, { x: 0, y: 0, w: 46 }); Object.assign(this.want, { x: 0, y: 0, w: this.wide }); this.rate = 5; this.post.fade = 1; this.post.kick(0.55, 0.8); this.choose(''); this.light(true); }
+  enter() { this.wake(true); this.clock = 0; this.stage = 0; this.press = 0; this.holding = false; this.grown.value = 0; Object.assign(this.view, { x: 0, y: 0, w: 46 }); Object.assign(this.want, { x: 0, y: 0, w: this.wide }); this.rate = 5; this.post.fade = 1; this.post.kick(0.55, 0.8); this.choose(''); this.light(true); }
   private get wide() { return Math.min(WIDE, 48.6 * this.aspect); }
   /** Skip the way in. */
   settle() { this.stage = 2; this.grown.value = 1; this.clock = 9; this.post.fade = 0; this.post.smear = 0; Object.assign(this.want, this.focus, { w: Math.min(NEAR, this.wide) }); Object.assign(this.view, this.want); }
