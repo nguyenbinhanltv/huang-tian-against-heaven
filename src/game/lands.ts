@@ -10,6 +10,7 @@ import { Dell } from './world/dell';
 import type { Grass } from './world/grass';
 import { Ledge } from './world/ledge';
 import { Peak } from './world/peak';
+import { Sown } from './world/sown';
 
 /** `foes` are those who are first met there. */
 interface Land { at: keyof typeof NEEDS; foes: readonly EnemyKind[]; build(g: Game, grass: Grass, q: number): { roots: THREE.Object3D[]; sow?: Generator<void> } }
@@ -28,7 +29,7 @@ const HIDDEN = 31, DARK = 30;
 const PACE = { fight: { ms: 2, kb: 200, px: 2.6e5 }, calm: { ms: 9, kb: 2400, px: 1.6e6 } } as const;
 
 /** A graphics card that is taken away in the middle of something may never answer. */
-const soon = (p: Promise<unknown>) => Promise.race([p.catch(() => {}), new Promise((ok) => setTimeout(ok, 4000))]);
+export const soon = (p: Promise<unknown>) => Promise.race([p.catch(() => {}), new Promise((ok) => setTimeout(ok, 4000))]);
 
 /** Draw things that are out of view or have nothing in them yet. Whatever has to be put back afterwards is added to `undo`. */
 export function bare(o: THREE.Object3D, undo: (() => void)[]) {
@@ -39,27 +40,42 @@ export function bare(o: THREE.Object3D, undo: (() => void)[]) {
   if (!g.drawRange.count) { g.drawRange.count = 3; undo.push(() => { g.drawRange.count = 0; }); }
 }
 
-/** Only the meadow and the flood stand when the menu opens. The rest of the world is fetched and built behind it, in pieces small enough that whoever is already fighting never waits for one. */
+/** A thing that is not in the picture yet, and whether it was switched on all the same: an effect that waits for its first blow. */
+interface Rest { o: THREE.Object3D; on: boolean }
+const hollow = (o: THREE.Object3D) => { if (o instanceof THREE.InstancedMesh && !o.count) return true; const g = (o as THREE.Mesh).geometry as THREE.BufferGeometry | undefined; return !!g && (!g.drawRange.count || (g instanceof THREE.InstancedBufferGeometry && !g.instanceCount)); };
+/** Whatever a picture of this scene does not show: what is hidden, and what has nothing in it. The topmost of each. A bed of plants decides for itself, picture by picture, what of it is seen. */
+export function resting(scene: THREE.Scene) { const out: Rest[] = [], look = (o: THREE.Object3D) => { if (o instanceof THREE.Light) return; if (!o.visible || (!(o instanceof Sown) && hollow(o))) out.push({ o, on: o.visible }); else if (!(o instanceof Sown)) o.children.forEach(look); }; scene.children.forEach(look); return out; }
+
+/** Only the meadow stands when the menu opens, and only what the menu shows. The rest is made ready, fetched and built behind it, in pieces small enough that whoever is already fighting never waits for one. */
 export class Lands {
-  /** Where the hero can be set down. */ readonly open = new Set<Stage>(['field', 'boss']);
+  /** Where the hero can be set down. */ readonly open = new Set<Stage>(); /** Settles once a run can begin. */ readonly armed: Promise<void>; private go = () => {};
   /** Nothing is being built any more. */ done = false;
   /** Somebody stands in the dark waiting for the next one: never mind the frame rate. */ rush = false;
   private cam = new THREE.PerspectiveCamera(); private eye: THREE.WebGLRenderTarget | null = null; private from = 0;
-  constructor(private g: Game, private grass: Grass, private q: number) { this.cam.layers.set(HIDDEN); }
+  constructor(private g: Game, private grass: Grass, private q: number) { this.cam.layers.set(HIDDEN); this.armed = new Promise((ok) => { this.go = ok; }); }
 
-  /** Settles once every land stands. A file that cannot be had is asked for until it can. */
-  async bring(dead: () => boolean) {
+  /** Settles once every land stands. A file that cannot be had is asked for until it can. `rest` is what the menu does not show. */
+  async bring(dead: () => boolean, rest: readonly Rest[]) {
     const g = this.g, got: Promise<void>[] = []; for (const [i, l] of LANDS.entries()) got.push((got[i - 2] ?? Promise.resolve()).then(async () => { await Promise.all(NEEDS[l.at].map((id) => this.fetch(id, dead))); })); // two on their way at a time, so that the next one needed gets most of the line
-    if (dead()) return; g.scene.traverse((o) => { if (o instanceof THREE.Light) o.layers.enable(HIDDEN); }); this.eye = g.post.composer.readBuffer.clone(); this.eye.setSize(16, 16); g.res.add(this.eye);
+    if (dead()) return; g.scene.traverse((o) => { if (o instanceof THREE.Light) o.layers.enable(HIDDEN); }); this.eye = g.post.composer.readBuffer.clone(); this.eye.setSize(16, 16); g.res.add(this.eye); if (!(await this.arm(dead, rest))) return;
     for (const [i, l] of LANDS.entries()) {
       await got[i]; if (dead()) return; for (const k of NEEDS[l.at]) for (const t of g.kit.reliefs[k] ?? []) { await this.pour(t, dead); if (dead()) return; } await this.frame(); if (dead()) return; const { roots, sow } = l.build(g, this.grass, this.q); for (const o of roots) if (!o.parent) { o.visible = false; g.scene.add(o); }
       if (sow) { this.from = performance.now(); while (!sow.next().done) { await this.breathe(); if (dead()) return; } } g.beds.add(roots[0]!);
       const born = l.foes.map((k) => g.breed(k)); for (const f of born) roots.push(f.h.root, f.h.trail.mesh);
-      this.from = performance.now(); for (const o of roots) for (const _ of g.kit.casts.under(o)) { await this.breathe(); if (dead()) return; }
-      if (!(await this.show(roots, dead))) return; for (const f of born) g.keep(f); this.open.add(l.at);
+      if (!(await this.fit(roots, dead))) return; for (const f of born) g.keep(f); this.open.add(l.at);
     }
     this.eye.dispose(); this.eye = null; this.done = true;
   }
+  /** What a fight cannot do without: the effects, the soldiers, how bodies lie on still water, and the well between two lives. After that a run can begin, and whatever belongs to the duel follows. */
+  private async arm(dead: () => boolean, rest: readonly Rest[]) {
+    const g = this.g, r = g.renderer, w = g.well, duel = new Set<THREE.Object3D>([g.flood.group, g.backdrop.flood, g.backdrop.peak, g.boss.h.root, g.boss.h.trail.mesh]), put = async (list: readonly Rest[]) => { if (!(await this.fit(list.map((x) => x.o), dead))) return false; for (const x of list) if (x.on) x.o.visible = true; /* what was off may have been switched on meanwhile */ return true; };
+    if (!(await put(rest.filter((x) => !duel.has(x.o))))) return false;
+    for (const k of ['spear', 'caster'] as const) { await this.frame(); if (dead()) return false; const f = g.breed(k); if (!(await this.fit([f.h.root, f.h.trail.mesh], dead))) return false; g.keep(f); }
+    await this.frame(); if (dead()) return false; g.mirror([g.player]); r.setRenderTarget(this.eye); const made = r.compileAsync(w.scene, w.cam); r.setRenderTarget(null); await soon(made); if (dead()) return false; await g.warm(w.scene, w.cam); if (dead()) return false;
+    this.open.add('field'); this.go(); if (!(await put(rest.filter((x) => duel.has(x.o))))) return false; this.open.add('boss'); return true;
+  }
+  /** Give new things their plain shapes for the shadow, and show them to the graphics card. */
+  private async fit(roots: THREE.Object3D[], dead: () => boolean) { this.from = performance.now(); for (const o of roots) for (const _ of this.g.kit.casts.under(o)) { await this.breathe(); if (dead()) return false; } return this.show(roots, dead); }
   private async fetch(id: string, dead: () => boolean) { for (let wait = 2; !dead(); wait = Math.min(15, wait * 2)) { try { await this.g.kit.bring(id); return; } catch (e) { console.warn(`${id} has not come yet:`, e); await new Promise((ok) => setTimeout(ok, wait * 1000)); } } }
 
   private get pace() { return this.rush || !this.g.inFight || ui.get().phase !== 'run' ? PACE.calm : PACE.fight; }
@@ -79,7 +95,7 @@ export class Lands {
     const g = this.g, r = g.renderer, first: THREE.Mesh[] = [], rest: THREE.Mesh[] = [], seen = new Set<string>();
     for (const root of roots) root.traverse((o) => { const m = o as THREE.Mesh; if (!m.geometry) return; const kind = `${(m.material as THREE.Material).uuid} ${o.type} ${Object.entries(m.geometry.attributes).map(([k, a]) => `${k}${a.array.constructor.name}${a.itemSize}`).join()}`; if (seen.has(kind) || m.layers.mask === 1 << SHADE) rest.push(m); else { seen.add(kind); first.push(m); } });
     for (let i = 0; i < first.length; ) {
-      const some = first.slice(i, (i += this.pace === PACE.calm ? 6 : 1)); await this.frame(); if (dead()) return false;
+      const some = first.slice(i, (i += this.rush ? 24 : this.pace === PACE.calm ? 6 : 1)); await this.frame(); if (dead()) return false;
       r.setRenderTarget(this.eye); const made = some.map((m) => r.compileAsync(m, this.cam, g.scene)); r.setRenderTarget(null); await soon(Promise.all(made)); if (dead()) return false; await this.frame(); if (dead()) return false; await this.draw(some); if (dead()) return false;
     }
     for (let i = 0; i < rest.length; ) { const some: THREE.Mesh[] = []; let kb = 0; await this.frame(); if (dead()) return false; for (; i < rest.length && kb < this.pace.kb; i++) { const m = rest[i]!; some.push(m); for (const a of Object.values(m.geometry.attributes)) kb += a.array.byteLength / 1024; if (m instanceof THREE.InstancedMesh) kb += m.instanceMatrix.array.byteLength / 1024; } await this.draw(some); if (dead()) return false; }

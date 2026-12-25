@@ -48,6 +48,8 @@ export class Sown extends THREE.LOD {
   }
   /** Draw only so much of every cell. */
   set share(k: number) { if (k !== this.part) { this.part = k; this.fresh = false; } } get share() { return this.part; }
+  /** Make the list anew for the next picture. */
+  again() { this.fresh = false; }
   override update(camera: THREE.Camera) {
     VIEW.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).multiply(this.matrixWorld); SIGHT.setFromProjectionMatrix(VIEW, camera.coordinateSystem, (camera as THREE.PerspectiveCamera).reversedDepth); const from = this.lite?.from ?? Infinity; let miss = !this.fresh || from !== this.border, near = 0; this.border = from; this.worldToLocal(EYE.setFromMatrixPosition(camera.matrixWorld));
     for (let i = 0; i < 6; i++) { const { normal: v, constant } = SIGHT.planes[i]!, k = i * 4; EDGE[k] = v.x; EDGE[k + 1] = v.y; EDGE[k + 2] = v.z; EDGE[k + 3] = constant; }

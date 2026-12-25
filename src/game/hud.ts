@@ -1,6 +1,6 @@
 import type { Glyph } from '../i18n';
 import type { PlaceId } from './director';
-import { FORMS, type Lesson } from './lesson';
+import { FORMS, LAST, type Lesson } from './lesson';
 import { ui, words, type Say } from './store';
 import { ELEMENTS, SENSE, type Element, type EnemyKind, type RealmId } from './tuning';
 import { clamp } from './util';
@@ -30,10 +30,13 @@ export class HudBridge {
   thread(spun: number, on: boolean, beat: number, left: number) { this.css('thread', '--spun', (on ? 1 : spun).toFixed(3)); this.cls('thread', 'whole', spun >= 1 && !on); this.cls('thread', 'taut', on); this.cls('hp', 'brink', on); if (!on) return; const k = beat.toFixed(2); this.css('hp', '--beat', k); this.css('thread', '--beat', k); this.css('thread', '--left', left.toFixed(3)); }
   /** [ours] The card of the form being taught: its number and name, what to do, a bead for every time it has to come off, and a seal once it has. */
   form(on: boolean, l: Lesson) {
-    this.cls('form', 'on', on && !l.over); this.cls('form', 'over', on && l.over); if (!on || l.over) return; this.taught = l; this.card(l); this.css('form', '--need', String(l.need)); this.css('form', '--done', String(l.done)); this.cls('form', 'sealed', l.won);
+    this.cls('form', 'on', on && !l.over); this.cls('form', 'over', on && l.over); this.cls('hp', 'vow', on && l.last && !l.over); if (!on || l.over) return; this.taught = l; this.card(l); this.cls('form', 'gold', l.last); this.css('form', '--need', String(l.need)); this.css('form', '--done', String(l.done)); this.cls('form', 'sealed', l.won);
   }
   private taught: Lesson | null = null;
-  private card(l: Lesson) { const W = words().forms, f = W.list[l.id]; this.text('formk', W.count(l.at + 1, FORMS.length)); this.text('formn', f.name); this.text('formt', ui.get().touch ? f.touch : f.keys); }
+  private card(l: Lesson) {
+    const W = words().forms, id = l.id; if (id === 'whole') { this.text('formk', W.nth(LAST + 1)); this.text('formn', W.last.name); this.text('formt', W.last.how); return; }
+    const f = W.list[id]; this.text('formk', W.count(l.at + 1, FORMS.length)); this.text('formn', f.name); this.text('formt', ui.get().touch ? f.touch : f.keys);
+  }
   /** Borrowed light waits for a talisman. */
   lent(on: boolean) { this.cls('arms', 'lent', on); this.cls('pad', 'lent', on); }
   /** Which hilt the seal at the bottom right shows. */

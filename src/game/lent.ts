@@ -14,11 +14,13 @@ const A = new THREE.Vector3(), B = new THREE.Vector3(), UP = new THREE.Vector3(0
 /** [ours] Not all of a light that was turned aside runs back: some of it stays with the hero and turns about him as gold dust. The next chain that ends in a talisman calls it down on whoever he aims at, and the ring it leaves roots every soldier who stands in it or walks into it. */
 export class Lent {
   /** Seconds he still has it for. */ left = 0; /** How many he has called down since the page was opened. */ used = 0; list: Fall[] = [];
-  private dust = 0; private shown = 0; private wait = 0; private dice = new Rng(43);
+  private dust = 0; private shown = 0; private wait = 0; /** It does not run out yet. */ private held = false; private dice = new Rng(43);
   constructor(private g: Game) {}
   /** How much of it is still to be seen, 0 to 1. */ get glow() { return clamp(this.left / LENT.fade); }
   /** He has turned one aside. */
-  keep() { this.left = LENT.keep; this.wait = 0.9; }
+  keep() { this.left = LENT.keep; this.wait = 0.9; this.held = false; }
+  /** He sets out with some in hand, and it does not run out before there is somebody to call it down on. */
+  give() { this.keep(); this.wait = 0; this.held = true; }
   /** A chain with a talisman at its end is let go: does the light go with it? */
   spend() { if (this.left <= 0) return false; this.left = this.wait = 0; return true; }
   /** That talisman is in the air. `k`: the force of the chain. */
@@ -29,8 +31,8 @@ export class Lent {
   update(dt: number) {
     const g = this.g, p = g.player, fx = g.fx; if (dt <= 0) return;
     if (this.left > 0) {
-      this.left -= dt; if (this.wait > 0 && !this.used && this.shown < 2 && !g.hud.saying && (this.wait -= dt) <= 0) { this.shown++; g.hud.line((W) => (ui.get().touch ? W.lines.lentTouch : W.lines.lent), 5); }
-      for (this.dust += dt * 62 * this.glow; this.dust >= 1; this.dust--) { const y = this.dice.next(), a = this.left * 5.5 + (this.dice.next() < 0.5 ? 0 : Math.PI) + y * 2.4, r = 0.78 - 0.22 * y; fx.parts.emit({ n: 1, at: A.set(p.pos.x + Math.cos(a) * r, 0.15 + 1.75 * y, p.pos.z + Math.sin(a) * r), spread: 0.04, dir: B.set(Math.sin(a), 0.5, -Math.cos(a)), cone: 0.15, speed: [1.4, 2.8], size: [0.05, 0.095], life: [0.3, 0.7], color: PAL.flare, color2: PAL.gold, shape: 'spark', stretch: 2.6, drag: 1.2 }); }
+      if (this.held && g.foes.some((f) => f.alive)) this.held = false; if (!this.held) this.left -= dt; if (this.wait > 0 && !this.used && this.shown < 2 && !g.hud.saying && (this.wait -= dt) <= 0) { this.shown++; g.hud.line((W) => (ui.get().touch ? W.lines.lentTouch : W.lines.lent), 5); }
+      for (this.dust += dt * 62 * this.glow; this.dust >= 1; this.dust--) { const y = this.dice.next(), a = g.time * -5.5 + (this.dice.next() < 0.5 ? 0 : Math.PI) + y * 2.4, r = 0.78 - 0.22 * y; fx.parts.emit({ n: 1, at: A.set(p.pos.x + Math.cos(a) * r, 0.15 + 1.75 * y, p.pos.z + Math.sin(a) * r), spread: 0.04, dir: B.set(Math.sin(a), 0.5, -Math.cos(a)), cone: 0.15, speed: [1.4, 2.8], size: [0.05, 0.095], life: [0.3, 0.7], color: PAL.flare, color2: PAL.gold, shape: 'spark', stretch: 2.6, drag: 1.2 }); }
     }
     for (let i = this.list.length - 1; i >= 0; i--) {
       const f = this.list[i]; if (!f) continue; /* the last to fall may have ended the run */ f.t += dt; f.rune.t = f.rune.life * Math.min(1, f.t < LENT.tell ? (0.46 * f.t) / LENT.tell : 0.46 + (0.54 * (f.t - LENT.tell)) / LENT.hold); /* drawn to the end when the light falls */

@@ -29,14 +29,14 @@ export class Casts {
   private lists = new WeakMap<THREE.BufferGeometry, List>(); private made = new Map<string, THREE.BufferGeometry>(); private both: THREE.Material; private solid: THREE.Material; /** What men and what forests are drawn with in the shadow; everything else takes the one three.js has for all. If they took it too, it would be set up anew for each man and again for the weapon in his hand, in every frame. */ private men: THREE.Material; private woods: THREE.Material;
   constructor(private res: Disposer) { this.both = res.add(new THREE.MeshDepthMaterial({ side: THREE.DoubleSide })); this.solid = res.add(new THREE.MeshDepthMaterial()); this.men = res.add(new THREE.MeshDepthMaterial()); this.woods = res.add(new THREE.MeshDepthMaterial()); }
 
-  /** Let everything below `root` that throws a shadow do it that way. It stops for breath now and then. With `known`, only where the plain shape is there already. */
+  /** Let everything below `root` that throws a shadow do it that way, but for what is hidden in it. It stops for breath now and then. With `known`, only where the plain shape is there already. */
   *under(root: THREE.Object3D, known = false): Generator<void> {
     const sets = new Map<string, { at: THREE.Object3D; list: THREE.Mesh[] }>(); root.updateWorldMatrix(true, true);
-    root.traverse((o) => {
-      const m = o as THREE.Mesh; if (!m.isMesh || !m.castShadow || m.layers.mask !== 1) return; const skin = m as THREE.SkinnedMesh, held = HELD(m); let at: THREE.Object3D = m, seen = m.visible; const up = (stop: (p: THREE.Object3D) => boolean) => { while (at.parent && !stop(at.parent)) { at = at.parent; if (at.parent && !stop(at.parent)) seen &&= at.visible; } };
+    const look = (o: THREE.Object3D) => { find(o as THREE.Mesh); for (const c of o.children) if (c.visible) look(c); }, find = (m: THREE.Mesh) => {
+      if (!m.isMesh || !m.castShadow || m.layers.mask !== 1) return; const skin = m as THREE.SkinnedMesh, held = HELD(m); let at: THREE.Object3D = m, seen = m.visible; const up = (stop: (p: THREE.Object3D) => boolean) => { while (at.parent && !stop(at.parent)) { at = at.parent; if (at.parent && !stop(at.parent)) seen &&= at.visible; } };
       let kind = 'one'; if (skin.isSkinnedMesh) { at = m.parent!; kind = 'skin' + skin.skeleton.uuid; } else if (m instanceof THREE.InstancedMesh) { at = m.parent!; kind = 'many' + m.geometry.uuid; } else { up((p) => (held ? (p as THREE.Bone).isBone : p instanceof THREE.Scene)); if (!held) kind += (m.material as THREE.Material).side; }
       if (!seen || at === m) return; const k = at.uuid + kind; let s = sets.get(k); if (!s) sets.set(k, (s = { at, list: [] })); s.list.push(m);
-    });
+    }; look(root);
     for (const { at, list } of sets.values()) {
       const first = list[0]!, skin = first instanceof THREE.SkinnedMesh, many = first instanceof THREE.InstancedMesh, shapes = many ? [first] : list, place = (m: THREE.Mesh) => within(m, at);
       const key = shapes.map((m) => ((m.geometry.userData.key as string | undefined) ?? m.geometry.id) + (skin || many ? '' : ':' + place(m).elements.map((x) => x.toFixed(4)).join())).join('|'); let g = this.made.get(key);
@@ -51,8 +51,8 @@ export class Casts {
   now(root: THREE.Object3D, known = false) { for (const _ of this.under(root, known)); }
 }
 
-/** Take the plain shapes out for a moment, so that nobody makes ready to paint what is never painted. Call what comes back to put them in again. */
-export function aside(root: THREE.Object3D) { const out: [THREE.Object3D, THREE.Object3D][] = []; root.traverse((o) => { if (o.layers.mask === 1 << SHADE) out.push([o, o.parent!]); }); for (const [o] of out) o.removeFromParent(); return () => { for (const [o, p] of out) p.add(o); }; }
+/** Take the plain shapes out for a moment, so that nobody makes ready to paint what is never painted, and whatever else is not wanted yet. Call what comes back to put them in again. */
+export function aside(root: THREE.Object3D, also: readonly THREE.Object3D[]) { const out: [THREE.Object3D, THREE.Object3D][] = also.map((o) => [o, o.parent!]); root.traverse((o) => { if (o.layers.mask === 1 << SHADE) out.push([o, o.parent!]); }); for (const [o] of out) o.removeFromParent(); return () => { for (const [o, p] of out) p.add(o); }; }
 
 /** One shape out of several: only the points somebody uses, and of those only where they are and which joints move them. */
 function join(parts: { m: THREE.Mesh; list: List }[], skin: boolean, place: ((m: THREE.Mesh) => THREE.Matrix4) | null) {

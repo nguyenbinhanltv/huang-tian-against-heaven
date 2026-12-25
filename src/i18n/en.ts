@@ -167,6 +167,10 @@ export const en: Words = {
       light: { name: 'Borrowed Light', keys: 'Parry the light as it falls. Then end a chain with the Talisman, key 1, and press E.', touch: 'Parry the light as it falls. Then end a chain with the glowing Talisman and tap Release.' },
       spirit: { name: 'Out of the Body', keys: 'Press V, fly to him, and steal his breath with F.', touch: 'Tap Sense, fly to him, and tap the button that lights up.' },
     },
+    last: {
+      name: 'One Lamp Unquenched', how: 'Nine come, and they mean it. Fell them all before your lantern goes out: it burns on the upper half of your life.', gift: 'Every climb begins with borrowed light in your hand.',
+      hail: ['The tenth is not taught', 'It comes to you. So do they.'], out: ['Your lantern is out', 'Nobody strikes a man in the dark. Breathe. They will come again.'], leave: ['The night is short', 'Nine are enough to climb with. The tenth can wait for you.'], won: ['One lamp, and it still burns', 'Take some of its light up with you.'],
+    },
   },
   notes: {
     seal: ['Seal broken', 'Life and chain slots restored'],
@@ -175,7 +179,7 @@ export const en: Words = {
     slots: (a, b) => `Chain slots ${a} → ${b}`,
     shards: (n) => many(n, 'insight shard'),
     stones: (n) => many(n, 'spirit stone'),
-    kept: 'Kept from your last life',
+    kept: 'Kept from your last life', lamp: 'Its light goes with you',
   },
   sense: {
     herbs: {
