@@ -90,6 +90,7 @@ export const vi: Words = {
     finish: 'Nhất Kích Đoạt Mệnh',
     turned: 'Dẫn Quang Phản Phệ',
     lent: 'Mượn Quang',
+    crest: 'Chém Rơi Giữa Không',
   },
   pad: { attack: 'Chém', dash: 'Lướt', parry: 'Đỡ', release: 'Tung', labels: true, weave: (el) => `Kết ${el} ấn`, swap: 'Đổi vũ khí', sense: 'Thần', pause: 'Tạm dừng', turn: 'Xoay ngang màn hình để chơi' },
   elements: { talisman: 'Phù', blade: 'Kiếm', thunder: 'Lôi', flame: 'Viêm' },

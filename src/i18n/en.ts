@@ -92,6 +92,7 @@ export const en: Words = {
     finish: 'The Last Cut',
     turned: 'Light Turned Back',
     lent: 'Borrowed Light',
+    crest: 'Cut Out of the Air',
   },
   pad: { attack: 'Attack', dash: 'Dash', parry: 'Parry', release: 'Release', labels: true, weave: (el) => `Weave ${el}`, swap: 'Trade weapons', sense: 'Sense', pause: 'Pause', turn: 'Turn the screen on its side to play' },
   elements: { talisman: 'Talisman', blade: 'Blade', thunder: 'Thunder', flame: 'Flame' },

@@ -55,6 +55,18 @@
         "use": "parry post effect"
       },
       {
+        "id": "water-rim",
+        "t": 70.0,
+        "beat": "a sweeping cut",
+        "camera": "high 3/4 follow",
+        "lighting": "grey mist over a pale rock ledge",
+        "vfx": [
+          "a flat rim of pale blue-green light three quarters of the way round the hero, bright and torn at its edge, hardly anything behind it",
+          "a long white and violet flash from the blade into the foe, dark red spray beyond him"
+        ],
+        "use": "what a sweep leaves in the air"
+      },
+      {
         "id": "blade-rain",
         "t": 73.55,
         "beat": "sword formation, standing",
@@ -583,6 +595,10 @@
       }
     ],
     "measurements": {
+      "crest": {
+        "wide": 0.507,
+        "deep": 0.382
+      },
       "grove": {
         "ring": 0.048,
         "dark": 0.146,

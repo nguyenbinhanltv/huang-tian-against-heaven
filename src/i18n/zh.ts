@@ -95,6 +95,7 @@ export const zh: Words = {
     finish: '一击了断',
     turned: '引光反噬',
     lent: '借光',
+    crest: '凌空斩落',
   },
   pad: { attack: '斩击', dash: '闪身', parry: '格挡', release: '释放连印', labels: false, weave: (el) => `结${el}印`, swap: '更换兵器', sense: '神识', pause: '暂停', turn: '请横屏游玩' },
   elements: { talisman: '符', blade: '剑', thunder: '雷', flame: '炎' },
