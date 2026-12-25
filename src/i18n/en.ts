@@ -243,7 +243,7 @@ export const en: Words = {
     own: 'A Ground of Your Own', broken: 'Formation broken',
   },
   coil: { wakes: 'The dragon wakes' },
-  deeds: { done: 'A deed', count: (n, of) => `Deeds: ${n} of ${of}`, next: 'Still to do', all: 'Nothing is left to prove.',
+  deeds: { done: 'A deed', tell: (name, how) => `${name}: ${how}`, count: (n, of) => `Deeds: ${n} of ${of}`, next: 'Still to do', all: 'Nothing is left to prove.',
     list: {
       drill: { name: 'Kept the Beat', how: 'Turn aside every blow of a line of spears.' },
       shield: { name: 'Open Gate', how: 'Turn a shieldbearer’s blow, and he stands open.' },

@@ -241,7 +241,7 @@ export const vi: Words = {
     own: 'Tự Bày Trận', broken: 'Phá trận',
   },
   coil: { wakes: 'Rồng đá thức giấc' },
-  deeds: { done: 'Kỳ tích', count: (n, of) => `Kỳ tích: ${n} trên ${of}`, next: 'Còn chờ', all: 'Không còn gì phải chứng minh.',
+  deeds: { done: 'Kỳ tích', tell: (name, how) => `${name}: ${how}`, count: (n, of) => `Kỳ tích: ${n} trên ${of}`, next: 'Còn chờ', all: 'Không còn gì phải chứng minh.',
     list: {
       drill: { name: 'Giữ Nhịp Trống', how: 'Gạt hết mọi đòn của một hàng thương.' },
       shield: { name: 'Cửa Đã Mở', how: 'Gạt đòn của lính khiên, hắn sẽ hở sườn.' },

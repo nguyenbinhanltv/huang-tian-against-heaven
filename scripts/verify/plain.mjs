@@ -2,7 +2,7 @@
 import { open, ready } from './browser.mjs';
 
 /** Calls the shadow may take, and the share of the triangles the full shapes would cost it. */
-const MOST = { stance: 16, drill: 18, dell: 16, court: 7, ledge: 9 };
+const MOST = { stance: 16, drill: 18, dell: 16, court: 7, ledge: 9, wall: 11, marsh: 11 };
 export async function plain({ browser, at, check, clean }) {
   const j = JSON.stringify, look = async (scene) => { const s = await open(browser, at(`scene=${scene}&lang=en&q=high`), { width: 960, height: 540 }); await ready(s.page); await s.page.evaluate(() => window.__HT__.game.late); const r = await s.page.evaluate(() => {
     const g = window.__HT__.game, R = g.renderer, of = g.kit.casts.of, W = 480, H = 270, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d', { willReadFrequently: true }); g.manual = true; cancelAnimationFrame(g.raf); const seen = (o) => !o || (o.visible && seen(o.parent)), shades = (root) => { const l = []; root.traverse((m) => { if (m.isMesh && m.name === 'shade') l.push(m); }); return l; };

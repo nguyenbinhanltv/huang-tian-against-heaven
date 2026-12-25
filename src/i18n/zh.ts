@@ -229,7 +229,7 @@ export const zh: Words = {
     own: '自布一阵', broken: '破阵',
   },
   coil: { wakes: '石龙苏醒' },
-  deeds: { done: '奇迹', count: (n, of) => `奇迹：${n}/${of}`, next: '尚待', all: '再无可证之事',
+  deeds: { done: '奇迹', tell: (name, how) => `${name}：${how}`, count: (n, of) => `奇迹：${n}/${of}`, next: '尚待', all: '再无可证之事',
     list: {
       drill: { name: '步步合拍', how: '格开整队长枪的每一击' },
       shield: { name: '门户洞开', how: '格开盾兵之击，使其门户大开' },

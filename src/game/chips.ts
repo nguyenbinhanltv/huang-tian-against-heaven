@@ -12,7 +12,7 @@ interface Chip { t: number; from: THREE.Vector3; at: THREE.Vector3; turn: number
 export class Chips {
   list: Chip[] = []; /** How many were knocked out, and how many have thrown light back, since the page was opened. */ made = 0; rays = 0; private mesh: THREE.InstancedMesh; private mat: THREE.MeshStandardMaterial; private dice = new Rng(29); private rested = new Map<readonly number[], number>(); private told = false; private glint = 0;
   constructor(private g: Game) {
-    const geo = g.res.add(new THREE.OctahedronGeometry(0.17, 0)), p = geo.attributes.position!; for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i) * (0.62 + 0.14 * Math.sin(p.getY(i) * 40)), p.getY(i) * 1.75, p.getZ(i) * 0.7); geo.computeVertexNormals();
+    const geo = g.res.add(new THREE.SphereGeometry(0.17, 4, 2).toNonIndexed()), p = geo.attributes.position!; for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i) * (0.62 + 0.14 * Math.sin(p.getY(i) * 40)), p.getY(i) * 1.75, p.getZ(i) * 0.7); geo.computeVertexNormals();
     this.mat = g.res.add(new THREE.MeshStandardMaterial({ color: '#8f8da8', roughness: 0.28, metalness: 0.1, emissive: '#6f7dff', emissiveIntensity: 0.55, flatShading: true })); this.mesh = g.res.add(new THREE.InstancedMesh(geo, this.mat, C.most)); this.mesh.name = 'chips'; this.mesh.frustumCulled = false; this.mesh.count = 0; this.mesh.visible = false; g.scene.add(this.mesh);
   }
   seed(n: number) { this.dice.seed((n ^ 0x7c1b) >>> 0); }
