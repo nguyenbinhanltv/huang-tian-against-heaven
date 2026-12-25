@@ -4,7 +4,7 @@ import type { PlaceId } from './director';
 import { named } from './keys';
 import { FORMS, LAST, type Lesson } from './lesson';
 import { ui, words, type Say } from './store';
-import { ELEMENTS, SENSE, type Element, type EnemyKind, type RealmId } from './tuning';
+import { ELEMENTS, SENSE, TREK, type Element, type EnemyKind, type RealmId } from './tuning';
 import { clamp } from './util';
 import { HERBS, type HerbId } from './world/herbs';
 
@@ -76,6 +76,10 @@ export class HudBridge {
   private put(k: string, x: number, y: number) { this.css(k, 'transform', `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`); }
   /** [ref 202.8 s] A herb seen from afar: its name on a dim plate, a white dot under it. Gathered, the dot becomes a star and a flag says so. */
   herb(i: number, on: boolean, x = 0, y = 0, id: HerbId = 'starwort', got = false) { const k = 'herb' + i; this.cls(k, 'on', on); if (!on) return; this.put(k, x, y); this.text(k + 'n', words().sense.herbs[id].name); this.cls(k, 'got', got); this.cls(k, 'vein', id === 'vein'); }
+  /** The road between two lands: how plainly it shows, how far the sheet has been pulled, how far across the brush has come (in hundredths), and how high the road lies under him. */
+  trek(a: number, x: number, go: number, y: number, rain: boolean) {
+    this.cls('root', 'walk', a > 0); this.cls('trek', 'on', a > 0); if (a <= 0) return; const L = TREK.lap; this.css('trek', 'opacity', a.toFixed(2)); this.css('trek', '--go', go.toFixed(1) + '%'); for (const [k, s] of [['--x1', 0.12], ['--x2', 0.3], ['--x3', 1]] as const) this.css('trek', k, (-((x * s) % L)).toFixed(1) + 'px'); this.css('trek', '--y', y.toFixed(1) + 'px'); this.cls('trek', 'wet', rain);
+  }
   /** [ref 175 s] The name of a hole in the air, right under it. */
   rift(on: boolean, x = 0, y = 0) { this.cls('rift', 'on', on); if (on) this.put('rift', x, y); }
   /** The one the spirit stops at unrolls: grade, name, what is told of it, and how its qi stirs. */

@@ -6,6 +6,7 @@ import { useUi, useWords } from '../game/store';
 import { Glyph } from './Glyph';
 import { Cap } from './Keys';
 import { Stamp } from './Forms';
+import { Trek } from './Trek';
 import { Weapon } from './Weapon';
 
 type Pt = readonly [number, number];
@@ -50,6 +51,7 @@ export const Hud = memo(function Hud({ hud }: { hud: HudBridge }) {
   const b = hud.bind, { hud: T, sense: S } = useWords();
   return (
     <div className="hud" ref={b('root')}>
+      <Trek hud={hud} />
       {Array.from({ length: 10 }, (_, i) => <div key={i} className="foebar" ref={b('bar' + i)}><i /><b /><em ref={b(`bar${i}n`)} /></div>)}
       {Array.from({ length: MARKS.most }, (_, i) => <div key={i} className="mk" ref={b('mark' + i)} aria-hidden>{['bed', 'full'].map((k) => <svg key={k} className={k} viewBox="-50 -20 100 34"><path d={THORN} /></svg>)}</div>)}
       <div className="collect" ref={b('collect')} data-act="break"><p>{T.collect}</p><Cap of="break" /></div>

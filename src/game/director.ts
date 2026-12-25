@@ -86,16 +86,16 @@ export class Director {
   }
   /** [ref 130.5 to 136.5 s] The broken ledge, and the beast that dens there. */
   private hunt(): Step {
-    const g = this.g; let st = 0, t = 0; return { at: 'ledge', enter: () => { st = 0; t = 0; g.fadeTo = 1; g.inFight = false; ui.set({ wave: 'ledge' }); }, update: (dt) => {
-      t += dt; if (st === 0 && t > 0.75 && this.open('ledge', dt)) { this.lair(); st = 1; t = 0; } else if (st === 1 && t > 1.5) { this.rouse(); st = 2; } else if (st === 2 && !g.foes.some((f) => f.alive)) { st = 3; g.vow.leave(g.foes[0]?.pos ?? g.player.pos, 2); }
+    const g = this.g; let st = 0, t = 0; return { at: 'ledge', enter: () => { st = 0; t = 0; g.trek.begin(); g.inFight = false; ui.set({ wave: 'ledge' }); }, update: (dt) => {
+      t += dt; if (st === 0 && this.open('ledge', dt) && g.trek.done) { this.lair(); st = 1; t = 0; } else if (st === 1 && t > 1.5) { this.rouse(); st = 2; } else if (st === 2 && !g.foes.some((f) => f.alive)) { st = 3; g.vow.leave(g.foes[0]?.pos ?? g.player.pos, 2); }
       const over = st === 3 && !g.foes.length && !g.fx.souls.length; if (over) g.inFight = false; return over && !g.cache.waiting && !g.sense.on; } };
   }
   lair() { const g = this.g; this.travel('ledge', 2.6, 5.2); g.setMood('ledge', 0); g.rig.setShot('ledge', 2, true); g.hud.place('ledge'); }
   rouse() { const g = this.g; g.inFight = true; if (g.mods.prime) g.player.addCharge(99); g.hud.line((W) => W.lines.beast, 3); g.deeds.watch('beast'); return g.spawn('beast', 6.4, -3.4, this.scale); }
   /** [ref 205 to 208.6 s] Someone is waiting on the way to the duel. A civil answer earns a ring; the other kind has to be fought for, and pays better. */
   private meet(): Step {
-    const g = this.g; let st = 0, t = 0, more = false; return { at: 'court', enter: () => { st = 0; t = 0; more = false; g.fadeTo = 1; g.inFight = false; ui.set({ wave: 'court' }); }, update: (dt) => {
-      t += dt; const h = g.parley.host; if (st === 0 && t > 0.75 && this.open('court', dt)) { this.court(); st = 1; } else if (st === 1 && h && g.parley.verdict) { st = g.parley.verdict === 'fight' ? 2 : 3; if (st === 2) this.defy(h); else { h.depart(); g.vow.leave(A.copy(h.pos).add(B.set(-0.5, 0, 0.75)), 1); } }
+    const g = this.g; let st = 0, t = 0, more = false; return { at: 'court', enter: () => { st = 0; t = 0; more = false; g.trek.begin(); g.inFight = false; ui.set({ wave: 'court' }); }, update: (dt) => {
+      t += dt; const h = g.parley.host; if (st === 0 && this.open('court', dt) && g.trek.done) { this.court(); st = 1; } else if (st === 1 && h && g.parley.verdict) { st = g.parley.verdict === 'fight' ? 2 : 3; if (st === 2) this.defy(h); else { h.depart(); g.vow.leave(A.copy(h.pos).add(B.set(-0.5, 0, 0.75)), 1); } }
       else if (st === 2) { if (!more && h && h.hp < h.max * 0.55) { more = true; this.ring(['spear', 'spear']); t = 0; } if (!g.foes.some((f) => f.alive) && (!more || t > 1)) { st = 3; g.vow.leave(h?.pos ?? g.player.pos, 2); } }
       const over = st === 3 && !g.foes.length && !g.fx.souls.length; if (over) g.inFight = false; return over && !g.cache.waiting && !g.sense.on; } };
   }
@@ -114,7 +114,7 @@ export class Director {
     const go = () => { this.travel('peak', 5, 3); g.rig.setShot('tribulation', 2, true); g.deeds.watch('rain'); g.tribulation.start(R.bolts, () => { if (g.deeds.clean('rain')) g.deeds.did('rain'); this.trialEnd(); }); if (!g.foes.some((f) => f.alive)) this.ring(p.realm >= 1 ? ['captain', 'spear', 'spear'] : ['spear', 'spear']); }; g.rig.setShot('omen', 1.7); g.spells.after(1.8, () => { g.fadeTo = 1; }); g.spells.after(2.35, () => this.when('peak', go));
   }
   /** Swap stages under a black frame. Anyone still fighting comes along, keeping their place around the player. */
-  private travel(s: Stage, x: number, z: number) { const g = this.g, p = g.player, from = p.pos.clone(); g.shots.clear(); g.setStage(s); p.place(x, z, p.yaw); p.iframes = Math.max(p.iframes, 0.8); for (const f of g.foes) if (f.alive) { f.pos.sub(from).add(p.pos); g.confine(f.pos, f.radius); } g.rig.snapTo(p.pos); g.fadeTo = 0; }
+  private travel(s: Stage, x: number, z: number) { const g = this.g, p = g.player, from = p.pos.clone(); g.shots.clear(); g.setStage(s); p.place(x, z, p.yaw); p.iframes = Math.max(p.iframes, 0.8); for (const f of g.foes) if (f.alive) { f.pos.sub(from).add(p.pos); g.confine(f.pos, f.radius); } g.rig.snapTo(p.pos); g.fadeTo = 0; g.trek.end(); }
   trialEnd() {
     const g = this.g, p = g.player; if (p.state === 'dead') return; for (const f of g.foes) if (f.alive) f.takeHit({ dmg: 9999, dir: f.pos.clone().sub(p.pos).setY(0).normalize(), kind: 'bolt', el: 'thunder', heavy: true }); g.spells.after(0.9, () => { g.fadeTo = 1; }); g.spells.after(1.5, () => this.when('altar', () => this.riteBegin())); }
   /** Alone on the mound: the hero gathers the qi of the storm, breaks through, and is offered an inheritance. */
@@ -125,7 +125,7 @@ export class Director {
   private trial(realm: number): Step { const g = this.g; let started = false; return { enter: () => { started = false; if (g.player.realm < realm && realm < REALMS.length) { g.player.gauge = g.player.gaugeMax; this.trialBegin(); started = true; } }, update: () => { if (started) g.inFight = false; return true; } }; }
   /** The duel: fade to the flooded plain, ground-level reveal, then the fight. Whoever wins it gets to sit down. */
   private duel(): Step {
-    const g = this.g; let st = 0, t = 0, told = false, lamp: Game['vow']['fate'] = ''; const top = () => { ui.set({ phase: 'victory', stats: { ...g.stats, lamp, deeds: g.deeds.fresh } }); st = 6; }; return { enter: () => { st = 0; t = 0; told = false; g.fadeTo = 1; g.inFight = false; ui.set({ wave: 'duel' }); }, update: (dt) => { t += dt; if (st === 0 && t > 0.8) { this.duelStage(); g.fadeTo = 0; st = 1; t = 0; } else if (st === 1 && t > 4.4) { this.duelFight(); st = 2; t = 0; } else if (st === 2 && g.boss.st === 'gone') { st = 3; t = 0; } else if (st === 3 && t > 1.2) { lamp = g.vow.fate; g.arts.gain(SHARDS.duel + g.vow.top()); if (!g.lands.open.has('pavilion')) { top(); return false; } g.hud.hush(); g.fadeTo = 1; st = 4; t = 0; }
+    const g = this.g; let st = 0, t = 0, told = false, lamp: Game['vow']['fate'] = ''; const top = () => { ui.set({ phase: 'victory', stats: { ...g.stats, lamp, deeds: g.deeds.fresh } }); st = 6; }; return { enter: () => { st = 0; t = 0; told = false; g.trek.begin(true); g.inFight = false; ui.set({ wave: 'duel' }); }, update: (dt) => { t += dt; if (st === 0 && g.trek.done) { g.trek.end(); this.duelStage(); g.fadeTo = 0; st = 1; t = 0; } else if (st === 1 && t > 4.4) { this.duelFight(); st = 2; t = 0; } else if (st === 2 && g.boss.st === 'gone') { st = 3; t = 0; } else if (st === 3 && t > 1.2) { lamp = g.vow.fate; g.arts.gain(SHARDS.duel + g.vow.top()); if (!g.lands.open.has('pavilion')) { top(); return false; } g.hud.hush(); g.fadeTo = 1; st = 4; t = 0; }
       else if (st === 4 && t > ALOFT.dark) { this.aloft(); st = 5; t = 0; } else if (st === 5) { if (!told && t > ALOFT.line) { told = true; g.hud.line((W) => W.lines.aloft, ALOFT.said); } const key = g.input.any(); if (t > ALOFT.rest || (t > ALOFT.hold && key)) { g.hud.hush(); top(); } } return false; } };
   }
   /** [ref 219 to 224 s] The pavilion: he has his back to us and all of heaven before him. */

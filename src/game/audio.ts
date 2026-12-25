@@ -17,7 +17,7 @@ const UNDER = 0.085, TUNE = 0.15;
 const force = (v: Voice) => Math.pow(volumes[v] / 100, 1.7);
 
 /** Small synthesised sound set (no audio files). Created on the first user gesture. */
-type Sfx = 'swing' | 'heave' | 'draw' | 'hit' | 'heavy' | 'parry' | 'dash' | 'bolt' | 'cast' | 'blade' | 'fire' | 'hurt' | 'soul' | 'break' | 'wave' | 'ui' | 'forge' | 'quench' | 'growl' | 'roar' | 'leave' | 'home' | 'find' | 'steal' | 'sear' | 'erupt' | 'surge' | 'brink' | 'beat' | 'snap' | 'mend' | 'spun' | 'gild' | 'pillar' | 'turned' | 'gleam' | 'lance' | 'swords' | 'loose' | 'clash' | 'ward' | 'unweave' | 'ranks' | 'drum' | 'answer' | 'drop' | 'vanish' | 'thud' | 'plunge' | 'shield' | 'rustle' | 'feint';
+type Sfx = 'swing' | 'heave' | 'draw' | 'hit' | 'heavy' | 'parry' | 'dash' | 'bolt' | 'cast' | 'blade' | 'fire' | 'hurt' | 'soul' | 'break' | 'wave' | 'ui' | 'forge' | 'quench' | 'growl' | 'roar' | 'leave' | 'home' | 'find' | 'steal' | 'sear' | 'erupt' | 'surge' | 'brink' | 'beat' | 'snap' | 'mend' | 'spun' | 'gild' | 'pillar' | 'turned' | 'gleam' | 'lance' | 'swords' | 'loose' | 'clash' | 'ward' | 'unweave' | 'ranks' | 'drum' | 'answer' | 'drop' | 'vanish' | 'thud' | 'plunge' | 'shield' | 'rustle' | 'feint' | 'ink';
 export class Sound {
   private ctx: BaseAudioContext | null = null; private master!: GainNode; private out!: GainNode; private around!: GainNode; private band!: GainNode; air: Air | null = null; score: Score | null = null; /** Where the sound in hand goes: straight on, or past an ear that knows where it came from. */ private bus!: AudioNode; /** Past the veil that muffles the world while the spirit is out. */ private clear!: GainNode; private veil!: BiquadFilterNode; private noise!: AudioBuffer; private lastAt = new Map<Sfx, number>();
   muted = false; /** Which side of the picture something is on, from -1 to 1, and how many metres from the hero. */ ear: (p: Vector3) => readonly [number, number] = () => [0, 0];
@@ -103,6 +103,7 @@ export class Sound {
       case 'swords': for (let i = 0; i < 9; i++) this.tone(t + i * 0.07 + Math.random() * 0.03, 0.5, 1500 + i * 190 + Math.random() * 120, 1480 + i * 190, 0.035, 'triangle'); this.hiss(t, 0.75, 700, 7200, 1.6, 0.34); this.tone(t, 0.8, 62, 124, 0.3); break; // three hundred blades leave the ground
       case 'loose': this.hiss(t, 0.5, 5200, 620, 0.8, 0.6); this.tone(t, 0.4, 210, 70, 0.3); break;
       case 'gleam': this.tone(t, 0.55, 1760, 1768, 0.13, 'triangle'); this.tone(t + 0.03, 0.5, 2637, 2643, 0.07, 'triangle'); this.hiss(t, 0.3, 5200, 8200, 5, 0.12); break;
+      case 'ink': this.hiss(t, 1.3, 620, 2400, 0.9, 0.2); this.hiss(t + 0.15, 0.9, 3800, 5200, 2.2, 0.07); break; // a wide brush drawn over dry paper
       case 'feint': this.hiss(t, 0.42, 2400, 5600, 7, 0.2); this.tone(t, 0.44, 988, 1480, 0.09, 'triangle'); this.tone(t, 0.3, 120, 92, 0.3); break; // drawn in, and not let go
       case 'lance': this.hiss(t, 0.3, 7800, 700, 0.8, 0.85); this.tone(t, 0.24, 210, 48, 0.7); this.tone(t, 0.6, 1320, 1296, 0.12, 'triangle'); break;
       case 'gild': this.hiss(t, 0.72, 1700, 7400, 3.5, 0.2); for (const [i, f] of [587, 784, 988, 1318].entries()) this.tone(t + i * 0.16, 0.5, f, f * 1.004, 0.075, 'triangle'); break; // dust of gold, climbing
