@@ -1,5 +1,6 @@
 {
   "abyss": { "draws": 40, "triangles": 190698 },
+  "aloft": { "draws": 26, "triangles": 85770 },
   "armoury": { "draws": 66, "triangles": 894445 },
   "bladerain": { "draws": 73, "triangles": 907328 },
   "bloodstep": { "draws": 67, "triangles": 862452 },
@@ -23,6 +24,7 @@
   "forging": { "draws": 61, "triangles": 855240 },
   "gouge": { "draws": 59, "triangles": 657360 },
   "greatblade": { "draws": 69, "triangles": 843385 },
+  "grove": { "draws": 59, "triangles": 752255 },
   "hearth": { "draws": 72, "triangles": 801323 },
   "herbs": { "draws": 48, "triangles": 291257 },
   "hurl": { "draws": 76, "triangles": 865880 },
@@ -43,6 +45,7 @@
   "pillar": { "draws": 72, "triangles": 851363 },
   "reel": { "draws": 73, "triangles": 902676 },
   "reveal": { "draws": 31, "triangles": 179995 },
+  "rift": { "draws": 58, "triangles": 749538 },
   "ring": { "draws": 61, "triangles": 839536 },
   "rod": { "draws": 66, "triangles": 409060 },
   "rodburst": { "draws": 65, "triangles": 409336 },

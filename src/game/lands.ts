@@ -10,6 +10,7 @@ import { Court } from './world/court';
 import { Dell } from './world/dell';
 import type { Grass } from './world/grass';
 import { Ledge } from './world/ledge';
+import { Pavilion } from './world/pavilion';
 import { Peak } from './world/peak';
 import { Sown } from './world/sown';
 
@@ -22,6 +23,7 @@ const LANDS: readonly Land[] = [
   { at: 'altar', foes: [], build: (g) => ({ roots: [(g.altar = new Altar(g.kit, g.shared, g.res)).group] }) },
   { at: 'ledge', foes: ['beast'], build: (g, grass, q) => { const a = (g.ledge = new Ledge(g.kit, g.shared, g.res)); return { roots: [a.group], sow: a.sow(grass, q) }; } },
   { at: 'court', foes: ['elder'], build: (g) => ({ roots: [(g.court = new Court(g.kit, g.shared, g.res)).group] }) },
+  { at: 'pavilion', foes: [], build: (g) => ({ roots: [(g.pavilion = new Pavilion(g.kit, g.shared, g.res)).group] }) },
 ];
 
 /** Seen by nothing but the small camera that shows new things to the graphics card, and what only the sun sees of them by nothing but its own. */
@@ -62,6 +64,7 @@ export class Lands {
     for (const [i, l] of LANDS.entries()) {
       await got[i]; if (dead()) return; for (const k of NEEDS[l.at]) for (const t of g.kit.reliefs[k] ?? []) { await this.pour(t, dead); if (dead()) return; } await this.frame(); if (dead()) return; const { roots, sow } = l.build(g, this.grass, this.q); for (const o of roots) if (!o.parent) { o.visible = false; g.scene.add(o); }
       if (sow) { this.from = performance.now(); while (!sow.next().done) { await this.breathe(); if (dead()) return; } } g.beds.add(roots[0]!);
+      if (l.at === 'dell') g.forge.arrived();
       const born = l.foes.map((k) => g.breed(k)); for (const f of born) roots.push(f.h.root, f.h.trail.mesh);
       if (!(await this.fit(roots, dead))) return; for (const f of born) g.keep(f); this.open.add(l.at);
     }

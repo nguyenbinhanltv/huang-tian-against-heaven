@@ -41,7 +41,7 @@ export class Humanoid {
     });
     if (skel) this.own.push(skel); this.mixer = new THREE.AnimationMixer(this.model); this.root.updateMatrixWorld(true);
     for (const [n, k] of JOLT.joints) { const b = this.bones.get(n); if (b) { const p = b.parent!.getWorldQuaternion(new THREE.Quaternion()); this.joints.push({ bone: b, k, p, pi: p.clone().invert(), was: b.quaternion.clone(), head: n === 'head' }); } }
-    if (weapon) { this.equip(kit.gltf.weapons!.scene.getObjectByName(weapon)!, weapon, shared); this.wield(weapon); }
+    if (weapon) { this.equip(kit.arm(weapon)!, weapon, shared); this.wield(weapon); }
     this.bones.get('hips')?.getWorldQuaternion(this.hipsRest).invert(); this.trail = new Trail(res, shared.tNoise.value, new THREE.Color(o.trail).multiplyScalar(o.trailK ?? 1.6));
     for (const [id, n, lean] of [['cape_a', 4, 'chest'], ['cape_b', 4, 'chest'], ['cape_c', 4, 'chest'], ['skirt_f', 3, 'hips'], ['skirt_k', 3, 'hips'], ['skirt_l', 3, 'hips'], ['skirt_r', 3, 'hips'], ['hair', 3, 'head']] as const) {
       const segs: Seg[] = []; for (let i = 1; i <= n; i++) { const b = this.bones.get(`${id}_${i}`) as THREE.Bone | undefined; if (!b) break; const w = b.getWorldQuaternion(new THREE.Quaternion()); segs.push({ y: 0, z: 0, gap: NaN, bone: b, rest: b.quaternion.clone(), w, wi: w.clone().invert(), p: 0, vp: 0, r: 0, vr: 0 }); }

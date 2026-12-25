@@ -1,3 +1,5 @@
+import { quality } from './device';
+
 /** No bytes for this long means the line has stalled, seconds. */
 const STALL = 5;
 /** A file still coming after this long gets a second request beside the first; whichever ends first wins. */
@@ -30,4 +32,4 @@ const sent = new Map<string, Sent>(); /** The game has come and asks for things 
 export async function grab(url: string, moved: (bytes: number) => void = () => {}): Promise<ArrayBuffer> { begun = true; const s = sent.get(url); if (!s) return get(url, moved, false); sent.delete(url); s.hear = moved; if (s.n) moved(s.n); return s.file; }
 
 // The build puts this file into the page by itself, ahead of the game, and beside it the list of what the menu waits for (vite.config.ts). So all of that is on its way while the game is still being fetched and read. A preload link would do the same with less, but Safari does not hand its files on to fetch() and gets every one of them twice.
-for (const url of JSON.parse(document.getElementById('first')?.textContent ?? '[]') as string[]) { const s: Sent = { n: 0, hear() {}, file: get(url, (n) => s.hear((s.n = n)), !url.endsWith('.json')) }; s.file.catch(() => {}); /* whoever takes it hears of it */ sent.set(url, s); }
+for (const x of JSON.parse(document.getElementById('first')?.textContent ?? '[]') as (string | [whole: string, half: string])[]) { const url = typeof x === 'string' ? x : x[quality() === 'high' ? 0 : 1], s: Sent = { n: 0, hear() {}, file: get(url, (n) => s.hear((s.n = n)), !url.endsWith('.json')) }; s.file.catch(() => {}); /* whoever takes it hears of it */ sent.set(url, s); }

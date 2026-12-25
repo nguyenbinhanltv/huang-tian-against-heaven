@@ -90,12 +90,14 @@ export class Forge {
     const p = BY.get(k); if (!p) return []; const id = p.of ?? this.g.player.arm, a = this.stat(id), b = this.stat(id, { ...this.fit[id], [p.slot]: k }); return FACTS.filter(([f]) => a[f] !== b[f]).map(([f, show]) => [words().facts[f], show(a[f]), show(b[f])]);
   }
   private publish() { ui.set({ forge: { smith: this.g.kit.smith, fit: this.fit, owned: this.owned, names: this.names } }); }
+  /** The models of the treasures have come. Whoever was quicker than the line has held a plain weapon so far. */
+  arrived() { for (const w of ARMS) if (SLOTS.some((s) => this.fit[w][s] !== STOCK[w][s])) this.g.player.refit(w); }
   /** Where each part hangs on a weapon, for the model in the hero's hand. */
   mounts(id: WeaponId) { return hang(this.g.kit, id, this.fit[id]); }
 }
-/** The parts of a weapon as models with their heights along the shaft; without a loadout, the ones it was made with. */
+/** The parts of a weapon as models with their heights along the shaft; without a loadout, the ones it was made with. Those also stand in for a treasure whose model is still on its way. */
 export function hang(kit: Kit, id: WeaponId, l: Loadout = STOCK[id]): { src: THREE.Object3D; y: number; k: number }[] {
-  const m = kit.smith.mounts[id]!, at = (n: string, y: number, k: number) => { const src = kit.gltf.weapons!.scene.getObjectByName(n); if (!src) throw new Error('weapon part missing: ' + n); return { src, y, k }; }; return [at(l.blade, m.collar, 1), at(l.guard, m.collar, m.k), at(`${l.grip}_${id}`, 0, 1), at(l.pommel, m.butt, m.k)];
+  const m = kit.smith.mounts[id]!, own = STOCK[id], at = (n: string, plain: string, y: number, k: number) => { const src = kit.arm(n) ?? kit.arm(plain); if (!src) throw new Error('weapon part missing: ' + n); return { src, y, k }; }; return [at(l.blade, own.blade, m.collar, 1), at(l.guard, own.guard, m.collar, m.k), at(`${l.grip}_${id}`, `${own.grip}_${id}`, 0, 1), at(l.pommel, own.pommel, m.butt, m.k)];
 }
 const pct = (v: number) => `${Math.round(v * 100)}%`;
 /** [ref 163 s] The trailer's seven numbers, in its order. */

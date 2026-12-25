@@ -13,6 +13,7 @@ export const AIR: Record<Place, Bed> = {
   court: { wind: 0.07, pitch: 640, leaves: 0, deep: 0.09, surf: 0.02, rain: 0.4, calls: [11, 24] }, // a bell somewhere in the clouds
   peak: { wind: 0.17, pitch: 700, leaves: 0, deep: 0.2, surf: 0, rain: 1, calls: null },
   altar: { wind: 0.05, pitch: 420, leaves: 0, deep: 0.17, surf: 0, rain: 0.3, calls: null },
+  pavilion: { wind: 0.045, pitch: 260, leaves: 0, deep: 0.2, surf: 0, rain: 0, calls: null }, // nothing up there but a slow wind and the weight of the planet
   boss: { wind: 0.07, pitch: 420, leaves: 0, deep: 0.12, surf: 0.11, rain: 0.75, calls: null },
   well: { wind: 0, pitch: 300, leaves: 0, deep: 0.13, surf: 0.012, rain: 0, calls: [3, 9] },
 };

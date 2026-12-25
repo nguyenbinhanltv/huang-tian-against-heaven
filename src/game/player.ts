@@ -13,7 +13,7 @@ import { Rng, clamp, col, damp, dampAngle, hyp, wrapAngle } from './util';
 const LUNGE = 3.2;
 /** What he can cut out of. */
 const READY: readonly State[] = ['free', 'attack', 'dash', 'parry', 'cast'];
-type State = 'free' | 'attack' | 'art' | 'finish' | 'dash' | 'parry' | 'cast' | 'hurt' | 'dead' | 'rite' | 'take' | 'sense';
+type State = 'free' | 'attack' | 'art' | 'finish' | 'dash' | 'parry' | 'cast' | 'hurt' | 'dead' | 'rite' | 'take' | 'sense' | 'rest';
 const ax = { x: 0, y: 0 }, V = new THREE.Vector3(), P = new THREE.Vector3(), TINT = Object.fromEntries(ARMS.map((w) => [w, w === 'jian' ? PAL.violet : col(WEAPONS[w].tint, w === 'cleaver' ? 0.6 : 1)])) as Record<WeaponId, THREE.Color>, TRAIL = Object.fromEntries(ARMS.map((w) => [w, col(WEAPONS[w].trail, w === 'cleaver' ? 0.8 : 1.5)])) as Record<WeaponId, THREE.Color>;
 const BOLT_TRAIL = col('#a65cff', 1.8), SEAR_TRAIL = col('#ff7a2c', 1.5), SHADE = { cost: 0.25, wait: 0.4, k: 1.5 }, /** What the body and the blade show after a blow. */ FLESH = new THREE.Color(0.115, 0.008, 0.022), EDGE = new THREE.Color(0.95, 0.055, 0.12), GHOST_C = col('#b9bcff', 1.5);
 const ECHOES = Object.fromEntries(ARMS.map((w) => [w, TINT[w].clone().multiplyScalar(ECHO.k)])) as Record<WeaponId, THREE.Color>;
@@ -36,7 +36,7 @@ export class Player {
   get ascendant() { return this.gauge >= this.gaugeMax; }
   forward(o: THREE.Vector3) { return o.set(Math.sin(this.yaw), 0, Math.cos(this.yaw)); }
   reset() { this.taken = null; this.g.brink.spun = 0; this.realm = 0; this.hp = this.lag = this.maxHp; this.gauge = 0; this.charge = 1; this.woven = []; this.state = 'free'; this.t = this.combo = this.dashCd = this.parryT = this.iframes = 0; this.vel.set(0, 0, 0); this.h.reset(); this.luck.seed(77); this.wield('jian'); this.swapCd = this.fresh = this.shadeT = this.bouts = 0; this.rival = this.debt = null; this.debtT = 0; this.loose.length = 0; this.shove.set(0, 0, 0); this.h.play('idle', { loop: true, fade: 0 }); }
-  place(x: number, z: number, yaw = Math.PI) { this.g.craft.home(true); this.pos.set(x, 0, z); this.yaw = yaw; this.vel.set(0, 0, 0); this.h.root.position.copy(this.pos); this.h.root.rotation.y = yaw; this.h.reset(); this.h.play(this.w.idle, { loop: true, fade: 0 }); if (this.state !== 'dead') this.state = 'free'; }
+  place(x: number, z: number, yaw = Math.PI) { this.g.craft.home(true); this.pos.set(x, 0, z); this.yaw = yaw; this.vel.set(0, 0, 0); this.h.root.position.copy(this.pos); this.h.root.rotation.y = yaw; this.h.reset(); this.h.weapon!.visible = true; this.h.play(this.w.idle, { loop: true, fade: 0 }); if (this.state !== 'dead') this.state = 'free'; }
   /** The weapon in hand as it was forged: its moves, and the numbers of the parts in it. */
   get w() { return this.g.forge.arms[this.arm]; } /** The light of a blow with what he holds. */ get hue() { return TINT[this.arm]; }
   refit(id: WeaponId) { this.g.craft?.home(true); this.h.assemble(id, this.g.forge.mounts(id), this.g.shared); if (id === this.arm && this.g.player) this.dye(); }
@@ -133,6 +133,8 @@ export class Player {
   private startDash(dx: number, dz: number) {
     const D = PLAYER.dash, g = this.g; g.decoy.leave(); this.state = 'dash'; this.t = 0; this.dashN--; this.dashCd = D.cooldown; this.iframes = D.iframes; this.parryT = 0; this.slipped = false; this.swept.clear(); this.h.trail.active = false; if (dx || dz) this.dashDir.set(dx, 0, dz).normalize(); else this.forward(this.dashDir); this.yaw = Math.atan2(this.dashDir.x, this.dashDir.z); this.h.root.rotation.y = this.yaw; this.h.play('dash', { fade: 0.02, speed: 1.35 }); this.ghostT = 0; this.ghostI = 0; g.sound.play('dash'); g.fx.dust(this.pos, 7, 1.5); g.focusSmear(P.copy(this.pos).setY(1)); g.post.kick(0.26, 0.24); if (g.mods.dashBolt) { const p = this.pos.clone(); g.spells.after(0.22, () => g.spells.bolt(p, 46 * g.mods.spell, 2)); }
   }
+  /** [ref 219 to 224 s] The climb is over: he sits down, the weapon out of his hand. */
+  rest() { this.state = 'rest'; this.t = 0; this.vel.set(0, 0, 0); this.h.trail.active = false; this.h.weapon!.visible = false; this.h.play('rest', { loop: true, fade: 0 }); }
   /** Breakthrough rite: hover, gather qi, then a white star flash. */
   rite(done: () => void) { this.state = 'rite'; this.t = 0; this.vel.set(0, 0, 0); this.h.play('meditate', { loop: true, fade: 0.25 }); this.riteDone = done; } private riteDone: (() => void) | null = null;
 
@@ -154,7 +156,7 @@ export class Player {
     const g = this.g, inp = g.input; if (this.loose.length && !g.still) for (const f of this.loose.splice(0)) f(); this.t += dt; this.comboT -= dt; this.iframes -= dt; this.parryT -= dt; this.dashCd -= dt; this.swapCd -= dt; this.fresh -= dt; this.shadeT -= dt; this.debtT -= dt; if (this.dashCd <= 0) this.dashN = g.mods.dash; if (this.comboT <= 0 && this.state !== 'attack') this.combo = 0; this.lag = damp(this.lag, this.hp, this.lag > this.hp ? 2.6 : 20, dt); inp.axis(ax);
     const c = Math.cos(g.rig.yaw), s = Math.sin(g.rig.yaw), mx = ax.x * c - ax.y * s, mz = -ax.y * c - ax.x * s, mv = hyp(mx, mz) > 0.05, free = this.state === 'free'; if (!inp.aimWithMouse) { if (mv) this.aim.set(this.pos.x + mx * 4, 0, this.pos.z + mz * 4); else this.aim.copy(this.pos).addScaledVector(this.forward(V), 4); } let want = 0; const alive = this.state !== 'dead' && this.state !== 'rite';
     if (alive) this.addCharge((g.mods.well + (this.w.knacks.has('tide') && g.nearest(this.pos, 7) ? 0.16 : 0)) * dt);
-    if (alive && this.state !== 'take' && this.state !== 'sense' && this.state !== 'finish') {
+    if (alive && this.state !== 'take' && this.state !== 'sense' && this.state !== 'finish' && this.state !== 'rest') {
       if (this.state !== 'art' || this.struck) for (const [k, el] of NODES) if (inp.take(k)) this.weave(el);
       if (inp.peek('swap') && this.swapCd <= 0 && this.state !== 'hurt' && this.state !== 'cast' && !((this.state === 'attack' || this.state === 'art') && !this.struck)) { inp.take('swap'); this.swap(); }
       if (inp.peek('dash') && this.dashN > 0 && this.state !== 'dash') { inp.take('dash'); this.startDash(mx, mz); }
@@ -185,6 +187,6 @@ export class Player {
     const r = this.h.root; r.position.copy(this.pos); r.rotation.y = this.state === 'dash' ? this.yaw : dampAngle(r.rotation.y, this.yaw, 24, dt); this.h.vel.copy(this.vel); this.h.wind = g.shared.uWind.value; if (this.drawT < SWAP.draw) { this.drawT += dt; const k = Math.min(1, this.drawT / SWAP.draw); this.h.weapon!.scale.setScalar(0.35 + 0.65 * k * (2 - k)); } this.h.update(dt);
     if (this.w.armor && (this.scrapeT -= dt) <= 0 && this.h.tip.y < 0.42 && (this.vel.length() > 2.5 || this.state === 'attack')) { this.scrapeT = 0.022; if (!g.fx.wet) g.fx.scrape(P.copy(this.h.tip).setY(Math.max(0.08, this.h.tip.y)), V.copy(this.vel).normalize().negate()); else g.fx.onRipple(this.h.tip.x, this.h.tip.z, 0.5); }
     // Rack: spirit swords hover behind the player while the chain holds charges.
-    const show = Math.min(8, Math.round((this.charge + this.woven.length) * 2)); this.rackK = damp(this.rackK, alive && show > 1 && g.inFight && this.state !== 'sense' ? 1 : 0, this.state === 'sense' ? 14 : 6, dt); this.rack.visible = this.rackK > 0.02; if (this.rack.visible) { const f = this.forward(V); this.rack.position.set(this.pos.x - f.x * 0.45, this.pos.y + 1.28 + Math.sin(g.time * 2) * 0.04, this.pos.z - f.z * 0.45); this.rack.rotation.y = dampAngle(this.rack.rotation.y, this.yaw, 7, dt); this.rack.scale.setScalar(this.rackK * 0.92); this.rackBlades.count = show; }
+    const show = Math.min(8, Math.round((this.charge + this.woven.length) * 2)); this.rackK = damp(this.rackK, alive && show > 1 && g.inFight && this.state !== 'sense' ? 1 : 0, this.state === 'sense' ? 14 : 6, dt); if (this.state === 'rest') this.rackK = 0; this.rack.visible = this.rackK > 0.02; if (this.rack.visible) { const f = this.forward(V); this.rack.position.set(this.pos.x - f.x * 0.45, this.pos.y + 1.28 + Math.sin(g.time * 2) * 0.04, this.pos.z - f.z * 0.45); this.rack.rotation.y = dampAngle(this.rack.rotation.y, this.yaw, 7, dt); this.rack.scale.setScalar(this.rackK * 0.92); this.rackBlades.count = show; }
   }
 }

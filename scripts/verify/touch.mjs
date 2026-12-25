@@ -5,7 +5,7 @@ import { ready } from './browser.mjs';
 /** The first two are an iPhone SE and a 13 mini with Safari's bar still on the glass. */
 export const SIZES = [[667, 331], [812, 325], [667, 375], [844, 390], [915, 412], [1024, 768], [1180, 820]];
 export const LANGS = ['en', 'vi', 'zh'];
-const SCREENS = ['', 'stance', 'boss', 'inheritance', 'loot', 'armoury', 'parley', 'herbs', 'steal', 'meridians', 'lesson', 'lesson+paused', 'tenth', 'tenth+paused', '+paused', '+victory', '!', '+victory!'], phone = (w, h) => Math.min(w, h) < 600;
+const SCREENS = ['', 'stance', 'boss', 'inheritance', 'loot', 'armoury', 'parley', 'herbs', 'steal', 'meridians', 'lesson', 'lesson+paused', 'tenth', 'tenth+paused', '+paused', '+victory', '!', 'aloft+victory!'], phone = (w, h) => Math.min(w, h) < 600;
 
 /** A page on a machine with fingers and no mouse. Long phones get the notch of an iPhone. */
 async function hold(browser, url, w, h, dpr = 2, touch = true) {
@@ -109,7 +109,7 @@ export async function hardship({ browser, at, check }) {
 /** From the menu to the last blow without a key or a mouse. The hero cannot die here: this asks whether every step can be reached by touch, not how hard it is. */
 export async function journey({ browser, at, check, shots, w = 844, h = 390 }) {
   const s = await hold(browser, at('seed=11&speed=7'), w, h, 1), { page, hand, get } = s, seen = new Set(), X = w * 0.2, Y = h * 0.6, end = Date.now() + 150000; let left = false, phase = '', beat = 0; await hand.press('.start button');
-  const spots = {}; const spot = async (sel) => (spots[sel] ??= await hand.on(sel)), look = () => get(() => { const { game: g, ui } = window.__HT__, p = g.player.pos, t = g.nearest(p, 60), c = g.cache.on && g.cache.haul ? g.cache.pos : null, o = g.parley.host, goal = t ? t.pos : (c ?? (o ? o.pos : g.stage === 'dell' ? { x: 0, z: 0 } /* the burning seal */ : null)); g.player.god = true; return { phase: ui.get().phase, talk: !!document.querySelector('.replies.on button'), act: document.querySelector('.act')?.classList.contains('on') ? document.querySelector('.act small').textContent : '', charge: g.player.charge >= 2, woven: g.player.woven.length, to: goal ? [goal.x - p.x, goal.z - p.z] : null, foe: !!t, hp: t ? t.hp : 0, stage: g.stage }; });
+  const spots = {}; const spot = async (sel) => (spots[sel] ??= await hand.on(sel)), look = () => get(() => { const { game: g, ui } = window.__HT__, p = g.player.pos, t = g.nearest(p, 60), c = g.cache.on && g.cache.haul ? g.cache.pos : null, o = g.parley.host, goal = t ? t.pos : (c ?? (g.grove.waiting ? g.grove.pos : o ? o.pos : g.stage === 'dell' ? { x: 0, z: 0 } /* the burning seal */ : null)); g.player.god = true; return { phase: ui.get().phase, talk: !!document.querySelector('.replies.on button'), act: document.querySelector('.act')?.classList.contains('on') ? document.querySelector('.act small').textContent : '', charge: g.player.charge >= 2, woven: g.player.woven.length, to: goal ? [goal.x - p.x, goal.z - p.z] : null, foe: !!t, hp: t ? t.hp : 0, stage: g.stage }; });
   const rest = async () => { if (left) { await hand.lift('left'); left = false; } };
   for (; Date.now() < end; beat++) {
     const g = await look(); phase = g.phase; seen.add(g.phase === 'run' ? g.stage : g.phase); if (phase === 'victory' || phase === 'dead') break;

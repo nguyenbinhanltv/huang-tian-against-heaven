@@ -3,7 +3,7 @@ import { SHARDS } from './arts';
 import type { Foe } from './enemies';
 import type { Game } from './Game';
 import { ui } from './store';
-import { REALMS, stageRadius, type EnemyKind, type Stage } from './tuning';
+import { ALOFT, REALMS, stageRadius, type EnemyKind, type Stage } from './tuning';
 import { PARLEY_AT } from './world/court';
 import { draft } from './upgrades';
 import { hyp, rng } from './util';
@@ -76,10 +76,10 @@ export class Director {
   }
   /** Set the hero down where the next fight is, with no fade: whoever calls this has already darkened the frame, or nothing is on screen yet. */
   private settle(s: 'field' | 'dell', mood: MoodName = s) { const g = this.g; if (s === 'dell') this.travel(s, 1.1, 5.4); else this.travel(s, 0, 5); g.setMood(mood, 0); g.rig.setShot(s, 2, true); }
-  /** [ref 178.5 to 182.4 s] Down on the sealed valley floor. Nothing stirs until the hero steps onto the burning seal; then the light goes up, and the host comes for whoever let it out. */
+  /** [ref 174 to 182.4 s] Through the hole in the air, and down on the sealed valley floor. Nothing stirs until the hero steps onto the burning seal; then the light goes up, and the host comes for whoever let it out. */
   private descend(now = false): Step {
-    const g = this.g; let st = 0, t = 0, told = false, taught = false, hint = 7; return { at: 'dell', enter: () => { st = 0; t = 0; told = taught = false; hint = 7; g.inFight = false; ui.set({ wave: 'valley' }); if (!now) g.fadeTo = 1; }, update: (dt) => {
-      t += dt; if (st === 0 && (now || t > 0.7) && this.open('dell', dt)) { this.settle('dell'); g.player.yaw = Math.PI; g.dell.wake(true); st = 1; t = 0; }
+    const g = this.g; let st = 0, t = 0, told = false, taught = false, hint = 7; return { at: 'dell', enter: () => { st = 0; t = 0; told = taught = false; hint = 7; g.inFight = false; ui.set({ wave: 'valley' }); if (!now) g.grove.lay(); }, update: (dt) => {
+      t += dt; if (st === 0 && (now || g.grove.closed) && this.open('dell', dt)) { this.settle('dell'); g.player.yaw = Math.PI; g.dell.wake(true); st = 1; t = 0; if (!now) g.grove.part(); }
       else if (st === 1) { if (!told && t > 0.35) { told = true; g.hud.place('grotto'); } if (!taught && t > 2.4) { taught = true; if (!g.sense.used) { hint = 9; g.hud.line((W) => (ui.get().touch ? W.lines.senseTouch : W.lines.sense), 5); } } if (t > hint && !g.sense.on) { hint = t + 9; g.hud.line((W) => W.lines.seal, 4); } if (hyp(g.player.pos.x, g.player.pos.z) < 0.95) { this.unseal(); st = 2; t = 0; } }
       return st === 2 && t > 1.9; } };
   }
@@ -122,10 +122,13 @@ export class Director {
     p.rite(() => { p.realm = Math.min(REALMS.length - 1, p.realm + 1); p.gauge = 0; p.hp = p.maxHp; p.charge = p.slots; const from = REALMS[p.realm - 1] ?? REALMS[0], R = REALMS[p.realm]!; ui.set({ realm: p.realm }); g.hud.toast((W) => W.hud.attained(W.realms[R.id]), '#e8e6ff'); g.spells.after(1.15, () => { ui.note((W) => W.notes.life(from.segments, R.segments), '#ff9a8c'); ui.note((W) => W.notes.slots(from.pips, R.pips), '#a9a4ff'); g.arts.gain(SHARDS.rite); this.offer(() => { this.early = true; g.spells.after(1.1, () => { g.fadeTo = 1; }); g.spells.after(1.7, () => { const q = this.steps.slice(this.i).find((x) => x.at); this.settle(q?.at === 'dell' ? 'dell' : 'field', q?.mood); this.trialDone = true; }); }); }); });
   }
   private trial(realm: number): Step { const g = this.g; let started = false; return { enter: () => { started = false; if (g.player.realm < realm && realm < REALMS.length) { g.player.gauge = g.player.gaugeMax; this.trialBegin(); started = true; } }, update: () => { if (started) g.inFight = false; return true; } }; }
-  /** The duel: fade to the flooded plain, ground-level reveal, then the fight. */
+  /** The duel: fade to the flooded plain, ground-level reveal, then the fight. Whoever wins it gets to sit down. */
   private duel(): Step {
-    const g = this.g; let st = 0, t = 0; return { enter: () => { st = 0; t = 0; g.fadeTo = 1; g.inFight = false; ui.set({ wave: 'duel' }); }, update: (dt) => { t += dt; if (st === 0 && t > 0.8) { this.duelStage(); g.fadeTo = 0; st = 1; t = 0; } else if (st === 1 && t > 4.4) { this.duelFight(); st = 2; t = 0; } else if (st === 2 && g.boss.st === 'gone') { st = 3; t = 0; } else if (st === 3 && t > 1.2) { const lamp = g.vow.fate; g.arts.gain(SHARDS.duel + g.vow.top()); ui.set({ phase: 'victory', stats: { ...g.stats, lamp, deeds: g.deeds.fresh } }); st = 4; } return false; } };
+    const g = this.g; let st = 0, t = 0, told = false, lamp: Game['vow']['fate'] = ''; const top = () => { ui.set({ phase: 'victory', stats: { ...g.stats, lamp, deeds: g.deeds.fresh } }); st = 6; }; return { enter: () => { st = 0; t = 0; told = false; g.fadeTo = 1; g.inFight = false; ui.set({ wave: 'duel' }); }, update: (dt) => { t += dt; if (st === 0 && t > 0.8) { this.duelStage(); g.fadeTo = 0; st = 1; t = 0; } else if (st === 1 && t > 4.4) { this.duelFight(); st = 2; t = 0; } else if (st === 2 && g.boss.st === 'gone') { st = 3; t = 0; } else if (st === 3 && t > 1.2) { lamp = g.vow.fate; g.arts.gain(SHARDS.duel + g.vow.top()); if (!g.lands.open.has('pavilion')) { top(); return false; } g.hud.hush(); g.fadeTo = 1; st = 4; t = 0; }
+      else if (st === 4 && t > ALOFT.dark) { this.aloft(); st = 5; t = 0; } else if (st === 5) { if (!told && t > ALOFT.line) { told = true; g.hud.line((W) => W.lines.aloft, ALOFT.said); } const key = g.input.any(); if (t > ALOFT.rest || (t > ALOFT.hold && key)) { g.hud.hush(); top(); } } return false; } };
   }
+  /** [ref 219 to 224 s] The pavilion: he has his back to us and all of heaven before him. */
+  aloft() { const g = this.g; g.fx.clear(); this.travel('pavilion', 0, 0); g.player.yaw = g.player.h.root.rotation.y = Math.PI + 0.42; g.player.rest(); g.setMood('aloft', 0); g.rig.setShot('aloft', 2, true); g.rig.snapTo(g.pavilion.eye); }
   duelStage() { const g = this.g; g.fx.clear(); g.shots.clear(); g.setStage('boss'); g.setMood('boss', 0); g.player.place(0, 13); g.player.hp = g.player.maxHp; g.boss.spawn(0, -3, this.scale * 1.25); g.focusBoss = true; g.rig.setShot('reveal', 2, true); g.rig.snapTo(g.boss.pos); g.letterTo = 0.115; g.hud.line((W) => W.lines.demon, 4); }
   duelFight() { const g = this.g; g.focusBoss = false; g.letterTo = 0; g.rig.setShot('boss', 1.6); g.inFight = true; g.boss.engage(); }
 }

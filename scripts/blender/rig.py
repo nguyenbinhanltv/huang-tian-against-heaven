@@ -204,6 +204,7 @@ def clips():
                         thigh_L=(-16 - k, -4, 0), shin_L=(30 + 3 * k, 0, 0), foot_L=(36, 0, 0), thigh_R=(3, 4, 0), shin_R=(15 + 2 * k, 0, 0), foot_R=(42, 0, 0),
                         upperarm_R=(12, 32 + 3 * k, 0), forearm_R=(-14, 0, 0), hand_R=(58, 0, 0), upperarm_L=(4, -36 - 3 * k, 0), forearm_L=(-20, 0, 0), hand_L=(-12, 0, 0))
     C['sense'] = ([(0, fl(0)), (36, fl(1)), (72, fl(0))], None)
+    C['rest'] = ([(0, med(0)), (48, med(1)), (96, med(0))], None)  # only its length counts: hero_moves.py has the pose
     # Enemies: long readable wind-ups, then a fast strike.
     g = lambda k: M(GUARD, loc=(0, 0, -.06 - .01 * k), chest=(6 + 2 * k, 0, 6))
     C['e_idle'] = ([(0, g(0)), (28, g(1)), (56, g(0))], None)
@@ -271,7 +272,7 @@ ORDER = [b[0] for b in bone_table() if not b[0].startswith(('cape', 'skirt', 'ha
 
 
 # Who plays what. Both share the skeleton; each gets a file of its own, so his moves can change without touching theirs.
-HERO = 'idle run dash atk1 atk2 atk3 atk4 h_idle h_run h_atk1 h_atk2 h_atk3 p_idle p_run p_atk1 p_atk2 p_atk3 p_atk4 parry cast chain_cast take meditate sense hit death'.split()
+HERO = 'idle run dash atk1 atk2 atk3 atk4 h_idle h_run h_atk1 h_atk2 h_atk3 p_idle p_run p_atk1 p_atk2 p_atk3 p_atk4 parry cast chain_cast take meditate sense rest hit death'.split()
 FOES = 'walk run hit death death_back death_turn death_turn_m death_knees atk1 atk2 atk3 chain_cast e_idle e_guard e_bash e_thrust e_sweep e_cast e_stagger e_kneel e_knelt e_rise e_kneel_s e_knelt_s e_rise_s e_slam e_slam_s e_fall e_hang e_climb b_slam b_charge b_rise b_reveal o_idle o_bow o_draw o_salute'.split()
 
 

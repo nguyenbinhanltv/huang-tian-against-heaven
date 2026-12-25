@@ -20,6 +20,35 @@
         "burst": "Dash and parry smear the frame radially with RGB split for about 0.35 s."
       },
       "measurements": {
+        "grove": {
+          "ring": 0.048,
+          "dark": 0.146,
+          "leaf": [
+            12,
+            28,
+            19
+          ]
+        },
+        "pavilion": {
+          "headX": 0.6875,
+          "headTop": 0.7,
+          "railTop": 0.79,
+          "columnX": 0.42,
+          "limb": [
+            [
+              0.15,
+              0.722
+            ],
+            [
+              0.4375,
+              0.489
+            ],
+            [
+              0.6,
+              0.25
+            ]
+          ]
+        },
         "playerHeightFrac": {
           "field": 0.17,
           "boss": 0.11,

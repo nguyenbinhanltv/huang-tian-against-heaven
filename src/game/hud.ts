@@ -76,6 +76,8 @@ export class HudBridge {
   private put(k: string, x: number, y: number) { this.css(k, 'transform', `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`); }
   /** [ref 202.8 s] A herb seen from afar: its name on a dim plate, a white dot under it. Gathered, the dot becomes a star and a flag says so. */
   herb(i: number, on: boolean, x = 0, y = 0, id: HerbId = 'starwort', got = false) { const k = 'herb' + i; this.cls(k, 'on', on); if (!on) return; this.put(k, x, y); this.text(k + 'n', words().sense.herbs[id].name); this.cls(k, 'got', got); this.cls(k, 'vein', id === 'vein'); }
+  /** [ref 175 s] The name of a hole in the air, right under it. */
+  rift(on: boolean, x = 0, y = 0) { this.cls('rift', 'on', on); if (on) this.put('rift', x, y); }
   /** The one the spirit stops at unrolls: grade, name, what is told of it, and how its qi stirs. */
   read(on: boolean, x = 0, y = 0, id: HerbId = 'starwort', got = false) {
     this.cls('read', 'on', on); if (!on) return; const W = words(), S = W.sense, h = S.herbs[id], tier = HERBS[id].tier, vein = id === 'vein'; this.put('read', x, y); this.attr('read', 'data-tier', String(tier)); this.cls('read', 'got', got); this.cls('read', 'vein', vein);

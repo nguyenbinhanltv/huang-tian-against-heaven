@@ -20,7 +20,7 @@ export class TouchPad {
   /** One notch of a pad: how far a button or the stick reaches, in pixels. */
   private get unit() { return (this.stick?.offsetWidth ?? 120) / 2; }
   private press(e: PointerEvent) {
-    if (e.pointerType === 'mouse' || !this.playing) return; const b = (e.target as Element).closest('[data-act]'), box = this.root.getBoundingClientRect(), x = e.clientX - box.left, y = e.clientY - box.top;
+    if (e.pointerType === 'mouse' || !this.playing) return; this.input.tapped = true; const b = (e.target as Element).closest('[data-act]'), box = this.root.getBoundingClientRect(), x = e.clientX - box.left, y = e.clientY - box.top;
     if (b) {
       const act = b.getAttribute('data-act')!; if (act === 'pause') { this.input.onMeta('pause'); return; }
       this.down.set(e.pointerId, { act, button: b, x, y }); b.classList.add('down'); this.input.press(act as Action); if (act === 'attack') this.input.attackHeld = true;
