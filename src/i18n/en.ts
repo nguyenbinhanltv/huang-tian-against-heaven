@@ -164,6 +164,7 @@ export const en: Words = {
     pillar: ['Light will fall here', 'Leave the gold ring, or parry: it runs back to whoever called it.'],
     lent: ['Some of the light stayed with you', 'End a chain with the Talisman, key {n1}, and it falls where you aim.'],
     lentTouch: ['Some of the light stayed with you', 'End a chain with the glowing Talisman and it falls where you aim.'],
+    feint: ['He held that blow back', 'Watch for the cold light on his blade. The gold glint still comes last.'],
     chase: ['It springs back to come rolling', 'Go after it: a dash and a cut bring it down in the air.'],
     chip: ['Old stone holds light', 'A flash beside the splinter goes out of it again, wherever you aim.'],
     rally: ['A banner of light', 'Whoever stands round it takes a third less and strikes sooner. Cut it down.'],

@@ -42,10 +42,11 @@ export class Director {
   }
   private when(s: Stage, go: () => void) { if (this.open(s, 0.1)) go(); else this.g.spells.after(0.1, () => this.when(s, go)); }
   begin(cycle: number) {
-    this.cycle = cycle; this.scale = 1 + (cycle - 1) * 0.6; this.g.maxTokens = Math.min(4, 1 + cycle); this.inTrial = false; this.then = null; this.early = false; this.road = ''; this.dark = 0; this.g.lands.rush = false; const w = WAVES.map((x) => this.wave(x)), start = this.g.player.realm; this.steps = cycle === 1 ? [w[0]!, this.draft(), this.descend(), w[1]!, this.trial(1), this.draft(true), w[2]!, this.trial(2), this.draft(true), w[3]!, this.draft(), this.hunt(), this.meet(), this.duel()] : [this.descend(true), w[1]!, this.draft(), w[2]!, this.trial(start + 1), this.draft(true), this.fork(0), w[3]!, this.draft(), this.fork(1), this.hunt(), this.meet(), this.duel()]; this.i = 0; this.t = 0; this.steps[0]!.enter();
+    this.held = false; this.cycle = cycle; this.scale = 1 + (cycle - 1) * 0.6; this.g.maxTokens = Math.min(4, 1 + cycle); this.inTrial = false; this.then = null; this.early = false; this.road = ''; this.dark = 0; this.g.lands.rush = false; const w = WAVES.map((x) => this.wave(x)), start = this.g.player.realm; this.steps = cycle === 1 ? [w[0]!, this.draft(), this.descend(), w[1]!, this.trial(1), this.draft(true), w[2]!, this.trial(2), this.draft(true), w[3]!, this.draft(), this.hunt(), this.meet(), this.duel()] : [this.descend(true), w[1]!, this.draft(), w[2]!, this.trial(start + 1), this.draft(true), this.fork(0), w[3]!, this.draft(), this.fork(1), this.hunt(), this.meet(), this.duel()]; this.i = 0; this.t = 0; this.steps[0]!.enter();
   }
   /** Jump straight to a step kind for scripted scenes. */
-  hold() { this.steps = [{ enter() {}, update: () => false }]; this.i = 0; this.inTrial = false; }
+  /** Nothing comes by itself: a staged moment, or the practice ground. */ held = false;
+  hold() { this.held = true; this.steps = [{ enter() {}, update: () => false }]; this.i = 0; this.inTrial = false; }
   cardPicked() { this.picked = true; const f = this.then; this.then = null; f?.(); }
   /** Open the bamboo slips and carry on once one is taken. */
   offer(then: () => void) { this.g.sense.cut(); const g = this.g, cards = draft(rng, g.cardsTaken); if (!cards.length) { then(); return; } this.then = then; g.input.clear(); g.hud.hush(); ui.set({ phase: 'draft', cards, roads: [] }); }

@@ -17,7 +17,7 @@ import type { Shared } from './world/surface';
 
 export const PAL = {
   violet: col('#7f6bff', 1.9), violetSoft: col('#8d86ff', 0.9), white: col('#e8e6ff', 1.8), blood: col('#6a0a0e', 0.55), bloodHot: col('#d3121c', 1.5), red: col('#ff1f1a', 2.2), redSoft: col('#c4141a', 0.9), gold: col('#ffc45c', 1.7), goldSoft: col('#e8a648', 0.8),
-  ember: col('#ff6a1e', 2.4), emberDeep: col('#d92f08', 1.6), blue: col('#5f8bff', 1.9), smoke: col('#57535f', 0.35), dust: col('#8d7f70', 0.3), grit: col('#cfc8bd', 0.62), spray: col('#c9c6c1', 0.55), jade: col('#7ef0c6', 1.4), blueSoft: col('#6f8cff', 0.8), bolt: col('#7d97ff', 1.7), crimson: col('#c4232c', 1.05), paleGold: col('#efc67a', 1.15), glint: col('#ffdca0', 1.15), wisp: col('#b9b2ff', 0.8), glass: col('#cfcbe4', 0.95), mote: col('#ff5a58', 1.7), sear: col('#ff3a1c', 2.6), flare: new THREE.Color(1.35, 0.9, 0.4), dome: col('#3f5cff', 1.5), domeRed: col('#e0444c', 1.1), shaft: col('#d8d3b4', 0.95),
+  ember: col('#ff6a1e', 2.4), emberDeep: col('#d92f08', 1.6), blue: col('#5f8bff', 1.9), smoke: col('#57535f', 0.35), dust: col('#8d7f70', 0.3), grit: col('#cfc8bd', 0.62), spray: col('#c9c6c1', 0.55), jade: col('#7ef0c6', 1.4), blueSoft: col('#6f8cff', 0.8), bolt: col('#7d97ff', 1.7), crimson: col('#c4232c', 1.05), paleGold: col('#efc67a', 1.15), glint: col('#ffdca0', 1.15), ice: col('#8fd8ff', 1.15), wisp: col('#b9b2ff', 0.8), glass: col('#cfcbe4', 0.95), mote: col('#ff5a58', 1.7), sear: col('#ff3a1c', 2.6), flare: new THREE.Color(1.35, 0.9, 0.4), dome: col('#3f5cff', 1.5), domeRed: col('#e0444c', 1.1), shaft: col('#d8d3b4', 0.95),
 };
 const U = new THREE.Vector3(0, 1, 0), A = new THREE.Vector3(), B = new THREE.Vector3();
 interface Soul { p: THREE.Vector3; v: THREE.Vector3; t: number; val: number }
@@ -35,6 +35,8 @@ export class Fx {
 
   /** [ref UeINBNgiOGY] The tall gold star on a blade that says: parry now. */
   tell(tip: THREE.Vector3, size = 1) { this.streaks.glint(tip, 1.9 * size, PAL.glint, TELL.glint); }
+  /** [ours] A blow held back: `k` of the way from the guard to the tip a cold light runs up the blade, and frost falls off it. */
+  hang(base: THREE.Vector3, tip: THREE.Vector3, k: number) { A.lerpVectors(base, tip, k); this.streaks.glow(A, 0.4, PAL.ice, 0.2); this.streaks.star(A, 0.55, PAL.ice, 0.12); this.parts.emit({ n: 2, at: A, spread: 0.06, speed: [0.1, 0.7], up: -0.6, size: [0.025, 0.06], life: [0.3, 0.6], color: PAL.ice, color2: PAL.blueSoft, shape: 'spark', drag: 3 }); }
   /** [ref c3yhmKDMYcw 36.9 to 37.2 s] A star stands on whoever is about to thrust from afar. */
   gleam(p: THREE.Vector3) { A.copy(p).setY(1.75); this.streaks.star(A, 0.8, PAL.white, 0.36); this.streaks.cut(A, Math.PI / 2, 0.85, PAL.white, 0.3); }
   /** [ref c3yhmKDMYcw 37.47 s] The long thrust itself, with a star where its point ends and splinters thrown along it. */

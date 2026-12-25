@@ -162,6 +162,7 @@ export const vi: Words = {
     pillar: ['Thiên quang sắp giáng', 'Rời khỏi vòng sáng, hoặc đỡ đúng lúc: ánh sáng sẽ chạy ngược về kẻ gọi nó.'],
     lent: ['Một phần ánh sáng ở lại với ngươi', 'Kết thúc chuỗi ấn bằng Phù, phím {n1}: ánh sáng sẽ giáng xuống chỗ ngươi nhắm.'],
     lentTouch: ['Một phần ánh sáng ở lại với ngươi', 'Kết thúc chuỗi ấn bằng nút Phù đang sáng: ánh sáng sẽ giáng xuống chỗ ngươi nhắm.'],
+    feint: ['Hắn ghìm nhát đó lại', 'Để ý ánh lạnh trên lưỡi kiếm. Ánh vàng vẫn loé sau cùng, ngay trước nhát chém.'],
     chase: ['Yêu thú nhảy lùi lấy đà', 'Đuổi theo: lướt tới chém một nhát là hạ được nó giữa không trung.'],
     chip: ['Đá cổ giữ ánh sáng', 'Ánh chớp lóe bên mảnh đá sẽ bắn ra theo hướng ngươi nhắm.'],
     rally: ['Cờ lệnh', 'Địch đứng quanh cờ chịu ít đi một phần ba sát thương và ra đòn nhanh hơn. Hãy chém đổ nó.'],
