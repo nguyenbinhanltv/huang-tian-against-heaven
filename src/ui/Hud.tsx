@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import { PLATES, type HudBridge } from '../game/hud';
-import { ARMS, ELEMENTS, KINDS, REALMS } from '../game/tuning';
+import { ARMS, ELEMENTS, KINDS, MARKS, REALMS } from '../game/tuning';
 import { useUi, useWords } from '../game/store';
 import { Glyph } from './Glyph';
 import { Stamp } from './Forms';
@@ -21,6 +21,8 @@ const ANTLER = [
   limb([[252, 33], [278, 29], [300, 28], [322, 30], [338, 27]], 2.8, 1.1), limb([[300, 28], [316, 19], [330, 16]], 1.3, 0.3), limb([[278, 29], [282, 20]], 1.1, 0.3),
   limb([[328, 31], [350, 28], [372, 31], [394, 34], [414, 33]], 2.7, 1.1), limb([[350, 28], [364, 17], [384, 11], [396, 3]], 1.5, 0.3), limb([[372, 31], [386, 39], [396, 41]], 1.1, 0.3),
 ].join(' ');
+/** [ours] The mark of a blow from outside the picture: a drawn blade seen edge on, with a thorn that points at whoever holds it. */
+const THORN = 'M-47 10 C-34 -1 -18 -6 -5.5 -7 L0 -17 L5.5 -7 C18 -6 34 -1 47 10 C32 3.5 15 1 0 1 C-15 1 -32 3.5 -47 10 Z';
 /** One line: down, twice round into a knot, and down again. */
 const THREAD = 'M6 0 C5 4 7 7 6 11 C5 14 1 16 1.4 12.4 C1.8 9 10.2 9 10.6 12.4 C11 16 7 14 6 11.6 C5 14 4.6 18 6 20.6 C7 22.6 6 24 6 26';
 const TIPS = 'M17 33 L9 31 L2 33 M9 31 L5 25 L6 19 M5 25 L0 24 M11 32 L8 39 L10 45 M8 39 L3 42 M417 33 L425 31 L432 33 M425 31 L429 25 L428 19 M429 25 L434 24 M423 32 L426 39 L424 45 M426 39 L431 42';
@@ -40,6 +42,7 @@ export const Hud = memo(function Hud({ hud }: { hud: HudBridge }) {
   return (
     <div className="hud" ref={b('root')}>
       {Array.from({ length: 10 }, (_, i) => <div key={i} className="foebar" ref={b('bar' + i)}><i /><b /></div>)}
+      {Array.from({ length: MARKS.most }, (_, i) => <div key={i} className="mk" ref={b('mark' + i)} aria-hidden>{['bed', 'full'].map((k) => <svg key={k} className={k} viewBox="-50 -20 100 34"><path d={THORN} /></svg>)}</div>)}
       <div className="collect" ref={b('collect')} data-act="break"><p>{T.collect}</p><kbd>F</kbd></div>
       <div className="collect" ref={b('greet')} data-act="break"><p>{T.talk}</p><kbd>F</kbd></div>
       {Array.from({ length: PLATES.herbs }, (_, i) => <div key={i} className="hb" ref={b('herb' + i)}><p ref={b(`herb${i}n`)} /><b /><em>{S.got}</em><em className="red">{S.marked}</em></div>)}

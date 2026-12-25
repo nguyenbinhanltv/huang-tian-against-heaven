@@ -58,6 +58,8 @@ export class HudBridge {
     this.css(k, 'transform', `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) translate(-50%,-50%)`);
     this.css(k, '--fill', (frac * 100).toFixed(1) + '%'); this.cls(k, 'elite', elite); this.cls(k, 'flare', flare); this.cls(k, 'stun', stun); this.cls(k, 'great', ring >= 0); if (ring >= 0) { this.css(k, '--ring', ring.toFixed(3)); this.css(k, '--f', frac.toFixed(4)); }
   }
+  /** Somebody strikes from outside the picture: where his mark is, how it is turned (upright it points up), how full it is, and whether his blade glints by now. */
+  mark(i: number, on: boolean, x = 0, y = 0, turn = 0, full = 0, hot = false) { const k = 'mark' + i; this.cls(k, 'on', on); if (!on) return; this.css(k, 'transform', `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${turn.toFixed(2)}rad)`); this.css(k, '--f', full.toFixed(3)); this.cls(k, 'hot', hot); }
   /** [ref 169.2 s] The plate under a storage ring within reach. */
   collect(on: boolean, x = 0, y = 0) { this.plate('collect', on, x, y); }
   /** The same plate over somebody who will talk. */

@@ -66,6 +66,7 @@
   "tribulation": { "draws": 58, "triangles": 358902 },
   "turned": { "draws": 72, "triangles": 829889 },
   "unseal": { "draws": 48, "triangles": 314697 },
+  "unseen": { "draws": 68, "triangles": 790577 },
   "volley": { "draws": 37, "triangles": 188909 },
   "ward": { "draws": 76, "triangles": 889782 },
   "wardfall": { "draws": 77, "triangles": 843547 },
