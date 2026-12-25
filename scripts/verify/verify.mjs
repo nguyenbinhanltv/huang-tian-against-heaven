@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // End-to-end check of the production build in headless Chromium with real WebGL. `pnpm verify` runs every part in parallel.
-//   --only scenes,input,touch,screens,journey,loop,skill,forge,tree,beast,parley,sense,ward,coil,storm,drill,reel,hurl,abyss,plain,whole,sown,finish,pillar,lent,lesson,tenth,vow,weight,tidy,pace,marks,comfort,sound,score,joypad,flow,hours,deck,shield,fall,edicts,craft,roads,wet,pools,reach,shade,words,tongues,desk,lifecycle,perf,dist   run some parts      --url <base>   test a running deployment instead of ./dist
+//   --only scenes,input,touch,screens,journey,loop,skill,forge,tree,beast,parley,sense,ward,coil,storm,drill,reel,hurl,abyss,plain,whole,sown,finish,pillar,lent,lesson,tenth,vow,weight,tidy,pace,marks,comfort,sound,score,joypad,flow,hours,deck,shield,fall,edicts,craft,roads,deeds,wet,pools,reach,shade,words,tongues,desk,lifecycle,perf,dist   run some parts      --url <base>   test a running deployment instead of ./dist
 //   --engine webkit   run `screens` in Safari's engine
 //   --only lens   strike every kind of blow and see that `?lens=1` paints the ground it really hits
 //   --rebudget   with `scenes`: write what each scene costs now into scripts/verify/budget.json instead of holding it to that
@@ -25,6 +25,7 @@ import { craft } from './craft.mjs';
 import { edicts } from './edicts.mjs';
 import { fall } from './fall.mjs';
 import { pools } from './pools.mjs';
+import { deeds } from './deeds.mjs';
 import { roads } from './roads.mjs';
 import { shield } from './shield.mjs';
 import { wet } from './wet.mjs';
@@ -162,6 +163,8 @@ const parts = {
   // The one with the shield, and how soldiers die.
   async shield() { await shield({ browser, at, check, clean }); },
   async fall() { await fall({ browser, at, check, clean }); },
+  // Things worth having done once.
+  async deeds() { await deeds({ browser, at, check, clean }); },
   // Where the way forks.
   async roads() { await roads({ browser, at, check, clean }); },
   // What only one weapon can do, for a charge.

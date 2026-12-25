@@ -29,7 +29,7 @@ export class Tribulation {
     return had.size;
   }
   /** A blow has landed on `t`: if a borrowed strike sits in the weapon, it goes. */
-  loose(t: Target) { if (this.held <= 0) return; const g = this.g, H = STORM.held; this.held = 0; this.leap(g.player.h.tip.clone(), H, H.dmg * g.mods.spell, false, t); g.sound.play('bolt'); g.rig.shake(0.2); g.fx.onLight(0.4); }
+  loose(t: Target) { if (this.held <= 0) return; const g = this.g, H = STORM.held; this.held = 0; g.deeds.did('held'); this.leap(g.player.h.tip.clone(), H, H.dmg * g.mods.spell, false, t); g.sound.play('bolt'); g.rig.shake(0.2); g.fx.onLight(0.4); }
   private weather(dt: number) {
     const w = this.active ? 0.2 + 0.8 * (1 - this.left / this.total) : 0, [a, b] = STORM.race as [number, number]; this.fury = this.active || this.fury > 0.004 ? damp(this.fury, w, this.active ? 1.4 : 2.2, dt) : 0; if (this.fury > 0) this.race += dt * Math.min(1, this.fury * 5) * (a + (b - a) * this.fury);
     this.sheet.z = this.sheet.z > 0.004 ? this.sheet.z * Math.exp(-7 * dt) : 0; if (this.active && (this.flash -= dt) <= 0) { this.flash = rng.range(0.25, 1.5) * (1.25 - 0.8 * this.fury); if (this.sheet.z < 0.15 || rng.next() < 0.5) { const a = rng.range(-0.62, 0.62), q = rng.range(55, 110), at = this.g.player.pos; this.sheet.set(at.x + Math.sin(a) * q, at.z - Math.cos(a) * q, 0); /* on the sea of clouds beyond the rim: the camera looks down there, and never up at the sky */ } this.sheet.z = rng.range(0.45, 0.8) + 0.45 * this.fury; this.g.sound.thunder(0.3 + 0.7 * this.sheet.z); }

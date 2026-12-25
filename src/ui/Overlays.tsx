@@ -8,6 +8,7 @@ import { Settings } from './Touch';
 import { Tree } from './Tree';
 import type { Game } from '../game/Game';
 import { fill, installed } from '../game/device';
+import { DEEDS, type DeedId } from '../game/deeds';
 import { label, named } from '../game/keys';
 import { tale } from '../game/loot';
 import { REALMS } from '../game/tuning';
@@ -36,7 +37,7 @@ function Screen({ game }: { game: Game | null }) {
   if (s.phase === 'paused') return <div className="veil"><div className="panel pause"><h2>{W.pause.title}</h2><Hands className="keys" /><Build /><Settings game={game} /><div className="row"><button autoFocus onClick={() => game.resume()}>{W.pause.resume}</button><button className="quiet" onClick={() => game.openArms()}>{W.pause.forge}</button><button className="quiet" onClick={() => game.toMenu()}>{W.pause.leave}</button></div></div></div>;
   if (s.phase === 'dead' || s.phase === 'victory') { const won = s.phase === 'victory', T = W.end, tally: [string, string | number][] = [[T.kills, s.stats.kills], [T.parries, s.stats.parries], [T.clashes, s.stats.clashes], [T.chains, s.stats.chains], [T.time, clock(s.stats.time)]]; return (
     <div className="veil"><div className="panel end"><h2>{won ? T.won[0] : T.lost}</h2><p>{won ? T.won[1] : T.reached(W.realms[REALMS[s.realm]!.id])}</p>
-      <dl className="stats">{tally.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>{s.stats.lamp && <p className={'fate' + (s.stats.lamp === 'lit' ? ' lit' : '')}>{LAMP}<span>{W.vow.name}</span>{s.stats.lamp === 'lit' ? W.vow.lit : W.vow.where[s.stats.lamp]}</p>}<Build />
+      <dl className="stats">{tally.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>{s.stats.lamp && <p className={'fate' + (s.stats.lamp === 'lit' ? ' lit' : '')}>{LAMP}<span>{W.vow.name}</span>{s.stats.lamp === 'lit' ? W.vow.lit : W.vow.where[s.stats.lamp]}</p>}<Deeds /><Build />
       <div className="row">{won && <button autoFocus onClick={() => game.continueRun()}>{T.higher(s.cycle + 1)}</button>}<button className={won ? 'quiet' : ''} autoFocus={!won} onClick={() => game.startRun()}>{won ? T.fresh : T.again}</button><Cultivate game={game} /><button className="quiet" onClick={() => game.toMenu()}>{T.menu}</button><Lamp game={game} /></div></div></div>); }
   return null;
 }
@@ -45,5 +46,10 @@ const LAMP = <svg viewBox="0 0 24 32" aria-hidden><path d="M8.4 30h7.2l1.1-1.2c2
 function Lamp({ game }: { game: Game }) { const { lamp } = useUi(), { vow } = useWords(); return lamp && <button className={'quiet lamp' + (lamp.on ? ' lit' : '')} aria-pressed={lamp.on} title={vow.how} onClick={() => game.lesson.take(!lamp.on)}>{LAMP}<span>{vow.take}{lamp.up > 0 && <small>{vow.up(lamp.up)}</small>}</span></button>; }
 /** [ref 209 s] The trailer's prompt for sitting down to cultivate. */
 function Cultivate({ game }: { game: Game }) { const { arts } = useUi(), { menu } = useWords(); return <button className="quiet sit" onClick={() => game.openTree()}><Tip k="E" n={3} /><span>{menu.sit}</span>{arts.shards > 0 && <small>{menu.spare(arts.shards)}</small>}</button>; }
+/** [ours] Twelve things worth having done once, as beads on a string: those behind him, those of this climb, and in words one that is still ahead. */
+function Deeds() {
+  const { arts: { deeds }, stats } = useUi(), { deeds: T } = useWords(), left = DEEDS.filter((d) => !deeds.includes(d)), next = left[(stats.kills + stats.parries) % (left.length || 1)], tell = (d: DeedId) => `${T.list[d].name}: ${T.list[d].how}`;
+  return <div className="deeds"><p>{T.count(deeds.length, DEEDS.length)}</p><ul>{DEEDS.map((d) => <li key={d} className={stats.deeds.includes(d) ? 'new' : deeds.includes(d) ? 'done' : ''} title={tell(d)} />)}</ul>{stats.deeds.length > 0 && <p className="fresh">{stats.deeds.map((d) => T.list[d].name).join(' · ')}</p>}<p className="next">{next ? <><small>{T.next}</small> <b>{T.list[next].name}</b> {T.list[next].how}</> : T.all}</p></div>;
+}
 /** Everything taken on this run. */
 function Build() { const { taken, relics } = useUi(), W = useWords(), all = [...taken.map((c) => W.cards[c.id]), ...relics.map((r) => tale(r, W))]; return all.length ? <ul className="build">{all.map((c, i) => <li key={i} title={c.text}>{c.name}</li>)}</ul> : null; }

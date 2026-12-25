@@ -26,7 +26,7 @@ export class Brink {
   /** It gives way: whatever else stands between him and the end has its turn now. */
   snap() { if (!this.on) return; this.over(); this.g.player.hp = 0; this.g.fx.snap(this.g.player.pos); this.g.sound.play('snap'); }
   private save() {
-    const g = this.g, p = g.player; this.over(); p.hp = Math.max(p.hp, p.maxHp * BRINK.safe); p.iframes = Math.max(p.iframes, 0.5); g.fx.threads.part('mend', p.pos); g.fx.streaks.glow(p.pos.clone().setY(1), 1.5, PAL.crimson, 0.5); g.fx.light(p.pos, PAL.crimson, 70, 0.6); g.sound.play('mend'); g.hud.toast((W) => W.hud.held, '#ffc9bd');
+    const g = this.g, p = g.player; this.over(); g.deeds.did('thread'); p.hp = Math.max(p.hp, p.maxHp * BRINK.safe); p.iframes = Math.max(p.iframes, 0.5); g.fx.threads.part('mend', p.pos); g.fx.streaks.glow(p.pos.clone().setY(1), 1.5, PAL.crimson, 0.5); g.fx.light(p.pos, PAL.crimson, 70, 0.6); g.sound.play('mend'); g.hud.toast((W) => W.hud.held, '#ffc9bd');
   }
   private over() { this.on = false; this.beat = this.owed = 0; this.g.post.pulse = 0; this.seen.clear(); }
   /** What the foes have lost since the last look, whoever or whatever took it from them, and how many of them fell. */

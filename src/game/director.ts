@@ -88,7 +88,7 @@ export class Director {
       const over = st === 3 && !g.foes.length && !g.fx.souls.length; if (over) g.inFight = false; return over && !g.cache.waiting && !g.sense.on; } };
   }
   lair() { const g = this.g; this.travel('ledge', 2.6, 5.2); g.setMood('ledge', 0); g.rig.setShot('ledge', 2, true); g.hud.place('ledge'); }
-  rouse() { const g = this.g; g.inFight = true; if (g.mods.prime) g.player.addCharge(99); g.hud.line((W) => W.lines.beast, 3); return g.spawn('beast', 6.4, -3.4, this.scale); }
+  rouse() { const g = this.g; g.inFight = true; if (g.mods.prime) g.player.addCharge(99); g.hud.line((W) => W.lines.beast, 3); g.deeds.watch('beast'); return g.spawn('beast', 6.4, -3.4, this.scale); }
   /** [ref 205 to 208.6 s] Someone is waiting on the way to the duel. A civil answer earns a ring; the other kind has to be fought for, and pays better. */
   private meet(): Step {
     const g = this.g; let st = 0, t = 0, more = false; return { at: 'court', enter: () => { st = 0; t = 0; more = false; g.fadeTo = 1; g.inFight = false; ui.set({ wave: 'court' }); }, update: (dt) => {
@@ -108,7 +108,7 @@ export class Director {
   /** Heavenly tribulation: omen, counted barrage with a few soldiers caught in it, then the breakthrough rite. */
   trialBegin() {
     const g = this.g, p = g.player, R = REALMS[p.realm]!; this.inTrial = true; this.trialDone = false; g.inFight = true; g.backdrop.field.visible = true; /* the host hangs over the valley too */ g.setMood('tribulation', 1.8); g.hud.line((W) => W.lines.storm, 3.2); ui.set({ wave: 'tribulation' });
-    const go = () => { this.travel('peak', 5, 3); g.rig.setShot('tribulation', 2, true); g.tribulation.start(R.bolts, () => this.trialEnd()); if (!g.foes.some((f) => f.alive)) this.ring(p.realm >= 1 ? ['captain', 'spear', 'spear'] : ['spear', 'spear']); }; g.rig.setShot('omen', 1.7); g.spells.after(1.8, () => { g.fadeTo = 1; }); g.spells.after(2.35, () => this.when('peak', go));
+    const go = () => { this.travel('peak', 5, 3); g.rig.setShot('tribulation', 2, true); g.deeds.watch('rain'); g.tribulation.start(R.bolts, () => { if (g.deeds.clean('rain')) g.deeds.did('rain'); this.trialEnd(); }); if (!g.foes.some((f) => f.alive)) this.ring(p.realm >= 1 ? ['captain', 'spear', 'spear'] : ['spear', 'spear']); }; g.rig.setShot('omen', 1.7); g.spells.after(1.8, () => { g.fadeTo = 1; }); g.spells.after(2.35, () => this.when('peak', go));
   }
   /** Swap stages under a black frame. Anyone still fighting comes along, keeping their place around the player. */
   private travel(s: Stage, x: number, z: number) { const g = this.g, p = g.player, from = p.pos.clone(); g.shots.clear(); g.setStage(s); p.place(x, z, p.yaw); p.iframes = Math.max(p.iframes, 0.8); for (const f of g.foes) if (f.alive) { f.pos.sub(from).add(p.pos); g.confine(f.pos, f.radius); } g.rig.snapTo(p.pos); g.fadeTo = 0; }
@@ -122,7 +122,7 @@ export class Director {
   private trial(realm: number): Step { const g = this.g; let started = false; return { enter: () => { started = false; if (g.player.realm < realm && realm < REALMS.length) { g.player.gauge = g.player.gaugeMax; this.trialBegin(); started = true; } }, update: () => { if (started) g.inFight = false; return true; } }; }
   /** The duel: fade to the flooded plain, ground-level reveal, then the fight. */
   private duel(): Step {
-    const g = this.g; let st = 0, t = 0; return { enter: () => { st = 0; t = 0; g.fadeTo = 1; g.inFight = false; ui.set({ wave: 'duel' }); }, update: (dt) => { t += dt; if (st === 0 && t > 0.8) { this.duelStage(); g.fadeTo = 0; st = 1; t = 0; } else if (st === 1 && t > 4.4) { this.duelFight(); st = 2; t = 0; } else if (st === 2 && g.boss.st === 'gone') { st = 3; t = 0; } else if (st === 3 && t > 1.2) { const lamp = g.vow.fate; g.arts.gain(SHARDS.duel + g.vow.top()); ui.set({ phase: 'victory', stats: { ...g.stats, lamp } }); st = 4; } return false; } };
+    const g = this.g; let st = 0, t = 0; return { enter: () => { st = 0; t = 0; g.fadeTo = 1; g.inFight = false; ui.set({ wave: 'duel' }); }, update: (dt) => { t += dt; if (st === 0 && t > 0.8) { this.duelStage(); g.fadeTo = 0; st = 1; t = 0; } else if (st === 1 && t > 4.4) { this.duelFight(); st = 2; t = 0; } else if (st === 2 && g.boss.st === 'gone') { st = 3; t = 0; } else if (st === 3 && t > 1.2) { const lamp = g.vow.fate; g.arts.gain(SHARDS.duel + g.vow.top()); ui.set({ phase: 'victory', stats: { ...g.stats, lamp, deeds: g.deeds.fresh } }); st = 4; } return false; } };
   }
   duelStage() { const g = this.g; g.fx.clear(); g.shots.clear(); g.setStage('boss'); g.setMood('boss', 0); g.player.place(0, 13); g.player.hp = g.player.maxHp; g.boss.spawn(0, -3, this.scale * 1.25); g.focusBoss = true; g.rig.setShot('reveal', 2, true); g.rig.snapTo(g.boss.pos); g.letterTo = 0.115; g.hud.line((W) => W.lines.demon, 4); }
   duelFight() { const g = this.g; g.focusBoss = false; g.letterTo = 0; g.rig.setShot('boss', 1.6); g.inFight = true; g.boss.engage(); }

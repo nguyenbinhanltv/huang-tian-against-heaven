@@ -49,7 +49,7 @@ export class Drill {
     if (this.men.every((q) => q.over)) this.close();
   }
   private close() {
-    const all = this.men.map((q) => q.f), won = this.size > 1 && this.answered === this.size; this.men = []; this.cd = this.rnd.range(DRILL.every[0], DRILL.every[1]); if (won) this.g.spells.after(0.1, () => this.shatter(all));
+    const all = this.men.map((q) => q.f), won = this.size > 1 && this.answered === this.size; this.men = []; this.cd = this.rnd.range(DRILL.every[0], DRILL.every[1]); if (won) this.g.deeds.did('drill'); if (won) this.g.spells.after(0.1, () => this.shatter(all));
   }
   /** Every beat was answered: the line comes apart. */
   private shatter(all: Foe[]) {

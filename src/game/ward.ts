@@ -26,7 +26,7 @@ export class Ward implements Target {
 
   /** Lay one round the hero, a little to one side, so that the fight begins on its rim. False where there is no room for it. */
   lay(grade: number, where?: { x: number; z: number; eye: [number, number]; next: [number, number] }) {
-    const g = this.g, p = g.player.pos, r = this.rnd, R = WARD.radius; this.clear(); let best = -1;
+    const g = this.g, p = g.player.pos, r = this.rnd, R = WARD.radius; this.clear(); g.deeds.watch('ward'); let best = -1;
     if (where) { this.at.set(where.x, 0, where.z); this.pos.set(where.eye[0], 0, where.eye[1]); this.next.set(where.next[0], 0, where.next[1]); best = 1; }
     else for (let i = 0; i < 70; i++) {
       const a = r.range(0, TAU), d = r.range(2.4, 5.2), x = p.x + Math.cos(a) * d, z = p.z + Math.sin(a) * d; if (hyp(x, z) > g.edge - R * 0.6) continue; const like = 0.3 + (g.stage === 'field' ? grassDensity(x, z) : 0.5) + r.next() * 0.2; if (like <= best) continue;
@@ -50,7 +50,7 @@ export class Ward implements Target {
   /** The spirit is at `p` and looks about, in real time. */
   seek(p: THREE.Vector3, dt: number) {
     if (this.st !== 'up') { this.near = false; return; } const g = this.g, d = hyp(p.x - this.pos.x, p.z - this.pos.z); this.near = d < WARD.find * (this.near ? 1.7 : 1.35); if (this.found) return;
-    this.look = Math.max(0, this.look + (d < WARD.find ? dt : -dt)); if (this.look < WARD.stare) return; this.found = true; A.copy(this.pos).setY(WARD.high); const s = g.sense.pace; /* the spirit is quicker than the lights of the world */ g.fx.streaks.star(A, 1.5, GLOW, 0.5 * s); g.fx.streaks.glow(A, 1.1, GLOW, 0.55 * s); g.fx.light(A, DUSK, 40, 0.7 * s); g.sound.play('find');
+    this.look = Math.max(0, this.look + (d < WARD.find ? dt : -dt)); if (this.look < WARD.stare) return; this.found = true; if (g.deeds.clean('ward')) g.deeds.did('eye'); A.copy(this.pos).setY(WARD.high); const s = g.sense.pace; /* the spirit is quicker than the lights of the world */ g.fx.streaks.star(A, 1.5, GLOW, 0.5 * s); g.fx.streaks.glow(A, 1.1, GLOW, 0.55 * s); g.fx.light(A, DUSK, 40, 0.7 * s); g.sound.play('find');
   }
   takeHit(h: Hit) {
     if (!this.alive || this.since < (h.kind === 'melee' || h.kind === 'counter' ? WARD.again : WARD.spell)) return; /* a fire that burns on is not a blow every tick */ const g = this.g, e = this.eye.u; this.since = 0; this.hp--; this.flareT = 0.3; e.uHurt.value = 1; A.copy(this.pos).setY(WARD.high); const ang = h.ang ?? 0.3;

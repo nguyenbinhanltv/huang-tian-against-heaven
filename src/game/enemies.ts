@@ -114,7 +114,7 @@ export class Foe implements Target {
   }
   private crash(t: Target | null) {
     const g = this.g, T = THROW, w = this.way, dmg = T.dmg * g.mods.counter; this.fly = 0; this.land(); this.vel.copy(w).multiplyScalar(-1.4); g.confine(this.pos, this.radius, this.loose); g.fx.thud(W.copy(this.pos).addScaledVector(w, this.radius), w, !t); g.shock(this.pos, t ? 0.6 : 1); g.rig.shake(t ? 0.22 : 0.34); g.sound.play('thud', t ? 0 : 1, this.pos); g.stopTime(0.04);
-    if (t) { t.takeHit({ dmg: dmg * T.pass, dir: w.clone(), kind: 'counter', heavy: true, quiet: true, blaze: 0.12, knock: T.push, posture: 0.35, hop: this.hop + 1 }); if (t.alive) t.stunT = Math.max(t.stunT, t.elite ? T.sway * 0.5 : T.sway); }
+    if (t && !t.thing) g.deeds.did('hurl'); if (t) { t.takeHit({ dmg: dmg * T.pass, dir: w.clone(), kind: 'counter', heavy: true, quiet: true, blaze: 0.12, knock: T.push, posture: 0.35, hop: this.hop + 1 }); if (t.alive) t.stunT = Math.max(t.stunT, t.elite ? T.sway * 0.5 : T.sway); }
     if (!this.alive) return; this.takeHit({ dmg, dir: w.clone().negate(), kind: 'counter', heavy: true, fells: true, quiet: true, blaze: 0.12, posture: 1 }); if (!this.alive) return; this.stunT = Math.max(this.stunT, T.stun * (this.elite ? 0.7 : 1)); if (!t) this.h.play('e_slam' + this.arm, { fade: 0.03 });
   }
   /** Dazed for longer than the blow itself takes: he reels on his feet, or stays on his knee, and gathers himself in time. */

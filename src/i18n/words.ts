@@ -1,3 +1,4 @@
+import type { DeedId } from '../game/deeds';
 import type { RoadId } from '../game/roads';
 import type { Edict } from '../game/edicts';
 import type { ArtId, Feat, Major, Point, SayKey, VesselId } from '../game/arts';
@@ -79,6 +80,8 @@ export interface Words {
   ward: { grade: (n: number) => string; name: string; /** How many blows put the eye out. */ rule: (blows: number) => string; broken: string };
   /** The dragon in the meadow's ground. */
   coil: { wakes: string };
+  /** Things worth having done once: their names, and how. `done` stands under one that has just come off. */
+  deeds: { done: string; count: (n: number, of: number) => string; next: string; all: string; list: Record<DeedId, { name: string; how: string }> };
   /** Where the way forks: the name and two lines for the slips (at most 28 letters each), what waits there and what it brings. */
   roads: Record<RoadId, { name: string; verse: Two; risk: string; gift: string }> & { title: string; hard: string; easy: string; how: string };
   draft: { title: string; /** Stamped in red before how often a slip may be taken. */ seal: string; held: (n: number, of: number) => string; stacks: (n: number) => string; once: string; redraw: string; carry: (stones: number) => string; how: (n: number) => string; tap: string };

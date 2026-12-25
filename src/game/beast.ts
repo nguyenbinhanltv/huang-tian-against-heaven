@@ -39,7 +39,7 @@ export class Beast implements Target {
   }
   /** [ref 136.1 to 136.5 s] Red lightning comes down on it and a fan of burning thorns goes up. */
   private die(h: Hit) {
-    const g = this.g, off = this.st === 'cling'; this.hp = 0; this.alive = false; this.go('dead'); this.vel.copy(h.dir).multiplyScalar(3); this.h.play('q_death', { fade: 0.08 }); g.stats.kills++; g.forge.felled(); g.stopTime(0.05); g.slow(0.55, 0.7); g.post.kick(0.45, 0.35); g.post.flash = 0.16; g.rig.shake(0.8); g.sound.play('roar', 1, this.pos); g.sound.play('bolt', 1, this.pos); g.fx.doom(this.pos, BEAST.burst); g.shock(this.pos, 2); if (g.mods.hunt) g.spells.hunt(this.pos, g.mods.hunt); if (off) { this.fell = true; this.vel.copy(this.way).multiplyScalar(ABYSS.on * 0.5); this.vy = 0.8; this.h.play('q_brink', { loop: true, fade: 0.1, speed: 1.9 }); g.fx.verge(this.pos, this.way); g.sound.play('plunge', 1, this.pos); }
+    const g = this.g, off = this.st === 'cling'; this.hp = 0; this.alive = false; this.go('dead'); g.deeds.slain(); this.vel.copy(h.dir).multiplyScalar(3); this.h.play('q_death', { fade: 0.08 }); g.stats.kills++; g.forge.felled(); g.stopTime(0.05); g.slow(0.55, 0.7); g.post.kick(0.45, 0.35); g.post.flash = 0.16; g.rig.shake(0.8); g.sound.play('roar', 1, this.pos); g.sound.play('bolt', 1, this.pos); g.fx.doom(this.pos, BEAST.burst); g.shock(this.pos, 2); if (g.mods.hunt) g.spells.hunt(this.pos, g.mods.hunt); if (off) { this.fell = true; this.vel.copy(this.way).multiplyScalar(ABYSS.on * 0.5); this.vy = 0.8; this.h.play('q_brink', { loop: true, fade: 0.1, speed: 1.9 }); g.fx.verge(this.pos, this.way); g.sound.play('plunge', 1, this.pos); }
   }
   /** It rolled over the brink, and got its claws into it. */
   private hold() {

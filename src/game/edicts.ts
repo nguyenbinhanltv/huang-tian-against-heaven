@@ -14,13 +14,13 @@ const A = new THREE.Vector3(), B = new THREE.Vector3(), GLOW = col('#ff9a72', 0.
 export class Edicts {
   /** How many bearers have fallen in this wave. */ fell = 0; private dice = new Rng(61); /** Those that have not come yet in this climb. */ private bag: Edict[] = []; private told = new Set<Edict>();
   /** What goes with a bearer: the circle on the ground, how long it stays out, the false one, how long until there is another. */
-  private with = new Map<Foe, { seal: Decal | null; out: number; false: Foe | null; next: number; beat: number }>();
+  private with = new Map<Foe, { seal: Decal | null; out: number; false: Foe | null; next: number; beat: number; /** Blows the hero had taken when he came. */ hits: number }>();
   constructor(private g: Game) {}
   seed(n: number) { this.dice.seed((n ^ 0xed1c7) >>> 0); this.bag.length = 0; }
   /** Give him one: the one asked for, or whichever has not come for longest. `not`: what would not fit here. */
   give(f: Foe, e?: Edict, not: readonly Edict[] = []) {
     if (!e) { const left = () => this.bag.filter((q) => !not.includes(q) && ![...this.with.keys()].some((o) => o.edict === q)); if (!left().length) this.bag = [...EDICTS]; const L = left(); e = L[Math.floor(this.dice.next() * L.length)]!; this.bag.splice(this.bag.indexOf(e), 1); }
-    f.edict = e; this.with.set(f, { seal: null, out: 0, false: null, next: EDICT.twofold.first, beat: 0.6 }); const g = this.g, k = e; if (!this.told.has(k)) { this.told.add(k); g.spells.after(0.9, () => { if (f.alive && f.edict === k) g.hud.line((W) => [W.edicts.of(W.edicts[k][0]), W.edicts[k][1]], 5.5); }); } return e;
+    f.edict = e; this.with.set(f, { seal: null, out: 0, false: null, next: EDICT.twofold.first, beat: 0.6, hits: this.g.deeds.hits }); const g = this.g, k = e; if (!this.told.has(k)) { this.told.add(k); g.spells.after(0.9, () => { if (f.alive && f.edict === k) g.hud.line((W) => [W.edicts.of(W.edicts[k][0]), W.edicts[k][1]], 5.5); }); } return e;
   }
   /** What of a blow reaches somebody who stands there: less inside a bearer's circle. */
   cover(f: { pos: THREE.Vector3 }) {
@@ -40,7 +40,7 @@ export class Edicts {
     for (const w of this.with.values()) if (w.false === f) { w.false = null; w.next = EDICT.twofold.again; }
   }
   /** Its bearer is dead. */
-  fall(f: Foe) { const w = this.with.get(f); if (!w || f.hollow) return; if (w.false?.alive) this.burst(w.false); this.douse(w); this.with.delete(f); this.fell++; this.g.fx.streaks.column(A.copy(f.pos).setY(0), 8, 0.5, PAL.goldSoft, 0.7); }
+  fall(f: Foe) { const w = this.with.get(f); if (!w || f.hollow) return; if (w.false?.alive) this.burst(w.false); this.douse(w); this.with.delete(f); this.fell++; if (w.hits === this.g.deeds.hits) this.g.deeds.did('edict'); this.g.fx.streaks.column(A.copy(f.pos).setY(0), 8, 0.5, PAL.goldSoft, 0.7); }
   private douse(w: { seal: Decal | null }) { if (w.seal) { w.seal.alive = w.seal.hold = false; w.seal = null; } }
   update(dt: number) {
     if (!this.with.size || dt <= 0) return; const g = this.g;
