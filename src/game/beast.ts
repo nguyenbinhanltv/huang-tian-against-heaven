@@ -41,7 +41,7 @@ export class Beast implements Target {
   private get aloft() { return (this.st === 'spring' && this.t > 0.13) || (this.st === 'wind' && this.sprung && this.t < BEAST.spring.grace); }
   /** Down on its side it goes. */
   private topple(h: Hit, caught = false) {
-    const g = this.g; this.sprung = false; this.posture = 0; this.flinch = 0; this.again = 0; this.go('stun'); this.spent = false; this.stunT = BEAST.stagger; this.vel.copy(h.dir).multiplyScalar(4); this.h.play('q_down', { fade: 0.06 }); g.slow(0.3, 0.45); g.hud.toast((W) => (caught ? W.hud.chased : W.hud.broken), '#ffd58a'); g.fx.decals.add('shock', this.pos.x, this.pos.z, 5.5, PAL.gold, 0.7); g.fx.dust(this.pos, 16, 2.2); g.sound.play('heavy', 1, this.pos); g.rig.shake(caught ? 0.6 : 0.4); if (caught) { g.fx.streaks.star(W.copy(this.pos).setY(this.y + 0.9), 1.3, PAL.gold, 0.16); g.shock(this.pos, 1.2); g.stopTime(0.05); }
+    const g = this.g; g.spells.scar(this.pos); this.sprung = false; this.posture = 0; this.flinch = 0; this.again = 0; this.go('stun'); this.spent = false; this.stunT = BEAST.stagger; this.vel.copy(h.dir).multiplyScalar(4); this.h.play('q_down', { fade: 0.06 }); g.slow(0.3, 0.45); g.hud.toast((W) => (caught ? W.hud.chased : W.hud.broken), '#ffd58a'); g.fx.decals.add('shock', this.pos.x, this.pos.z, 5.5, PAL.gold, 0.7); g.fx.dust(this.pos, 16, 2.2); g.sound.play('heavy', 1, this.pos); g.rig.shake(caught ? 0.6 : 0.4); if (caught) { g.fx.streaks.star(W.copy(this.pos).setY(this.y + 0.9), 1.3, PAL.gold, 0.16); g.shock(this.pos, 1.2); g.stopTime(0.05); }
   }
   /** [ref 136.1 to 136.5 s] Red lightning comes down on it and a fan of burning thorns goes up. */
   private die(h: Hit) {

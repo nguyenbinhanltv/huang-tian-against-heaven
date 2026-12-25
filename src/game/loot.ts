@@ -10,7 +10,7 @@ import { hyp, rng } from './util';
 
 /** [ref 168.9 to 174.5 s] Grey, blue, purple and orange scrollwork under an item names its grade. */
 export const TIERS = [{ color: '#a3a6b6' }, { color: '#5f80ff' }, { color: '#a95cff' }, { color: '#ff8b32' }] as const;
-export type ItemId = 'vase' | 'block' | 'dais' | 'gourd' | 'wood' | 'jade' | 'bell' | 'glass' | 'ginseng' | 'sprig';
+export type ItemId = 'vase' | 'block' | 'dais' | 'gourd' | 'wood' | 'jade' | 'bell' | 'glass' | 'sheath' | 'ginseng' | 'sprig';
 export type RingId = 'jade' | 'bamboo' | 'blossom';
 /** `cell` is the picture's place in trove.webp, counted along its rows of five. */
 export interface Item { /** A part for the forge. */ part?: true; id: string; tier: 0 | 1 | 2 | 3; cell: number; /** A purse, holding this many. */ stones?: number }
@@ -28,6 +28,7 @@ const TREASURES: Def[] = [
   { id: 'jade', tier: 2, cell: 8, mod: (m) => { m.spell += 0.18; } },
   { id: 'bell', tier: 1, cell: 9, mod: (m) => { m.parryWindow += 0.05; } },
   { id: 'glass', tier: 1, cell: 10, mod: (m) => { m.guard += 0.1; } },
+  { id: 'sheath', tier: 2, cell: 15, mod: (m) => { m.scar += 1; } }, // [PV 50 s] the item card says exactly this
 ];
 /** Spent the moment they are taken. */
 const REMEDIES: Def[] = [
@@ -37,7 +38,7 @@ const REMEDIES: Def[] = [
 /** [ref 168.9 to 174.5 s] Weapon parts lie in the rings among everything else, shown by the emblem of the place they fit. */
 const blank = (p: Part): Item => ({ part: true, id: p.id, tier: p.tier, cell: EMBLEM + SLOTS.indexOf(p.slot) });
 /** Pictures from here on come from the sheet of emblems. */
-export const EMBLEM = 15;
+export const EMBLEM = 20;
 const purse = (n: number): Item => ({ id: `purse${n}`, tier: n < 500 ? 0 : 2, cell: n < 500 ? 0 : 1, stones: n });
 const RINGS = [{ ring: 'jade', tier: 0, cell: 13 }, { ring: 'bamboo', tier: 1, cell: 12 }, { ring: 'blossom', tier: 3, cell: 14 }] as const;
 /** What a find is called, what it does, and what is told of it. */

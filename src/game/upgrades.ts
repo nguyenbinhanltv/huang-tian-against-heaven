@@ -2,7 +2,7 @@ import { words } from './store';
 import type { Rng } from './util';
 import { PLAYER, type Element } from './tuning';
 
-export const baseMods = () => ({ melee: 1, spell: 1, haste: 1, dash: 1, dashBolt: 0, parryWindow: 0, parryHeal: 0, counter: 1, leech: 0, charge: 0.5, blades: 6, thunder: 2, flame: 1, talismans: 3, qi: 1, hp: 0, move: 1, resist: 0, echo: 0, burn: 1, mend: 1, hunt: 0, load: 1, well: 0, guard: 0, evade: 0, linger: 0, sweep: 0, wrath: 0, prime: 0, revive: 0, keep: 0, snare: 0 });
+export const baseMods = () => ({ melee: 1, spell: 1, haste: 1, dash: 1, dashBolt: 0, parryWindow: 0, parryHeal: 0, counter: 1, leech: 0, charge: 0.5, blades: 6, thunder: 2, flame: 1, talismans: 3, qi: 1, hp: 0, move: 1, resist: 0, echo: 0, burn: 1, mend: 1, hunt: 0, load: 1, well: 0, guard: 0, evade: 0, linger: 0, sweep: 0, wrath: 0, prime: 0, revive: 0, keep: 0, snare: 0, scar: 0 });
 export type Mods = ReturnType<typeof baseMods>;
 /** What it is called and what it says it does stand in the dictionaries, under its id. */
 export interface Card { id: CardId; tier: 1 | 2 | 3; el?: Element; max: number }
@@ -36,7 +36,7 @@ const pct = (v: number) => `${Math.round(v * 100)}%`, num = (v: number) => dec(v
 /** How each number is shown before and after a change. */
 const SHOW: Record<keyof Mods, (v: number) => string> = {
   melee: pct, spell: pct, haste: pct, dash: num, dashBolt: num, parryWindow: (v) => words().ms(Math.round((PLAYER.parry.window + v) * 1000)), parryHeal: num, counter: pct, leech: num, charge: pct, blades: num, thunder: num, flame: pct, talismans: num, qi: pct, hp: (v) => `+${v}`, move: pct, resist: (v) => pct(1 - v), echo: num, burn: pct,
-  mend: pct, hunt: num, load: pct, well: (v) => dec(v, 2), guard: (v) => pct(1 - v), evade: (v) => pct(0.34 + v), linger: yes, sweep: (v) => String(Math.round(v * SWEEP)), wrath: (v) => `+${pct(v)}`, prime: yes, revive: num, keep: num, snare: yes,
+  mend: pct, hunt: num, load: pct, well: (v) => dec(v, 2), guard: (v) => pct(1 - v), evade: (v) => pct(0.34 + v), linger: yes, sweep: (v) => String(Math.round(v * SWEEP)), wrath: (v) => `+${pct(v)}`, prime: yes, revive: num, keep: num, snare: yes, scar: yes,
 };
 export type Row = [label: string, before: string, after: string];
 /** What a card or a treasure would change right now. */

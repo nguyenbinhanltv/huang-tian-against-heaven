@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { Target } from './combat';
 import type { Game } from './Game';
 import { PAL } from './fx';
-import { CHAIN_CADENCE, ELEMENTS, FUSIONS, SNARE, type Element } from './tuning';
+import { CHAIN_CADENCE, ELEMENTS, FUSIONS, SCAR, SNARE, type Element } from './tuning';
 import { hyp, rng, TAU } from './util';
 
 const V = new THREE.Vector3();
@@ -23,6 +23,8 @@ export class Spells {
   private focus(): THREE.Vector3 { return (this.goal()?.pos ?? this.aim).clone(); }
   private pick(n: number, r = 15): Target[] { const p = this.g.player.pos; return this.g.targets().filter((t) => !t.unseen && t.pos.distanceTo(p) < r).sort((a, b) => (b.markT > 0 ? 1 : 0) - (a.markT > 0 ? 1 : 0) || a.pos.distanceTo(this.aim) - b.pos.distanceTo(this.aim)).slice(0, n); }
   bolt(p: THREE.Vector3, dmg: number, r: number, el: Element = 'thunder') { const g = this.g; g.fx.strike(p, r, false); g.sound.play('bolt'); g.rig.shake(0.18); for (const t of g.targets()) if (hyp(t.pos.x - p.x, t.pos.z - p.z) < r + t.radius) t.takeHit({ dmg, dir: V.copy(t.pos).sub(p).setY(0).normalize().clone(), kind: 'spell', el, knock: 2, heavy: true, ang: 1.35 }); }
+  /** [PV 50 and 62 s] The Thunder-scarred Scabbard: where somebody's stance breaks, lightning comes down on him. */
+  scar(p: THREE.Vector3) { const g = this.g; if (!g.mods.scar) return; const q = p.clone().setY(0); this.after(SCAR.wait, () => { this.bolt(q, SCAR.dmg * g.mods.spell * g.mods.scar, SCAR.r); }); }
   flame(p: THREE.Vector3, dmg: number, r: number, doom = false) { const g = this.g; if (doom) g.fx.doom(p, r * 1.15); else g.fx.burst(p, r); g.sound.play('fire'); g.rig.shake(0.3); g.shock(p, 0.8); g.chips.quarry(p, r); for (const t of g.targets()) if (hyp(t.pos.x - p.x, t.pos.z - p.z) < r + t.radius) { t.burnT = 2.5 * g.mods.burn; t.takeHit({ dmg, dir: V.copy(t.pos).sub(p).setY(0).normalize().clone(), kind: 'spell', el: 'flame', knock: 5, heavy: true, ang: rng.range(-0.6, 0.6) }); } }
   /** [ref] Ring of spirit swords falling around the target. */
   rain(c: THREE.Vector3, n: number, r: number, dmg: number, end?: () => void) {

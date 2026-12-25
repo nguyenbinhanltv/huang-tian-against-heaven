@@ -130,6 +130,8 @@ export const FINISH = { low: 0.35, daze: 1.9, reach: 3.3, draw: 0.24, past: 2.1,
 /** [ours] The sword of light that draws heaven's strikes. It costs `cost` charges, stands `far` metres in front of the hero, `size` tall and `sunk` into the ground, and draws `takes` strikes that were meant for him. From it the current runs further than from bare ground. Then it bursts, `r` metres wide, and nobody can plant another for `rest` seconds. */
 export const ROD = { cost: 1, takes: 3, far: 2.6, fall: 0.2, size: 2.6, sunk: 0.35, rest: 4, dmg: 0.9, leap: { reach: 8, most: 5, keep: 0.8 }, burst: { r: 4.2, dmg: 90, knock: 8, wait: 0.35 } };
 
+/** [PV 50 s] What the Thunder-scarred Scabbard brings down on somebody whose stance has just broken: a bolt after `wait` seconds, `r` metres wide. */
+export const SCAR = { wait: 0.16, dmg: 90, r: 2.2 };
 /** [ours] Splinters of old stone that hold light. A pillar gives one when a great blade or a blast hits it, no more than once in `rest` seconds; it lands `thrown` metres off after `air` and lies there for `secs`, at most `most` of them at a time. A flash of at least `flash` within `hears` metres comes back out of it `wait` seconds later, `reach` metres far and `wide` to each side, worth `dmg` plain cuts, along the hero's aim or at somebody no more than `leans` radians beside it. */
 export const CHIP = { most: 5, rest: 4, thrown: [1, 2], air: 0.42, secs: 30, fade: 0.8, flash: 40, hears: 3, wait: 0.06, reach: 9, wide: 0.4, leans: 0.35, dmg: 2.4 };
 
