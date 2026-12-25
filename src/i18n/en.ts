@@ -104,6 +104,7 @@ export const en: Words = {
     rally: 'The Line Rallies',
     rod: 'Thunder Drawn to Earth',
     finish: 'The Last Cut',
+    row: 'Steps of Light',
     turned: 'Light Turned Back',
     lent: 'Borrowed Light',
   },

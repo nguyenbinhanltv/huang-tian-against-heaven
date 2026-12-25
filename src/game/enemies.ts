@@ -6,7 +6,7 @@ import { hang } from './forge';
 import { PAL } from './fx';
 import { Humanoid } from './humanoid';
 import type { Temper } from './lesson';
-import { ABYSS, AWE, BEARER, BLOOD, CLASH, DRILL, ENEMY, FINISH, GROOVE, HIT, LANCE, PILLAR, REEL, SENSE, SLIP, TELL, THROW, VOLLEY, type SoldierKind } from './tuning';
+import { ABYSS, AWE, BEARER, BLOOD, CLASH, DRILL, ENEMY, FINISH, GROOVE, HIT, LANCE, PILLAR, REEL, SENSE, SLIP, STEPS, TELL, THROW, VOLLEY, type SoldierKind } from './tuning';
 import { clamp, damp, dampAngle, hyp, rng, wrapAngle } from './util';
 
 const V = new THREE.Vector3(), W = new THREE.Vector3(), CREAM = new THREE.Color(0.40, 0.355, 0.27);
@@ -134,7 +134,9 @@ export class Foe implements Target {
   /** One of the envoys behind a line: his bolt goes when the others' do. */
   join() { this.drop(); this.begin('e_cast', 1); this.joins = true; this.cd = rng.range(1.2, 2.4); this.g.fx.gleam(this.pos); }
   /** Light out of the sky, where the hero stands. */
-  pillar() { this.begin('e_cast', this.h.hitTime('e_cast') / PILLAR.tell); this.sky = true; this.skyCd = this.g.pillars.rest(); this.g.pillars.call(this, this.dmg * PILLAR.dmg); }
+  pillar() { const P = this.g.pillars, L = P.choir(this); if (!L) { this.gild(0); P.call(this, this.dmg * PILLAR.dmg); return; } L.forEach((f, i) => f.gild((L.length - 1 - i) * STEPS.beat)); P.row(L, this.dmg * PILLAR.dmg); }
+  /** Up go the arms for a light that falls `late` seconds after a single one would. */
+  private gild(late: number) { this.begin('e_cast', this.h.hitTime('e_cast') / (PILLAR.tell + late)); this.sky = true; this.skyCd = this.g.pillars.rest(); if (late) this.cd = Math.max(this.cd, 0.6); }
   /** Away from the hero, or along the water's edge where there is no room behind him. */
   private slip(dx: number, dz: number) { const d = hyp(dx, dz) || 1, r = hyp(this.pos.x, this.pos.z), ox = this.pos.x / (r || 1), oz = this.pos.z / (r || 1), out = r > 4 ? Math.max(0, -(dx * ox + dz * oz) / d) * 1.12 : 0; this.away.set(-dx / d - ox * out, 0, -dz / d - oz * out); if (this.away.lengthSq() < 0.04) this.away.set(oz * this.orbit, 0, -ox * this.orbit); this.away.normalize(); this.st = 'slip'; this.t = 0; this.slipCd = SLIP.cooldown; this.h.play('run', { fade: 0.08, speed: 1.2, loop: true }); this.g.sound.play('dash', 1, this.pos); }
   /** Blood art: gather needles, flow to the target as a crimson shape, then thrust. */

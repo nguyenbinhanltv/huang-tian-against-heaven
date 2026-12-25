@@ -107,6 +107,7 @@ export const zh: Words = {
     rally: '军心复振',
     rod: '引雷入地',
     finish: '一击了断',
+    row: '步步天光',
     turned: '引光反噬',
     lent: '借光',
   },

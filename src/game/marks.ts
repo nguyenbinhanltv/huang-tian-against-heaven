@@ -46,7 +46,7 @@ export class Marks {
     const p = this.g.player.pos; if (f.kind === 'beast') return f.threat(p) + (f.st === 'wind' && f.move === 'q_curl' ? 0.1 : 0); // rolled up, it takes a moment to get going
     if (f.st === 'gather' || f.st === 'flow') return (f.st === 'gather' ? BLOOD.gather + BLOOD.flow : BLOOD.flow) - f.t + f.h.hitTime('e_thrust', BLOOD.thrust); // the whole of a captain's blood art, from the first needle on
     if (f.kind !== 'caster' || !f.committed) return f.threat(p); if (f.calls) return 99; if (f.joins) return f.strikeAt - f.t + DRILL.salvo.fly;
-    for (const c of this.g.pillars.list) if (c.by === f) return hyp(c.at.x - p.x, c.at.z - p.z) < PILLAR.r + 0.5 ? PILLAR.tell - c.t : 99; return f.strikeAt - f.t + Math.max(0, hyp(p.x - f.pos.x, p.z - f.pos.z) - TOUCH) / ORB;
+    for (const c of this.g.pillars.list) if (c.by === f) return hyp(c.at.x - p.x, c.at.z - p.z) < PILLAR.r + 0.5 ? PILLAR.tell + (c.late ?? 0) - c.t : 99; return f.strikeAt - f.t + Math.max(0, hyp(p.x - f.pos.x, p.z - f.pos.z) - TOUCH) / ORB;
   }
   /** The same for something in the air, or about to go. What will pass him with more than `room` to spare is nobody's concern. */
   private flight(s: Shot, room = 0.4) { const p = this.g.player.pos, x = p.x - s.p.x, z = p.z - s.p.z, l = hyp(s.v.x, s.v.z) || 1, on = (x * s.v.x + z * s.v.z) / l; return on > 0 && Math.abs(x * s.v.z - z * s.v.x) / l < TOUCH + room ? Math.max(0, s.delay) + Math.max(0, on - TOUCH) / (s.speed * l) : 99; }

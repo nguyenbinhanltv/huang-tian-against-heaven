@@ -56,7 +56,7 @@ export function blows(g: Game): Blow[] {
   for (const s of g.shots.list) if (s.hostile && s.dmg > 0 && s.delay <= 0 && !s.gone) out.push(blow('disc', s.p, 0, 0.62, 0, 0));
   for (const s of g.tribulation.pending) { out.push(blow('disc', s, 0, s.r + 0.25, 0, s.at - s.t)); const w = s.kind === 'sword' ? null : g.pools.met(s.x, s.z, s.r); if (w) out.push(blow('disc', w, 0, g.pools.reach(w) - POOL.rim, 0, s.at - s.t)); }
   for (const q of g.rifts.list) if (!q.spent) for (let n = q.n; n < GROOVE.bursts; n++) out.push(blow('disc', g.rifts['vent'](q, n, P), 0, GROOVE.radius + 0.25, 0, GROOVE.wait + n * GROOVE.every - q.t));
-  const { list, way, lent } = g.pillars; for (const c of list) out.push(blow('disc', c.at, 0, PILLAR.r + 0.2, 0, PILLAR.tell - c.t));
+  const { list, way, lent } = g.pillars; for (const c of list) out.push(blow('disc', c.at, 0, PILLAR.r + 0.2, 0, PILLAR.tell + (c.late ?? 0) - c.t));
   if (way) { const x = way.goal.x - way.at.x, z = way.goal.z - way.at.z; out.push(blow('rush', way.at, Math.atan2(x, z), Math.max(0, Math.hypot(x, z) - 0.2), PILLAR.near, 0, { mine: true })); } // turned aside and on its way home, where it goes out a hand before him
   for (const f of lent.list) if (!f.down) out.push(blow('disc', f.at, 0, PILLAR.r, 0, LENT.tell - f.t, { mine: true }));
   if (p.state === 'attack') {

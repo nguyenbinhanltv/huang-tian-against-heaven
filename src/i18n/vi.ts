@@ -102,6 +102,7 @@ export const vi: Words = {
     rally: 'Quân Tâm Lại Vững',
     rod: 'Dẫn Lôi Nhập Địa',
     finish: 'Nhất Kích Đoạt Mệnh',
+    row: 'Thiên Quang Liên Bộ',
     turned: 'Dẫn Quang Phản Phệ',
     lent: 'Mượn Quang',
   },
