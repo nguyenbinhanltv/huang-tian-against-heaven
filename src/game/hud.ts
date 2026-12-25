@@ -32,7 +32,8 @@ export class HudBridge {
   gauge(f: number, full: boolean) { this.css('gauge', '--fill', (f * 100).toFixed(1) + '%'); this.css('gauge', '--k', f.toFixed(3)); this.cls('gauge', 'full', full); }
   /** [ref] The player's bars burn orange once the boss calls the tide. */
   ember(on: boolean) { this.cls('hp', 'ember', on); this.cls('gauge', 'ember', on); }
-  pips(n: number, charged: number, woven: readonly Element[]) {
+  /** `free`: with nothing woven, the release has something else to do. */
+  pips(n: number, charged: number, woven: readonly Element[], free = false) {
     for (let i = 0; i < 5; i++) {
       this.css('pip' + i, 'display', i < n ? 'block' : 'none');
       const e = woven[i]; this.cls('pip' + i, 'on', i < charged || !!e); this.cls('pip' + i, 'woven', !!e);
@@ -40,7 +41,7 @@ export class HudBridge {
     }
     const lastE = woven[woven.length - 1];
     this.cls('rune', 'ready', woven.length >= 2); this.cls('rune', 'lit', woven.length > 0 || charged > 0);
-    this.cls('pad', 'spark', charged > woven.length); this.cls('pad', 'loose', woven.length > 0); this.cls('pad', 'ready', woven.length >= 2); // the same, on the buttons
+    this.cls('pad', 'spark', charged > woven.length); this.cls('pad', 'loose', woven.length > 0 || free); this.cls('pad', 'ready', woven.length >= 2); // the same, on the buttons
     this.css('rune', '--c', woven.length >= 2 ? '#ff4a22' : lastE ? ELEMENTS[lastE].color : '#5b66ff'); // [ref] blue while charging, ember once a chain can be released
   }
   bar(i: number, on: boolean, x = 0, y = 0, frac = 0, elite = false, flare = false, stun = false, /** The beast's emblem: how full the ring round it is, or -1 for no emblem. */ ring = -1) {

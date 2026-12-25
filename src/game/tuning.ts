@@ -102,6 +102,9 @@ export const TRIBULATION = { rate: 2.6, telegraph: 0.85, heavyTelegraph: 1.15, r
  * [ours] `leap`: what lands runs on to the nearest foe, and from him to the next, `keep` of its force each time. `held`: a strike turned aside stays in the weapon for `secs`, and the next blow that lands lets it go. */
 export const STORM = { red: 0.76, every: 4, race: [5, 16], rain: 1.2, wind: 0.6, dome: 1.95, gap: 0.075, leap: { reach: 5.5, most: 3, keep: 0.6, dmg: 0.6 }, held: { secs: 6, reach: 6.5, most: 4, keep: 0.75, dmg: 64, bind: 0.7 } };
 
+/** [ours] The sword of light that draws heaven's strikes. It costs `cost` charges, stands `far` metres in front of the hero, `size` tall and `sunk` into the ground, and draws `takes` strikes that were meant for him. From it the current runs further than from bare ground. Then it bursts, `r` metres wide, and nobody can plant another for `rest` seconds. */
+export const ROD = { cost: 1, takes: 3, far: 2.6, fall: 0.2, size: 2.6, sunk: 0.35, rest: 4, dmg: 0.9, leap: { reach: 8, most: 5, keep: 0.8 }, burst: { r: 4.2, dmg: 90, knock: 8, wait: 0.35 } };
+
 export const HIT = { streak: 0.2, flare: 0.28 }; // [ref]
 /** A foe stopped for longer than the blow takes: after so many seconds he reels, unless fewer than `least` are left. `man`, `elite` and `lord`: how much of a blow runs through them; a common soldier is thrown back by it as well. */
 export const REEL = { after: 0.15, least: 0.35, man: 0.6, elite: 0.8, lord: 0.65, /** How much of his height is left on his feet and on his knee. */ stoop: 0.86, knee: 0.64 };
