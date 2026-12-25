@@ -192,7 +192,8 @@ export class Game {
   shock(p: THREE.Vector3, k: number) { const u = this.shared.uShock.value; u.x = p.x; u.y = p.z; this.shockT = 0; this.shockK = k; } ripple(p: THREE.Vector3, k: number) { this.fx.onRipple(p.x, p.z, k); }
   focusSmear(p: THREE.Vector3) { V.copy(p).project(this.rig.cam); this.post.center.set(V.x * 0.5 + 0.5, V.y * 0.5 + 0.5); }
   screenAngle(a: THREE.Vector3, b: THREE.Vector3) { const p = V.copy(a).project(this.rig.cam), x = p.x, y = p.y, q = W.copy(b).project(this.rig.cam); return Math.atan2(q.y - y, (q.x - x) * (this.w / this.h)); }
-  setMood(m: MoodName, secs: number) { this.moodTo = MOODS[m]; if (secs <= 0) this.mood = cloneMood(MOODS[m]); this.moodRate = secs > 0 ? 2.6 / secs : 99; }
+  /** The light it is, or is turning to. */ hour: MoodName = 'field';
+  setMood(m: MoodName, secs: number) { this.hour = m; this.moodTo = MOODS[m]; if (secs <= 0) this.mood = cloneMood(MOODS[m]); this.moodRate = secs > 0 ? 2.6 / secs : 99; }
   setStage(s: Stage) { this.sense?.cut(); this.ward?.clear(); this.coil?.clear(); this.drill?.clear(); this.finish?.clear(); this.stage = s; const wet = s === 'boss'; this.field.group.visible = this.diorama.visible = this.backdrop.field.visible = s === 'field'; this.backdrop.peak.visible = s === 'peak'; for (const k of ['peak', 'altar', 'dell', 'ledge', 'court'] as const) if (this[k]) this[k].group.visible = s === k; this.altar?.end(); this.dell?.still(); this.field.sea.visible = s === 'field' || s === 'peak'; this.field.sea.position.y = s === 'peak' ? 4.5 : 0; this.flood.group.visible = this.backdrop.flood.visible = wet; this.fx.wet = wet; this.rifts.clear(); this.pillars.clear(); this.formation.clear(); this.fx.scars.clear(); this.fx.decals.clear(true); this.flood.calm(); this.herbs.sow(s, this.open); }
   /** Room for a plant: clear of everything solid, off the seal, and not over the brink. */
   open = (x: number, z: number) => { const hard = this.stage === 'field' ? this.kit.colliders : this.stage === 'dell' ? this.dell.colliders : this.stage === 'ledge' ? this.ledge.colliders : []; return !hard.some((c) => hyp(x - c[0]!, z - c[1]!) < c[2]! + 0.45) && (this.stage !== 'ledge' || x < this.ledge.edge(z) - 0.6); };
@@ -235,7 +236,7 @@ export class Game {
     this.shockT += dt; s.uShock.value.z = this.shockT * 15; s.uShock.value.w = Math.max(0, 1 - this.shockT / 0.75) * this.shockK; const eye = this.sense.focus; s.uHero.value.copy(eye ?? this.player.pos).setY(1); const ps = s.uPush.value; ps[0]!.set(this.player.pos.x, 0, this.player.pos.z, 0.85 + this.player.vel.length() * 0.03); for (let i = 1; i < 8; i++) { const t = this.foes[i - 1]; if (t && t.st !== 'gone') ps[i]!.set(t.pos.x, 0, t.pos.z, t.radius > 1 ? 1.9 : 0.8); else ps[i]!.w = 0; } if (eye && !ps[7]!.w) ps[7]!.set(eye.x, 0, eye.z, 0.9);
     this.post.sense = this.sense.k; if (eye) { V.copy(this.sense.pos).project(this.rig.cam); this.post.wisp.set(V.x * 0.5 + 0.5, V.y * 0.5 + 0.5, this.sense.shine); }
     this.post.fade = damp(this.post.fade, this.fadeTo, 7, rdt); this.post.letter = damp(this.post.letter, this.letterTo, 4, rdt); this.post.apply(m, this.time, rdt);
-    const ph = ui.get().phase; this.sound.scene(this.moodTo === MOODS.moon ? 'night' : this.stage, m.wind * (1 + STORM.wind * T.fury), m.rain * (1 + STORM.rain * T.fury), ph !== 'menu' && STILL.has(ph), rdt); this.sound.music(this.cue(ph), this.drill.on);
+    const ph = ui.get().phase; this.sound.scene(this.hour === 'moon' || this.hour === 'fieldNight' ? 'night' : this.stage, m.wind * (1 + STORM.wind * T.fury), m.rain * (1 + STORM.rain * T.fury), ph !== 'menu' && STILL.has(ph), rdt); this.sound.music(this.cue(ph), this.drill.on);
   }
   /** Which part of the story this is, for the music. */
   private cue(ph: Phase): Cue {
