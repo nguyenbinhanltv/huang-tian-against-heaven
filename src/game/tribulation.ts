@@ -4,7 +4,7 @@ import { PAL } from './fx';
 import type { Target } from './combat';
 import { Rod } from './rod';
 import { STORM, TRIBULATION as T } from './tuning';
-import { damp, rng } from './util';
+import { damp, hyp, rng } from './util';
 
 interface Bolt { x: number; z: number; r: number; t: number; at: number; dmg: number; kind: 'bolt' | 'heavy' | 'sword'; counted: boolean; /** Drawn by the sword in the ground. */ drawn: boolean }
 /** [ref] Heavenly tribulation: a counted barrage. Bolts are telegraphed, hurt everyone, and can be parried to steal their power. */
@@ -17,12 +17,12 @@ export class Tribulation {
   get red() { return this.active && this.left <= this.total * STORM.red; }
   call(x: number, z: number, r: number, delay: number, dmg: number, kind: Bolt['kind'], counted = false, drawn = false) { this.pending.push({ x, z, r, t: 0, at: delay, dmg, kind, counted, drawn }); this.g.fx.decals.add('warn', x, z, r, kind === 'bolt' ? PAL.violetSoft : PAL.redSoft, delay, { alpha: kind === 'heavy' ? 0.95 : 0.75 }); if (kind === 'sword') this.g.shots.fire({ kind: 'blade', from: new THREE.Vector3(x, 9, z), dir: new THREE.Vector3(0, -1, 0), speed: 45, dmg: 0, delay: Math.max(0, delay - 0.2), life: 0.21, hostile: true }); }
   /** Time until the nearest telegraphed strike that would hit p. Used by the self-play bot. */
-  threat(p: THREE.Vector3) { let best = 99, b: Bolt | null = null; for (const q of this.pending) if (Math.hypot(q.x - p.x, q.z - p.z) < q.r + 0.4 && q.at - q.t < best) { best = q.at - q.t; b = q; } return { time: best, bolt: b }; }
+  threat(p: THREE.Vector3) { let best = 99, b: Bolt | null = null; for (const q of this.pending) if (hyp(q.x - p.x, q.z - p.z) < q.r + 0.4 && q.at - q.t < best) { best = q.at - q.t; b = q; } return { time: best, bolt: b }; }
   /** [ours] What came down at `from` runs on: to the nearest foe, from him to the nearest who has not had it, and so on, weaker each time. Never to the hero. `first` is the one it starts with, whoever stands nearer. */
   leap(from: THREE.Vector3, o: { reach: number; most: number; keep: number; bind?: number }, dmg: number, red = false, first?: Target) {
     const g = this.g, had = new Set<Target>(); let last: Target | null = null, x = from.x, z = from.z;
     for (let i = 0; i < o.most; i++) {
-      let to: Target | null = first && !i ? first : null, best = o.reach; if (!to) for (const t of g.targets()) { const d = Math.hypot(t.pos.x - x, t.pos.z - z) - t.radius; if (!had.has(t) && !t.thing && t.alive && d < best) { best = d; to = t; } } if (!to) break;
+      let to: Target | null = first && !i ? first : null, best = o.reach; if (!to) for (const t of g.targets()) { const d = hyp(t.pos.x - x, t.pos.z - z) - t.radius; if (!had.has(t) && !t.thing && t.alive && d < best) { best = d; to = t; } } if (!to) break;
       const t = to, by = last, k = dmg * Math.pow(o.keep, i), dir = new THREE.Vector3(t.pos.x - x, 0, t.pos.z - z).normalize(); had.add(t); last = t; x = t.pos.x; z = t.pos.z;
       g.spells.after(STORM.gap * (i + 1), () => { g.fx.leap(by ? by.pos.clone().setY(by.pos.y + by.height * 0.6) : from, t.pos.clone().setY(t.pos.y + t.height * 0.6), red); if (!t.alive) return; t.takeHit({ dmg: k, dir, kind: 'bolt', el: 'thunder', knock: 1.5, ang: 1.3 }); if (o.bind) t.bind?.(o.bind); });
     }
@@ -38,7 +38,7 @@ export class Tribulation {
   update(dt: number) {
     const g = this.g, p = g.player; this.struck += dt; this.weather(dt);
     if (this.active && (this.far -= dt) <= 0) { // [ref] four or five bolts share the frame, so harmless ones land outside the ring
-      this.far = rng.range(0.1, 0.34); const a = rng.range(-2.45, -0.7), q = rng.range(10, 21), b = new THREE.Vector3(p.pos.x + Math.cos(a) * q, -0.2, p.pos.z + Math.sin(a) * q), off = g.stage === 'peak' && Math.hypot(b.x, b.z) > 15; if (off) b.y = -7.5; const t = b.clone().add(new THREE.Vector3(rng.range(-2, 2), 26, -2));
+      this.far = rng.range(0.1, 0.34); const a = rng.range(-2.45, -0.7), q = rng.range(10, 21), b = new THREE.Vector3(p.pos.x + Math.cos(a) * q, -0.2, p.pos.z + Math.sin(a) * q), off = g.stage === 'peak' && hyp(b.x, b.z) > 15; if (off) b.y = -7.5; const t = b.clone().add(new THREE.Vector3(rng.range(-2, 2), 26, -2));
       g.fx.bolts.strike(t, b, PAL.bolt, { width: 0.15, life: rng.range(0.3, 0.6), amp: 0.17, branch: 1, bead: 1 }); g.fx.streaks.glow(b.setY(b.y + 0.6), off ? 3.4 : 1.5, PAL.blueSoft, 0.3);
     }
     if (this.active && this.left - this.pending.filter((b) => b.counted).length > 0 && (this.next -= dt) <= 0) {
@@ -48,9 +48,9 @@ export class Tribulation {
     for (let i = this.pending.length - 1; i >= 0; i--) {
       const b = this.pending[i]!; b.t += dt; if (b.t < b.at) continue; this.pending.splice(i, 1); const at = new THREE.Vector3(b.x, 0, b.z);
       if (b.kind === 'sword') { g.fx.streaks.glow(at.clone().setY(0.4), 1.6, PAL.red, 0.25); g.fx.decals.add('shock', b.x, b.z, b.r * 1.3, PAL.redSoft, 0.4); g.fx.dust(at, 7, 1.7); g.sound.play('blade'); } else { g.fx.strike(at, b.r, b.kind === 'heavy', b.counted ? (this.left % 4 === 1 ? 2 : 1) : 0); this.struck = 0; g.sound.play('bolt'); g.shock(at, 0.7); }
-      const d = (this.struckAt = Math.hypot(p.pos.x - b.x, p.pos.z - b.z)); g.rig.shake(b.kind === 'heavy' ? 0.45 : d < 6 ? 0.22 : 0.1);
+      const d = (this.struckAt = hyp(p.pos.x - b.x, p.pos.z - b.z)); g.rig.shake(b.kind === 'heavy' ? 0.45 : d < 6 ? 0.22 : 0.1);
       if (d < b.r + 0.25) { const o = p.hurt(b.dmg * (b.kind === 'sword' ? 1 : 1 - g.mods.resist), at, true); if (o === 'parry' && b.kind !== 'sword') { this.absorbed++; p.heal(24); p.addCharge(1); this.held = STORM.held.secs; g.hud.toast((W) => W.hud.borrowed, '#b9a8ff'); if (!this.told) { this.told = true; g.hud.line((W) => W.lines.held, 2.8); } if (g.mods.echo) for (const t of g.targets().slice(0, 4)) g.spells.after(0.15 + rng.next() * 0.2, () => t.alive && g.spells.bolt(t.pos.clone(), 90 * g.mods.spell, 1.8)); } }
-      if (b.kind !== 'sword') for (const t of g.targets()) if (Math.hypot(t.pos.x - b.x, t.pos.z - b.z) < b.r + t.radius) t.takeHit({ dmg: b.dmg * 1.3, dir: t.pos.clone().sub(at).setY(0).normalize(), kind: 'bolt', el: 'thunder', heavy: true, knock: 4, ang: 1.3 });
+      if (b.kind !== 'sword') for (const t of g.targets()) if (hyp(t.pos.x - b.x, t.pos.z - b.z) < b.r + t.radius) t.takeHit({ dmg: b.dmg * 1.3, dir: t.pos.clone().sub(at).setY(0).normalize(), kind: 'bolt', el: 'thunder', heavy: true, knock: 4, ang: 1.3 });
       if (b.drawn) this.rod.struck(b.dmg, b.kind === 'heavy'); else if (b.counted) this.leap(at.clone().setY(0.3), STORM.leap, b.dmg * STORM.leap.dmg, b.kind === 'heavy');
       if (b.counted) { this.left--; g.hud.trib(true, this.left, this.red); if (this.left <= 0) { this.active = false; g.hud.trib(false); const f = this.done; this.done = null; f?.(); } }
     }

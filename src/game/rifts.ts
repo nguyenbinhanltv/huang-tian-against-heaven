@@ -3,7 +3,7 @@ import type { Target } from './combat';
 import { PAL } from './fx';
 import type { Game } from './Game';
 import { GROOVE } from './tuning';
-import { Rng } from './util';
+import { Rng, hyp } from './util';
 import { PASS, type Scar } from './vfx/scars';
 
 interface Rift { at: THREE.Vector3; yaw: number; r: number; span: number; t: number; /** Bursts so far. */ n: number; told: number; dmg: number; src: Target; /** It has had its one try at the hero. */ spent: boolean; scar: Scar; id: number }
@@ -22,7 +22,7 @@ export class Rifts {
   private vent(q: Rift, n: number, out: THREE.Vector3) { return this.spot(q, (n + 0.5) / GROOVE.bursts, out); }
   /** Time until the first burst that would reach `p`, and its middle. */
   threat(p: THREE.Vector3) {
-    let time = 99, x = 0, z = 0; for (const q of this.list) if (!q.spent) for (let n = q.n; n < GROOVE.bursts; n++) { const left = GROOVE.wait + n * GROOVE.every - q.t; if (left >= time) break; this.vent(q, n, P); if (Math.hypot(P.x - p.x, P.z - p.z) < GROOVE.radius + 0.6) { time = left; x = P.x; z = P.z; break; } }
+    let time = 99, x = 0, z = 0; for (const q of this.list) if (!q.spent) for (let n = q.n; n < GROOVE.bursts; n++) { const left = GROOVE.wait + n * GROOVE.every - q.t; if (left >= time) break; this.vent(q, n, P); if (hyp(P.x - p.x, P.z - p.z) < GROOVE.radius + 0.6) { time = left; x = P.x; z = P.z; break; } }
     return { time, bolt: time < 99 ? { x, z } : null };
   }
   update(dt: number) {
@@ -33,7 +33,7 @@ export class Rifts {
       while (q.told < G.bursts && q.t >= G.wait + q.told * G.every - G.spark) g.fx.streaks.star(this.vent(q, q.told++, P).setY(0.2), 0.42, PAL.flare, 0.12);
       while (q.n < G.bursts && q.t >= G.wait + q.n * G.every) {
         this.vent(q, q.n, P); g.fx.erupt(P, q.n % 2 === 0); g.shock(P, 0.5); g.rig.shake(0.05); g.sound.play('erupt'); q.n++;
-        if (!q.spent && Math.hypot(p.pos.x - P.x, p.pos.z - P.z) < G.radius + 0.25) { q.spent = true; p.hurt(q.dmg, P.clone(), false, q.src); }
+        if (!q.spent && hyp(p.pos.x - P.x, p.pos.z - P.z) < G.radius + 0.25) { q.spent = true; p.hurt(q.dmg, P.clone(), false, q.src); }
       }
       if (q.n >= G.bursts) this.list.splice(i, 1);
     }

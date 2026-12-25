@@ -6,7 +6,7 @@ import { PAL } from './fx';
 import { words } from './store';
 import type { Stage } from './tuning';
 import { change, type Mods, type Row } from './upgrades';
-import { rng } from './util';
+import { hyp, rng } from './util';
 
 /** [ref 168.9 to 174.5 s] Grey, blue, purple and orange scrollwork under an item names its grade. */
 export const TIERS = [{ color: '#a3a6b6' }, { color: '#5f80ff' }, { color: '#a95cff' }, { color: '#ff8b32' }] as const;
@@ -68,7 +68,7 @@ export class Cache {
   get waiting() { return this.on; }
   get here() { return this.on && this.stage === this.g.stage; }
   /** Out of reach once the storm has been called: the ring waits for the hero to come back down. */
-  get near() { return this.here && !this.g.director.inTrial && this.lift < 0 && this.t > 0.35 && Math.hypot(this.pos.x - this.g.player.pos.x, this.pos.z - this.g.player.pos.z) < REACH; }
+  get near() { return this.here && !this.g.director.inTrial && this.lift < 0 && this.t > 0.35 && hyp(this.pos.x - this.g.player.pos.x, this.pos.z - this.g.player.pos.z) < REACH; }
   /** [ref 169.2 s] Down on one knee; the ring's light arcs up into the hand, and the screen opens. */
   private take() { this.wish = 0; this.g.player.reach(this.pos, () => { this.lift = 0; this.g.sound.play('draw'); this.g.fx.streaks.star(A.copy(this.pos).setY(0.25), 0.55, PAL.blueSoft, 0.22); }); }
   /** Asked for in the middle of a cut or a dash, it waits until he has seen that through. */
@@ -77,7 +77,7 @@ export class Cache {
   shut() { this.lift = -1; if (!this.haul || (!this.haul.stones && this.haul.items.every((i) => !i))) this.clear(); else { this.seen = true; this.linger = 6; } }
   update(dt: number) {
     if (!this.here || dt <= 0) return; const g = this.g, p = g.player; this.t += dt; this.beat -= dt; if (this.wish > 0) { this.wish -= dt; if (this.near && p.state === 'free') this.take(); } if (this.seen && this.lift < 0 && p.state !== 'take' && (this.linger -= dt) <= 0) { g.fx.streaks.glow(A.copy(this.pos).setY(0.3), 0.9, PAL.blueSoft, 0.4); this.clear(); return; }
-    if (!this.seen && this.t > 7) { const dx = p.pos.x - this.pos.x, dz = p.pos.z - this.pos.z, d = Math.hypot(dx, dz); if (d > 1.8) { const k = Math.min(d - 1.8, 4.5 * dt) / d; this.pos.x += dx * k; this.pos.z += dz * k; } } // nobody has to hunt for it: it comes over by itself
+    if (!this.seen && this.t > 7) { const dx = p.pos.x - this.pos.x, dz = p.pos.z - this.pos.z, d = hyp(dx, dz); if (d > 1.8) { const k = Math.min(d - 1.8, 4.5 * dt) / d; this.pos.x += dx * k; this.pos.z += dz * k; } } // nobody has to hunt for it: it comes over by itself
     A.copy(this.pos).setY(0.22); const s = g.fx.streaks;
     if (this.lift >= 0) { this.lift += dt / 0.34; const k = Math.min(1, this.lift), h = p.h.socket('aura_core', new THREE.Vector3()); A.lerp(h, k * k); A.y += Math.sin(k * Math.PI) * 0.9; g.fx.parts.emit({ n: 3, at: A, spread: 0.05, speed: [0, 0.4], size: [0.07, 0.13], life: [0.16, 0.34], color: PAL.blueSoft, color2: PAL.violet, shape: 'dot' }); s.glow(A, 0.3, PAL.blueSoft, 0.1); if (k >= 1) { this.lift = -1; g.openLoot(); } return; }
     if (this.beat <= 0) { this.beat = 0.09; const k = 0.85 + 0.15 * Math.sin(this.t * 3.1); s.glow(A, 0.46 * k, PAL.blue, 0.26); s.glow(A, 0.17, PAL.white, 0.24); s.column(A.setY(0.3), 0.95, 0.032, PAL.goldSoft, 0.3); A.setY(0.42); s.column(A, 0.6, 0.022, PAL.white, 0.3); if (rng.next() < 0.4) g.fx.parts.emit({ n: 1, at: A.setY(0.2), spread: 0.2, speed: [0, 0.2], up: 0.8, size: [0.02, 0.045], life: [0.6, 1.2], color: PAL.blueSoft, color2: PAL.violet, shape: 'dot' }); }

@@ -104,7 +104,7 @@ export class Threads {
     const at = p.clone(); at.y += 0.95; for (let i = 0; i < n; i++) { const ax = new THREE.Vector3(rng.range(-0.5, 0.5), 1, rng.range(-0.5, 0.5)).normalize(), r0 = rng.range(0.9, 1.7), t0 = rng.range(0, 6.28), y = rng.range(-0.5, 0.7), late = rng.range(0, 0.12); this.add(0.55 + late, (r, t) => { const k = clamp((t - late) / 0.5); r.a.copy(at); r.a.y += y * (1 - k); r.b.copy(ax); r.radius = Math.max(0.02, r0 * (1 - k * k)); r.sweep = 2.6; r.turn = t0 + 7 * k; r.w = 0.026 * (1 - 0.5 * k); r.c.setRGB(1.1 + 0.9 * k, 0.12 + 0.75 * k, 0.12 + 0.6 * k); r.solid = 0.4; r.soft = 0.25; r.k = smooth(0, 0.25, k) * (1 - smooth(0.85, 1, k)); }); }
   }
   update(dt: number) {
-    this.u.uTime.value += dt; if (this.hair?.end) this.hair.t += dt; let n = 0; const [A, B, C, D, E, F] = this.a as [Float32Array, Float32Array, Float32Array, Float32Array, Float32Array, Float32Array];
+    this.u.uTime.value += dt; if (this.hair?.end) this.hair.t += dt; let n = 0; const A = this.a[0]!, B = this.a[1]!, C = this.a[2]!, D = this.a[3]!, E = this.a[4]!, F = this.a[5]!;
     for (const s of this.s) {
       if (!s.on) continue; s.t += dt; if (s.t >= s.life) { s.on = false; continue; } s.step(s, s.t); if (s.k < 0) { s.on = false; continue; } if (s.k < 0.004 || s.to <= s.from) continue; const o = n++ * 4;
       A[o] = s.a.x; A[o + 1] = s.a.y; A[o + 2] = s.a.z; A[o + 3] = s.w; B[o] = s.b.x; B[o + 1] = s.b.y; B[o + 2] = s.b.z; B[o + 3] = s.radius; C[o] = s.c.r; C[o + 1] = s.c.g; C[o + 2] = s.c.b; C[o + 3] = s.solid; D[o] = s.from; D[o + 1] = s.to; D[o + 2] = s.soft; D[o + 3] = s.point;

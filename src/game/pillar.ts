@@ -5,7 +5,7 @@ import { PAL } from './fx';
 import type { Game } from './Game';
 import { ui } from './store';
 import { PILLAR } from './tuning';
-import { Rng } from './util';
+import { Rng, hyp } from './util';
 import type { Decal } from './vfx/decals';
 
 /** One that has been called and has yet to fall. */
@@ -32,7 +32,7 @@ export class Pillars {
   drop(by: Foe) { for (let i = this.list.length - 1; i >= 0; i--) if (this.list[i]!.by === by) this.rub(this.list.splice(i, 1)[0]!.mark); }
   private rub(d: Decal) { d.alive = d.hold = false; }
   /** Time until the first that would reach `p`, and its middle. */
-  threat(p: THREE.Vector3) { let time = 99, bolt: { x: number; z: number } | null = null; for (const c of this.list) if (Math.hypot(c.at.x - p.x, c.at.z - p.z) < PILLAR.r + 0.5 && PILLAR.tell - c.t < time) { time = PILLAR.tell - c.t; bolt = c.at; } return { time, bolt }; }
+  threat(p: THREE.Vector3) { let time = 99, bolt: { x: number; z: number } | null = null; for (const c of this.list) if (hyp(c.at.x - p.x, c.at.z - p.z) < PILLAR.r + 0.5 && PILLAR.tell - c.t < time) { time = PILLAR.tell - c.t; bolt = c.at; } return { time, bolt }; }
   update(dt: number) {
     if (dt <= 0) return; const fx = this.g.fx;
     for (let i = this.list.length - 1; i >= 0; i--) {
@@ -47,7 +47,7 @@ export class Pillars {
     if (this.way) this.go(this.way, dt);
   }
   private land(c: Call) {
-    const g = this.g, p = g.player, near = (t: { pos: THREE.Vector3 }) => Math.hypot(t.pos.x - c.at.x, t.pos.z - c.at.z); this.fallen++; const light = g.fx.pillar(c.at, PILLAR.disc, PILLAR.wide, PILLAR.high); g.sound.play('pillar'); g.shock(c.at, 1.1); g.rig.shake(near(p) < 6 ? 0.45 : 0.2);
+    const g = this.g, p = g.player, near = (t: { pos: THREE.Vector3 }) => hyp(t.pos.x - c.at.x, t.pos.z - c.at.z); this.fallen++; const light = g.fx.pillar(c.at, PILLAR.disc, PILLAR.wide, PILLAR.high); g.sound.play('pillar'); g.shock(c.at, 1.1); g.rig.shake(near(p) < 6 ? 0.45 : 0.2);
     const met = near(p) < PILLAR.r + 0.2 ? p.hurt(c.dmg, c.by.pos.clone(), true) : 'none'; if (met === 'hit') g.fx.pearl.clear(); /* a grey ball on so much white; in the film he stands in it as a dark shape */ if (met === 'parry') { for (const q of light) q.t = Math.max(q.t, 0.1); /* what is left of it goes out at once */ this.turn(c); }
     for (const t of g.targets()) if (t !== c.by && near(t) < PILLAR.r + t.radius) t.takeHit({ dmg: c.dmg * PILLAR.foes, dir: t.pos.clone().sub(c.at).setY(0).normalize(), kind: 'spell', el: 'talisman', heavy: true, quiet: true, blaze: 0.3, knock: 4 });
   }
@@ -60,7 +60,7 @@ export class Pillars {
     const g = this.g, fx = g.fx; w.t += dt; if (w.to.alive) w.goal.copy(w.to.pos).setY(0); const dir = A.copy(w.goal).sub(w.at), d = dir.length(), step = Math.min(d, PILLAR.speed * dt); dir.divideScalar(d || 1); w.at.addScaledVector(dir, step); for (const q of [w.beam, w.glare]) { q.x = w.at.x; q.z = w.at.z; }
     if ((w.burnt += step) > 0.7) { w.burnt = 0; if (fx.wet) fx.onRipple(w.at.x, w.at.z, 1.2); else fx.decals.add('scorch', w.at.x, w.at.z, 0.8, PAL.gold, 2.6); }
     fx.parts.emit({ n: 3, at: B.copy(w.at).setY(0.15), spread: 0.3, dir: C.set(-0.6 * dir.x, 1, -0.6 * dir.z), cone: 0.6, speed: [2, 8], size: [0.03, 0.07], life: [0.2, 0.5], color: PAL.flare, color2: PAL.gold, shape: 'spark', stretch: 3, drag: 2.5, grav: 9 });
-    for (const t of g.targets()) if (t !== w.to && !w.had.has(t) && Math.hypot(t.pos.x - w.at.x, t.pos.z - w.at.z) < PILLAR.near + t.radius) { w.had.add(t); t.takeHit({ dmg: w.dmg * PILLAR.way * g.mods.counter, dir: dir.clone(), kind: 'counter', heavy: true, knock: 5, ang: 1.4 }); }
+    for (const t of g.targets()) if (t !== w.to && !w.had.has(t) && hyp(t.pos.x - w.at.x, t.pos.z - w.at.z) < PILLAR.near + t.radius) { w.had.add(t); t.takeHit({ dmg: w.dmg * PILLAR.way * g.mods.counter, dir: dir.clone(), kind: 'counter', heavy: true, knock: 5, ang: 1.4 }); }
     if (d - step > 0.25 && w.t < 3) return; this.way = null; for (const q of [w.beam, w.glare]) q.hold = false; // it stands still, and draws in to a hair
     fx.streaks.star(B.copy(w.at).setY(1.1), 2.2, PAL.glint, 0.3); fx.light(B.setY(0.4), PAL.paleGold, 120, 0.3); g.shock(w.at, 0.9); g.rig.shake(0.3); g.sound.play('heavy'); if (w.to.alive) { w.to.stunT = Math.max(w.to.stunT, PILLAR.stun); w.to.takeHit({ dmg: w.dmg * PILLAR.back * g.mods.counter, dir: dir.clone(), kind: 'counter', heavy: true, knock: 7, posture: 1, fells: true, ang: 1.5 }); }
   }

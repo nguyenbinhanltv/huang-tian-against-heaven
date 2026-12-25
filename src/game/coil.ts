@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { Game } from './Game';
 import { ui } from './store';
 import { COIL } from './tuning';
-import { TAU, clamp, col, damp, rng } from './util';
+import { TAU, clamp, col, damp, hyp, rng } from './util';
 import { coilAlong, coilMid } from './world/dragon';
 
 const A = new THREE.Vector3(), B = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), SILVER = col('#cfe0ff', 1.3), MOON = col('#7fa4ff', 1.4);
@@ -20,7 +20,7 @@ export class Coil {
 
   /** A flash as strong as `k` at `p`. */
   flash(p: THREE.Vector3, k: number) {
-    const g = this.g, C = COIL; if (this.st !== 'asleep' || k < C.flash || g.stage !== 'field' || ui.get().phase !== 'run' || Math.abs(Math.hypot(p.x, p.z) - coilMid(Math.atan2(p.z, p.x))) > C.near) return;
+    const g = this.g, C = COIL; if (this.st !== 'asleep' || k < C.flash || g.stage !== 'field' || ui.get().phase !== 'run' || Math.abs(hyp(p.x, p.z) - coilMid(Math.atan2(p.z, p.x))) > C.near) return;
     const i = Math.min(C.lengths - 1, Math.floor(coilAlong(p.x, p.z) * C.lengths)), fresh = this.left[i]! <= 0; this.left[i] = C.stay; if (!fresh) return;
     for (let j = 0; j < 9; j++) g.fx.parts.emit({ n: 2, at: this.at((i + (j + 0.5) / 9) / C.lengths, A), spread: 0.35, dir: UP, cone: 0.4, speed: [0.8, 3.2], size: [0.04, 0.1], life: [0.5, 1.2], color: SILVER, color2: MOON, shape: j % 3 ? 'spark' : 'dot', stretch: 2, drag: 2 }); g.sound.play('find');
     if (this.lit === C.lengths) this.wake(); else if (!this.told && !g.hud.saying) { this.told = true; g.hud.line((W) => W.lines.coil, 5); }

@@ -17,7 +17,7 @@ export const SOWN = `attribute vec4 aAt,aBy,aOf;
 /** How the plants of a bed look from further off: other triangles between the same points, for every cell that lies beyond `from` metres. By then the painter should have made the two look alike. */
 export interface Lite { index: THREE.BufferAttribute; from: number }
 interface Cell { x: number; y: number; z: number; r: number; from: number; n: number; taken: boolean; near: boolean; lite: boolean; d: number }
-const VIEW = new THREE.Matrix4(), SIGHT = new THREE.Frustum(), BALL = new THREE.Sphere(), EYE = new THREE.Vector3();
+const VIEW = new THREE.Matrix4(), SIGHT = new THREE.Frustum(), EYE = new THREE.Vector3(), /** The six edges of the picture as plain numbers: which way is in (3), and how far off the middle. */ EDGE = new Float64Array(24);
 
 /**
  * A bed of one kind of plant, drawn in a single call. The plants lie in cells; whenever the camera needs one that is not in the list, a new list is put together out of those in sight, nearest first, and handed over: a few hundred kilobytes, some times a second while the hero runs, and nothing while he stands.
@@ -50,7 +50,11 @@ export class Sown extends THREE.LOD {
   set share(k: number) { if (k !== this.part) { this.part = k; this.fresh = false; } } get share() { return this.part; }
   override update(camera: THREE.Camera) {
     VIEW.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).multiply(this.matrixWorld); SIGHT.setFromProjectionMatrix(VIEW, camera.coordinateSystem, (camera as THREE.PerspectiveCamera).reversedDepth); const from = this.lite?.from ?? Infinity; let miss = !this.fresh || from !== this.border, near = 0; this.border = from; this.worldToLocal(EYE.setFromMatrixPosition(camera.matrixWorld));
-    for (const c of this.cells) { c.d = Math.hypot(c.x - EYE.x, c.y - EYE.y, c.z - EYE.z); BALL.center.set(c.x, c.y, c.z); BALL.radius = c.r + SPARE; if ((c.near = SIGHT.intersectsSphere(BALL))) { near += this.of(c); if (!miss && (!c.taken || (c.lite && c.d - c.r < from))) { BALL.radius = c.r; miss = SIGHT.intersectsSphere(BALL); } } }
+    for (let i = 0; i < 6; i++) { const { normal: v, constant } = SIGHT.planes[i]!, k = i * 4; EDGE[k] = v.x; EDGE[k + 1] = v.y; EDGE[k + 2] = v.z; EDGE[k + 3] = constant; }
+    for (const c of this.cells) {
+      const { x, y, z, r } = c; let deep = Infinity; for (let k = 0; k < 24; k += 4) { const e = EDGE[k]! * x + EDGE[k + 1]! * y + EDGE[k + 2]! * z + EDGE[k + 3]!; if (e < deep) deep = e; } if (!(c.near = deep >= -r - SPARE)) continue;
+      const dx = x - EYE.x, dy = y - EYE.y, dz = z - EYE.z; c.d = Math.sqrt(dx * dx + dy * dy + dz * dz); near += this.of(c); if (!miss && (!c.taken || (c.lite && c.d - r < from))) miss = deep >= -r;
+    }
     if (!miss && this.drawn <= near * STALE + 64) return;
     this.want.length = 0; for (const c of this.cells) if ((c.taken = c.near)) { c.lite = c.d - c.r > from + LEEWAY; this.want.push(c); } this.want.sort((a, b) => Number(a.lite) - Number(b.lite) || a.d - b.d);
     const to = this.list.array as Int16Array; let n = 0, full = -1; for (const c of this.want) { const k = this.of(c); if (c.lite && full < 0) full = n; to.set(this.all.subarray(c.from * WIDE, (c.from + k) * WIDE), n * WIDE); n += k; }

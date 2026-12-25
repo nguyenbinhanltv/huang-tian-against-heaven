@@ -40,10 +40,10 @@ export class Slashes {
   /** [ref 135.1 to 135.7 s] The beast's tails, close to the ground and most of the way round. */
   sweep(at: THREE.Vector3, yaw: number, radius: number, span: number, col: THREE.Color) { this.add(at, yaw, radius, span, 0, col, 0.5, 2); const s = this.s.find((q) => q.on && q.t === 0 && q.glass === 2); if (s) s.w = radius - BEAST.sweep.inner; }
   update(dt: number) {
-    let n = 0; const [P, S, T, C] = this.a.map((q) => q.array as Float32Array) as [Float32Array, Float32Array, Float32Array, Float32Array];
+    let n = 0; const P = this.a[0]!.array as Float32Array, S = this.a[1]!.array as Float32Array, T = this.a[2]!.array as Float32Array, C = this.a[3]!.array as Float32Array;
     for (const s of this.s) {
       if (!s.on) continue; const hold = s.glass === 2 ? BEAST.sweep.hold : HOLD, tear = s.glass === 2 ? BEAST.sweep.tear : TEAR; s.t += dt; if (s.t > SWEEP + hold + tear) { s.on = false; s.src = null; continue; } if (s.src) { s.at.copy(s.src); if (s.t > SWEEP) s.src = null; }
-      const k = clamp(s.t / SWEEP); P.set([s.at.x, s.at.y + s.y, s.at.z, s.yaw], n * 4); S.set([s.r, s.w, s.roll, s.span], n * 4); T.set([k * (2 - k), clamp((s.t - SWEEP - hold) / tear), s.seed], n * 3); C.set([s.col.r, s.col.g, s.col.b, s.glass], n * 4); n++;
+      const k = clamp(s.t / SWEEP); const o = n * 4, c = n++ * 3; P[o] = s.at.x; P[o + 1] = s.at.y + s.y; P[o + 2] = s.at.z; P[o + 3] = s.yaw; S[o] = s.r; S[o + 1] = s.w; S[o + 2] = s.roll; S[o + 3] = s.span; T[c] = k * (2 - k); T[c + 1] = clamp((s.t - SWEEP - hold) / tear); T[c + 2] = s.seed; C[o] = s.col.r; C[o + 1] = s.col.g; C[o + 2] = s.col.b; C[o + 3] = s.glass;
     }
     this.g.instanceCount = n; this.mesh.visible = n > 0; if (n) for (const b of this.a) b.needsUpdate = true;
   }

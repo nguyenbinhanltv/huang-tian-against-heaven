@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { bakeGeometry, type Kit } from '../assets';
 import type { Stage } from '../tuning';
-import { Rng, TAU, damp, type Disposer } from '../util';
+import { Rng, TAU, damp, hyp, type Disposer } from '../util';
 import { grassDensity } from './noise';
 import { COMMON, type Shared } from './surface';
 
@@ -51,7 +51,7 @@ export class Herbs {
   /** `free` says whether a plant has room at a spot. */
   sow(stage: Stage, free: (x: number, z: number) => boolean) {
     this.clear(); const P = PATCH[stage], r = this.rnd; if (!P) return; const n = this.been.get(stage) ?? 0; this.been.set(stage, n + 1);
-    const spots: [number, number][] = [], room = (x: number, z: number) => Math.hypot(x, z) < P.hi && Math.hypot(x, z) > P.lo && spots.every((s) => Math.hypot(s[0] - x, s[1] - z) > 1.3) && free(x, z), want = Math.round(P.n * (n ? 0.6 : 1));
+    const spots: [number, number][] = [], room = (x: number, z: number) => hyp(x, z) < P.hi && hyp(x, z) > P.lo && spots.every((s) => hyp(s[0] - x, s[1] - z) > 1.3) && free(x, z), want = Math.round(P.n * (n ? 0.6 : 1));
     for (let tries = 0; spots.length < want && tries < 240; tries++) { // a few patches, each a handful of plants
       const a = r.range(0, TAU), d = r.range(P.lo, P.hi), cx = Math.cos(a) * d, cz = Math.sin(a) * d; if (r.next() > P.like(cx, cz) || !room(cx, cz)) continue; spots.push([cx, cz]);
       for (let i = r.int(2, 4); i > 0 && spots.length < want; i--) { const b = r.range(0, TAU), q = r.range(1.4, 3.2), x = cx + Math.cos(b) * q, z = cz + Math.sin(b) * q; if (room(x, z)) spots.push([x, z]); }
@@ -70,7 +70,7 @@ export class Herbs {
     }
     for (const a of Object.values(g.attributes)) { a.needsUpdate = true; } g.index!.needsUpdate = true; g.setDrawRange(0, t); this.mesh.visible = t > 0;
   }
-  nearest(p: THREE.Vector3, r: number, fresh = false) { let best: Herb | null = null, d = r; for (const h of this.list) { if (fresh && h.got) continue; const q = Math.hypot(h.x - p.x, h.z - p.z); if (q < d) { d = q; best = h; } } return best; }
+  nearest(p: THREE.Vector3, r: number, fresh = false) { let best: Herb | null = null, d = r; for (const h of this.list) { if (fresh && h.got) continue; const q = hyp(h.x - p.x, h.z - p.z); if (q < d) { d = q; best = h; } } return best; }
   /** `see`: how far the spirit sense is open. */
   update(dt: number, see: number) {
     this.see.value = see; for (let i = 0; i < this.list.length; i++) { const h = this.list[i]!, s = this.state[i]!; if (h.got && h.id !== 'vein') { h.gone = Math.min(1, h.gone + dt * 1.1); h.lit = Math.max(0, h.lit - dt * 1.3); } else h.lit = damp(h.lit, h.got ? 0.8 : 0, h.got ? 6 : 3, dt); s.z = h.lit; s.w = h.gone; }

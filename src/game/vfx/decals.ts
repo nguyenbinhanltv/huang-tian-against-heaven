@@ -46,7 +46,7 @@ export class Decals {
     d.alive = true; d.kind = KIND[kind]; d.x = x; d.z = z; d.y = o.y ?? 0.1 + rng.next() * 0.02; d.sx = size; d.sz = o.sz ?? size; d.color.copy(color); d.life = life; d.t = 0; d.alpha = o.alpha ?? 1; d.rot = o.rot ?? rng.range(0, 6.28); d.seed = rng.next(); d.spin = o.spin ?? 0; d.grow = o.grow ?? 0; d.hold = o.hold ?? false; return d;
   }
   update(dt: number) {
-    let n = 0; const [P, S, C] = this.a.map((q) => q.array as Float32Array) as [Float32Array, Float32Array, Float32Array];
+    let n = 0; const P = this.a[0]!.array as Float32Array, S = this.a[1]!.array as Float32Array, C = this.a[2]!.array as Float32Array;
     for (const d of this.list) {
       if (!d.alive) continue; if (!d.hold) { d.t += dt; if (d.t >= d.life) { d.alive = false; continue; } } d.rot += d.spin * dt;
       const p = Math.min(1, d.t / d.life), k = d.kind; let al = d.alpha;

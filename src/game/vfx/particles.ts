@@ -44,7 +44,10 @@ export class Particles {
       this.life[i] = this.max[i] = rng.range(e.life[0], e.life[1]); this.size[i] = rng.range(e.size[0], e.size[1]); this.grow[i] = e.grow ?? 0; this.drag[i] = e.drag ?? 1.5; this.grav[i] = e.grav ?? 0; this.stretch[i] = e.stretch ?? 0; this.A[q + 2] = SHAPE[e.shape] + rng.next() * 0.4;
     }
   }
-  private move(a: number, b: number) { for (const [arr, s] of [[this.P, 3], [this.V, 3], [this.C, 4], [this.A, 4], [this.life, 1], [this.max, 1], [this.drag, 1], [this.grav, 1], [this.size, 1], [this.grow, 1], [this.stretch, 1]] as [Float32Array, number][]) for (let k = 0; k < s; k++) arr[b * s + k] = arr[a * s + k]!; }
+  private move(a: number, b: number) {
+    const { P, V, C, A } = this; for (let k = 0; k < 3; k++) { P[b * 3 + k] = P[a * 3 + k]!; V[b * 3 + k] = V[a * 3 + k]!; } for (let k = 0; k < 4; k++) { C[b * 4 + k] = C[a * 4 + k]!; A[b * 4 + k] = A[a * 4 + k]!; }
+    this.life[b] = this.life[a]!; this.max[b] = this.max[a]!; this.drag[b] = this.drag[a]!; this.grav[b] = this.grav[a]!; this.size[b] = this.size[a]!; this.grow[b] = this.grow[a]!; this.stretch[b] = this.stretch[a]!;
+  }
   update(dt: number) {
     for (let i = 0; i < this.count; i++) {
       this.life[i]! -= dt; if (this.life[i]! <= 0) { this.move(--this.count, i); i--; continue; }

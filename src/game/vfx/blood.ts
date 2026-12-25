@@ -65,7 +65,7 @@ export class Blood {
   }
   update(dt: number) {
     for (const s of this.slots) { if (!s.mesh.visible) continue; s.t += dt; if (s.src) s.u.uAt.value.copy(s.src).setY(s.src.y + 1.25); const end = s.stop >= 0 ? s.stop : s.life; s.u.uK.value = clamp(Math.min(s.t, end) / s.life); s.u.uOut.value = clamp((s.t - end) / OUT); if (s.t > end + OUT) { s.mesh.visible = false; s.src = null; } }
-    let n = 0; const [A, B, C, E, F] = this.a.map((q) => q.array as Float32Array) as [Float32Array, Float32Array, Float32Array, Float32Array, Float32Array];
+    let n = 0; const A = this.a[0]!.array as Float32Array, B = this.a[1]!.array as Float32Array, C = this.a[2]!.array as Float32Array, E = this.a[3]!.array as Float32Array, F = this.a[4]!.array as Float32Array;
     for (const s of this.s) {
       if (!s.on) continue; s.t += dt; if (s.t > s.draw + s.hold + s.dry) { s.on = false; continue; } if (s.t <= 0) continue; const k = clamp(s.t / s.draw), dry = clamp((s.t - s.draw - s.hold) / s.dry), o = n * 4;
       for (let j = 0; j < 3; j++) { A[o + j] = s.p[j]!; B[o + j] = s.p[3 + j]!; C[o + j] = s.p[6 + j]!; E[o + j] = s.p[9 + j]!; } A[o + 3] = s.w; B[o + 3] = s.seed; C[o + 3] = k * (2 - k); E[o + 3] = dry * dry * 0.6; F[o] = dry; n++;

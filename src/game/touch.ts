@@ -1,4 +1,5 @@
 import type { Action, Input } from './input';
+import { hyp } from './util';
 
 const DEAD = 0.14, FULL = 0.62;
 interface Finger { act: string; button: Element | null; x: number; y: number }
@@ -30,12 +31,12 @@ export class TouchPad {
   }
   private move(e: PointerEvent) {
     const f = this.down.get(e.pointerId); if (f?.act !== 'stick') return; if (!this.playing) { this.input.stick = null; return; }
-    const box = this.root.getBoundingClientRect(), x = e.clientX - box.left, y = e.clientY - box.top, r = this.unit, d = Math.hypot(x - f.x, y - f.y);
+    const box = this.root.getBoundingClientRect(), x = e.clientX - box.left, y = e.clientY - box.top, r = this.unit, d = hyp(x - f.x, y - f.y);
     if (d > r) { f.x += (x - f.x) * (1 - r / d); f.y += (y - f.y) * (1 - r / d); } // the base follows a thumb that wanders, so turning back is always one short push
     this.lean(f.x, f.y, x, y);
   }
   private lean(bx: number, by: number, x: number, y: number) {
-    const r = this.unit, dx = (x - bx) / r, dy = (y - by) / r, d = Math.hypot(dx, dy), k = d < DEAD ? 0 : Math.min(1, (d - DEAD) / (FULL - DEAD)) / d; this.input.stick = { x: dx * k, y: -dy * k };
+    const r = this.unit, dx = (x - bx) / r, dy = (y - by) / r, d = hyp(dx, dy), k = d < DEAD ? 0 : Math.min(1, (d - DEAD) / (FULL - DEAD)) / d; this.input.stick = { x: dx * k, y: -dy * k };
     if (this.stick) this.stick.style.transform = `translate3d(${bx.toFixed(1)}px,${by.toFixed(1)}px,0) translate(-50%,-50%)`; if (this.nub) this.nub.style.transform = `translate3d(${(dx * r).toFixed(1)}px,${(dy * r).toFixed(1)}px,0)`;
   }
   private held(act: string) { for (const f of this.down.values()) if (f.act === act) return true; return false; }

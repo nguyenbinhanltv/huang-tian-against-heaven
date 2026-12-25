@@ -5,7 +5,7 @@ import type { Decal } from './vfx/decals';
 import { PAL } from './fx';
 import { Humanoid } from './humanoid';
 import { ABYSS, BEAST, FINISH, HIT, REEL, SENSE, TELL } from './tuning';
-import { clamp, damp, dampAngle, rng, wrapAngle } from './util';
+import { clamp, damp, dampAngle, hyp, rng, wrapAngle } from './util';
 
 const V = new THREE.Vector3(), W = new THREE.Vector3(), F = new THREE.Vector3();
 type St = 'enter' | 'stalk' | 'wind' | 'roll' | 'open' | 'stun' | 'cling' | 'heave' | 'spring' | 'dead' | 'gone';
@@ -25,7 +25,7 @@ export class Beast implements Target {
   get committed() { return this.st === 'roll' || (this.st === 'wind' && !this.struck); }
   /** Seconds until its blow lands on somebody at `p`, or 99. A rolling beast lands whenever it arrives. */
   threat(p: THREE.Vector3) {
-    if (!this.committed) return 99; const x = p.x - this.pos.x, z = p.z - this.pos.z, d = Math.hypot(x, z), left = this.strikeAt - this.t, B = BEAST, along = x * Math.sin(this.yaw) + z * Math.cos(this.yaw), wide = Math.abs(x * Math.cos(this.yaw) - z * Math.sin(this.yaw)), eta = (d - B.roll.width - 0.45) / B.roll.speed;
+    if (!this.committed) return 99; const x = p.x - this.pos.x, z = p.z - this.pos.z, d = hyp(x, z), left = this.strikeAt - this.t, B = BEAST, along = x * Math.sin(this.yaw) + z * Math.cos(this.yaw), wide = Math.abs(x * Math.cos(this.yaw) - z * Math.sin(this.yaw)), eta = (d - B.roll.width - 0.45) / B.roll.speed;
     if (this.st === 'roll') return !this.struck && along > 0 && wide < 2.2 ? Math.max(0, eta) : 99; return this.move === 'q_curl' ? (d < 12 ? left + Math.max(0, eta) : 99) : d < (this.move === 'q_sweep' ? B.sweep.reach : B.slam.reach) + 0.5 ? left : 99;
   }
   private go(s: St) { this.st = s; this.t = 0; this.struck = false; }
@@ -63,12 +63,12 @@ export class Beast implements Target {
   update(dt: number) {
     if (this.st === 'gone') return; const g = this.g, p = g.player, B = BEAST; this.t += dt; this.markT -= dt; this.openT -= dt; this.flareT -= dt; this.flinch = Math.max(0, this.flinch - dt * 40); if (this.st !== 'stun') this.posture = Math.max(0, this.posture - dt * 0.012);
     if (this.burnT > 0 && this.alive) { this.burnT -= dt; g.fx.parts.emit({ n: 1, at: W.copy(this.pos).setY(1.4), spread: 0.8, speed: [0.2, 0.8], up: 1.6, size: [0.14, 0.34], life: [0.25, 0.5], color: PAL.ember, color2: PAL.emberDeep, shape: 'petal', stretch: 1 }); if ((this.burnTick -= dt) <= 0) { this.burnTick = 0.4; this.hp = Math.max(1, this.hp - 7 * g.mods.spell); this.flareT = 0.1; } }
-    const dx = p.pos.x - this.pos.x, dz = p.pos.z - this.pos.z, d = Math.hypot(dx, dz), face = Math.atan2(dx, dz), off = Math.abs(wrapAngle(face - this.yaw)), u = this.h.uniforms.uDissolve;
+    const dx = p.pos.x - this.pos.x, dz = p.pos.z - this.pos.z, d = hyp(dx, dz), face = Math.atan2(dx, dz), off = Math.abs(wrapAngle(face - this.yaw)), u = this.h.uniforms.uDissolve;
     switch (this.st) {
       case 'enter': u.value = Math.max(0, 1 - this.t / 0.7); this.yaw = dampAngle(this.yaw, face, 2, dt); if (!this.told && this.t > 0.7) { this.told = true; g.sound.play('roar'); g.rig.shake(0.5); g.post.kick(0.35, 0.5); g.shock(this.pos, 1.4); g.fx.dust(this.pos, 18, 2.4); } if (this.t > this.h.duration('q_roar')) { u.value = 0; this.rest(0.5); } break;
       case 'stalk': {
         if (this.hp < this.max * (B.spring.at[this.leaps] ?? 0) && p.state !== 'dead' && p.state !== 'rite') { this.spring(); break; } this.cd -= dt; this.yaw = dampAngle(this.yaw, face, 2.6, dt); const go = d > 3.1 ? 1 : d < 1.7 ? -0.5 : 0, sp = B.speed * (d > 7 ? 1.5 : 1), k = go * sp * Math.max(0.2, Math.cos(off)); this.vel.x = damp(this.vel.x, Math.sin(this.yaw) * k, 5, dt); this.vel.z = damp(this.vel.z, Math.cos(this.yaw) * k, 5, dt);
-        if (this.h.clip !== 'q_hit' || this.t > 0.42) { const v = Math.hypot(this.vel.x, this.vel.z); if (v > 0.4 || off > 0.5) this.h.play('q_walk', { loop: true, fade: 0.2, speed: clamp(v / 2.1, 0.75, 2) }); else this.h.play('q_idle', { loop: true, fade: 0.25 }); }
+        if (this.h.clip !== 'q_hit' || this.t > 0.42) { const v = hyp(this.vel.x, this.vel.z); if (v > 0.4 || off > 0.5) this.h.play('q_walk', { loop: true, fade: 0.2, speed: clamp(v / 2.1, 0.75, 2) }); else this.h.play('q_idle', { loop: true, fade: 0.25 }); }
         if (this.cd <= 0 && p.state !== 'dead' && p.state !== 'rite') this.choose(d, off); break; }
       case 'wind': {
         const left = this.strikeAt - this.t; this.vel.multiplyScalar(Math.exp(-8 * dt)); if (left > (this.move === 'q_curl' ? 0.12 : 0.2)) { this.yaw = dampAngle(this.yaw, face, this.move === 'q_sweep' ? 5 : 3.4, dt); this.lock = this.yaw; if (this.mark) { this.mark.x = this.pos.x + Math.sin(this.yaw) * 1.8; this.mark.z = this.pos.z + Math.cos(this.yaw) * 1.8; } }
@@ -80,7 +80,7 @@ export class Beast implements Target {
       case 'roll': {
         const R = B.roll; V.set(Math.sin(this.yaw), 0, Math.cos(this.yaw)); if (!this.sail) this.yaw += clamp(wrapAngle(face - this.yaw), -1, 1) * (V.x * dx + V.z * dz > 0 ? R.steer : 0) * dt; const k = Math.min(1, this.t / 0.18); this.vel.copy(V).multiplyScalar(R.speed * k);
         if ((this.dustT -= dt) <= 0) { this.dustT = 0.05; g.fx.dust(this.pos, 4, 1.8); g.fx.scrape(W.copy(this.pos).setY(0.1), F.copy(V).negate()); } if (!this.struck && d < B.roll.width + 0.45) { this.struck = true; if (p.hurt(this.dmg * 1.15, this.pos, true, this) === 'hit') g.rig.shake(0.3); if ((this.st as St) !== 'roll') break; }
-        if (this.sail) { if (g.over(this.pos.x, this.pos.z)) this.hold(); else if (this.t > R.time + 0.8) this.stay(); /* a rock was in the way */ else break; } const l = Math.hypot(this.pos.x, this.pos.z), wall = l > g.edge - this.radius - 0.3 && this.pos.x * V.x + this.pos.z * V.z > 0; if (wall && this.ends()) { this.sail = true; this.loose = 99; this.way.copy(V); break; } if (this.t > R.time || wall) { this.go('open'); this.h.play('q_open', { fade: 0.05 }); if (wall) { g.rig.shake(0.35); g.fx.dust(this.pos, 16, 2.2); g.sound.play('heavy'); } } break; }
+        if (this.sail) { if (g.over(this.pos.x, this.pos.z)) this.hold(); else if (this.t > R.time + 0.8) this.stay(); /* a rock was in the way */ else break; } const l = hyp(this.pos.x, this.pos.z), wall = l > g.edge - this.radius - 0.3 && this.pos.x * V.x + this.pos.z * V.z > 0; if (wall && this.ends()) { this.sail = true; this.loose = 99; this.way.copy(V); break; } if (this.t > R.time || wall) { this.go('open'); this.h.play('q_open', { fade: 0.05 }); if (wall) { g.rig.shake(0.35); g.fx.dust(this.pos, 16, 2.2); g.sound.play('heavy'); } } break; }
       case 'spring': { const T = B.spring, k = clamp((this.t - 0.13) / (T.time - 0.25)); this.yaw = dampAngle(this.yaw, face, 9, dt); this.vel.copy(this.way).multiplyScalar(k > 0 && k < 1 ? this.bound / (T.time - 0.25) : 0); this.y = T.high * 4 * k * (1 - k); if (k >= 1 && !this.struck) { this.struck = true; g.fx.dust(this.pos, 16, 2.4); g.rig.shake(0.3); g.sound.play('heavy'); } if (this.t > T.time) { this.y = 0; this.vel.set(0, 0, 0); this.begin('q_curl', this.hp < this.max / 2 ? 1.15 : 1); } break; }
       case 'open': this.vel.multiplyScalar(Math.exp(-6 * dt)); if (this.t > this.h.duration('q_open') + 0.25) this.rest(1.1); break;
       case 'stun': this.vel.multiplyScalar(Math.exp(-6 * dt)); if (this.stunT <= 0) this.rest(0.6); break;
@@ -96,8 +96,8 @@ export class Beast implements Target {
   private spring() {
     const g = this.g, p = g.player.pos, R = g.edge - this.radius - 0.4, away = Math.atan2(this.pos.x - p.x, this.pos.z - p.z); let best = -1; this.leaps = BEAST.spring.at.filter((k) => this.hp < this.max * k).length; /* a blow that takes it past both marks costs it one */ this.go('spring');
     for (const a of [0, 0.5, -0.5, 1, -1, 1.5, -1.5]) {
-      const x = Math.sin(away + a), z = Math.cos(away + a); let q = 0; while (q < BEAST.spring.far && Math.hypot(this.pos.x + x * (q + 0.4), this.pos.z + z * (q + 0.4)) < R && !g.solids.some((c) => Math.hypot(this.pos.x + x * (q + 0.4) - c[0]!, this.pos.z + z * (q + 0.4) - c[1]!) < c[2]! + this.radius)) q += 0.4;
-      const tx = p.x - this.pos.x - x * q, tz = p.z - this.pos.z - z * q, l = Math.hypot(tx, tz) || 1; let brink = 0; for (let s = 1; s < 9 && !brink; s++) if (g.over(p.x + (tx / l) * s, p.z + (tz / l) * s)) brink = 1; const k = Math.min(l, 9) + brink * 2.5 - Math.abs(a) * 0.4; if (k > best) { best = k; this.way.set(x, 0, z); this.bound = q; }
+      const x = Math.sin(away + a), z = Math.cos(away + a); let q = 0; while (q < BEAST.spring.far && hyp(this.pos.x + x * (q + 0.4), this.pos.z + z * (q + 0.4)) < R && !g.solids.some((c) => hyp(this.pos.x + x * (q + 0.4) - c[0]!, this.pos.z + z * (q + 0.4) - c[1]!) < c[2]! + this.radius)) q += 0.4;
+      const tx = p.x - this.pos.x - x * q, tz = p.z - this.pos.z - z * q, l = hyp(tx, tz) || 1; let brink = 0; for (let s = 1; s < 9 && !brink; s++) if (g.over(p.x + (tx / l) * s, p.z + (tz / l) * s)) brink = 1; const k = Math.min(l, 9) + brink * 2.5 - Math.abs(a) * 0.4; if (k > best) { best = k; this.way.set(x, 0, z); this.bound = q; }
     }
     this.posture *= 0.5; this.flinch = 0; this.h.play('q_spring', { fade: 0.06 }); g.sound.play('growl'); g.fx.dust(this.pos, 10, 2);
   }
@@ -106,7 +106,7 @@ export class Beast implements Target {
   /** Whether the ground gives out before it could stop. */
   private ends() { for (let q = 0.4; q <= ABYSS.run; q += 0.4) if (this.g.over(this.pos.x + V.x * q, this.pos.z + V.z * q)) return true; return false; }
   /** The hindquarters take up room too: one more circle behind the one every blow is measured against. */
-  private shove() { const p = this.g.player; if (this.st === 'cling' || this.st === 'heave' || p.state === 'dash' || p.state === 'dead' || this.st === 'roll') return; const x = this.pos.x - Math.sin(this.yaw) * 1.05, z = this.pos.z - Math.cos(this.yaw) * 1.05, dx = p.pos.x - x, dz = p.pos.z - z, d = Math.hypot(dx, dz), m = 1.05; if (d < m && d > 1e-4) { p.pos.x += (dx / d) * (m - d); p.pos.z += (dz / d) * (m - d); this.g.confine(p.pos, 0.42); } }
+  private shove() { const p = this.g.player; if (this.st === 'cling' || this.st === 'heave' || p.state === 'dash' || p.state === 'dead' || this.st === 'roll') return; const x = this.pos.x - Math.sin(this.yaw) * 1.05, z = this.pos.z - Math.cos(this.yaw) * 1.05, dx = p.pos.x - x, dz = p.pos.z - z, d = hyp(dx, dz), m = 1.05; if (d < m && d > 1e-4) { p.pos.x += (dx / d) * (m - d); p.pos.z += (dz / d) * (m - d); this.g.confine(p.pos, 0.42); } }
   /** Return to the pool. */
   park() { this.alive = false; this.token = false; this.st = 'gone'; this.h.root.visible = false; this.h.trail.clear(); }
 }

@@ -1,3 +1,4 @@
+import { hyp } from './util';
 export type Action = 'attack' | 'parry' | 'dash' | 'release' | 'break' | 'swap' | 'sense' | 'n1' | 'n2' | 'n3' | 'n4';
 const KEYS: Record<string, Action> = { KeyJ: 'attack', KeyK: 'parry', Space: 'dash', ShiftLeft: 'dash', KeyE: 'release', KeyL: 'release', KeyF: 'break', KeyQ: 'swap', KeyV: 'sense', Digit1: 'n1', Digit2: 'n2', Digit3: 'n3', Digit4: 'n4' };
 
@@ -51,6 +52,6 @@ export class Input {
     if (this.stick) { out.x = this.stick.x; out.y = this.stick.y; return out; }
     const h = (...c: string[]) => (c.some((k) => this.held.has(k)) ? 1 : 0);
     out.x = h('KeyD', 'ArrowRight') - h('KeyA', 'ArrowLeft'); out.y = h('KeyW', 'ArrowUp') - h('KeyS', 'ArrowDown');
-    const l = Math.hypot(out.x, out.y); if (l > 1) { out.x /= l; out.y /= l; } return out;
+    const l = hyp(out.x, out.y); if (l > 1) { out.x /= l; out.y /= l; } return out;
   }
 }

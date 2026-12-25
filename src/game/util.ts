@@ -6,6 +6,8 @@ export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 /** Frame-rate independent exponential approach. */
 export const damp = (a: number, b: number, rate: number, dt: number) => lerp(a, b, 1 - Math.exp(-rate * dt));
 export const smooth = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+/** How long (x, z) is. Math.hypot would say the same, but every number handed to it is wrapped in an object first and thrown away after, hundreds of times in a frame. */
+export const hyp = (x: number, z: number) => Math.sqrt(x * x + z * z);
 export const wrapAngle = (a: number) => { while (a > Math.PI) a -= TAU; while (a < -Math.PI) a += TAU; return a; };
 export const dampAngle = (a: number, b: number, rate: number, dt: number) => a + wrapAngle(b - a) * (1 - Math.exp(-rate * dt));
 

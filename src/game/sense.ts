@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { PAL } from './fx';
 import type { Game, Mob } from './Game';
 import { SENSE, type Stage } from './tuning';
-import { clamp, col, damp, lerp, smooth } from './util';
+import { clamp, col, damp, hyp, lerp, smooth } from './util';
 import type { Decal } from './vfx/decals';
 import { Wisp } from './vfx/wisp';
 import { HERBS, type Herb, type HerbId } from './world/herbs';
@@ -60,16 +60,16 @@ export class Sense {
     p.dusk(this.k); if (this.fan) this.fan.alpha = this.k * 0.9; const slow = !!this.read && this.vel.length() < 3; this.dim = damp(this.dim, slow ? 0.2 : 1, slow ? 5 : 12, dt); this.mark(this.near); this.wisp.update(this.pos, this.vel, this.glow * this.dim, dt);
   }
   private fly(dt: number) {
-    const g = this.g, p = g.player, inp = g.input, c = Math.cos(g.rig.yaw), s = Math.sin(g.rig.yaw), S = SENSE; inp.axis(ax); const x = ax.x * c - ax.y * s, z = -ax.y * c - ax.x * s, go = Math.hypot(x, z) > 0.05;
+    const g = this.g, p = g.player, inp = g.input, c = Math.cos(g.rig.yaw), s = Math.sin(g.rig.yaw), S = SENSE; inp.axis(ax); const x = ax.x * c - ax.y * s, z = -ax.y * c - ax.x * s, go = hyp(x, z) > 0.05;
     for (const a of BODY) if (inp.take(a)) { this.then = a; this.recall(); return; } if (inp.take('sense')) { this.recall(); return; } if (this.fight && (this.left -= dt) <= 0) { this.recall(); return; }
     if (inp.peek('dash') && this.wait <= 0) { inp.take('dash'); this.wait = S.burstWait; this.rush = S.burstTime; if (go) this.dir.set(x, 0, z).normalize(); else if (this.vel.lengthSq() > 0.2) this.dir.copy(this.vel).normalize(); else p.forward(this.dir); g.sound.play('dash'); }
     const fast = this.rush > 0, k = fast ? S.burst : S.speed, tx = fast ? this.dir.x * k : x * k, tz = fast ? this.dir.z * k : z * k, rate = fast ? 26 : go ? 6 : 4.5; this.vel.x = damp(this.vel.x, tx, rate, dt); this.vel.z = damp(this.vel.z, tz, rate, dt);
     // The thread to the body gives a little, then holds.
-    const ox = this.pos.x - p.pos.x, oz = this.pos.z - p.pos.z, l = Math.hypot(ox, oz) || 1, out = (this.vel.x * ox + this.vel.z * oz) / l; if (out > 0) { const h = out * smooth(S.tether - 2.5, S.tether, l); this.vel.x -= (ox / l) * h; this.vel.z -= (oz / l) * h; }
-    this.pos.x += this.vel.x * dt; this.pos.z += this.vel.z * dt; this.pos.y = S.high + Math.sin(this.t * 2.3) * 0.06; const R = g.edge, d = Math.hypot(this.pos.x, this.pos.z); if (d > R) { this.pos.x *= R / d; this.pos.z *= R / d; }
-    if ((this.keep -= dt) <= 0 || !this.read || Math.hypot(this.read.x - this.pos.x, this.read.z - this.pos.z) > S.read * 1.4) this.read = g.herbs.nearest(this.pos, S.read, true) ?? g.herbs.nearest(this.pos, S.read * 0.7);
+    const ox = this.pos.x - p.pos.x, oz = this.pos.z - p.pos.z, l = hyp(ox, oz) || 1, out = (this.vel.x * ox + this.vel.z * oz) / l; if (out > 0) { const h = out * smooth(S.tether - 2.5, S.tether, l); this.vel.x -= (ox / l) * h; this.vel.z -= (oz / l) * h; }
+    this.pos.x += this.vel.x * dt; this.pos.z += this.vel.z * dt; this.pos.y = S.high + Math.sin(this.t * 2.3) * 0.06; const R = g.edge, d = hyp(this.pos.x, this.pos.z); if (d > R) { this.pos.x *= R / d; this.pos.z *= R / d; }
+    if ((this.keep -= dt) <= 0 || !this.read || hyp(this.read.x - this.pos.x, this.read.z - this.pos.z) > S.read * 1.4) this.read = g.herbs.nearest(this.pos, S.read, true) ?? g.herbs.nearest(this.pos, S.read * 0.7);
     const h = g.herbs.nearest(this.pos, S.take, true); if (h) this.gather(h); g.ward.seek(this.pos, dt);
-    let best = 1; this.near = null; for (const f of g.foes) { if (!f.alive || f.robbed || f.st === 'enter') continue; const q = Math.hypot(f.pos.x - this.pos.x, f.pos.z - this.pos.z) / (S.reach + f.radius); if (q < best) { best = q; this.near = f; } } if (this.near && inp.take('break')) this.steal(this.near);
+    let best = 1; this.near = null; for (const f of g.foes) { if (!f.alive || f.robbed || f.st === 'enter') continue; const q = hyp(f.pos.x - this.pos.x, f.pos.z - this.pos.z) / (S.reach + f.radius); if (q < best) { best = q; this.near = f; } } if (this.near && inp.take('break')) this.steal(this.near);
   }
   /** [ref 202.8 s] Flown through, a herb is in the storage ring: its dot flares into a star and the plate says so. */
   private gather(h: Herb) {
@@ -83,7 +83,7 @@ export class Sense {
   /** A vein once marked feeds whoever stands beside it, spirit in or out. In the time of the world. */
   feed(dt: number) {
     const g = this.g, p = g.player; if (p.state === 'dead') return; for (const h of g.herbs.list) {
-      if (!h.got || h.id !== 'vein' || Math.hypot(h.x - p.pos.x, h.z - p.pos.z) > SENSE.vein) continue; p.addCharge(GIFT.vein * dt); if ((this.quiet -= dt) > 0) continue; this.quiet = 0.09; const u = clamp(Math.sin(g.time * 13) * 0.5 + 0.5); A.set(lerp(h.x, p.pos.x, u * 0.4), 0.3, lerp(h.z, p.pos.z, u * 0.4));
+      if (!h.got || h.id !== 'vein' || hyp(h.x - p.pos.x, h.z - p.pos.z) > SENSE.vein) continue; p.addCharge(GIFT.vein * dt); if ((this.quiet -= dt) > 0) continue; this.quiet = 0.09; const u = clamp(Math.sin(g.time * 13) * 0.5 + 0.5); A.set(lerp(h.x, p.pos.x, u * 0.4), 0.3, lerp(h.z, p.pos.z, u * 0.4));
       g.fx.parts.emit({ n: 1, at: A, spread: 0.35, dir: UP.set((p.pos.x - h.x) * 0.5, 0.9, (p.pos.z - h.z) * 0.5), cone: 0.25, speed: [0.9, 1.6], size: [0.025, 0.06], life: [0.5, 1], color: PAL.wisp, color2: PAL.violet, shape: 'dot' });
     }
   }

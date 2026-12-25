@@ -4,7 +4,7 @@ import { PAL } from './fx';
 import { ui } from './store';
 import type { Decal } from './vfx/decals';
 import { ROD, TRIBULATION } from './tuning';
-import { clamp } from './util';
+import { clamp, hyp } from './util';
 
 const TOP = new THREE.Vector3(), FOOT = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), COLD = new THREE.Color('#8b84ff').multiplyScalar(0.8), HOT = new THREE.Color('#dfe6ff').multiplyScalar(2.1);
 
@@ -14,7 +14,7 @@ export class Rod {
   private sword: THREE.Mesh; private mat: THREE.ShaderMaterial; private k = 1; private deep = 0; private t = 0; private rest = 0; private spark = 0; private fuse = 0; private shown = 0; private asked = false; private wait = 0; private ring: Decal | null = null;
   constructor(private g: Game) {
     const geo = g.shots.bladeGeometry; geo.computeBoundingBox(); const { min, max } = geo.boundingBox!; this.k = ROD.size / (max.y - min.y); this.deep = max.y * this.k - ROD.sunk;
-    this.mat = g.res.add((g.shots.bladeMaterial as THREE.ShaderMaterial).clone()); this.sword = new THREE.Mesh(geo, this.mat); this.sword.name = 'rod'; this.sword.rotation.set(Math.PI, 0.6, 0.11); this.sword.renderOrder = 18; this.sword.visible = false; g.scene.add(this.sword);
+    this.mat = g.res.add(g.shots.bladeMaterial.clone()); this.sword = new THREE.Mesh(geo, this.mat); this.sword.name = 'rod'; this.sword.rotation.set(Math.PI, 0.6, 0.11); this.sword.renderOrder = 18; this.sword.visible = false; g.scene.add(this.sword);
   }
   get ready() { const g = this.g, T = g.tribulation; return T.active && !this.on && this.rest <= 0 && T.left > 1 && g.player.charge >= ROD.cost; }
   /** `f`: the way he faces. */
@@ -37,7 +37,7 @@ export class Rod {
   }
   private burst() {
     const g = this.g, B = ROD.burst, at = this.pos, full = 0.4 + 0.6 * this.heat; this.end(); this.rest = ROD.rest; TOP.copy(at).setY(1);
-    for (const t of g.targets()) { const x = t.pos.x - at.x, z = t.pos.z - at.z, d = Math.hypot(x, z); if (t.alive && d < B.r + t.radius) t.takeHit({ dmg: B.dmg * full * g.mods.spell, dir: new THREE.Vector3(x, 0, z).divideScalar(d || 1), kind: 'spell', el: 'thunder', heavy: true, knock: B.knock * full, posture: 0.5, ang: 1.3 }); }
+    for (const t of g.targets()) { const x = t.pos.x - at.x, z = t.pos.z - at.z, d = hyp(x, z); if (t.alive && d < B.r + t.radius) t.takeHit({ dmg: B.dmg * full * g.mods.spell, dir: new THREE.Vector3(x, 0, z).divideScalar(d || 1), kind: 'spell', el: 'thunder', heavy: true, knock: B.knock * full, posture: 0.5, ang: 1.3 }); }
     g.fx.streaks.dome(at.clone().setY(0.25), B.r * 0.8, PAL.dome, 0.5); g.fx.streaks.star(TOP, 3.2, PAL.white, 0.3); g.fx.decals.add('shock', at.x, at.z, B.r * 1.4, PAL.bolt, 0.5); g.fx.parts.emit({ n: 46, at: TOP, spread: 0.7, dir: UP, cone: 1.5, speed: [3, 15], size: [0.05, 0.15], life: [0.3, 0.9], color: PAL.white, color2: PAL.violetSoft, shape: 'spark', stretch: 3, drag: 2.4, grav: 9 });
     g.fx.light(TOP, PAL.bolt, 150, 0.35); g.fx.onLight(0.8); g.shock(at, 1.4); g.rig.shake(0.5); g.stopTime(0.04); g.sound.play('snap'); g.sound.play('heavy');
   }

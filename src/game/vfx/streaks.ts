@@ -57,9 +57,9 @@ export class Streaks {
   dome(p: THREE.Vector3, r: number, c: THREE.Color, life = 0.45) { this.put(9, p, Math.random() * 6, r, r, c, life); }
   arc(p: THREE.Vector3, ang: number, size: number, c: THREE.Color, life = 0.3) { this.put(4, p, ang, size, size, c, life); }
   update(dt: number) {
-    let n = 0; const [P, S, C] = this.a.map((q) => q.array as Float32Array) as [Float32Array, Float32Array, Float32Array];
-    for (const s of this.s) { if (!s.on) continue; s.t += dt; if (s.t >= s.life) { s.on = false; continue; } const t = s.t / s.life, k = s.kind === 0 || s.kind === 5 ? 0.55 + 0.45 * Math.min(1, t * 5) : 1; P.set([s.p.x, s.p.y, s.p.z, s.ang], n * 4); S.set([s.len * k, s.wid, t, s.kind], n * 4); C.set([s.col.r, s.col.g, s.col.b], n * 3); n++; }
-    this.g.instanceCount = n; this.mesh.visible = n > 0; for (const b of this.a) b.needsUpdate = true;
+    let n = 0; const P = this.a[0]!.array as Float32Array, S = this.a[1]!.array as Float32Array, C = this.a[2]!.array as Float32Array;
+    for (const s of this.s) { if (!s.on) continue; s.t += dt; if (s.t >= s.life) { s.on = false; continue; } const t = s.t / s.life, k = s.kind === 0 || s.kind === 5 ? 0.55 + 0.45 * Math.min(1, t * 5) : 1; const o = n * 4, c = n++ * 3; P[o] = s.p.x; P[o + 1] = s.p.y; P[o + 2] = s.p.z; P[o + 3] = s.ang; S[o] = s.len * k; S[o + 1] = s.wid; S[o + 2] = t; S[o + 3] = s.kind; C[c] = s.col.r; C[c + 1] = s.col.g; C[c + 2] = s.col.b; }
+    this.g.instanceCount = n; this.mesh.visible = n > 0; if (n) for (const b of this.a) { b.clearUpdateRanges(); b.addUpdateRange(0, n * b.itemSize); b.needsUpdate = true; }
   }
   clear() { for (const s of this.s) s.on = false; }
 }

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { FORMATION } from '../tuning';
-import { clamp, rng, TAU, type Disposer } from '../util';
+import { clamp, hyp, rng, TAU, type Disposer } from '../util';
 
 const N = FORMATION.count, P = new THREE.Vector3();
 /** One sword of the formation, point up, its guard at the origin: a blade of diamond section, a guard, a grip, and a thin flat flare for when it glints. */
@@ -40,7 +40,7 @@ export class Swords {
   call(at: THREE.Vector3, gate: number, /** Moves a point to where there is ground to stand on. */ keep?: (p: THREE.Vector3) => void) {
     const F = FORMATION, A = this.A.array as Float32Array, B = this.B.array as Float32Array, C = this.C.array as Float32Array, span = TAU - F.gate; this.t = 0; this.u.uAt.value.copy(at).setY(0); this.u.uEnd.value = 99; this.u.uSpin.value = 0; this.u.uHeat.value.set(1.1, 0.64, 0.17, 0);
     for (let i = 0; i < N; i++) { const k = (i + rng.next()) / N, row = Math.pow(rng.next(), 1.5), a = gate + F.gate / 2 + k * span, j = i * 4; const r = F.inner + (F.outer - F.inner) * row * (0.4 + 0.6 * Math.abs(Math.cos(k * Math.PI))); // deepest in its two arms, thin on the far side
-      P.set(at.x + Math.cos(a) * r, 0, at.z + Math.sin(a) * r); keep?.(P); const x = P.x - at.x, z = P.z - at.z; A[j] = Math.atan2(z, x); A[j + 1] = Math.hypot(x, z); A[j + 2] = 0.3 * k + 0.22 * row + rng.range(0, 0.1); A[j + 3] = rng.next(); B[j] = at.x; B[j + 1] = 1; B[j + 2] = at.z; B[j + 3] = 99; C[j] = F.fly; C[j + 1] = rng.range(5, 9); C[j + 2] = rng.range(0.28, 0.55); C[j + 3] = rng.range(0.9, 1.2); }
+      P.set(at.x + Math.cos(a) * r, 0, at.z + Math.sin(a) * r); keep?.(P); const x = P.x - at.x, z = P.z - at.z; A[j] = Math.atan2(z, x); A[j + 1] = hyp(x, z); A[j + 2] = 0.3 * k + 0.22 * row + rng.range(0, 0.1); A[j + 3] = rng.next(); B[j] = at.x; B[j + 1] = 1; B[j + 2] = at.z; B[j + 3] = 99; C[j] = F.fly; C[j + 1] = rng.range(5, 9); C[j + 2] = rng.range(0.28, 0.55); C[j + 3] = rng.range(0.9, 1.2); }
     this.order = Array.from({ length: N }, (_, i) => i); for (let i = N - 1; i > 0; i--) { const j = Math.floor(rng.next() * (i + 1)); [this.order[i], this.order[j]] = [this.order[j]!, this.order[i]!]; } this.sent = 0; this.touch(); this.set(0);
   }
   private order: number[] = []; private sent = 0;

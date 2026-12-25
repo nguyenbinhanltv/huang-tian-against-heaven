@@ -33,7 +33,7 @@ import { ui, type Phase } from './store';
 import { Tribulation } from './tribulation';
 import { ARMS, BOSS, BRINK, ELEMENTS, REALMS, STORM, stageRadius, type EnemyKind, type SoldierKind, type Stage } from './tuning';
 import { applyCard, baseMods, type Card, type Mods } from './upgrades';
-import { Disposer, Rng, damp, rng } from './util';
+import { Disposer, Rng, damp, hyp, rng } from './util';
 import { Well } from './well';
 import { Backdrop } from './world/backdrop';
 import { Beds } from './world/beds';
@@ -153,7 +153,7 @@ export class Game {
   invite(kind: SoldierKind, x: number, z: number, yaw: number, scale: number): Foe { const i = this.pool.findIndex((f) => f.kind === kind), f = (i >= 0 ? this.pool.splice(i, 1)[0]! : this.breed(kind)) as Foe; f.wait(x, z, yaw, scale); this.foes.push(f); return f; }
   targets(): Target[] { const b = this.targetsBuf; b.length = 0; for (const f of this.foes) if (f.alive && f.st !== 'enter') b.push(f); if (this.boss.alive && this.boss.st !== 'intro' && this.boss.st !== 'gone') b.push(this.boss); if (this.ward.alive) b.push(this.ward); return b.slice(); }
   /** Whoever stands closest. Things are left out: they have to be aimed at. */
-  nearest(p: THREE.Vector3, r: number) { let best: Target | null = null, d = r; for (const t of this.targets()) { if (t.thing || t.unseen) continue; const q = Math.hypot(t.pos.x - p.x, t.pos.z - p.z); if (q < d) { d = q; best = t; } } return best; }
+  nearest(p: THREE.Vector3, r: number) { let best: Target | null = null, d = r; for (const t of this.targets()) { if (t.thing || t.unseen) continue; const q = hyp(t.pos.x - p.x, t.pos.z - p.z); if (q < d) { d = q; best = t; } } return best; }
   get edge() { return stageRadius(this.stage); }
   /** What stands in the way on this ground: x, z and radius of each. */
   get solids(): readonly number[][] { return this.stage === 'field' ? this.kit.colliders : this.stage === 'peak' ? this.kit.peakColliders : this.stage === 'dell' ? this.dell.colliders : this.stage === 'ledge' ? this.ledge.colliders : this.stage === 'court' ? this.court.colliders : NONE; }
@@ -162,11 +162,11 @@ export class Game {
   /** How deep the mist lies below the edge. */
   get haze() { return this.stage === 'court' ? -0.46 : this.stage === 'ledge' ? -3.2 : -8; }
   /** Nothing underfoot any more. */
-  over(x: number, z: number) { if (this.stage === 'ledge') return x > this.ledge.edge(z) + 0.6; if (this.stage === 'court') return z < -this.court.rim(x) - 1.2; if (this.stage !== 'peak') return false; const b = this.kit.peakBrink, n = b.length, q = (Math.atan2(-z, x) / (Math.PI * 2)) * n; return n > 0 && Math.hypot(x, z) > b[((Math.round(q) % n) + n) % n]!; }
+  over(x: number, z: number) { if (this.stage === 'ledge') return x > this.ledge.edge(z) + 0.6; if (this.stage === 'court') return z < -this.court.rim(x) - 1.2; if (this.stage !== 'peak') return false; const b = this.kit.peakBrink, n = b.length, q = (Math.atan2(-z, x) / (Math.PI * 2)) * n; return n > 0 && hyp(x, z) > b[((Math.round(q) % n) + n) % n]!; }
   /** How far somebody stands beyond where feet may go. */
-  beyond(p: THREE.Vector3, r: number) { return Math.max(0, Math.hypot(p.x, p.z) + r - this.edge, this.stage === 'court' ? r + 0.25 - this.court.rim(p.x) - p.z : 0); }
+  beyond(p: THREE.Vector3, r: number) { return Math.max(0, hyp(p.x, p.z) + r - this.edge, this.stage === 'court' ? r + 0.25 - this.court.rim(p.x) - p.z : 0); }
   /** Keep whoever is `r` metres wide where feet may go, or no more than `loose` metres beyond it. */
-  confine(p: THREE.Vector3, r: number, loose = 0) { const R = this.edge + loose - r, l = Math.hypot(p.x, p.z); if (l > R) { p.x *= R / l; p.z *= R / l; } if (this.stage === 'court') p.z = Math.max(p.z, r + 0.25 - loose - this.court.rim(p.x)); for (const c of this.solids) { const dx = p.x - c[0]!, dz = p.z - c[1]!, m = c[2]! + r, d = Math.hypot(dx, dz); if (d < m && d > 1e-4) { p.x += (dx / d) * (m - d); p.z += (dz / d) * (m - d); } } }
+  confine(p: THREE.Vector3, r: number, loose = 0) { const R = this.edge + loose - r, l = hyp(p.x, p.z); if (l > R) { p.x *= R / l; p.z *= R / l; } if (this.stage === 'court') p.z = Math.max(p.z, r + 0.25 - loose - this.court.rim(p.x)); for (const c of this.solids) { const dx = p.x - c[0]!, dz = p.z - c[1]!, m = c[2]! + r, d = hyp(dx, dz); if (d < m && d > 1e-4) { p.x += (dx / d) * (m - d); p.z += (dz / d) * (m - d); } } }
   /** Time stands still under a blow. */ get still() { return this.freeze > 0; }
   stopTime(s: number) { this.freeze = Math.max(this.freeze, s); } slow(k: number, s: number) { this.slowK = k; this.slowT = s; }
   shock(p: THREE.Vector3, k: number) { const u = this.shared.uShock.value; u.x = p.x; u.y = p.z; this.shockT = 0; this.shockK = k; } ripple(p: THREE.Vector3, k: number) { this.fx.onRipple(p.x, p.z, k); }
@@ -175,7 +175,7 @@ export class Game {
   setMood(m: MoodName, secs: number) { this.moodTo = MOODS[m]; if (secs <= 0) this.mood = cloneMood(MOODS[m]); this.moodRate = secs > 0 ? 2.6 / secs : 99; }
   setStage(s: Stage) { this.sense?.cut(); this.ward?.clear(); this.coil?.clear(); this.drill?.clear(); this.finish?.clear(); this.stage = s; const wet = s === 'boss'; this.field.group.visible = this.diorama.visible = this.backdrop.field.visible = s === 'field'; this.backdrop.peak.visible = s === 'peak'; for (const k of ['peak', 'altar', 'dell', 'ledge', 'court'] as const) if (this[k]) this[k].group.visible = s === k; this.altar?.end(); this.dell?.still(); this.field.sea.visible = s === 'field' || s === 'peak'; this.field.sea.position.y = s === 'peak' ? 4.5 : 0; this.flood.group.visible = this.backdrop.flood.visible = wet; this.fx.wet = wet; this.rifts.clear(); this.pillars.clear(); this.formation.clear(); this.fx.scars.clear(); this.fx.decals.clear(true); this.flood.calm(); this.herbs.sow(s, this.open); }
   /** Room for a plant: clear of everything solid, off the seal, and not over the brink. */
-  open = (x: number, z: number) => { const hard = this.stage === 'field' ? this.kit.colliders : this.stage === 'dell' ? this.dell.colliders : this.stage === 'ledge' ? this.ledge.colliders : []; return !hard.some((c) => Math.hypot(x - c[0]!, z - c[1]!) < c[2]! + 0.45) && (this.stage !== 'ledge' || x < this.ledge.edge(z) - 0.6); };
+  open = (x: number, z: number) => { const hard = this.stage === 'field' ? this.kit.colliders : this.stage === 'dell' ? this.dell.colliders : this.stage === 'ledge' ? this.ledge.colliders : []; return !hard.some((c) => hyp(x - c[0]!, z - c[1]!) < c[2]! + 0.45) && (this.stage !== 'ledge' || x < this.ledge.edge(z) - 0.6); };
 
   private frame = (now: number) => { this.raf = requestAnimationFrame(this.frame); if (this.manual) { this.pace.start((this.last = now)); return; } const step = this.pace.step(now, STILL.has(ui.get().phase)); if (step < 0) return; const real = Math.min(0.25, step); this.last = now; if (!this.pace.resting) { this.avg = damp(this.avg, real * 1000, 1.6, real); this.fps = 1000 / this.avg; } const n = Math.max(1, Math.round(this.speed)); for (let i = 0; i < n; i++) this.tick(Math.min(0.05, real)); if (!(this.probe & 1)) this.render(); if (!this.pace.resting) this.adapt(real); };
   private adaptT = 0;

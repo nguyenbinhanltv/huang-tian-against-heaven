@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // End-to-end check of the production build in headless Chromium with real WebGL. `pnpm verify` runs every part in parallel.
-//   --only scenes,input,touch,screens,journey,loop,skill,forge,tree,beast,parley,sense,ward,coil,storm,drill,reel,hurl,abyss,plain,whole,sown,finish,pillar,pace,shade,words,tongues,desk,lifecycle,perf,dist   run some parts      --url <base>   test a running deployment instead of ./dist
+//   --only scenes,input,touch,screens,journey,loop,skill,forge,tree,beast,parley,sense,ward,coil,storm,drill,reel,hurl,abyss,plain,whole,sown,finish,pillar,tidy,pace,shade,words,tongues,desk,lifecycle,perf,dist   run some parts      --url <base>   test a running deployment instead of ./dist
 //   --engine webkit   run `screens` in Safari's engine
 //   --share 1/2   only every second scene, screen, size or frame-rate row, so that two runs can split them
 import { createHash } from 'node:crypto';
@@ -27,6 +27,7 @@ import { whole } from './whole.mjs';
 import { sown } from './sown.mjs';
 import { finish } from './finish.mjs';
 import { pillar } from './pillar.mjs';
+import { tidy } from './tidy.mjs';
 import { pace } from './pace.mjs';
 import { drill } from './drill.mjs';
 import { shade } from './shade.mjs';
@@ -97,6 +98,8 @@ const parts = {
   async sown() { await sown({ browser, at, check, clean }); },
   async finish() { await finish({ browser, at, check, clean }); },
   async pillar() { await pillar({ browser, at, check, clean }); },
+  // What the script leaves for the browser to clear up.
+  async tidy() { await tidy({ browser, at, check, clean }); },
   async pace() { await pace({ browser, at, check, clean }); },
   async drill() { await drill({ browser, at, check, clean }); },
   async shade() { await shade({ browser, at, check, clean }); },

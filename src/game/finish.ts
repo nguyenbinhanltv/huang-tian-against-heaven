@@ -3,7 +3,7 @@ import type { Game } from './Game';
 import type { Target } from './combat';
 import { PAL } from './fx';
 import { AWE, BLOW, FINISH as F, PLAYER } from './tuning';
-import { clamp, damp } from './util';
+import { clamp, damp, hyp } from './util';
 import type { Decal } from './vfx/decals';
 
 const A = new THREE.Vector3(), B = new THREE.Vector3(), SHADE = new THREE.Color('#6f7dff').multiplyScalar(1.1);
@@ -17,7 +17,7 @@ export class Finish {
   /** What the frame should hold: him, not the hero who runs past. */
   get eye(): THREE.Vector3 | null { return this.on ? this.spot : null; } private spot = new THREE.Vector3();
   /** Whom a blow struck now would finish. */
-  mark(): Target | null { const p = this.g.player.pos; let best: Target | null = null, d: number = F.reach; for (const t of this.g.targets()) if (t.down) { const q = Math.hypot(t.pos.x - p.x, t.pos.z - p.z) - t.radius; if (q < d) { d = q; best = t; } } return best; }
+  mark(): Target | null { const p = this.g.player.pos; let best: Target | null = null, d: number = F.reach; for (const t of this.g.targets()) if (t.down) { const q = hyp(t.pos.x - p.x, t.pos.z - p.z) - t.radius; if (q < d) { d = q; best = t; } } return best; }
   start(t: Target) {
     const g = this.g, p = g.player, a = p.w.attacks[p.w.attacks.length - 1]!; this.on = true; this.foe = t; t.spent = true; this.t = 0; this.gone = this.there = this.open = false; p.state = 'finish'; p.vel.set(0, 0, 0); p.iframes = Math.max(p.iframes, F.draw + F.pass + F.hang + F.rest + 0.3); this.from.copy(p.pos); this.way(t); this.spot.lerpVectors(this.from, this.to, 0.5).lerp(t.pos, 0.6).setY(0);
     this.hit = p.h.hitTime(a.clip); p.yaw = Math.atan2(this.dir.x, this.dir.z); p.h.play(a.clip, { fade: 0.06, speed: (this.hit * 0.45) / F.draw, at: this.hit * 0.4 }); p.h.trail.active = false; g.rig.pull(-F.near, F.draw + F.pass + F.hang); g.fx.tell(p.h.tip, 1.2); g.sound.play('draw'); if (this.told) return; this.told = true; g.hud.hush();

@@ -4,7 +4,7 @@ import type { Kit } from './assets';
 import type { Post } from './post';
 import { words } from './store';
 import type { Shared } from './world/surface';
-import { Rng, clamp, damp, type Disposer } from './util';
+import { Rng, clamp, damp, hyp, type Disposer } from './util';
 
 /** Units across the frame: the whole well, and the part one reads. [ref 211.2 and 212.5 s] */
 export const WIDE = 77, NEAR = 29.6;
@@ -51,7 +51,7 @@ export class Well {
     const pos: number[] = [], shape: number[] = [], on: number[] = [], idx: number[] = [], r = new Rng(77);
     /** kind 0 is a vein, 1 a wire. `d0..d1` is where on its link a strand sits, so light can run along it. */
     const strand = (p: readonly (readonly [number, number])[], w: (k: number) => number, kind: number, d0: number, d1: number) => {
-      const base = pos.length / 3; let run = r.range(0, 40); p.forEach(([x, y], i) => { const a = p[Math.max(0, i - 1)]!, b = p[Math.min(p.length - 1, i + 1)]!, dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, k = i / (p.length - 1), h = w(k); if (i) run += Math.hypot(x - p[i - 1]![0], y - p[i - 1]![1]); for (const s of [-1, 1]) { pos.push(x - (dy / l) * h * s, y + (dx / l) * h * s, DEEP); shape.push(run, s * h, h, kind * 2 + d0 + (d1 - d0) * k); on.push(NEVER); } if (i) { const n = base + i * 2; idx.push(n - 2, n - 1, n, n - 1, n + 1, n); } });
+      const base = pos.length / 3; let run = r.range(0, 40); p.forEach(([x, y], i) => { const a = p[Math.max(0, i - 1)]!, b = p[Math.min(p.length - 1, i + 1)]!, dx = b[0] - a[0], dy = b[1] - a[1], l = hyp(dx, dy) || 1, k = i / (p.length - 1), h = w(k); if (i) run += hyp(x - p[i - 1]![0], y - p[i - 1]![1]); for (const s of [-1, 1]) { pos.push(x - (dy / l) * h * s, y + (dx / l) * h * s, DEEP); shape.push(run, s * h, h, kind * 2 + d0 + (d1 - d0) * k); on.push(NEVER); } if (i) { const n = base + i * 2; idx.push(n - 2, n - 1, n, n - 1, n + 1, n); } });
     };
     /** A crooked line from a to b: straight in the large, bent at every step in the small. */
     const crooked = (a: readonly [number, number], b: readonly [number, number], amp: number) => { let line: [number, number][] = [[...a], [...b]]; for (let n = 0; n < 4; n++) { const next: [number, number][] = [line[0]!]; for (let i = 1; i < line.length; i++) { const p = line[i - 1]!, q = line[i]!, dx = q[0] - p[0], dy = q[1] - p[1], k = r.range(-1, 1) * amp; next.push([(p[0] + q[0]) / 2 - dy * k, (p[1] + q[1]) / 2 + dx * k], q); } line = next; amp *= 0.86; } return line; };
@@ -62,7 +62,7 @@ export class Well {
       if (l.kind === 'wire') { // straight, or one step sideways with a rounded elbow
         const n = 10, h = Math.sign(b.x - a.x) * 0.42; wire(l.bend ? [[a.x + h * 0.4, a.y], ...Array.from({ length: n }, (_, i): [number, number] => { const k = i / (n - 1), q = k * Math.PI / 2; return [b.x - h * 1.0 + h * Math.sin(q), a.y + Math.sign(b.y - a.y) * 0.42 * (1 - Math.cos(q))]; }), [b.x, b.y]] : [[a.x, a.y], [b.x, b.y]], 0.022);
       } else {
-        const main = crooked(A, B, 0.15), [w0, w1] = l.w, dir = Math.atan2(b.y - a.y, b.x - a.x), len = Math.hypot(b.x - a.x, b.y - a.y); strand(main, (k) => (w0 + (w1 - w0) * k) * (0.85 + 0.3 * Math.sin(k * 9 + a.x)), 0, 0, 1);
+        const main = crooked(A, B, 0.15), [w0, w1] = l.w, dir = Math.atan2(b.y - a.y, b.x - a.x), len = hyp(b.x - a.x, b.y - a.y); strand(main, (k) => (w0 + (w1 - w0) * k) * (0.85 + 0.3 * Math.sin(k * 9 + a.x)), 0, 0, 1);
         if (w0 > 0.07 && r.next() < 0.75) strand(crooked([a.x + r.range(-0.12, 0.12), a.y + r.range(-0.12, 0.12)], B, 0.3), (k) => w0 * 0.36 * (1 - 0.3 * k), 0, 0, 1);
         const n = Math.round(len * (w0 > 0.07 ? 1.15 : 0.9)); for (let i = 0; i < n; i++) { const at = r.range(0.12, 0.95), q = main[Math.floor(at * (main.length - 1))]!; twig(q[0], q[1], dir + r.sign() * r.range(0.35, 1.05), r.range(0.45, 1.25) * (0.6 + w0 * 2), (w0 + (w1 - w0) * at) * 0.5 + 0.012, at, 1); }
         if (!b.links.some((id) => id !== a.id && TREE.links.some((m) => m.kind === 'vein' && m.a === b.id && m.b === id)) && b.art < 0) for (let i = 0; i < 2; i++) twig(b.x, b.y, dir + r.range(-0.8, 0.8), r.range(0.5, 1.0), w1 * 0.8 + 0.01, 1, 1);
@@ -156,7 +156,7 @@ export class Well {
   // ---- hands ----
   private choose(id: string) { if (id === this.mark) return; this.mark = id; this.press = 0; this.holding = this.fired = false; this.pick(id); if (id) this.sound('ui'); }
   /** The knot under a point of the frame, if any. */
-  point(x: number, y: number) { if (this.stage < 2) return ''; let best = '', d = Math.max(22, 0.42 / this.unit); for (const k of TREE.knots) { const p = this.spot(k), q = Math.hypot(p.x - x, p.y - y); if (q < d) { d = q; best = k.id; } } this.choose(best); return best; }
+  point(x: number, y: number) { if (this.stage < 2) return ''; let best = '', d = Math.max(22, 0.42 / this.unit); for (const k of TREE.knots) { const p = this.spot(k), q = hyp(p.x - x, p.y - y); if (q < d) { d = q; best = k.id; } } this.choose(best); return best; }
   /** Drag the view by screen pixels. */
   drag(dx: number, dy: number) { this.want.x -= dx * this.unit; this.want.y += dy * this.unit; this.rate = 16; this.hem(); }
   zoom(f: number) { this.want.w = clamp(this.want.w * f, 24, this.wide); this.rate = 9; this.hem(); }

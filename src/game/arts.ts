@@ -1,6 +1,6 @@
 import type { Words } from '../i18n';
 import { ui } from './store';
-import { Rng, clamp } from './util';
+import { Rng, clamp, hyp } from './util';
 import { applyCard, baseMods, cardOf, change, dec, type Card, type Mods, type Row } from './upgrades';
 
 /** [ref 209 to 218 s] The meridian tree: what the hero keeps between lives. Four vessels grow round the dark channel of a well; techniques written on bamboo slips hang off them. This file holds the tree's shape and rules, `well.ts` draws it. */
@@ -61,7 +61,7 @@ const TECHS: Tech[] = [
 const RING = 21.7, CELL = 0.955, D2R = Math.PI / 180;
 /** Lay the whole tree out. The same seed every time, so a knot's id and place never move. */
 function grow() {
-  const r = new Rng(31), knots: Knot[] = [], links: Link[] = [], arts: Art[] = [], by = new Map<string, Knot>(), clear = (x: number, y: number, d: number) => knots.every((k) => Math.hypot(k.x - x, k.y - y) > d);
+  const r = new Rng(31), knots: Knot[] = [], links: Link[] = [], arts: Art[] = [], by = new Map<string, Knot>(), clear = (x: number, y: number, d: number) => knots.every((k) => hyp(k.x - x, k.y - y) > d);
   const put = (k: Omit<Knot, 'links' | 'cost' | 'root'> & { cost?: number; root?: boolean }) => { const n: Knot = { cost: 1, root: false, ...k, links: [] }; knots.push(n); by.set(n.id, n); return n; };
   const tie = (a: Knot, b: Knot, kind: Link['kind'], w0: number, w1: number, bend = 0) => { a.links.push(b.id); b.links.push(a.id); links.push({ a: a.id, b: b.id, kind, w: [w0, w1], bend }); };
   const trunks = VESSELS.map((v, arm) => {
@@ -78,7 +78,7 @@ function grow() {
   });
   // Techniques: a gate knot on a side branch, the slip beyond it, and a small circuit behind the slip.
   TECHS.forEach((t, art) => {
-    const base = trunks[t.arm]!.line[t.at]!, a = Math.atan2(base.y, base.x) + (t.arm === 0 ? 0.05 : -0.04), R = Math.hypot(base.x, base.y), s = t.out ? 1 : -1, R1 = R + s * 2.5, gx = Math.cos(a) * R1, gy = Math.sin(a) * R1, side = ((gx < 0) === t.out ? 1 : -1) as 1 | -1;
+    const base = trunks[t.arm]!.line[t.at]!, a = Math.atan2(base.y, base.x) + (t.arm === 0 ? 0.05 : -0.04), R = hyp(base.x, base.y), s = t.out ? 1 : -1, R1 = R + s * 2.5, gx = Math.cos(a) * R1, gy = Math.sin(a) * R1, side = ((gx < 0) === t.out ? 1 : -1) as 1 | -1;
     const gate = put({ id: `${art}g`, x: gx, y: gy, major: true, art, arm: t.arm, name: { art: t.id, at: 'gate' }, mods: t.gate[0], feat: t.gate[1] }); tie(base, gate, 'vein', 0.11, 0.05);
     const x = gx - side * 1.95, y = gy + (gy > 0 === t.out ? 0.9 : -0.9) + (t.lift ?? 0); arts.push({ id: t.id, x, y, side, gate: gate.id });
     const made: Knot[] = [], shape = SHAPES[t.shape]; shape.forEach(([c, row, from], i) => {
@@ -88,7 +88,7 @@ function grow() {
   });
   // What is left of each vessel's points hangs off the trunk on twigs of one or two.
   for (const { line, point, left } of trunks) for (let tries = 0; left() > 0 && tries < 4000; tries++) {
-    const base = line[1 + Math.floor(r.next() * (line.length - 1))]!, a = Math.atan2(base.y, base.x), s = r.sign(), out = a + (s > 0 ? 0 : Math.PI) - r.range(0.35, 1.1) * s, l = r.range(1.5, 2.1), x = base.x + Math.cos(out) * l, y = base.y + Math.sin(out) * l, off = (px: number, py: number) => arts.every((q) => Math.abs(px - q.x) > 1.25 || Math.abs(py - q.y) > 5.1) && Math.abs(Math.hypot(px, py) - RING) < 3.4;
+    const base = line[1 + Math.floor(r.next() * (line.length - 1))]!, a = Math.atan2(base.y, base.x), s = r.sign(), out = a + (s > 0 ? 0 : Math.PI) - r.range(0.35, 1.1) * s, l = r.range(1.5, 2.1), x = base.x + Math.cos(out) * l, y = base.y + Math.sin(out) * l, off = (px: number, py: number) => arts.every((q) => Math.abs(px - q.x) > 1.25 || Math.abs(py - q.y) > 5.1) && Math.abs(hyp(px, py) - RING) < 3.4;
     if (!clear(x, y, 1.35) || !off(x, y)) continue; const k = point(x, y); tie(base, k, 'vein', 0.10, 0.05);
     if (left() > 0 && r.next() < 0.6) { const b = out + r.range(-0.7, 0.7), m = r.range(1.3, 1.8), x2 = x + Math.cos(b) * m, y2 = y + Math.sin(b) * m; if (clear(x2, y2, 1.3) && off(x2, y2)) tie(k, point(x2, y2), 'vein', 0.055, 0.03); }
   }

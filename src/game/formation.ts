@@ -3,7 +3,7 @@ import type { Target } from './combat';
 import type { Game } from './Game';
 import { PAL } from './fx';
 import { FORMATION as F, type Element } from './tuning';
-import { rng, TAU } from './util';
+import { hyp, rng, TAU } from './util';
 
 const V = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), PALE = new THREE.Color(1.25, 1.2, 1.75), RAY = new THREE.Color(0.5, 0.44, 0.85), FIRE = new THREE.Color(1.9, 0.5, 0.1), STORM = new THREE.Color(0.85, 0.7, 1.9), SEAL = new THREE.Color(1.25, 0.85, 0.32), MIST = new THREE.Color(0.2, 0.16, 0.42), DUSK = new THREE.Color(0.5, 0.4, 1.25), STEEL = new THREE.Color(0.10, 0.12, 0.17), BLOOD = new THREE.Color(1.5, 0.03, 0.05);
 /** The sword formation that a chain of all four elements calls up. The node woven last decides how it closes: `blade` pours every sword into the middle, `thunder` walks lightning from sword to sword, `flame` turns the ring into a burning wheel, `talisman` roots the soldiers inside to the spot and lets the swords fall one great beat at a time. */
@@ -17,11 +17,11 @@ export class Formation {
   call(way: Element, at: THREE.Vector3, power: number) {
     const g = this.g, p = g.player; this.end(); this.on = true; this.t = this.beat = this.sent = 0; this.way = way; this.k = power; this.walk = 0.1; this.at.copy(at).setY(0); const d = V.copy(p.pos).sub(at), gate = d.lengthSq() > 0.04 ? Math.atan2(d.z, d.x) : g.rig.yaw + Math.PI / 2;
     g.fx.swords.call(this.at, gate, (q) => g.confine(q, 0.1)); if (way === 'flame') g.fx.swords.glow(0, FIRE); if (way === 'thunder') g.fx.swords.glow(0, STORM); if (way === 'talisman') g.fx.swords.glow(0, SEAL); const hand = p.h.socket('talisman_L', new THREE.Vector3()); g.fx.streaks.star(hand, 2.1, PAL.violet, 0.24); g.fx.streaks.glow(hand, 1.7, PAL.violetSoft, 0.4); g.fx.light(this.at, PAL.violet, 260, F.rise + F.hold + 1.6); g.fx.decals.add('pool', this.at.x, this.at.z, F.outer * 0.85, DUSK, this.first + 1);
-    g.hud.toast((W) => W.formations[way], '#dfe2ff'); g.sound.play('swords'); g.rig.kick(0.1); const near = Math.sqrt(d.lengthSq()); g.rig.pull(near < 4 ? -0.23 : Math.min(0.2, (near - 4) * 0.08), F.rise + F.hold); g.shock(this.at, 0.7); for (const t of this.inside(F.outer)) if (t.thing) continue; else if (t.elite) this.prey.add(t); else this.bound.set(t, Math.hypot(t.pos.x - at.x, t.pos.z - at.z));
+    g.hud.toast((W) => W.formations[way], '#dfe2ff'); g.sound.play('swords'); g.rig.kick(0.1); const near = Math.sqrt(d.lengthSq()); g.rig.pull(near < 4 ? -0.23 : Math.min(0.2, (near - 4) * 0.08), F.rise + F.hold); g.shock(this.at, 0.7); for (const t of this.inside(F.outer)) if (t.thing) continue; else if (t.elite) this.prey.add(t); else this.bound.set(t, hyp(t.pos.x - at.x, t.pos.z - at.z));
   }
   /** Everyone the next beat strikes. */
-  private struck() { const near = this.inside(F.reach); for (const t of this.prey) if (t.alive && !near.includes(t) && Math.hypot(t.pos.x - this.at.x, t.pos.z - this.at.z) < F.chase) near.push(t); return near; }
-  private inside(r: number) { return this.g.targets().filter((t) => Math.hypot(t.pos.x - this.at.x, t.pos.z - this.at.z) < r + t.radius); }
+  private struck() { const near = this.inside(F.reach); for (const t of this.prey) if (t.alive && !near.includes(t) && hyp(t.pos.x - this.at.x, t.pos.z - this.at.z) < F.chase) near.push(t); return near; }
+  private inside(r: number) { return this.g.targets().filter((t) => hyp(t.pos.x - this.at.x, t.pos.z - this.at.z) < r + t.radius); }
   /** Seconds from the call to the first beat that lands. */
   get first() { return F.rise + F.hold + F.fly; }
   private spot(a: number, r: number, y: number) { return new THREE.Vector3(this.at.x + Math.cos(a) * r, y, this.at.z + Math.sin(a) * r); }
@@ -40,7 +40,7 @@ export class Formation {
     S.glow(Math.min(1, Math.max(0, (this.t - up * 0.75) / 0.25))); if (this.way === 'flame') S.turn(dt * F.spin * Math.min(1, this.t / go) ** 2);
     if ((this.walk -= dt) <= 0 && this.t < land + W.beats * W.every - 0.2) { this.walk = rng.range(0.1, 0.2); const a = rng.range(0, TAU), r = F.inner + rng.range(0.1, 1.2), b = a + rng.sign() * rng.range(0.35, 0.8); g.fx.bolts.strike(this.spot(a, r, rng.range(0.3, 1.4)), this.spot(b, r + rng.range(-0.3, 0.9), rng.range(0.4, 2.8)), rng.next() < 0.4 ? PAL.paleGold : PAL.bolt, { width: rng.range(0.09, 0.17), life: rng.range(0.14, 0.26), amp: 0.7, branch: 2 }); }
     if (this.t < go && g.time % 0.05 < dt) g.fx.parts.emit({ n: 1, at: V.copy(this.at).setY(0.5), spread: 2, speed: [0.1, 0.5], up: 0.4, size: [1.1, 2.2], life: [0.7, 1.2], color: MIST, shape: 'smoke', add: 0.5 });
-    for (const [t, far] of this.bound) { if (!t.alive || this.t > land + W.beats * W.every) { this.bound.delete(t); continue; } const x = t.pos.x - this.at.x, z = t.pos.z - this.at.z, d = Math.hypot(x, z), m = Math.max(F.inner - 0.2, far - dt * 7); this.bound.set(t, m); if (d > m) { t.pos.x = this.at.x + (x / d) * m; t.pos.z = this.at.z + (z / d) * m; } if (this.way === 'talisman') t.bind?.(0.1); } // the swords let nobody out
+    for (const [t, far] of this.bound) { if (!t.alive || this.t > land + W.beats * W.every) { this.bound.delete(t); continue; } const x = t.pos.x - this.at.x, z = t.pos.z - this.at.z, d = hyp(x, z), m = Math.max(F.inner - 0.2, far - dt * 7); this.bound.set(t, m); if (d > m) { t.pos.x = this.at.x + (x / d) * m; t.pos.z = this.at.z + (z / d) * m; } if (this.way === 'talisman') t.bind?.(0.1); } // the swords let nobody out
     while (this.sent < W.beats && this.t >= go + this.sent * W.every) { const goals = this.struck().map((t) => t.pos.clone().setY(1.1)); if (!goals.length) goals.push(this.at.clone().setY(0.1)); S.send(Math.ceil(F.count / W.beats), goals, W.every * 0.6, this.way === 'talisman' ? 0.85 : 0.55); if (!this.sent) { g.rig.pull(F.back[g.stage], W.beats * W.every + 0.35); g.sound.play('loose'); } this.sent++; }
     while (this.beat < W.beats && this.t >= land + this.beat * W.every) this.strike(this.beat++); if (this.beat >= W.beats && was < this.t && this.t > land + W.beats * W.every + 0.3) this.on = false;
   }

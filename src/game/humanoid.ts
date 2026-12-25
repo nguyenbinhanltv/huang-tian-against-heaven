@@ -3,7 +3,7 @@ import type { Casts } from './plain';
 import { material, type Welds } from './whole';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import type { Kit, Moves } from './assets';
-import { clamp, damp, wrapAngle, type Disposer } from './util';
+import { clamp, damp, hyp, wrapAngle, type Disposer } from './util';
 import { makeCharUniforms, patchCharacter, type CharUniforms, type Shared } from './world/surface';
 import { Trail } from './vfx/trail';
 
@@ -11,7 +11,11 @@ interface Seg { /** The way to its end in the rest pose, seen from the side: up,
 type Chain = { id: string; segs: Seg[]; lean: 'chest' | 'hips' | 'head' };
 /** How a hem that a knee lifts hangs again below it. */
 const DRAPE = [0.95, -0.42, -0.28];
-const SHARE = [0.36, 0.28, 0.21, 0.15], STIFF = [95, 62, 42, 30];
+const SHARE = [0.36, 0.28, 0.21, 0.15], SHORT = [0.52, 0.28, 0.2], STIFF = [95, 62, 42, 30];
+/** Written over by each figure in each frame: both legs (forward and out, left first), and the back of the skirt from the side (up and forward, joint by joint). */
+const LEG = new Float64Array(4), LINE = new Float64Array(16);
+/** How far forward the back of the skirt is at height `h`; `n` numbers of it are written. */
+const behind = (h: number, n: number) => { for (let i = 2; i < n; i += 2) { const y0 = LINE[i - 2]!, z0 = LINE[i - 1]!, y1 = LINE[i]!, z1 = LINE[i + 1]!; if (h <= y0 && h > y1) return z0 + ((z1 - z0) * (h - y0)) / (y1 - y0); } return h > LINE[0]! ? 9 : LINE[n - 1]!; };
 const q1 = new THREE.Quaternion(), e1 = new THREE.Euler(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), qi = new THREE.Quaternion(), M1 = new THREE.Matrix4();
 /** How a blow runs through a body: what share of it each joint takes, and how much the head stays behind while the chest is thrown. It is furthest after 0.12 s, when the white of the blow has gone and there is something to see. */
 const JOLT = { stiff: 100, damp: 9, push: 6.4, most: 0.62, joints: [['spine', 0.34], ['chest', 0.5], ['head', 0.3]] as const, lag: 0.05 };
@@ -86,7 +90,7 @@ export class Humanoid {
   flash(c: THREE.Color, k = 1, decay = 9) { this.uniforms.uFlash.value.set(c.r, c.g, c.b, k); this.flashDecay = decay; }
   /** A blow along `dir` (in the world) runs through chest and head, on top of whatever move he is in and without touching it. `k` 1 is a heavy one. */
   jolt(dir: THREE.Vector3, k: number) {
-    const c = Math.cos(this.root.rotation.y), s = Math.sin(this.root.rotation.y), l = Math.hypot(dir.x, dir.z) || 1, x = (dir.x * c - dir.z * s) / l, z = (dir.x * s + dir.z * c) / l; this.turn = -this.turn;
+    const c = Math.cos(this.root.rotation.y), s = Math.sin(this.root.rotation.y), l = hyp(dir.x, dir.z) || 1, x = (dir.x * c - dir.z * s) / l, z = (dir.x * s + dir.z * c) / l; this.turn = -this.turn;
     v1.set(z, this.turn * 0.55, -x).multiplyScalar(k); this.bendV.addScaledVector(v1, JOLT.push); this.bend.addScaledVector(v1, 0.1); /* some of it at once, for time often stops on the very frame */
   }
   /** Give the joints back to the clip: the mixer writes only what has changed since it last wrote. */
@@ -104,45 +108,45 @@ export class Humanoid {
     if (this.tipN && this.baseN) { this.tipN.getWorldPosition(this.tip); this.baseN.getWorldPosition(this.base); this.trail.push(this.base, this.tip, dt); }
   }
   private leanOf(n: string) { const b = this.bones.get(n)!; v1.set(0, 1, 0).applyQuaternion(b.getWorldQuaternion(q1)).applyQuaternion(qi); return Math.atan2(v1.z, v1.y); }
-  private thigh(s: string) { this.bones.get('thigh_' + s)!.getWorldPosition(v1); this.bones.get('shin_' + s)!.getWorldPosition(v2); v2.sub(v1).applyQuaternion(qi); return Math.atan2(-v2.z, -v2.y); }
+  private thigh(up: string, low: string) { this.bones.get(up)!.getWorldPosition(v1); this.bones.get(low)!.getWorldPosition(v2); v2.sub(v1).applyQuaternion(qi); return Math.atan2(-v2.z, -v2.y); }
   /** Both thighs as the skirt feels them, seen from the hips: how far forward (negative) and how far out to his left, left leg first. */
-  private legs(): [number, number, number, number] {
-    this.bones.get('hips')!.getWorldQuaternion(q1).multiply(this.hipsRest).invert(); const out: number[] = [];
-    for (const s of ['L', 'R']) { this.bones.get('thigh_' + s)!.getWorldPosition(v1); this.bones.get('shin_' + s)!.getWorldPosition(v2); v2.sub(v1).normalize().applyQuaternion(q1); out.push(Math.atan2(-v2.z, Math.max(0.05, -v2.y)), Math.asin(clamp(v2.x, -1, 1))); }
-    return out as [number, number, number, number];
+  private legs() {
+    this.bones.get('hips')!.getWorldQuaternion(q1).multiply(this.hipsRest).invert();
+    for (let i = 0; i < 2; i++) { this.bones.get(i ? 'thigh_R' : 'thigh_L')!.getWorldPosition(v1); this.bones.get(i ? 'shin_R' : 'shin_L')!.getWorldPosition(v2); v2.sub(v1).normalize().applyQuaternion(q1); LEG[i * 2] = Math.atan2(-v2.z, Math.max(0.05, -v2.y)); LEG[i * 2 + 1] = Math.asin(clamp(v2.x, -1, 1)); }
   }
   private cloth(dt: number) {
     if (dt <= 0 || !this.chains.length) return; this.root.getWorldQuaternion(qi).invert(); const c = Math.cos(-this.root.rotation.y), s = Math.sin(-this.root.rotation.y), vf = this.vel.z * c - this.vel.x * s, vs = this.vel.x * c + this.vel.z * s;
-    const lean = { chest: this.leanOf('chest'), hips: this.leanOf('hips'), head: this.leanOf('head') }, tl = this.thigh('L'), tr = this.thigh('R'), legs = this.lead ? this.legs() : null, gust = Math.sin(this.t * 2.1) * 0.5 + Math.sin(this.t * 3.7 + 1) * 0.3;
+    const chest = this.leanOf('chest'), hips = this.leanOf('hips'), head = this.leanOf('head'), tl = this.thigh('thigh_L', 'shin_L'), tr = this.thigh('thigh_R', 'shin_R'); if (this.lead) this.legs(); const gust = Math.sin(this.t * 2.1) * 0.5 + Math.sin(this.t * 3.7 + 1) * 0.3;
     for (const ch of this.chains) {
-      let p = clamp(vf * 0.085, -0.35, 1.35) + (0.05 + 0.04 * gust) * this.wind, r = clamp(-vs * 0.06 - this.yawRate * 0.05, -0.7, 0.7) + 0.025 * gust * this.wind, lo = -9, hi = 9, knee = 9; const L = lean[ch.lean];
+      let p = clamp(vf * 0.085, -0.35, 1.35) + (0.05 + 0.04 * gust) * this.wind, r = clamp(-vs * 0.06 - this.yawRate * 0.05, -0.7, 0.7) + 0.025 * gust * this.wind, lo = -9, hi = 9, knee = 9; const L = ch.lean === 'chest' ? chest : ch.lean === 'hips' ? hips : head;
       switch (ch.id) {
         case 'cape_a': r += 0.05; lo = L - 0.02; break; case 'cape_b': lo = L - 0.02; break; case 'cape_c': r -= 0.05; lo = L - 0.02; break;
         case 'skirt_f': p = Math.min(p * 0.3, Math.min(tl, tr) * 0.95 - 0.04); break; case 'skirt_k': p = Math.max(p * 0.8, Math.max(tl, tr) * 0.9); break;
         case 'skirt_l': p = p * 0.5 + tl * 0.45; r = Math.max(r, 0) + 0.04; break; case 'skirt_r': p = p * 0.5 + tr * 0.45; r = Math.min(r, 0) - 0.04; break; case 'hair': p = p * 0.9; lo = L - 0.05; break;
       }
-      let side = 0; if (legs) { const [l, outL, rr, outR] = legs; if (ch.id === 'skirt_f') { knee = Math.min(l, rr); side = (l < rr ? outL : outR) * 0.5; } else if (ch.id === 'skirt_l') { knee = l * 0.9; side = Math.max(0, outL - 0.08); r = Math.max(r, side); } else if (ch.id === 'skirt_r') { knee = rr * 0.9; side = Math.min(0, outR + 0.08); r = Math.min(r, side); } }
+      let side = 0; if (this.lead) { const l = LEG[0]!, outL = LEG[1]!, rr = LEG[2]!, outR = LEG[3]!; if (ch.id === 'skirt_f') { knee = Math.min(l, rr); side = (l < rr ? outL : outR) * 0.5; } else if (ch.id === 'skirt_l') { knee = l * 0.9; side = Math.max(0, outL - 0.08); r = Math.max(r, side); } else if (ch.id === 'skirt_r') { knee = rr * 0.9; side = Math.min(0, outR + 0.08); r = Math.min(r, side); } }
       const drape = knee < -0.1; if (drape) { p = Math.min(p, knee + L); if (ch.id === 'skirt_f') r = r * 0.4 + side; }
       const tp = clamp(clamp(p, lo, hi) - L, -1.7, 1.5), stop = drape ? Math.max(knee, -1.5) * DRAPE[0]! : 9;
       for (let i = 0; i < ch.segs.length; i++) {
-        const g = ch.segs[i]!, sh = ch.segs.length === 4 ? SHARE[i]! : drape ? DRAPE[i]! : [0.52, 0.28, 0.2][i]!, k = STIFF[i]!, d = Math.sqrt(k) * 1.15, w = Math.sin(this.t * 4.2 - i * 1.1 + (ch.id.charCodeAt(ch.id.length - 1) % 7)) * 0.045 * this.wind * (i + 1) * (0.4 + Math.min(1.4, Math.abs(vf) * 0.15));
+        const g = ch.segs[i]!, sh = ch.segs.length === 4 ? SHARE[i]! : drape ? DRAPE[i]! : SHORT[i]!, k = STIFF[i]!, d = Math.sqrt(k) * 1.15, w = Math.sin(this.t * 4.2 - i * 1.1 + (ch.id.charCodeAt(ch.id.length - 1) % 7)) * 0.045 * this.wind * (i + 1) * (0.4 + Math.min(1.4, Math.abs(vf) * 0.15));
         g.vp += ((tp * sh + w - g.p) * k - g.vp * d) * dt; g.p += g.vp * dt; if (i === 0 && g.p > stop) { g.p = stop; g.vp = Math.min(0, g.vp); } g.vr += ((r * sh - g.r) * k - g.vr * d) * dt; g.r += g.vr * dt; if (i === 0 && drape && side && g.r * Math.sign(side) < Math.abs(side) * DRAPE[0]!) { g.r = side * DRAPE[0]!; g.vr = 0; }
         q1.setFromEuler(e1.set(g.p, 0, g.r)); g.bone.quaternion.copy(g.rest).multiply(g.wi).multiply(q1).multiply(g.w);
       }
     }
-    if (this.lead) this.cover(lean.chest, lean.hips);
+    if (this.lead) this.cover(chest, hips);
     this.root.updateMatrixWorld(true);
   }
+  /** Where a joint is, in v1, with the figure standing at the middle and looking ahead. */
+  private seen(b: THREE.Bone) { return v1.copy(b.position).applyMatrix4(b.parent!.matrixWorld).sub(this.root.position).applyQuaternion(qi); }
+  /** The back of the skirt. */ private under: Seg[] | null = null;
   /** The coat always hangs outside the back of the skirt: seen from the side, no joint of it may come nearer to the skirt than in the rest pose, which is where the first call measures. */
   private cover(chest: number, hips: number) {
-    const at = (b: THREE.Bone) => { const m = b.parent!.matrixWorld; return v1.copy(b.position).applyMatrix4(m).sub(this.root.position).applyQuaternion(qi); }, under = this.chains.find((c) => c.id === 'skirt_k')!.segs, line: [number, number][] = [];
-    at(under[0]!.bone); let y = v1.y, z = v1.z, a = hips - this.still.hips; line.push([y, z]); for (const g of under) { a += g.p; y += g.y * Math.cos(a) - g.z * Math.sin(a); z += g.y * Math.sin(a) + g.z * Math.cos(a); line.push([y, z]); }
-    const skirt = (h: number) => { for (let i = 1; i < line.length; i++) { const [y0, z0] = line[i - 1]!, [y1, z1] = line[i]!; if (h <= y0 && h > y1) return z0 + ((z1 - z0) * (h - y0)) / (y1 - y0); } return h > line[0]![0] ? 9 : line.at(-1)![1]; }, first = Number.isNaN(this.chains[0]!.segs[0]!.gap);
+    const under = (this.under ??= this.chains.find((c) => c.id === 'skirt_k')!.segs), first = Number.isNaN(this.chains[0]!.segs[0]!.gap); this.seen(under[0]!.bone); let y = v1.y, z = v1.z, a = hips - this.still.hips, n = 0; LINE[n++] = y; LINE[n++] = z; for (const g of under) { a += g.p; y += g.y * Math.cos(a) - g.z * Math.sin(a); z += g.y * Math.sin(a) + g.z * Math.cos(a); LINE[n++] = y; LINE[n++] = z; }
     for (const ch of this.chains) if (ch.lean === 'chest') {
-      at(ch.segs[0]!.bone); y = v1.y; z = v1.z; a = chest - this.still.chest;
+      this.seen(ch.segs[0]!.bone); y = v1.y; z = v1.z; a = chest - this.still.chest;
       for (const g of ch.segs) {
-        const len = Math.hypot(g.y, g.z); a += g.p;
-        for (let k = 0; k < 2; k++) { const e = y + g.y * Math.cos(a) - g.z * Math.sin(a), s = skirt(e), over = z + g.y * Math.sin(a) + g.z * Math.cos(a) - s; if (first) { g.gap = s === 9 ? 0 : over; break; } if (s !== 9 && over > g.gap) { const d = Math.min(0.6, (over - g.gap) / len); a += d; g.p += d; g.vp = Math.max(0, g.vp); } }
+        const len = hyp(g.y, g.z); a += g.p;
+        for (let k = 0; k < 2; k++) { const e = y + g.y * Math.cos(a) - g.z * Math.sin(a), s = behind(e, n), over = z + g.y * Math.sin(a) + g.z * Math.cos(a) - s; if (first) { g.gap = s === 9 ? 0 : over; break; } if (s !== 9 && over > g.gap) { const d = Math.min(0.6, (over - g.gap) / len); a += d; g.p += d; g.vp = Math.max(0, g.vp); } }
         y += g.y * Math.cos(a) - g.z * Math.sin(a); z += g.y * Math.sin(a) + g.z * Math.cos(a); q1.setFromEuler(e1.set(g.p, 0, g.r)); g.bone.quaternion.copy(g.rest).multiply(g.wi).multiply(q1).multiply(g.w);
       }
     }

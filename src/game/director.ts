@@ -7,7 +7,7 @@ import { REALMS, stageRadius, type EnemyKind, type Stage } from './tuning';
 import { fill } from './loot';
 import { PARLEY_AT } from './world/court';
 import { draft } from './upgrades';
-import { rng } from './util';
+import { hyp, rng } from './util';
 
 const A = new THREE.Vector3(), B = new THREE.Vector3();
 
@@ -51,7 +51,7 @@ export class Director {
     if (s.update(dt)) { this.i++; this.t = 0; this.steps[this.i]?.enter(); }
   }
   /** `more` keeps later fights as tight as they were before the hero carried treasures into them. */
-  private ring(kinds: EnemyKind[], more = 1) { const p = this.g.player.pos, a0 = rng.range(0, 6.28); kinds.forEach((k, i) => { const a = a0 + (i / kinds.length) * 6.283 + rng.range(-0.3, 0.3), r = k === 'caster' ? 8.5 : 6.5; let x = p.x + Math.cos(a) * r, z = p.z + Math.sin(a) * r; const l = Math.hypot(x, z), R = stageRadius(this.g.stage) - 2.5; if (l > R) { x *= R / l; z *= R / l; } this.g.spells.after(i * 0.16, () => { if (ui.get().phase === 'run') this.g.spawn(k, x, z, this.scale * more); }); }); }
+  private ring(kinds: EnemyKind[], more = 1) { const p = this.g.player.pos, a0 = rng.range(0, 6.28); kinds.forEach((k, i) => { const a = a0 + (i / kinds.length) * 6.283 + rng.range(-0.3, 0.3), r = k === 'caster' ? 8.5 : 6.5; let x = p.x + Math.cos(a) * r, z = p.z + Math.sin(a) * r; const l = hyp(x, z), R = stageRadius(this.g.stage) - 2.5; if (l > R) { x *= R / l; z *= R / l; } this.g.spells.after(i * 0.16, () => { if (ui.get().phase === 'run') this.g.spawn(k, x, z, this.scale * more); }); }); }
   private wave(w: (typeof WAVES)[number]): Step {
     let gi = 0, wait = 0, left = false; const g = this.g; return { at: w.at, enter: () => { gi = 0; wait = 1.1; left = false; g.inFight = true; if (g.mods.prime) g.player.addCharge(99); if (g.stage !== w.at) this.settle(w.at); g.setMood(w.at, 2); g.rig.setShot(w.groups[0]!.includes('captain') ? 'elite' : w.at, 1.4); g.hud.line((W) => W.waves[w.id]); ui.set({ wave: w.id }); if (w.ward) g.ward.lay(w.ward + this.cycle - 1); else g.ward.clear(); g.drill.arm(this.cycle); }, update: (dt) => { wait -= dt; const alive = g.foes.filter((f) => f.alive).length; if (gi < w.groups.length && wait <= 0 && alive <= (gi ? 1 : 0)) { if (gi === w.line) g.drill.soon(); this.ring(w.groups[gi++]!, 1 + 0.1 * WAVES.indexOf(w)); wait = 1.4; } const last = gi >= w.groups.length && wait <= 0; if (last && !alive && !left) { left = true; const won = g.ward.broken; /* whoever laid it carried more */ g.ward.fade(); g.cache.drop(g.foes[g.foes.length - 1]?.pos ?? g.player.pos, fill(won && w.ring < 2 ? 2 : w.ring, g.relics, g.forge.owned)); }
       const over = last && !g.foes.length && !g.fx.souls.length; if (over) g.inFight = false; return over && !g.cache.waiting && !g.sense.on; } };
@@ -62,7 +62,7 @@ export class Director {
   private descend(now = false): Step {
     const g = this.g; let st = 0, t = 0, told = false, taught = false, hint = 7; return { at: 'dell', enter: () => { st = 0; t = 0; told = taught = false; hint = 7; g.inFight = false; ui.set({ wave: 'valley' }); if (!now) g.fadeTo = 1; }, update: (dt) => {
       t += dt; if (st === 0 && (now || t > 0.7) && this.open('dell', dt)) { this.settle('dell'); g.player.yaw = Math.PI; g.dell.wake(true); st = 1; t = 0; }
-      else if (st === 1) { if (!told && t > 0.35) { told = true; g.hud.place('grotto'); } if (!taught && t > 2.4) { taught = true; if (!g.sense.used) { hint = 9; g.hud.line((W) => (ui.get().touch ? W.lines.senseTouch : W.lines.sense), 5); } } if (t > hint && !g.sense.on) { hint = t + 9; g.hud.line((W) => W.lines.seal, 4); } if (Math.hypot(g.player.pos.x, g.player.pos.z) < 0.95) { this.unseal(); st = 2; t = 0; } }
+      else if (st === 1) { if (!told && t > 0.35) { told = true; g.hud.place('grotto'); } if (!taught && t > 2.4) { taught = true; if (!g.sense.used) { hint = 9; g.hud.line((W) => (ui.get().touch ? W.lines.senseTouch : W.lines.sense), 5); } } if (t > hint && !g.sense.on) { hint = t + 9; g.hud.line((W) => W.lines.seal, 4); } if (hyp(g.player.pos.x, g.player.pos.z) < 0.95) { this.unseal(); st = 2; t = 0; } }
       return st === 2 && t > 1.9; } };
   }
   /** [ref 130.5 to 136.5 s] The broken ledge, and the beast that dens there. */

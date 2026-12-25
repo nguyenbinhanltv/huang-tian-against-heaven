@@ -26,8 +26,8 @@ const V = new THREE.Vector3(), M = new THREE.Matrix4(), N = new THREE.Matrix4();
  */
 export class Casts {
   /** What each plain shape stands for. */ readonly of = new WeakMap<THREE.Object3D, THREE.Mesh[]>();
-  private lists = new WeakMap<THREE.BufferGeometry, List>(); private made = new Map<string, THREE.BufferGeometry>(); private both: THREE.Material; private solid: THREE.Material;
-  constructor(private res: Disposer) { this.both = res.add(new THREE.MeshDepthMaterial({ side: THREE.DoubleSide })); this.solid = res.add(new THREE.MeshDepthMaterial()); }
+  private lists = new WeakMap<THREE.BufferGeometry, List>(); private made = new Map<string, THREE.BufferGeometry>(); private both: THREE.Material; private solid: THREE.Material; /** What men and what forests are drawn with in the shadow; everything else takes the one three.js has for all. If they took it too, it would be set up anew for each man and again for the weapon in his hand, in every frame. */ private men: THREE.Material; private woods: THREE.Material;
+  constructor(private res: Disposer) { this.both = res.add(new THREE.MeshDepthMaterial({ side: THREE.DoubleSide })); this.solid = res.add(new THREE.MeshDepthMaterial()); this.men = res.add(new THREE.MeshDepthMaterial()); this.woods = res.add(new THREE.MeshDepthMaterial()); }
 
   /** Let everything below `root` that throws a shadow do it that way. It stops for breath now and then. With `known`, only where the plain shape is there already. */
   *under(root: THREE.Object3D, known = false): Generator<void> {
@@ -42,8 +42,8 @@ export class Casts {
       const key = shapes.map((m) => ((m.geometry.userData.key as string | undefined) ?? m.geometry.id) + (skin || many ? '' : ':' + place(m).elements.map((x) => x.toFixed(4)).join())).join('|'); let g = this.made.get(key);
       if (!g) { if (known) continue; const parts: { m: THREE.Mesh; list: List }[] = []; for (const m of shapes) { let l = this.lists.get(m.geometry); if (!l) { l = yield* plainer(m); this.lists.set(m.geometry, l); yield; } parts.push({ m, list: l }); } g = this.res.add(join(parts, skin, skin || many ? null : place)); this.made.set(key, g); yield; }
       const mat = list.some((m) => (m.material as THREE.Material).side === THREE.DoubleSide) ? this.both : this.solid; let s: THREE.Mesh;
-      if (skin) { const q = new THREE.SkinnedMesh(g, mat); q.position.copy(first.position); q.quaternion.copy(first.quaternion); q.scale.copy(first.scale); q.frustumCulled = false; at.add(q); q.bind(first.skeleton, first.bindMatrix); s = q; }
-      else if (many) { const all = list as THREE.InstancedMesh[], q = this.res.add(new THREE.InstancedMesh(g, mat, all.reduce((n, m) => n + m.count, 0))); let n = 0; for (const m of all) for (let i = 0; i < m.count; i++) { m.getMatrixAt(i, N); q.setMatrixAt(n++, N.premultiply(place(m))); } at.add(q); s = q; } else at.add((s = new THREE.Mesh(g, mat)));
+      if (skin) { const q = new THREE.SkinnedMesh(g, mat); q.position.copy(first.position); q.quaternion.copy(first.quaternion); q.scale.copy(first.scale); q.frustumCulled = false; at.add(q); q.bind(first.skeleton, first.bindMatrix); q.customDepthMaterial = this.men; s = q; }
+      else if (many) { const all = list as THREE.InstancedMesh[], q = this.res.add(new THREE.InstancedMesh(g, mat, all.reduce((n, m) => n + m.count, 0))); let n = 0; for (const m of all) for (let i = 0; i < m.count; i++) { m.getMatrixAt(i, N); q.setMatrixAt(n++, N.premultiply(place(m))); } at.add(q); q.customDepthMaterial = this.woods; s = q; } else at.add((s = new THREE.Mesh(g, mat)));
       s.name = 'shade'; this.of.set(s, list); s.castShadow = true; s.layers.set(SHADE); s.updateWorldMatrix(false, false); for (const m of list) m.castShadow = false;
     }
   }

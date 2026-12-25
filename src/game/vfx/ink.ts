@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { clamp, rng, type Disposer } from '../util';
+import { clamp, hyp, rng, type Disposer } from '../util';
 import type { Shared } from '../world/surface';
 
 const MAX = 46, RISE = 0.16, FADE = 0.95;
@@ -40,12 +40,12 @@ export class Ink {
   }
   /** A curtain that runs from `a` to `b`, raised in `sweep` seconds. */
   wall(a: THREE.Vector3, b: THREE.Vector3, h: number, sweep = 0.16) {
-    const d = Math.hypot(b.x - a.x, b.z - a.z), n = Math.min(9, Math.max(4, Math.round(d / 1.9)));
+    const d = hyp(b.x - a.x, b.z - a.z), n = Math.min(9, Math.max(4, Math.round(d / 1.9)));
     for (let i = 0; i < n; i++) { const f = i / (n - 1); this.put(a.x + (b.x - a.x) * f + rng.range(-0.4, 0.4), a.z + (b.z - a.z) * f + rng.range(-0.4, 0.4), rng.range(3.2, 4.8), h * rng.range(0.85, 1.3) * (0.75 + 0.5 * Math.sin(Math.PI * Math.min(1, f + 0.15))), rng.range(0.45, 1), f * sweep, rng.range(0.55, 0.95)); }
   }
   /** [ref 116.2 s] A comb of leaning spikes along the cut, then mist standing behind it. */
   sunder(a: THREE.Vector3, b: THREE.Vector3) {
-    const d = Math.hypot(b.x - a.x, b.z - a.z), ux = (b.x - a.x) / d, uz = (b.z - a.z) / d, k = ux < 0 ? 1 : -1; let nx = -uz, nz = ux; if (nz > 0) { nx = -nx; nz = -nz; } // the side away from the lens
+    const d = hyp(b.x - a.x, b.z - a.z), ux = (b.x - a.x) / d, uz = (b.z - a.z) / d, k = ux < 0 ? 1 : -1; let nx = -uz, nz = ux; if (nz > 0) { nx = -nx; nz = -nz; } // the side away from the lens
     for (let i = 0; i < 18; i++) { const l = (i + 0.4 + rng.range(-0.12, 0.12)) / 18 * d, o = 2.2; this.put(a.x + ux * l + nx * o, a.z + uz * l + nz * o, rng.range(2.4, 3.2), rng.range(4.6, 6.8) * (0.7 + 0.3 * Math.sin((i / 17) * Math.PI)), 0, (l / d) * 0.16, rng.range(0.16, 0.34), 2, k); }
     for (let i = 0; i < 14; i++) { const l = ((i + rng.next()) / 14) * d, o = rng.range(1.5, 9); this.put(a.x + ux * l + nx * o, a.z + uz * l + nz * o, rng.range(6, 10), rng.range(8, 13), 0, 0.22 + rng.range(0, 0.25), rng.range(0.5, 0.8), 3); }
   }
@@ -55,7 +55,7 @@ export class Ink {
   }
   update(dt: number) {
     let n = 0; const P = this.a[0]!.array as Float32Array, S = this.a[1]!.array as Float32Array; if (this.s.some((q) => q.on)) this.s.sort((a, b) => a.z - b.z); // back to front
-    for (const s of this.s) { if (!s.on) continue; s.t += dt; if (s.t > RISE + s.hold + FADE) { s.on = false; continue; } if (s.t <= 0) continue; const k = clamp(s.t / RISE), e = 1 - (1 - k) ** 3; P.set([s.x, s.z, s.w, s.h * (1 + 0.05 * s.t)], n * 4); S.set([e, clamp((s.t - RISE - s.hold) / FADE), s.seed, (s.kind || s.dark) * s.lean], n * 4); n++; }
+    for (const s of this.s) { if (!s.on) continue; s.t += dt; if (s.t > RISE + s.hold + FADE) { s.on = false; continue; } if (s.t <= 0) continue; const k = clamp(s.t / RISE), e = 1 - (1 - k) ** 3; const o = n++ * 4; P[o] = s.x; P[o + 1] = s.z; P[o + 2] = s.w; P[o + 3] = s.h * (1 + 0.05 * s.t); S[o] = e; S[o + 1] = clamp((s.t - RISE - s.hold) / FADE); S[o + 2] = s.seed; S[o + 3] = (s.kind || s.dark) * s.lean; }
     this.g.instanceCount = n; this.mesh.visible = n > 0; if (n) for (const b of this.a) b.needsUpdate = true;
   }
   clear() { for (const s of this.s) s.on = false; this.g.instanceCount = 0; this.mesh.visible = false; }
