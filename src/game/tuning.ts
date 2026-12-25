@@ -96,6 +96,9 @@ export const FORMATION = {
   ways: { blade: { beats: 10, every: 0.12, dmg: 16 }, thunder: { beats: 7, every: 0.17, dmg: 22 }, flame: { beats: 5, every: 0.22, dmg: 26 }, talisman: { beats: 3, every: 0.42, dmg: 52 } } satisfies Record<Element, { beats: number; every: number; dmg: number }>,
 };
 
+/** [ours] What a formation leaves behind: `count` swords, `ring` metres from its middle, for `secs`. They come down within `spread` and are `fall` in the air; the guard of one stands `sunk` metres high. The last cut of a weapon's chain takes the nearest `per` of those within `gather` metres, one every `every`: `lift` to come out and turn, then `speed` to whoever is meant or the nearest within `reach`. One is worth `dmg` plain cuts. */
+export const REMNANT = { count: 12, per: 4, ring: [1.3, 4.6], secs: 24, fade: 0.7, spread: 0.35, fall: 0.2, size: 1.15, sunk: 0.6, gather: 9, every: 0.05, lift: 0.18, speed: 26, reach: 11, dmg: 0.9 };
+
 export const REALMS = [ // [ref] HP segments 3/4/5 and chain pips 2/3/4 grow with the realm
   { id: 'foundation', segments: 3, pips: 2, gauge: 100, bolts: 14 },
   { id: 'core', segments: 4, pips: 3, gauge: 120, bolts: 20 },
