@@ -1,5 +1,5 @@
 {
-  "when": "2026-12-25T00:00:12.195Z",
+  "when": "2026-12-25T00:45:00.488Z",
   "measurements": [
     {
       "what": "Field: player height, share of frame",
@@ -39,7 +39,7 @@
     {
       "what": "Tribulation: blue over red halfway out in it",
       "target": 1.4,
-      "got": 1.393,
+      "got": 1.391,
       "within": true,
       "tolerance": 0.13
     },
@@ -557,7 +557,7 @@
     {
       "what": "Cut of the hero: red until, seconds",
       "target": 0.25,
-      "got": 0.333,
+      "got": 0.367,
       "within": true,
       "tolerance": 0.12
     },
@@ -613,7 +613,7 @@
     {
       "what": "Blades meet: the light as time lets go, share of frame width",
       "target": 0.1,
-      "got": 0.106,
+      "got": 0.105,
       "within": true,
       "tolerance": 0.015
     },
@@ -676,7 +676,7 @@
     {
       "what": "Sword formation: camera farther as they go, times",
       "target": 1.84,
-      "got": 1.785,
+      "got": 1.784,
       "within": true,
       "tolerance": 0.1
     },
@@ -711,7 +711,7 @@
     {
       "what": "A blow: edge at the sides, half of it by",
       "target": 0.02,
-      "got": 0.021,
+      "got": 0.022,
       "within": true,
       "tolerance": 0.005
     },
@@ -732,7 +732,7 @@
     {
       "what": "A blow: edge at the top, none left by",
       "target": 0.115,
-      "got": 0.108,
+      "got": 0.107,
       "within": true,
       "tolerance": 0.015
     },
@@ -767,28 +767,28 @@
     {
       "what": "Fatal blow: thread 1, degrees off the upright",
       "target": -25.6,
-      "got": -26.282,
+      "got": -26.208,
       "within": true,
       "tolerance": 3
     },
     {
       "what": "Fatal blow: thread 2, degrees off the upright",
       "target": -4.6,
-      "got": -4.559,
+      "got": -4.516,
       "within": true,
       "tolerance": 3
     },
     {
       "what": "Fatal blow: thread 3, degrees off the upright",
       "target": 16.4,
-      "got": 16.353,
+      "got": 16.354,
       "within": true,
       "tolerance": 3
     },
     {
       "what": "Fatal blow: thread 4, degrees off the upright",
       "target": 32.4,
-      "got": 32.466,
+      "got": 32.44,
       "within": true,
       "tolerance": 3
     },
@@ -809,7 +809,7 @@
     {
       "what": "Fatal blow: the knot, in hero heights",
       "target": 1.05,
-      "got": 1.012,
+      "got": 1.01,
       "within": true,
       "tolerance": 0.12
     },
@@ -921,14 +921,14 @@
     {
       "what": "Spirit sense: median brightness meanwhile",
       "target": 0.153,
-      "got": 0.157,
+      "got": 0.16,
       "within": true,
       "tolerance": 0.025
     },
     {
       "what": "Spirit sense: blue over red meanwhile",
       "target": 1.51,
-      "got": 1.515,
+      "got": 1.508,
       "within": true,
       "tolerance": 0.12
     },
@@ -1054,14 +1054,14 @@
     {
       "what": "Lit grass: green over red, 0.07 s after the blow",
       "target": 0.796,
-      "got": 0.783,
+      "got": 0.785,
       "within": true,
       "tolerance": 0.05
     },
     {
       "what": "Lit grass: blue over red, 0.07 s after the blow",
       "target": 0.597,
-      "got": 0.601,
+      "got": 0.603,
       "within": true,
       "tolerance": 0.1
     },
@@ -1374,10 +1374,10 @@
         ]
       },
       "game": {
-        "luma": 0.31,
-        "sat": 0.219,
+        "luma": 0.311,
+        "sat": 0.218,
         "rgb": [
-          86,
+          87,
           76,
           87
         ]
@@ -1396,8 +1396,8 @@
         ]
       },
       "game": {
-        "luma": 0.354,
-        "sat": 0.064,
+        "luma": 0.353,
+        "sat": 0.063,
         "rgb": [
           93,
           90,
@@ -1422,7 +1422,7 @@
         "sat": 0.264,
         "rgb": [
           72,
-          65,
+          66,
           79
         ]
       }
@@ -1440,10 +1440,10 @@
         ]
       },
       "game": {
-        "luma": 0.633,
+        "luma": 0.634,
         "sat": 0.056,
         "rgb": [
-          165,
+          166,
           161,
           156
         ]
@@ -1463,10 +1463,10 @@
       },
       "game": {
         "luma": 0.451,
-        "sat": 0.162,
+        "sat": 0.163,
         "rgb": [
           124,
-          112,
+          111,
           122
         ]
       }
@@ -1484,12 +1484,12 @@
         ]
       },
       "game": {
-        "luma": 0.514,
-        "sat": 0.219,
+        "luma": 0.513,
+        "sat": 0.221,
         "rgb": [
           144,
           129,
-          118
+          117
         ]
       }
     },
@@ -1507,10 +1507,10 @@
       },
       "game": {
         "luma": 0.364,
-        "sat": 0.21,
+        "sat": 0.209,
         "rgb": [
           100,
-          89,
+          90,
           105
         ]
       }
@@ -1577,7 +1577,7 @@
         "rgb": [
           51,
           46,
-          56
+          55
         ]
       }
     },
@@ -1594,12 +1594,12 @@
         ]
       },
       "game": {
-        "luma": 0.4,
-        "sat": 0.188,
+        "luma": 0.397,
+        "sat": 0.19,
         "rgb": [
           112,
-          99,
-          104
+          98,
+          103
         ]
       }
     },
@@ -1616,11 +1616,11 @@
         ]
       },
       "game": {
-        "luma": 0.281,
-        "sat": 0.476,
+        "luma": 0.28,
+        "sat": 0.477,
         "rgb": [
           79,
-          72,
+          71,
           50
         ]
       }
@@ -1638,12 +1638,12 @@
         ]
       },
       "game": {
-        "luma": 0.486,
-        "sat": 0.213,
+        "luma": 0.483,
+        "sat": 0.223,
         "rgb": [
-          130,
-          124,
-          108
+          129,
+          123,
+          107
         ]
       }
     },
@@ -1661,10 +1661,10 @@
       },
       "game": {
         "luma": 0.182,
-        "sat": 0.103,
+        "sat": 0.104,
         "rgb": [
           49,
-          45,
+          46,
           47
         ]
       }
@@ -1705,7 +1705,7 @@
       },
       "game": {
         "luma": 0.261,
-        "sat": 0.333,
+        "sat": 0.332,
         "rgb": [
           93,
           60,
@@ -1726,12 +1726,12 @@
         ]
       },
       "game": {
-        "luma": 0.316,
-        "sat": 0.169,
+        "luma": 0.313,
+        "sat": 0.171,
         "rgb": [
           80,
-          80,
-          91
+          79,
+          90
         ]
       }
     },
@@ -1748,10 +1748,10 @@
         ]
       },
       "game": {
-        "luma": 0.131,
-        "sat": 0.218,
+        "luma": 0.132,
+        "sat": 0.216,
         "rgb": [
-          33,
+          34,
           33,
           40
         ]
@@ -1770,8 +1770,8 @@
         ]
       },
       "game": {
-        "luma": 0.185,
-        "sat": 0.363,
+        "luma": 0.186,
+        "sat": 0.36,
         "rgb": [
           46,
           46,
@@ -1792,8 +1792,8 @@
         ]
       },
       "game": {
-        "luma": 0.189,
-        "sat": 0.292,
+        "luma": 0.19,
+        "sat": 0.291,
         "rgb": [
           47,
           47,
@@ -1814,10 +1814,10 @@
         ]
       },
       "game": {
-        "luma": 0.166,
-        "sat": 0.358,
+        "luma": 0.164,
+        "sat": 0.359,
         "rgb": [
-          44,
+          43,
           40,
           57
         ]
@@ -1836,11 +1836,11 @@
         ]
       },
       "game": {
-        "luma": 0.131,
-        "sat": 0.215,
+        "luma": 0.128,
+        "sat": 0.212,
         "rgb": [
           30,
-          34,
+          33,
           38
         ]
       }
@@ -1858,12 +1858,12 @@
         ]
       },
       "game": {
-        "luma": 0.412,
-        "sat": 0.187,
+        "luma": 0.427,
+        "sat": 0.178,
         "rgb": [
-          112,
-          102,
-          120
+          115,
+          106,
+          124
         ]
       }
     },
@@ -1880,12 +1880,12 @@
         ]
       },
       "game": {
-        "luma": 0.34,
-        "sat": 0.185,
+        "luma": 0.339,
+        "sat": 0.183,
         "rgb": [
-          93,
+          92,
           84,
-          97
+          96
         ]
       }
     },
@@ -1925,7 +1925,7 @@
       },
       "game": {
         "luma": 0.143,
-        "sat": 0.397,
+        "sat": 0.396,
         "rgb": [
           34,
           36,

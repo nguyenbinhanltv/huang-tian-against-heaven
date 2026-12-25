@@ -1,31 +1,35 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { TAU, type Disposer, type Rng } from '../util';
-import { SOWN, Sown } from './sown';
+import type { Quality } from '../device';
+import { SOWN, Sown, type Lite } from './sown';
 import { COMMON, type Shared } from './surface';
 
 export interface Patch { count: number; radius: number; colliders: number[][]; density: (x: number, z: number) => number; height: (x: number, z: number, d: number) => number; rust: (x: number, z: number) => number; /** 0 lit meadow, 1 storm-dark scrub, 2 moss-gold tufts of the valley floor */ dusk: number }
 
+/** Far off a tuft has `keep` of its nine blades left, one triangle each and `wide` times as wide. Between the two distances the others grow thin and these grow wide, so nobody sees the change. */
+const FAR = { keep: 5, wide: 1.7 }, AWAY: Record<Quality, readonly [number, number]> = { high: [15, 21], medium: [13, 18], low: [11, 16] };
+
 /** One tuft and one wind-blown material, sown in beds. Bends away from fighters and shock rings. */
 export class Grass {
-  private tuft: THREE.BufferGeometry; private mat: THREE.MeshLambertMaterial;
+  private tuft: THREE.BufferGeometry; private far: Lite; private away = { value: new THREE.Vector2() }; private mat: THREE.MeshLambertMaterial;
   constructor(shared: Shared, private res: Disposer, rnd: Rng) {
     const blades: THREE.BufferGeometry[] = [];
     for (let i = 0; i < 9; i++) {
       const a = rnd.range(0, TAU), r = rnd.range(0.02, 0.2), ox = Math.cos(a) * r, oz = Math.sin(a) * r, h = rnd.range(0.55, 1), w = rnd.range(0.009, 0.016), l = rnd.range(0.05, 0.2), f = rnd.range(0, TAU), dx = Math.cos(f), dz = Math.sin(f);
       const p: number[] = [], lx = Math.cos(a) * l, lz = Math.sin(a) * l;
       for (const [t, k] of [[0, 1], [0.5, 0.8]] as const) p.push(ox + lx * t * t - dx * w * k, h * t, oz + lz * t * t - dz * w * k, ox + lx * t * t + dx * w * k, h * t, oz + lz * t * t + dz * w * k);
-      p.push(ox + lx, h * 0.96, oz + lz);
-      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(Array.from({ length: 15 }, (_, k) => (k % 3 === 1 ? 1 : 0)), 3)); g.setIndex([0, 1, 2, 1, 3, 2, 2, 3, 4]); blades.push(g);
+      p.push(ox + lx, h * 0.96, oz + lz); const mid = [0, 0, 0.5, 0.5, 1].flatMap((t) => [ox + lx * t * t, oz + lz * t * t, i < FAR.keep ? FAR.wide : 0]);
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(Array.from({ length: 15 }, (_, k) => (k % 3 === 1 ? 1 : 0)), 3)); g.setAttribute('aMid', new THREE.Float32BufferAttribute(mid, 3)); g.setIndex([0, 1, 2, 1, 3, 2, 2, 3, 4]); blades.push(g);
     }
-    this.tuft = res.add(mergeGeometries(blades)!); blades.forEach((b) => b.dispose());
+    this.tuft = res.add(mergeGeometries(blades)!); blades.forEach((b) => b.dispose()); this.far = { index: new THREE.Uint16BufferAttribute(Array.from({ length: FAR.keep }, (_, i) => [i * 5, i * 5 + 1, i * 5 + 4]).flat(), 1), from: 0 }; this.ease('high');
     const mat = (this.mat = res.add(new THREE.MeshLambertMaterial({ side: THREE.DoubleSide })));
     mat.onBeforeCompile = (s) => {
-      Object.assign(s.uniforms, shared);
+      Object.assign(s.uniforms, shared, { uAway: this.away });
       s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
           ${SOWN}
-          varying vec3 vHtW; varying vec4 vVar; varying float vK; uniform sampler2D tNoise; uniform float uTime,uWind; uniform vec4 uPush[8]; uniform vec4 uShock;`)
-        .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nobjectNormal=sownN(objectNormal);').replace('#include <project_vertex>', `
+          attribute vec3 aMid; uniform vec2 uAway; varying vec3 vHtW; varying vec4 vVar; varying float vK; uniform sampler2D tNoise; uniform float uTime,uWind; uniform vec4 uPush[8]; uniform vec4 uShock;`)
+        .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nobjectNormal=sownN(objectNormal);').replace('#include <begin_vertex>', `vec3 transformed=position; transformed.xz=aMid.xy+(position.xz-aMid.xy)*mix(1.,aMid.z,smoothstep(uAway.x,uAway.y,distance(sown(vec3(0.)),cameraPosition)));`).replace('#include <project_vertex>', `
           vec4 aVar=sownBy, wp=vec4(sown(transformed),1.); vec3 root=sown(vec3(0.)); float k=clamp(position.y,0.,1.); float bend=k*k;
           vec2 fl=texture2D(tNoise,root.xz*.021+vec2(uTime*.045,uTime*.02)*uWind).rb-.45; wp.xz+=(fl*vec2(.75,.4)+vec2(sin(uTime*2.6+root.x*1.7+aVar.x*6.),cos(uTime*2.1+root.z*1.9))*.045)*uWind*bend*wp.y*1.5;
           for(int i=0;i<8;i++){ vec2 d=wp.xz-uPush[i].xz; float q=1.-smoothstep(0.,uPush[i].w+.001,length(d)); if(uPush[i].w>0.){ wp.xz+=normalize(d+.001)*q*.42*bend; wp.y*=1.-.55*q; } }
@@ -41,6 +45,8 @@ export class Grass {
     };
     mat.customProgramCacheKey = () => 'grass';
   }
+  /** The weaker the machine, the sooner a tuft counts as far off. */
+  ease(q: Quality) { const [a, b] = AWAY[q]; this.away.value.set(a, b); this.far.from = b; }
   scatter(group: THREE.Group, rnd: Rng, o: Patch) { for (const _ of this.scattering(group, rnd, o)); }
   /** The same, stopping for breath now and then. */
   *scattering(group: THREE.Group, rnd: Rng, o: Patch): Generator<void> {
@@ -52,6 +58,6 @@ export class Grass {
       const h = o.height(x, z, d), w = rnd.range(0.9, 1.5);
       rows.push(x, -0.02, z, rnd.range(0, TAU), w, h, w, rnd.next(), rnd.next(), rnd.next() < o.rust(x, z) ? rnd.range(0.6, 1) : 0, o.dusk);
     }
-    const bed = yield* Sown.lay(this.tuft, this.mat, rows, 0.9, this.res); bed.mesh.name = 'grass'; group.add(bed);
+    const bed = yield* Sown.lay(this.tuft, this.mat, rows, 0.9, this.res, this.far); bed.mesh.name = 'grass'; bed.far!.name = 'grass_far'; group.add(bed);
   }
 }

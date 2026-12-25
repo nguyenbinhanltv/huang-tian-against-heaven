@@ -3,7 +3,7 @@ import { heft, type Hit, type Target } from './combat';
 import type { Game } from './Game';
 import { PAL } from './fx';
 import { Humanoid } from './humanoid';
-import { BOSS, CLASH, HIT, REEL, SENSE, SEVER, SHADE, SPIRES, TELL, TIDE } from './tuning';
+import { BOSS, CLASH, FINISH, HIT, REEL, SENSE, SEVER, SHADE, SPIRES, TELL, TIDE } from './tuning';
 import { clamp, damp, dampAngle, rng, Rng, wrapAngle } from './util';
 
 type St = 'intro' | 'stalk' | 'combo' | 'charge' | 'slam' | 'sever' | 'spires' | 'rain' | 'tide' | 'shade' | 'stagger' | 'dead' | 'gone';
@@ -24,10 +24,11 @@ export class Boss implements Target {
   takeHit(h: Hit) {
     if (!this.alive || this.st === 'intro' || this.st === 'gone') return; const g = this.g, k = this.st === 'stagger' ? 1.5 : this.st === 'tide' ? 0.35 : this.openT > 0 ? SENSE.openK : 1, found = this.unseen && !h.quiet, marked = this.markT > 0 && h.kind === 'spell' && h.el !== 'talisman'; this.hp -= h.dmg * k * (marked ? 1.25 : 1); if (this.phase === 1) this.hp = Math.max(this.hp, this.max * (BOSS.phase2 - 0.04)); /* the tide always comes */ else if (this.phase === 2) this.hp = Math.max(this.hp, this.max * (BOSS.phase3 - 0.04)); /* and so does the calm */ this.flareT = HIT.flare; this.h.jolt(h.dir, heft(h) * REEL.lord); this.h.flash(h.el === 'flame' ? PAL.ember : PAL.white, h.blaze ?? (h.quiet ? 0.2 : h.kind === 'counter' ? 0.12 : 0.5), 9); W.copy(this.pos).setY((this.st === 'stagger' ? 0.95 : 1.4) + this.pos.y); if (!h.quiet) g.fx.hit(W, h.dir, h.ang ?? 0.3, !!h.heavy, h.el === 'flame' ? PAL.ember : h.el === 'talisman' ? PAL.gold : (h.tint ?? PAL.violet), h.kind === 'counter'); if (this.st !== 'stagger' && this.openT <= 0) this.posture += h.posture ?? 0; if (found) { this.hunted = true; this.posture = BOSS.posture; }
     if (this.hp <= 0) { this.hp = 0; this.alive = false; this.st = 'dead'; this.t = 0; this.h.trail.active = false; g.flood.calm(); if (this.tideOn) { g.rig.setShot('boss', 1.8); g.setMood('boss', 2); } this.tideOn = false; this.h.play('death', { fade: 0.1, speed: 0.55 }); g.stats.kills++; g.forge.felled(); g.stopTime(0.2); g.slow(0.16, 1.6); g.post.kick(1, 0.9); g.post.flash = 0.5; g.rig.shake(0.9); g.sound.play('heavy'); g.fx.soulsFrom(this.pos, 26, 200); return; }
-    if (this.posture >= BOSS.posture && this.st !== 'tide' && this.st !== 'stagger') { this.posture = 0; const seen = this.hunted; this.hunted = false; if (this.st === 'shade') g.rig.setShot('boss', 1.8); this.goer = -1; this.st = 'stagger'; this.t = 0; this.stunT = BOSS.stagger; this.openT = BOSS.open; this.nextStrike = 99; this.h.trail.active = false; this.h.play('e_kneel_s', { speed: 0.8, fade: 0.05 }); g.slow(0.3, 0.45); g.hud.toast((W) => (seen ? W.hud.caught : W.hud.broken), '#ffd58a'); g.fx.decals.add('shock', this.pos.x, this.pos.z, 6, PAL.gold, 0.7); }
+    if (this.posture >= BOSS.posture && this.st !== 'tide' && this.st !== 'stagger') { this.posture = 0; const seen = this.hunted; this.hunted = false; if (this.st === 'shade') g.rig.setShot('boss', 1.8); this.goer = -1; this.st = 'stagger'; this.spent = false; this.t = 0; this.stunT = BOSS.stagger; this.openT = BOSS.open; this.nextStrike = 99; this.h.trail.active = false; this.h.play('e_kneel_s', { speed: 0.8, fade: 0.05 }); g.slow(0.3, 0.45); g.hud.toast((W) => (seen ? W.hud.caught : W.hud.broken), '#ffd58a'); g.fx.decals.add('shock', this.pos.x, this.pos.z, 6, PAL.gold, 0.7); }
   }
   get unseen() { return this.st === 'shade' && this.veil > 0.6; }
   /** Only his long blade can be met: not the leap, the charge, nor what he calls up. */
+  spent = false; readonly toll = FINISH.lord; get down() { return this.alive && this.st === 'stagger' && !this.spent && this.stunT > 0.3; }
   get steel() { return this.st === 'combo' || this.st === 'sever' || (this.st === 'shade' && this.goer === 0); }
   due() { return this.struck ? 99 : this.nextStrike; }
   /** One beat of his is spent; the next comes as it would have. A pale cut that is met before it falls does not go on beyond the hero. */

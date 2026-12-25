@@ -27,7 +27,7 @@ const P = new THREE.Vector3();
 /** How far the beast has rolled after `t` seconds: it is up to speed after 0.18. */
 const rolled = (t: number) => BEAST.roll.speed * (t < 0.18 ? (t * t) / 0.36 : t - 0.09);
 /** Every blow on its way. The rules themselves live with whoever strikes; these are their measures over again, and `pnpm verify --only lens` strikes hundreds of blows to see that both still say the same.
- *  Left out: the boss's spires, which nothing on the ground escapes, the hero's spells, and a foe who is thrown, since he can only hurt his own side. */
+ *  Left out: the boss's spires, which nothing on the ground escapes, the hero's spells, his finishing cut, which goes to one foe who is down and to nobody else, and a foe who is thrown, since he can only hurt his own side. */
 export function blows(g: Game): Blow[] {
   const out: Blow[] = [], p = g.player, b = g.boss;
   for (const f of g.foes) {
