@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { COMBO } from './boss';
 import type { Game } from './Game';
 import { ui } from './store';
-import { BEAST, ENEMY, GROOVE, LANCE, SEVER, SHADE, TIDE } from './tuning';
+import { BEAST, ENEMY, GROOVE, LANCE, LENT, PILLAR, SEVER, SHADE, TIDE } from './tuning';
 import { clamp, wrapAngle } from './util';
 
 /** Where a blow lands, flat on the ground. A fan opens `half` radians to each side of `yaw`, a lane is `half` metres wide to each side of it, a disc is all round. A rush is a body on its way: it covers `reach` metres and hits whoever comes within `half` of it. */
@@ -19,7 +19,7 @@ const blow = (shape: Blow['shape'], at: Spot, yaw: number, reach: number, half: 
 /** Would this blow find somebody `r` wide who stands at `p`? */
 export function finds(b: Blow, p: Spot, r = 0) {
   const x = p.x - b.x, z = p.z - b.z, s = Math.sin(b.yaw), c = Math.cos(b.yaw), along = x * s + z * c, side = Math.abs(x * c - z * s), d = Math.hypot(x, z) - (b.mine ? r : 0);
-  if (b.shape === 'lane') return along > -b.back && along < b.reach && side < b.half; if (b.shape === 'rush') return Math.hypot(along - clamp(along, 0, b.reach), side) < b.half;
+  if (b.shape === 'lane') return along > -b.back && along < b.reach && side < b.half; if (b.shape === 'rush') return Math.hypot(along - clamp(along, 0, b.reach), side) < b.half + (b.mine ? r : 0);
   return d <= b.reach && (b.shape === 'disc' || d <= b.near || Math.abs(wrapAngle(Math.atan2(x, z) - b.yaw)) <= b.half);
 }
 
@@ -55,6 +55,9 @@ export function blows(g: Game): Blow[] {
   for (const s of g.shots.list) if (s.hostile && s.dmg > 0 && s.delay <= 0 && !s.gone) out.push(blow('disc', s.p, 0, 0.62, 0, 0));
   for (const s of g.tribulation.pending) out.push(blow('disc', s, 0, s.r + 0.25, 0, s.at - s.t));
   for (const q of g.rifts.list) if (!q.spent) for (let n = q.n; n < GROOVE.bursts; n++) out.push(blow('disc', g.rifts['vent'](q, n, P), 0, GROOVE.radius + 0.25, 0, GROOVE.wait + n * GROOVE.every - q.t));
+  const { list, way, lent } = g.pillars; for (const c of list) out.push(blow('disc', c.at, 0, PILLAR.r + 0.2, 0, PILLAR.tell - c.t));
+  if (way) { const x = way.goal.x - way.at.x, z = way.goal.z - way.at.z; out.push(blow('rush', way.at, Math.atan2(x, z), Math.max(0, Math.hypot(x, z) - 0.2), PILLAR.near, 0, { mine: true })); } // turned aside and on its way home, where it goes out a hand before him
+  for (const f of lent.list) if (!f.down) out.push(blow('disc', f.at, 0, PILLAR.r, 0, LENT.tell - f.t, { mine: true }));
   if (p.state === 'attack') {
     const a = p['atk'], reach = a.reach + p.w.far, left = p['hitT'] - p['t'], yaw = p.yaw;
     out.push(blow('fan', p.pos, yaw, reach, a.arc / 2 + 0.25, left, { near: 0.4, mine: true }));
