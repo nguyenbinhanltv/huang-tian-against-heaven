@@ -66,7 +66,26 @@ export async function tongues({ browser, at, check, shots, root }) {
   };
   /** The names are painted on the slips in the well, and every knot has a card to read. */
   const well = async () => {
-    const { ctx, page, problems } = await visit({}, 'scene=meridians&lang=en'), far = await page.evaluate(() => { const g = window.__HT__.game, ink = (l) => { g.speak(l); g.step(0); const c = g.well.tSlip.value.image; return c.getContext('2d').getImageData(0, 0, c.width, c.height).data; }, off = (a, b) => { let d = 0; for (let i = 0; i < a.length; i += 4) d += Math.abs(a[i] - b[i]); return +(d / (a.length / 4)).toFixed(3); }, vi = ink('vi'), zh = ink('zh'), en = ink('en'), back = ink('vi'); return { vi_zh: off(vi, zh), vi_en: off(vi, en), zh_en: off(zh, en), back: off(vi, back) }; });
+    const { ctx, page, problems } = await visit({}, 'scene=meridians&lang=en'), far = await page.evaluate(() => {
+      const g = window.__HT__.game;
+      // Repeated reads of the live texture can switch Chromium from GPU to CPU
+      // rasterization mid-test. Read 1:1 copies so all four draws use the same path.
+      const copy = document.createElement('canvas');
+      const { width, height } = g.well.tSlip.value.image;
+      copy.width = width; copy.height = height;
+      const scan = copy.getContext('2d', { willReadFrequently: true });
+      const ink = (l) => {
+        g.speak(l); g.step(0);
+        const c = g.well.tSlip.value.image;
+        if (c.width !== width || c.height !== height) throw Error('Slip sheet resized while switching languages');
+        scan.clearRect(0, 0, width, height);
+        scan.drawImage(c, 0, 0);
+        return scan.getImageData(0, 0, width, height).data;
+      };
+      const off = (a, b) => { let d = 0; for (let i = 0; i < a.length; i += 4) d += Math.abs(a[i] - b[i]); return +(d / (a.length / 4)).toFixed(3); };
+      const vi = ink('vi'), zh = ink('zh'), en = ink('en'), back = ink('vi');
+      return { vi_zh: off(vi, zh), vi_en: off(vi, en), zh_en: off(zh, en), back: off(vi, back) };
+    });
     check('tongues', 'the slips in the well are painted again, with nothing of the old names left', Math.min(far.vi_zh, far.vi_en, far.zh_en) > 0.5 && far.back < 0.05, JSON.stringify(far));
     const bad = []; for (const l of LANGS) { const cards = await page.evaluate(async (l) => { const { game: g, ui } = window.__HT__, out = []; g.speak(l); for (const k of g.arts.tree.knots) { ui.set({ mark: k.id }); await new Promise((r) => queueMicrotask(() => queueMicrotask(r))); out.push([k.id, document.querySelector('.told h3').textContent, document.querySelector('.told p').textContent]); } return out; }, l); const names = new Map(); for (const [id, n, t] of cards) { if (names.has(n)) bad.push(`${l}: ${id} and ${names.get(n)} are both ${n}`); names.set(n, id); if (!n || !t) bad.push(`${l}: ${id} is blank`); for (const s of [n, t]) { const w = wrong(l, s); if (w || /undefined|NaN/.test(s)) bad.push(`${l} ${id}: ${w} in “${s}”`); } } if (cards.length < 100) bad.push(`${l}: ${cards.length} cards`); }
     check('tongues', 'every knot has its own name and says what it does', !bad.length, bad.slice(0, 4).join(' | ')); check('tongues', 'no errors in the well', !problems.length, problems.slice(0, 2).join(' | ')); await ctx.close();
