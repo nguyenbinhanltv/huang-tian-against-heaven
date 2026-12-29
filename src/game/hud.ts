@@ -65,7 +65,26 @@ export class HudBridge {
     this.css(k, 'transform', `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) translate(-50%,-50%)`); this.text(k + 'n', edict && words().edicts[edict][0]);
     this.css(k, '--fill', (frac * 100).toFixed(1) + '%'); this.cls(k, 'elite', elite); this.cls(k, 'flare', flare); this.cls(k, 'stun', stun); this.cls(k, 'great', ring >= 0); if (ring >= 0) { this.css(k, '--ring', ring.toFixed(3)); this.css(k, '--f', frac.toFixed(4)); }
   }
-  /** Somebody strikes from outside the picture: where his mark is, how it is turned (upright it points up), how full it is, and whether his blade glints by now. */
+  private buttons: { x: number; y: number; r: number; action: boolean }[] = [];
+  /** Read the actual layout, including safe areas, only when the pad mounts or the viewport changes. */
+  measurePad() {
+    this.buttons.length = 0; const pad = this.el.get('pad'); if (!pad) return;
+    const box = pad.getBoundingClientRect();
+    for (const button of pad.querySelectorAll<HTMLButtonElement>('button[data-act]')) {
+      const b = button.getBoundingClientRect();
+      if (b.width > 0) this.buttons.push({ x: b.left - box.left + b.width / 2, y: b.top - box.top + b.height / 2, r: b.width / 2, action: button.dataset.act === 'break' });
+    }
+  }
+  /** Is this spot under a button or within a few pixels of its rim? */
+  behindButton(x: number, y: number, margin = 0) {
+    for (const b of this.buttons) {
+      if (b.action && !this.doing) continue;
+      const dx = x - b.x, dy = y - b.y, r = b.r + margin;
+      if (dx * dx + dy * dy <= r * r) return true;
+    }
+    return false;
+  }
+  /** Somebody strikes out of sight: where his mark is, how it is turned (upright it points up), how full it is, and whether his blade glints by now. */
   mark(i: number, on: boolean, x = 0, y = 0, turn = 0, full = 0, hot = false) { const k = 'mark' + i; this.cls(k, 'on', on); if (!on) return; this.css(k, 'transform', `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${turn.toFixed(2)}rad)`); this.css(k, '--f', full.toFixed(3)); this.cls(k, 'hot', hot); }
   /** [ref 169.2 s] The plate under a storage ring within reach. */
   collect(on: boolean, x = 0, y = 0) { this.plate('collect', on, x, y); }

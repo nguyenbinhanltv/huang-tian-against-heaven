@@ -1,4 +1,4 @@
-import { memo, useEffect, useState, type CSSProperties } from 'react';
+import { memo, useEffect, useLayoutEffect, useState, type CSSProperties } from 'react';
 import { loudness, VOICES, type Voice } from '../game/audio';
 import type { Game } from '../game/Game';
 import { comfort, ease, FORCES, most } from '../game/comfort';
@@ -15,6 +15,7 @@ const at = (x: number, y: number, s: number, more: Record<string, string | numbe
 const FAN = [172, 151, 130, 109, 88].map((a) => [78 - 164 * Math.cos((a * Math.PI) / 180), 72 + 164 * Math.sin((a * Math.PI) / 180)] as const);
 /** The buttons under the right thumb, measured from the bottom right corner, and the stick under the left one. Mounted once like the rest of the HUD: `touch.ts` reads the fingers and HudBridge writes what changes. */
 export const Touch = memo(function Touch({ hud }: { hud: HudBridge }) {
+  useLayoutEffect(() => hud.measurePad(), [hud]);
   const b = hud.bind, W = useWords(), T = W.pad, name = (s: string) => T.labels && <small>{s}</small>;
   return (
     <div className="pad" ref={b('pad')}>

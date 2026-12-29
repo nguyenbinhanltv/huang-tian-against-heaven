@@ -125,7 +125,7 @@ Blades mark the ground. A soldier's wide cut glows gold for half a second and li
 
 A spearman who stands three to seven metres away may thrust from there. A white star lights up on him a little over half a second before; then light runs seven metres out along the spear. Step aside, dash through or parry. Once he has thrust he stays in his lunge for more than a second, open to anybody who can reach him.
 
-Not everybody who strikes is in the picture. When a blow begins outside it, a red blade appears round you whose thorn points at whoever strikes. It fills until the blow lands, always at the same pace, and turns white for the last 0.3 seconds, when a blade in the picture would glint: that is the moment to parry. Two marks on one side stand next to each other. What you can see is not marked, and the shadows of the third act are yours to find.
+Not everybody who strikes is in the picture. When a blow begins outside it, a red blade appears round you whose thorn points at whoever strikes. It fills until the blow lands, always at the same pace, and turns white for the last 0.3 seconds, when a blade in the picture would glint: that is the moment to parry. Two marks on one side stand next to each other. On a touch screen the same blade warns you when a button hides the attacker or a shot coming your way. It fades as the danger comes into view. The shadows of the third act are yours to find.
 
 With several foes about, the edge of one of them shines brighter: he is the one your next cut will reach. Aim at another, or step away, and the light goes with your choice.
 
