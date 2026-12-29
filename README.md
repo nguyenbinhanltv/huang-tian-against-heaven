@@ -36,7 +36,7 @@ pnpm dev            # http://127.0.0.1:5173
 | WASD or arrows, mouse | Move, aim |
 | Left click or J | Weapon combo (three or four hits, the last is a finisher). A cut that lands as a foe's blade does makes the two clash |
 | Right click or K | Parry. A timed parry stops time, smears the screen and bursts outward. Three of them spin a life thread. The next blow, if it comes within half a second, is an answer to the one who was turned: about three plain cuts in one, and hard on his stance |
-| Space or Shift | Dash with afterimages. An attack pressed during it becomes a cut straight along the way he is going |
+| Space or Shift | Dash with afterimages. Slip through three bolts to earn enough charge for a spell sign. An attack pressed during the dash becomes a cut straight along the way he is going |
 | Q or the mouse wheel | Trade weapons: iron sword, great blade, thorned spear. It works between blows, keeps the combo going, and the next cut lands 35% harder |
 | R | The weapon's own art, for one charge. Sword: a wave of light through a whole line. Great blade: a turn that drags foes in. Spear: thrown, and called back through them with R or a cut |
 | 1 2 3 4 | Weave a talisman, blade, thunder or flame node. Each costs one charge |
@@ -125,7 +125,7 @@ Blades mark the ground. A soldier's wide cut glows gold for half a second and li
 
 A spearman who stands three to seven metres away may thrust from there. A white star lights up on him a little over half a second before; then light runs seven metres out along the spear. Step aside, dash through or parry. Once he has thrust he stays in his lunge for more than a second, open to anybody who can reach him.
 
-Not everybody who strikes is in the picture. When a blow begins outside it, a red blade appears round you whose thorn points at whoever strikes. It fills until the blow lands, always at the same pace, and turns white for the last 0.3 seconds, when a blade in the picture would glint: that is the moment to parry. Two marks on one side stand next to each other. What you can see is not marked, and the shadows of the third act are yours to find.
+Not everybody who strikes is in the picture. When a blow begins outside it, a red blade appears round you whose thorn points at whoever strikes. It fills until the blow lands, always at the same pace, and turns white for the last 0.3 seconds, when a blade in the picture would glint: that is the moment to parry. Two marks on one side stand next to each other. On a touch screen the same blade warns you when a button hides the attacker or a shot coming your way. It fades as the danger comes into view. The shadows of the third act are yours to find.
 
 With several foes about, the edge of one of them shines brighter: he is the one your next cut will reach. Aim at another, or step away, and the light goes with your choice.
 

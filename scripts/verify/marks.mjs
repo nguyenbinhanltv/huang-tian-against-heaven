@@ -19,6 +19,7 @@ export async function marks({ browser, at, check, clean, share = [1, 1] }) {
       check('marks', `${n}: a blow from outside is marked as it begins, on the right side, with the right time`, sum('out') >= 30 && !bad.length, `${each.map(([k, b]) => `${k} ${b.out} of ${b.n}`).join(', ')} from outside; off by ${r.time.toFixed(2)} s and ${r.turn.toFixed(2)} rad at most${bad.length ? `; ${bad.length} wrong, first ${bad.slice(0, 3).join(' | ')}` : ''}`);
       check('marks', `${n}: two or three who strike from the same side one after the other are all marked from the start, next to each other`, r.pairs.n >= 9 && !r.pairs.bad.length, `${r.pairs.n} pairs and threes, told at least ${r.pairs.least.toFixed(2)} s ahead, ${r.pairs.near.toFixed(1)} of a mark's width between them at least${r.pairs.bad.length ? `; ${r.pairs.bad.length} wrong, first ${r.pairs.bad.slice(0, 3).join(' | ')}` : ''}`);
       check('marks', `${n}: nothing for what misses, for what is seen or for a paused game`, !r.quiet.length, r.quiet.join(', '));
+      if (shape[1]) check('marks', `${n}: a shot behind each button is marked only while dangerous and covered`, r.pad.n >= 11 && !r.pad.bad.length, `${r.pad.n} buttons, ${r.pad.bad.join(', ') || 'clear on leaving the pad, switching input or pausing'}`);
       // On the smallest phones the buttons come right up to him. There a mark may lie over one for its second: it is drawn above, and a thumb goes through it.
       check('marks', `${n}: all round him the marks stay clear of the bars, and all but a few of the buttons`, !r.room.length && r.places >= 60 && r.over <= r.places * (shape[0] === '667x375' ? 0.35 : 0) && r.through === 'none' && r.above, r.room.length ? r.room.slice(0, 4).join(' | ') : `${r.places} places, ${r.wide.toFixed(0)} px wide${r.over ? `, ${r.over} of them over a button (${r.which.join(', ')})` : ''}`);
     }),
@@ -33,6 +34,9 @@ async function sides() {
   const hush = () => { for (const f of [...g.foes]) { f.park(); g.keep(f); } g.foes = []; g.shots.clear(); g.rifts.clear(); g.pillars.clear(); g.tribulation.active = false; g.tribulation.pending.length = 0; p.state = 'free'; p.vel.set(0, 0, 0); p.pos.set(0, 0, 0); g.syncHud(0, 'paused'); /* the next to come may be the same soldier out of the pool, and his mark would turn with him */ }, tick = () => { g.freeze = g.slowT = 0; p.pos.set(0, 0, 0); p.vel.set(0, 0, 0); g.tick(dt); clock += dt; };
   const look = (x, y, z) => { V.set(x, y, z).project(cam); return { x: V.x, y: V.y, front: V.z < 1 }; }, gone = (q, m = 1.005) => !q.front || Math.abs(q.x) > m || Math.abs(q.y) > m, there = (q) => q.front && Math.abs(q.x) < 0.93 && q.y < 0.93 && q.y > -0.86;
   hush(); for (let i = 0; i < 90; i++) tick();
+  // The tests use the real rendered circles independently of the game's cache. A mark already shown may stay six pixels past a rim.
+  const buttons = [...document.querySelectorAll('.pad button[data-act]:not(.act)')].map((e) => ({ key: e.dataset.act, box: e.getBoundingClientRect() }));
+  const covered = (q, pad) => buttons.some(({ box: b }) => Math.hypot(((1 + q.x) * w - b.left - b.right) / 2, ((1 - q.y) * h - b.top - b.bottom) / 2) <= b.width / 2 + pad);
   /** The first place on that side where nobody sees him, or as far as the blow goes. */
   const spot = (a, far, y) => { for (let d = 2; d < far; d += 0.1) if (gone(look(Math.sin(a) * d, y, Math.cos(a) * d), 1.05)) return [d, true]; return [far, false]; };
   const put = (kind, a, far, exact) => { hush(); const f = g.spawn(kind, Math.sin(a) * far, Math.cos(a) * far, 1), [d, out] = exact ? [far, true] : spot(a, far, f.height * 0.55); f.pos.set(Math.sin(a) * d, 0, Math.cos(a) * d); f.vel.set(0, 0, 0); f.alive = true; f.st = 'stalk'; f.t = 0; f.stunT = 0; f.cd = f.lanceCd = f.skyCd = f.bloodCd = f.slipCd = 99; f.token = false; f.h.uniforms.uDissolve.value = 0; f.yaw = f.lockYaw = f.lock = Math.atan2(-f.pos.x, -f.pos.z); f.top = f.height; return { f, d, out }; };
@@ -44,7 +48,8 @@ async function sides() {
       const a = (k / 16) * Math.PI * 2 + 0.05, { f, out } = put(kind, a, far), bad = (s) => r.bad.push(`${name} from ${((a * 180) / Math.PI).toFixed(0)}°: ${s}`), log = []; go(f); clock = hit = 0; let due = null, was = 0, hot = 0, full = 0; r.n++; if (out) r.out++;
       for (let i = 0; i < 260 && !hit; i++) {
         tick(); if (hit) break; const flying = g.shots.list.filter((s) => s.owner === f && s.hostile && !s.gone && M.flight(s) < 99).sort((x, y) => M.flight(x) - M.flight(y)), air = flying[0], at = air ? look(air.p.x, air.p.y, air.p.z) : look(f.pos.x, f.pos.y + (kind === 'beast' ? f.height : f.top) * 0.55, f.pos.z), s = mark(f);
-        log.push({ t: clock, on: s >= 0, gone: gone(at), there: there(at) && flying.every((s) => there(look(s.p.x, s.p.y, s.p.z))) }); if (s < 0) continue; const m = M.slots[s], el = node(s); if (due === null) due = m.left + clock; if (!el.classList.contains('on')) bad('its mark is not on the screen'); was = m.left; full = +el.style.getPropertyValue('--f'); if (el.classList.contains('hot') !== m.left < 0.3) bad(`${m.left.toFixed(2)} s left and ${m.left < 0.3 ? 'not ' : ''}white`); if (m.left < 0.3) hot++;
+        const inView = (q) => there(q) && !covered(q, log.at(-1)?.on ? 6 : 0);
+        log.push({ t: clock, on: s >= 0, gone: gone(at) || covered(at, 0), there: inView(at) && flying.every((s) => inView(look(s.p.x, s.p.y, s.p.z))) }); if (s < 0) continue; const m = M.slots[s], el = node(s); if (due === null) due = m.left + clock; if (!el.classList.contains('on')) bad('its mark is not on the screen'); was = m.left; full = +el.style.getPropertyValue('--f'); if (el.classList.contains('hot') !== m.left < 0.3) bad(`${m.left.toFixed(2)} s left and ${m.left < 0.3 ? 'not ' : ''}white`); if (m.left < 0.3) hot++;
         if (!at.front) continue; const o = look(0, 1, 0), q = air && kind !== 'elder' ? look(air.p.x, 1, air.p.z) : look(f.pos.x, 1, f.pos.z); /* leaves go out from all round him */ if (!q.front) continue; const way = Math.atan2((o.y - q.y) * h, (q.x - o.x) * w), off = Math.abs(Math.atan2(Math.sin(way - m.way), Math.cos(way - m.way))); res.turn = Math.max(res.turn, off); if (off > 0.16) bad(`points ${off.toFixed(2)} rad past him`);
       }
       if (!hit) { bad('never landed'); continue; } const blind = log.filter((q) => q.gone && !q.on), noise = log.filter((q) => q.there && q.on); if (blind.length) bad(`${blind.length} of ${log.length} ticks without a mark, first at ${blind[0].t.toFixed(2)} s`); if (noise.length) bad(`marked for ${noise.length} ticks in full view`);
@@ -67,6 +72,34 @@ async function sides() {
   { const { f } = put('caster', 0.05, 12); f.begin('e_cast', 1); tick(); if (!any()) res.quiet.push('there was no mark to begin with'); g.syncHud(0, 'paused'); if (any()) res.quiet.push('marked while the game is paused'); g.syncHud(0, 'run'); if (!any()) res.quiet.push('the mark does not come back after a pause');
     const ui = window.__HT__.ui, seen = () => Math.max(...[...document.querySelectorAll('.mk')].map((e) => +getComputedStyle(e).opacity)), until = async (yes) => { for (let i = 0; i < 240; i++) { if (yes()) return true; await new Promise(requestAnimationFrame); } return false; }; if (!(await until(() => seen() > 0.9))) res.quiet.push('the mark is never drawn');
     ui.set({ phase: 'paused' }); if (!(await until(() => document.querySelector('.veil')))) res.quiet.push('no panel for a paused game'); else if (seen() > 0) res.quiet.push('drawn on top of the panel of a paused game'); ui.set({ phase: 'run' }); if (!(await until(() => seen() > 0.9))) res.quiet.push('not drawn again after a pause'); }
+  if (touch) {
+    const result = (res.pad = { n: 0, bad: [] });
+    hush(); cam.updateMatrixWorld();
+    const at = (b) => {
+      const ray = V.clone().set((b.left + b.right) / w - 1, 1 - (b.top + b.bottom) / h, 0.5).unproject(cam).sub(cam.position).normalize();
+      return ray.multiplyScalar((1.1 - cam.position.y) / ray.y).add(cam.position);
+    };
+    const shot = (from) => {
+      g.shots.clear(); M.update(false, 0, w, h, true);
+      g.shots.fire({ kind: 'orb', from, dir: p.pos.clone().setY(1.1).sub(from), speed: 11.5, dmg: 1, hostile: true, life: 2.6 });
+      M.update(true, dt, w, h, true); return g.shots.list[0];
+    };
+    for (const { key, box } of buttons) {
+      const orb = shot(at(box)), i = mark(orb); result.n++;
+      if (i < 0 || !node(i).classList.contains('on') || Math.abs(M.slots[i].left - M.flight(orb)) > 0.001) result.bad.push(key + ' missing or mistimed');
+      else if (covered({ x: 2 * M.slots[i].x / w - 1, y: 1 - 2 * M.slots[i].y / h }, 0)) result.bad.push(key + ' pointer hidden');
+      M.update(false, 0, w, h, true); if (any()) result.bad.push(key + ' on pause');
+      M.update(true, dt, w, h, false); if (any()) result.bad.push(key + ' with a mouse');
+      orb.v.negate(); M.update(true, dt, w, h, true); if (any()) result.bad.push(key + ' flying away');
+      orb.v.negate(); M.update(true, dt, w, h, true);
+      orb.p.copy(at({ left: w * 0.55, right: w * 0.55, top: h * 0.3, bottom: h * 0.3 })); orb.v.copy(p.pos).setY(1.1).sub(orb.p).normalize();
+      M.update(true, dt, w, h, true); if (any()) result.bad.push(key + ' after coming out');
+    }
+    const use = document.querySelector('.pad .act').getBoundingClientRect();
+    g.hud.act('collect'); shot(at(use)); if (!any()) result.bad.push('over an open ring');
+    g.hud.act(''); M.update(true, dt, w, h, true); if (any()) result.bad.push('after the ring was taken');
+    hush();
+  }
   // All the way round: where every point of the drawn blade falls, and what else is there.
   const boxes = [...document.querySelectorAll('.vitals, .realm, .arms, .bossbar.on, .stick, .pad button, .pausebtn, [data-act="pause"]')].filter((e) => { const c = getComputedStyle(e), b = e.getBoundingClientRect(); return b.width && c.display !== 'none' && c.visibility !== 'hidden' && +c.opacity > 0.05; }).map((e) => ({ b: e.getBoundingClientRect(), name: e.className.split?.(' ')[0] || e.dataset.act || e.tagName, act: e.dataset.act, button: e.tagName === 'BUTTON', round: e.tagName === 'BUTTON' || e.classList.contains('stick') }));
   const path = document.querySelector('.mk path'), size = parseFloat(getComputedStyle(document.querySelector('.mk svg')).width) / 100, len = path.getTotalLength(), pts = Array.from({ length: 48 }, (_, i) => path.getPointAtLength((len * i) / 48)); res.wide = size * 100; { const c = getComputedStyle(document.querySelector('.mk')); res.through = c.pointerEvents; res.above = +c.zIndex > 0; } const hits = new Map();

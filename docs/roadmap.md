@@ -8,7 +8,10 @@ Still open:
 
 - **Measure on real devices.** There are no frame rates or loading times from real phones and tablets yet, only from Playwright's Chromium and WebKit. The first visit may take longer there, because the browser has to compile the shaders.
 - **Lighter models.** The menu no longer waits for the whole download (LOAD in [`feature-backlog.md`](feature-backlog.md)), but the models themselves could still shrink: see PACK there.
-- **Foes under the right thumb.** The buttons can cover a foe in the bottom right corner. Consider shifting the picture to the left when one stands there.
+
+### 2026-12-29 · Blows under the right thumb
+
+When a button covers an attacker or an incoming shot, the blade that already warns of off-screen blows now points to it. The warning leaves the camera alone. The marks tests cover phones and tablets, switching controls and the brief appearance of a button for a ring.
 
 ## Done 2026-12-24: three languages
 
