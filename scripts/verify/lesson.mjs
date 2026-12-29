@@ -33,7 +33,7 @@ export async function lesson({ browser, at, check, clean, shots }) {
     page('lang=en', async ({ page: p }) => {
       const out = {}; await p.evaluate(hands); await p.evaluate(() => window.hold()); out.dark = await p.evaluate(() => [window.__HT__.game.lesson.on, window.__HT__.game.lesson.lamps.mesh.visible]);
       await p.getByRole('button', { name: 'Practise' }).click(); out.start = await p.evaluate(() => { const { game: g, ui } = window.__HT__; window.run(0.5); return [ui.get().phase, g.lesson.on, g.lesson.id, g.stage, g.lesson.lamps.mesh.visible, window.lit().join(''), g.director.i]; });
-      await p.waitForTimeout(600); out.card = [await text(p, '.form small'), await text(p, '.form p'), await text(p, '.form em'), await shown(p, '.form')]; out.said = await text(p, '.line');
+      await p.waitForFunction(() => getComputedStyle(document.querySelector('.form')).opacity === '1'); out.card = [await text(p, '.form small'), await text(p, '.form p'), await text(p, '.form em'), await shown(p, '.form')]; out.said = await text(p, '.line');
       // Nobody touches him while he only cuts, and he cannot fall to those who do strike.
       out.idle = await p.evaluate(() => { const g = window.__HT__.game, q = g.player; let winds = 0; window.run(7, () => { for (const f of g.foes) if (f.st === 'wind') winds++; }); const f = g.foes[0]; f.takeHit({ dmg: 9999, dir: f.pos.clone().sub(q.pos).setY(0).normalize(), kind: 'melee', heavy: true }); return [winds, q.hp === q.maxHp, f.alive, f.hp >= 1]; });
       out.forms = []; for (let i = 0; i < 9; i++) { const r = await p.evaluate(() => { const g = window.__HT__.game, r = window.play(55); window.run(1.2); return { ...r, lit: window.lit().map((v) => (v > 0.5 ? 1 : 0)).join('') }; }); if (i === 2) { await p.waitForTimeout(400); r.stamp = await shown(p, '.form .stamp'); await shoot(p, 'lesson-sealed'); } out.forms.push(r); if (!r.won) break; if (i < 8) await p.evaluate(() => { const g = window.__HT__.game; for (let k = 0; k < 400 && g.lesson.won; k++) g.tick(1 / 60); }); }
@@ -55,6 +55,49 @@ export async function lesson({ browser, at, check, clean, shots }) {
     page('scene=stance&lang=en', async ({ page: p }) => p.evaluate(async () => { const { game: g, ui } = window.__HT__; await g.late; g.manual = true; cancelAnimationFrame(g.raf); const out = {}; for (const [l, touch] of [['en', false], ['en', true], ['vi', false], ['vi', true], ['zh', false], ['zh', true]]) { ui.set({ touch }); g.speak(l); g.practise(3); const c = []; for (let i = 0; i < 9; i++) { g.lesson.pick(i); g.tick(1 / 60); const e = document.querySelector('.form'); c.push([e.querySelector('small').textContent, e.querySelector('p').textContent, e.querySelector('em').textContent]); } out[l + (touch ? '-t' : '')] = c; } return out; })),
     page('scene=stance&lang=en', async ({ page: p }) => p.evaluate(async () => { const { game: g } = window.__HT__, I = g.renderer.info; await g.late; g.manual = true; cancelAnimationFrame(g.raf); const draws = () => { I.reset(); g.render(); return I.render.calls; }, mem = () => [I.memory.geometries, I.memory.textures, I.programs.length]; const before = mem(); g.practise(3); for (let i = 0; i < 90; i++) g.tick(1 / 60); const on = draws(), m = g.lesson.lamps.mesh; m.visible = false; const off = draws(); m.visible = true; const after = mem(); g.toMenu(); g.tick(1 / 60); return { lamps: on - off, before, after, gone: !m.visible, moon: g.sky.sky.uniforms.uMoon.value, held: g.fx.decals.list.filter((d) => d.hold && d !== g.fx.decals.pinned).length }; })),
   ]);
+
+  // Exactly the same spear stroke. Only the frame in which the player presses Parry changes.
+  const attempts = await page('scene=stance&lang=en&seed=5', async ({ page: p }) => p.evaluate(async () => {
+    const g = window.__HT__.game, l = g.lesson, card = () => document.querySelector('.form em');
+    await g.late;
+    g.manual = true;
+    cancelAnimationFrame(g.raf);
+    return ['idle', 'early', 'late', 'parry'].map((how) => {
+      g.input.clear();
+      g.practise(5);
+      l.pick(2);
+      let pressed = -1, impact = -1;
+      for (let i = 0; i < 600; i++) {
+        const foe = g.foes.find((m) => m.alive && m.kind === 'spear');
+        const left = foe?.threat(g.player.pos) ?? 99;
+        if (pressed < 0 && ((how === 'early' && left < 0.377) || (how === 'parry' && left < 0.1) || (how === 'late' && impact >= 0 && i === impact + 6))) {
+          g.input.press('parry');
+          pressed = i;
+        }
+        g.tick(1 / 60);
+        if (impact < 0 && (g.deeds.hits || g.stats.parries)) impact = i;
+        if (impact >= 0 && i >= impact + 15) break;
+      }
+      const out = { how, pressed, impact, done: l.done, hits: g.deeds.hits, cue: l.cue, text: card().textContent, lit: card().classList.contains('cue') };
+      if (how === 'early') {
+        g.speak('vi');
+        out.translated = card().textContent;
+        g.speak('en');
+        for (let i = 0; i < 110; i++) g.tick(1 / 60);
+        out.restored = !l.cue && !card().classList.contains('cue') && card().textContent.startsWith('Right click');
+      }
+      if (how === 'late') {
+        l.pick(3);
+        g.tick(1 / 60);
+        out.clean = !l.cue && !card().classList.contains('cue') && card().textContent !== out.text;
+      }
+      return out;
+    });
+  }));
+  const [idle, early, late, parried] = attempts;
+  check('lesson', 'a guard that expired before impact gives the early cue, then the instructions return', early.impact > early.pressed && early.pressed > 0 && early.hits === 1 && !early.done && early.cue === 'early' && early.lit && early.text.startsWith('Too early') && early.translated.includes('quá sớm') && early.restored, j(early));
+  check('lesson', 'a press six frames after impact gives the late cue only in this form', late.impact === early.impact && late.pressed === late.impact + 6 && late.hits === 1 && !late.done && late.cue === 'late' && late.lit && late.text.startsWith('Too late') && late.clean, j(late));
+  check('lesson', 'no hint for standing still or for a successful parry', idle.impact === late.impact && idle.hits === 1 && !idle.cue && !idle.lit && !idle.done && parried.impact === idle.impact && parried.done === 1 && !parried.hits && !parried.cue && !parried.lit, j([idle, parried]));
 
   check('lesson', 'a button in the menu leads out onto the platform, by moonlight, to the first form', !desk.dark[0] && !desk.dark[1] && j(desk.start) === j(['run', true, 'flow', 'field', true, '000000000', 0]) && desk.said.includes('Nobody here means you harm'), j([desk.dark, desk.start, desk.said]));
   check('lesson', 'a card says which it is and what to do', desk.card[0] === 'Form 1 of 9' && desk.card[1] === 'Flowing Water' && desk.card[2].startsWith('Left click') && desk.card[3] === 1, j(desk.card));

@@ -178,6 +178,7 @@ export const vi: Words = {
     wardTouch: ['Có trận pháp che chở cho chúng', 'Chạm nút Thần: chỉ hồn mới thấy mắt trận.'],
   },
   forms: {
+    timing: { early: 'Đỡ quá sớm. Đợi ánh lóe trên mũi giáo tắt.', late: 'Đỡ quá muộn. Gạt ngay khi ánh lóe tắt.' },
     title: 'Cửu Thức Dưới Trăng',
     nth: (n) => `Thức ${n}`,
     count: (n, of) => `Thức ${n} trên ${of}`,

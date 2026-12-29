@@ -180,6 +180,7 @@ export const en: Words = {
     wardTouch: ['A formation shelters them', 'Tap Sense: only your spirit can see its eye.'],
   },
   forms: {
+    timing: { early: 'Too early. Wait for the glint on the spear to fade.', late: 'Too late. Parry as soon as the glint fades.' },
     title: 'Nine Forms under the Moon',
     nth: (n) => `Form ${n}`,
     count: (n, of) => `Form ${n} of ${of}`,

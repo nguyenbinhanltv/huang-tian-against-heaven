@@ -1,11 +1,12 @@
 // Three languages, and never two at once: the dictionaries themselves, what every screen says, and how a language is chosen.
 import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { join, relative, sep } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { ready } from './browser.mjs';
 import { LANGS, layouts } from './touch.mjs';
 
 const HAN = /[\u2e80-\u303f\u31c0-\u9fff\uf900-\ufaff\ufe30-\ufe4f\uff00-\uffef]/u, MARKS = /[\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u024f\u1e00-\u1eff]/u, CODE = { en: 'en', vi: 'vi', zh: 'zh-Hans' };
-const load = async (root) => Object.fromEntries(await Promise.all(LANGS.map(async (l) => [l, (await import(join(root, 'src/i18n', l + '.ts')))[l]])));
+const load = async (root) => Object.fromEntries(await Promise.all(LANGS.map(async (l) => [l, (await import(pathToFileURL(join(root, 'src/i18n', l + '.ts')).href))[l]])));
 /** What a sentence with holes in it says when they are filled with figures, so that only its own words are left. */
 const filled = (f) => [['7', 1], ['7', 2], [1, 2], ['', 0], [true], [false]].flatMap((a) => { try { return [f(...a)]; } catch { return []; } }).flat().filter((s) => typeof s === 'string' && !/undefined|NaN|true|false/.test(s));
 /** Every path in a dictionary with everything that can be read there. */
@@ -32,7 +33,7 @@ export async function words({ check, root }) {
   const left = [...vi].filter(([k, v]) => k !== 'ms' && v.some((s, i) => /\p{L}{2}/u.test(s) && en.get(k)?.[i] === s)).map(([k, v]) => `${k} “${v[0]}”`); check('words', 'nothing was left in English in the Vietnamese one', !left.length, left.slice(0, 8).join(', '));
   const long = ['vi', 'en'].flatMap((l) => Object.entries(dict[l].cards).flatMap(([id, c]) => c.verse.filter((s) => [...s].length > 28).map((s) => `${l} ${id} ${[...s].length}`))); check('words', 'every verse fits its slip', !long.length, long.join(', ')); check('words', 'every sign has a character in Chinese, and is drawn in the others', Object.keys(dict.zh.glyph).length > 12 && !Object.keys(dict.en.glyph).length && !Object.keys(dict.vi.glyph).length && Object.keys(dict.zh.glyph).every((g) => readFileSync(join(root, 'src/styles.css'), 'utf8').includes(`[data-g="${g}"]`)));
   const files = []; const walk = (d) => { for (const f of readdirSync(d)) { const p = join(d, f); if (statSync(p).isDirectory()) walk(p); else if (/\.(tsx?|css)$/.test(f)) files.push(p); } }; walk(join(root, 'src')); files.push(join(root, 'index.html'), join(root, 'public/manifest.webmanifest'));
-  const stray = files.filter((f) => !f.includes('/i18n/')).filter((f) => { const s = readFileSync(f, 'utf8'); return HAN.test(s) || MARKS.test(s); }).map((f) => relative(root, f)); check('words', 'words are kept in the dictionaries and nowhere else', !stray.length, stray.join(', '));
+  const stray = files.filter((f) => !f.includes(sep + 'i18n' + sep)).filter((f) => { const s = readFileSync(f, 'utf8'); return HAN.test(s) || MARKS.test(s); }).map((f) => relative(root, f)); check('words', 'words are kept in the dictionaries and nowhere else', !stray.length, stray.join(', '));
   const man = LANGS.map((l) => { const m = JSON.parse(readFileSync(join(root, 'public', l === 'en' ? 'manifest.webmanifest' : `manifest.${l}.webmanifest`), 'utf8')); return m.name === dict[l].title && m.lang === CODE[l] && m.id === './' ? '' : l; }).filter(Boolean); check('words', 'the home screen gets the name in the same language', !man.length, man.join(', ')); void zh;
 }
 
@@ -65,7 +66,26 @@ export async function tongues({ browser, at, check, shots, root }) {
   };
   /** The names are painted on the slips in the well, and every knot has a card to read. */
   const well = async () => {
-    const { ctx, page, problems } = await visit({}, 'scene=meridians&lang=en'), far = await page.evaluate(() => { const g = window.__HT__.game, ink = (l) => { g.speak(l); g.step(0); const c = g.well.tSlip.value.image; return c.getContext('2d').getImageData(0, 0, c.width, c.height).data; }, off = (a, b) => { let d = 0; for (let i = 0; i < a.length; i += 4) d += Math.abs(a[i] - b[i]); return +(d / (a.length / 4)).toFixed(3); }, vi = ink('vi'), zh = ink('zh'), en = ink('en'), back = ink('vi'); return { vi_zh: off(vi, zh), vi_en: off(vi, en), zh_en: off(zh, en), back: off(vi, back) }; });
+    const { ctx, page, problems } = await visit({}, 'scene=meridians&lang=en'), far = await page.evaluate(() => {
+      const g = window.__HT__.game;
+      // Repeated reads of the live texture can switch Chromium from GPU to CPU
+      // rasterization mid-test. Read 1:1 copies so all four draws use the same path.
+      const copy = document.createElement('canvas');
+      const { width, height } = g.well.tSlip.value.image;
+      copy.width = width; copy.height = height;
+      const scan = copy.getContext('2d', { willReadFrequently: true });
+      const ink = (l) => {
+        g.speak(l); g.step(0);
+        const c = g.well.tSlip.value.image;
+        if (c.width !== width || c.height !== height) throw Error('Slip sheet resized while switching languages');
+        scan.clearRect(0, 0, width, height);
+        scan.drawImage(c, 0, 0);
+        return scan.getImageData(0, 0, width, height).data;
+      };
+      const off = (a, b) => { let d = 0; for (let i = 0; i < a.length; i += 4) d += Math.abs(a[i] - b[i]); return +(d / (a.length / 4)).toFixed(3); };
+      const vi = ink('vi'), zh = ink('zh'), en = ink('en'), back = ink('vi');
+      return { vi_zh: off(vi, zh), vi_en: off(vi, en), zh_en: off(zh, en), back: off(vi, back) };
+    });
     check('tongues', 'the slips in the well are painted again, with nothing of the old names left', Math.min(far.vi_zh, far.vi_en, far.zh_en) > 0.5 && far.back < 0.05, JSON.stringify(far));
     const bad = []; for (const l of LANGS) { const cards = await page.evaluate(async (l) => { const { game: g, ui } = window.__HT__, out = []; g.speak(l); for (const k of g.arts.tree.knots) { ui.set({ mark: k.id }); await new Promise((r) => queueMicrotask(() => queueMicrotask(r))); out.push([k.id, document.querySelector('.told h3').textContent, document.querySelector('.told p').textContent]); } return out; }, l); const names = new Map(); for (const [id, n, t] of cards) { if (names.has(n)) bad.push(`${l}: ${id} and ${names.get(n)} are both ${n}`); names.set(n, id); if (!n || !t) bad.push(`${l}: ${id} is blank`); for (const s of [n, t]) { const w = wrong(l, s); if (w || /undefined|NaN/.test(s)) bad.push(`${l} ${id}: ${w} in “${s}”`); } } if (cards.length < 100) bad.push(`${l}: ${cards.length} cards`); }
     check('tongues', 'every knot has its own name and says what it does', !bad.length, bad.slice(0, 4).join(' | ')); check('tongues', 'no errors in the well', !problems.length, problems.slice(0, 2).join(' | ')); await ctx.close();
