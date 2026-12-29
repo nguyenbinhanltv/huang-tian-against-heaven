@@ -36,8 +36,8 @@ export class HudBridge {
   }
   private taught: Lesson | null = null;
   private card(l: Lesson) {
-    const W = words().forms, id = l.id; if (id === 'whole') { this.text('formk', W.nth(LAST + 1)); this.text('formn', W.last.name); this.text('formt', W.last.how); return; }
-    const f = W.list[id]; this.text('formk', W.count(l.at + 1, FORMS.length)); this.text('formn', f.name); this.text('formt', ui.get().touch ? f.touch : named(f.keys, words()));
+    const W = words().forms, id = l.id, cue = l.cue; this.cls('formt', 'cue', !!cue); if (id === 'whole') { this.text('formk', W.nth(LAST + 1)); this.text('formn', W.last.name); this.text('formt', W.last.how); return; }
+    const f = W.list[id]; this.text('formk', W.count(l.at + 1, FORMS.length)); this.text('formn', f.name); this.text('formt', cue ? W.timing[cue] : ui.get().touch ? f.touch : named(f.keys, words()));
   }
   /** Borrowed light waits for a talisman. */
   lent(on: boolean) { this.cls('arms', 'lent', on); this.cls('pad', 'lent', on); }

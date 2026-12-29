@@ -56,6 +56,49 @@ export async function lesson({ browser, at, check, clean, shots }) {
     page('scene=stance&lang=en', async ({ page: p }) => p.evaluate(async () => { const { game: g } = window.__HT__, I = g.renderer.info; await g.late; g.manual = true; cancelAnimationFrame(g.raf); const draws = () => { I.reset(); g.render(); return I.render.calls; }, mem = () => [I.memory.geometries, I.memory.textures, I.programs.length]; const before = mem(); g.practise(3); for (let i = 0; i < 90; i++) g.tick(1 / 60); const on = draws(), m = g.lesson.lamps.mesh; m.visible = false; const off = draws(); m.visible = true; const after = mem(); g.toMenu(); g.tick(1 / 60); return { lamps: on - off, before, after, gone: !m.visible, moon: g.sky.sky.uniforms.uMoon.value, held: g.fx.decals.list.filter((d) => d.hold && d !== g.fx.decals.pinned).length }; })),
   ]);
 
+  // Exactly the same spear stroke. Only the frame in which the player presses Parry changes.
+  const attempts = await page('scene=stance&lang=en&seed=5', async ({ page: p }) => p.evaluate(async () => {
+    const g = window.__HT__.game, l = g.lesson, card = () => document.querySelector('.form em');
+    await g.late;
+    g.manual = true;
+    cancelAnimationFrame(g.raf);
+    return ['idle', 'early', 'late', 'parry'].map((how) => {
+      g.input.clear();
+      g.practise(5);
+      l.pick(2);
+      let pressed = -1, impact = -1;
+      for (let i = 0; i < 600; i++) {
+        const foe = g.foes.find((m) => m.alive && m.kind === 'spear');
+        const left = foe?.threat(g.player.pos) ?? 99;
+        if (pressed < 0 && ((how === 'early' && left < 0.377) || (how === 'parry' && left < 0.1) || (how === 'late' && impact >= 0 && i === impact + 6))) {
+          g.input.press('parry');
+          pressed = i;
+        }
+        g.tick(1 / 60);
+        if (impact < 0 && (g.deeds.hits || g.stats.parries)) impact = i;
+        if (impact >= 0 && i >= impact + 15) break;
+      }
+      const out = { how, pressed, impact, done: l.done, hits: g.deeds.hits, cue: l.cue, text: card().textContent, lit: card().classList.contains('cue') };
+      if (how === 'early') {
+        g.speak('vi');
+        out.translated = card().textContent;
+        g.speak('en');
+        for (let i = 0; i < 110; i++) g.tick(1 / 60);
+        out.restored = !l.cue && !card().classList.contains('cue') && card().textContent.startsWith('Right click');
+      }
+      if (how === 'late') {
+        l.pick(3);
+        g.tick(1 / 60);
+        out.clean = !l.cue && !card().classList.contains('cue') && card().textContent !== out.text;
+      }
+      return out;
+    });
+  }));
+  const [idle, early, late, parried] = attempts;
+  check('lesson', 'a guard that expired before impact gives the early cue, then the instructions return', early.impact > early.pressed && early.pressed > 0 && early.hits === 1 && !early.done && early.cue === 'early' && early.lit && early.text.startsWith('Too early') && early.translated.includes('quá sớm') && early.restored, j(early));
+  check('lesson', 'a press six frames after impact gives the late cue only in this form', late.impact === early.impact && late.pressed === late.impact + 6 && late.hits === 1 && !late.done && late.cue === 'late' && late.lit && late.text.startsWith('Too late') && late.clean, j(late));
+  check('lesson', 'no hint for standing still or for a successful parry', idle.impact === late.impact && idle.hits === 1 && !idle.cue && !idle.lit && !idle.done && parried.impact === idle.impact && parried.done === 1 && !parried.hits && !parried.cue && !parried.lit, j([idle, parried]));
+
   check('lesson', 'a button in the menu leads out onto the platform, by moonlight, to the first form', !desk.dark[0] && !desk.dark[1] && j(desk.start) === j(['run', true, 'flow', 'field', true, '000000000', 0]) && desk.said.includes('Nobody here means you harm'), j([desk.dark, desk.start, desk.said]));
   check('lesson', 'a card says which it is and what to do', desk.card[0] === 'Form 1 of 9' && desk.card[1] === 'Flowing Water' && desk.card[2].startsWith('Left click') && desk.card[3] === 1, j(desk.card));
   check('lesson', 'who is only there to be cut strikes at nobody and does not die', desk.idle[0] === 0 && desk.idle[1] && desk.idle[2] && desk.idle[3], j(desk.idle));

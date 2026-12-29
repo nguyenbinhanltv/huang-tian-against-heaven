@@ -17,6 +17,9 @@ export class Foe implements Target {
   constructor(private g: Game, public kind: SoldierKind) { const e = ENEMY[kind]; this.elite = kind === 'captain' || kind === 'elder'; this.radius = 0.45 * e.scale; this.height = 1.95 * e.scale; this.h = new Humanoid(g.kit, e.model, kind === 'caster' ? null : e.weapon, g.shared, g.res, { scale: e.scale, rim: kind === 'captain' ? '#ffb56a' : kind === 'elder' ? '#dfe4ff' : '#a8c4ff', rimK: 0.55, trail: kind === 'captain' ? '#ff4a2a' : kind === 'elder' ? '#e4e9ff' : '#c8d2ff', trailK: 1.2, tint: kind === 'caster' ? '#c9a5a0' : kind === 'bearer' ? '#d9cbb6' : '#ffffff' }); this.h.root.rotation.order = 'YXZ'; if (kind === 'caster') { this.h.assemble('jian', hang(g.kit, 'jian'), g.shared); this.h.wield('jian'); } if (kind === 'bearer') this.h.brace('shield', g.kit.gltf.weapons!.scene.getObjectByName('shield')!, 'e_guard', V.fromArray(BEARER.at)); g.scene.add(this.h.root, this.h.trail.mesh); }
   spawn(x: number, z: number, scale: number) { this.ready(x, z, scale); this.g.fx.streaks.column(W.set(x, 0, z), 11, 0.8, PAL.goldSoft, 0.9); this.g.fx.decals.add('rune', x, z, 1.5, PAL.goldSoft, 1); }
   /** Only there to be practised on. It takes no more than all of his life but the last bit. */ temper: Temper = '';
+  /** Start a form with fresh footwork. A pooled soldier's old strafe timer
+   * would otherwise change which strike he draws from the same seed. */
+  rehearse(temper: Temper) { this.temper = temper; this.strafeT = 0; }
   /** He is wanted for something else now. */
   heed() { if (this.st === 'wind' && !this.struck) { this.scatter(); this.drop(); this.h.trail.active = false; this.st = 'stalk'; this.t = 0; } this.cd = Math.max(this.cd, 1); }
   /** Somebody to talk to: stands there, cannot be struck, and strikes nobody. */
