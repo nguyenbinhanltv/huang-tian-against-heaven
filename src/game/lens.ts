@@ -53,7 +53,7 @@ export function blows(g: Game): Blow[] {
     if (b.st === 'charge' && left > -0.34) out.push(blow('rush', b.pos, Math.atan2(dir.x, dir.z), 40 * Math.min(0.32, 0.32 + left), 1.9, Math.max(0, left))); // he looks before each step, so the last one of the 0.34 s finds nobody
     if (b.st === 'tide') { const set = left <= TIDE.flash, at = set ? from : b.pos; out.push(blow('lane', at, set ? Math.atan2(dir.x, dir.z) : Math.atan2(p.pos.x - at.x, p.pos.z - at.z), 60, TIDE.lane, left, { back: 60 })); }
   }
-  for (const s of g.shots.list) if (s.hostile && s.dmg > 0 && s.delay <= 0 && !s.gone) out.push(blow('disc', s.p, 0, 0.62, 0, 0));
+  for (const s of g.shots.list) if (g.shots.canHitHero(s) && s.delay <= 0) out.push(blow('disc', s.p, 0, 0.62, 0, 0));
   for (const s of g.tribulation.pending) { out.push(blow('disc', s, 0, s.r + 0.25, 0, s.at - s.t)); const w = s.kind === 'sword' ? null : g.pools.met(s.x, s.z, s.r); if (w) out.push(blow('disc', w, 0, g.pools.reach(w) - POOL.rim, 0, s.at - s.t)); }
   for (const q of g.rifts.list) if (!q.spent) for (let n = q.n; n < GROOVE.bursts; n++) out.push(blow('disc', g.rifts['vent'](q, n, P), 0, GROOVE.radius + 0.25, 0, GROOVE.wait + n * GROOVE.every - q.t));
   const { list, way, lent } = g.pillars; for (const c of list) out.push(blow('disc', c.at, 0, PILLAR.r + 0.2, 0, PILLAR.tell + (c.late ?? 0) - c.t));

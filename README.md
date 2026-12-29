@@ -36,7 +36,7 @@ pnpm dev            # http://127.0.0.1:5173
 | WASD or arrows, mouse | Move, aim |
 | Left click or J | Weapon combo (three or four hits, the last is a finisher). A cut that lands as a foe's blade does makes the two clash |
 | Right click or K | Parry. A timed parry stops time, smears the screen and bursts outward. Three of them spin a life thread. The next blow, if it comes within half a second, is an answer to the one who was turned: about three plain cuts in one, and hard on his stance |
-| Space or Shift | Dash with afterimages. An attack pressed during it becomes a cut straight along the way he is going |
+| Space or Shift | Dash with afterimages. Slip through three bolts to earn enough charge for a spell sign. An attack pressed during the dash becomes a cut straight along the way he is going |
 | Q or the mouse wheel | Trade weapons: iron sword, great blade, thorned spear. It works between blows, keeps the combo going, and the next cut lands 35% harder |
 | R | The weapon's own art, for one charge. Sword: a wave of light through a whole line. Great blade: a turn that drags foes in. Spear: thrown, and called back through them with R or a cut |
 | 1 2 3 4 | Weave a talisman, blade, thunder or flame node. Each costs one charge |

@@ -32,7 +32,7 @@ export class Marks {
     if (live && g.player.state !== 'dead') {
       for (const f of g.foes) if (f.alive) this.add(f, f.pos.x, f.pos.y + (f.kind === 'beast' ? f.height : f.top) * 0.55, f.pos.z, this.due(f));
       const b = g.boss; if (b.alive && b.st !== 'shade') this.add(b, b.pos.x, b.pos.y + b.height * 0.55, b.pos.z, b.nextStrike); // in the third act it is for the player to find out who comes, and when
-      for (const s of g.shots.list) if (s.hostile && s.dmg > 0 && !s.gone) { const who = s.owner ?? s, o = s.kind === 'leaf' && s.owner ? s.owner.pos : s.p; this.add(who, s.p.x, s.p.y, s.p.z, this.flight(s, s.kind === 'orb' && holds(slots, slots.length, who) ? MARKS.wide : undefined), o.x, o.z); } // leaves hang in a fan round him and go one after the other: the mark points at him, not at each in turn
+      for (const s of g.shots.list) if (g.shots.canHitHero(s)) { const who = s.owner ?? s, o = s.kind === 'leaf' && s.owner ? s.owner.pos : s.p; this.add(who, s.p.x, s.p.y, s.p.z, this.flight(s, s.kind === 'orb' && holds(slots, slots.length, who) ? MARKS.wide : undefined), o.x, o.z); } // leaves hang in a fan round him and go one after the other: the mark points at him, not at each in turn
       if (this.n) m = this.place(oval(w, h, touch, this.o), w, h, touch);
     }
     for (let i = 0; i < slots.length; i++) { const s = slots[i]!; if (s.who && !holds(next, m, s.who)) { s.who = null; s.used = this.clock; g.hud.mark(i, false); } }

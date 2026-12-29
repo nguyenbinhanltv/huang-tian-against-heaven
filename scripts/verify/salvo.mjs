@@ -21,8 +21,24 @@ export async function salvo({ browser, at, check, clean }) {
     { const { L, E } = fresh(2, 1), n = D.broken; D.call(L, null, E); until(() => { spears(); return E[0].joins; }); strike(E[0]); until(() => { spears(); return !D.on; }); tick(40); out.during = [D.answered, D.broken - n]; } // and in the middle of it
     { const { L, E } = fresh(3, 2); D.call(L, null, E); tick(60); g.setStage('field'); out.gone = [D.on, g.fx.decals.list.filter((d) => d.alive && d.hold && d !== g.ring).length]; }
     { const { E } = fresh(3, 3); p.god = true; const m = D.salvos; D.arm(1); for (const f of g.foes) f.cd = f.lanceCd = f.skyCd = 99; out.self = until(() => D.on, 2400) && D.size === 4 && D.salvo.by.length === 3; void m; void E; D.clear(); }
-    { fresh(2, 1); const f = g.foes.find((q) => q.kind === 'caster'); f.st = 'stalk'; f.stunT = 0; f.raise(); tick(4); out.calls = g.marks.due(f); } p.hurt = hurt; g.toMenu(); return out;
+    { fresh(2, 1); const f = g.foes.find((q) => q.kind === 'caster'); f.st = 'stalk'; f.stunT = 0; f.raise(); tick(4); out.calls = g.marks.due(f); }
+    // One bolt can overlap a dash for several ticks. The reward belongs to the bolt, regardless of the step size.
+    const fire = (kind, z) => g.shots.fire({ kind, from: p.pos.clone().setY(1.1).setZ(z), dir: p.pos.clone().set(0, 0, 1), speed: 11.5, dmg: 30, hostile: true, life: 2.6 });
+    out.slips = [30, 60, 120].flatMap((hz) => [1, 2].map((n) => {
+      fresh(0, 0); begin(); p.charge = 0; const hp = p.hp;
+      fire('orb', 3); if (n === 2) fire('leaf', 2.82);
+      g.input.press('dash');
+      for (let i = 0; i < hz * 0.3; i++) g.tick(1 / hz);
+      return { hz, n, charge: p.charge, lost: hp - p.hp, slips: blows.filter((b) => b[2] === 'evade').length, flying: g.shots.list.filter((s) => s.hostile && s.p.z > 6).length };
+    }));
+    // Let the guard run out while the same bolt is still crossing the body. A new bolt must still hit.
+    fresh(0, 0); begin(); const hp = p.hp; p.iframes = 0.1; fire('orb', 5.7); g.shots.update(T); p.iframes = 0; g.shots.update(T);
+    const past = g.shots.list[0], safe = p.hp === hp && blows.length === 1 && blows[0][2] === 'evade' && past?.hostile && past.dmg === 30 && !g.shots.canHitHero(past);
+    fire('orb', 5.7); g.shots.update(T); out.cross = { safe, fresh: hp > p.hp, hits: blows.length };
+    p.hurt = hurt; g.toMenu(); return out;
   }); clean('salvo', s); await s.ctx.close();
+  check('salvo', 'one charge reward per dodged bolt at 30, 60 and 120 Hz', r.slips.length === 6 && r.slips.every((x) => near(x.charge, x.n * 0.34, 1e-6) && x.slips === x.n && !x.lost && x.flying === x.n), j(r.slips));
+  check('salvo', 'an evaded bolt cannot hit again as protection ends, another still can', r.cross.safe && r.cross.fresh && r.cross.hits === 2, j(r.cross));
   const a = r.all; check('salvo', 'three spears one after another, then three bolts on the next beat', r.size === 4 && j(a.blows) === '["spear","spear","spear","bolt"]' && a.gap.every((d) => near(d, 0.8, 0.09)), j([r.size, a.blows, a.gap])); check('salvo', 'all three are the same time on their way, from however far', a.fly.length === 3 && new Set(a.fly).size === 1, j(a.fly)); check('salvo', 'thin lanes lie on the ground before', a.lanes === 3, `${a.lanes}`);
   check('salvo', 'one parry sends every bolt back to whoever threw it', a.back === 3 && a.owners && a.hurt.every(Boolean), j([a.back, a.owners, a.hurt])); check('salvo', 'all four beats answered: the line breaks, and the envoys with it', a.answered === 4 && a.broken === 1 && a.salvos === 1 && a.stun.every(Boolean) && a.kept && a.marks === 0, j(a)); check('salvo', 'unanswered, the bolts strike and the line holds', r.open.answered === 2 && r.open.broken === 0 && r.open.lost > 0.02 && r.open.lost < 0.5, j(r.open)); check('salvo', 'whoever steps aside is not hit, and wins nothing', j(r.away) === '[false,0,true]', j(r.away));
   check('salvo', 'a captain still closes the line, one beat later', r.sizeC === 4 && r.captain.slice(0, 3).join() === 'spear,spear,bolt' && r.captain.at(-1) === 'captain' && near(r.capGap, 0.8, 0.12), j([r.captain, r.capGap])); check('salvo', 'an envoy struck before his turn drops out, and the line goes on without them', j(r.before) === '[3,1,2,false,true,1]', j(r.before)); check('salvo', 'struck in the middle of his cast, that is an answer', j(r.during) === '[3,1]', j(r.during)); check('salvo', 'another place ends it', j(r.gone) === '[false,0]', j(r.gone)); check('salvo', 'in a wave the envoys join by themselves', r.self === true); check('salvo', 'whoever calls a banner points no mark at the hero', r.calls === 99, `${r.calls}`);

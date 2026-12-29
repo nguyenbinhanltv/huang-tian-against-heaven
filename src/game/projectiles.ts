@@ -6,7 +6,7 @@ import { PAL } from './fx';
 import { hyp, rng } from './util';
 
 type Kind = 'blade' | 'talisman' | 'orb' | 'leaf';
-interface Shot { kind: Kind; p: THREE.Vector3; v: THREE.Vector3; q: THREE.Quaternion; t: number; delay: number; life: number; target: Target | null; speed: number; turn: number; dmg: number; hostile: boolean; fall: boolean; hit: (t: Target | null, s: Shot) => void; pierce: number; seen: Set<Target>; spin: number; owner: Target | null; gone: boolean; /** One of several that come together: turned aside, it takes the others with it. */ salvo: boolean }
+interface Shot { kind: Kind; p: THREE.Vector3; v: THREE.Vector3; q: THREE.Quaternion; t: number; delay: number; life: number; target: Target | null; speed: number; turn: number; dmg: number; hostile: boolean; fall: boolean; hit: (t: Target | null, s: Shot) => void; pierce: number; seen: Set<Target | Game['player']>; spin: number; owner: Target | null; gone: boolean; /** One of several that come together: turned aside, it takes the others with it. */ salvo: boolean }
 const MAXN = { blade: 72, talisman: 28, orb: 20, leaf: 20 };
 const M = new THREE.Matrix4(), S = new THREE.Vector3(1, 1, 1), Y = new THREE.Vector3(0, 1, 0), T = new THREE.Vector3(), Q = new THREE.Quaternion(), Z = new THREE.Vector3(0, 0, 1);
 
@@ -24,6 +24,8 @@ export class Projectiles {
     if (this.list.filter((s) => s.kind === o.kind && !s.gone).length >= MAXN[o.kind]) return; const v = o.dir.clone().normalize();
     this.list.push({ kind: o.kind, p: o.from.clone(), v, q: new THREE.Quaternion().setFromUnitVectors(Y, v), t: 0, delay: o.delay ?? 0, life: o.life ?? 1.6, target: o.target ?? null, speed: o.speed, turn: o.turn ?? 0, dmg: o.dmg, hostile: o.hostile ?? false, fall: o.fall ?? false, hit: o.hit ?? (() => {}), pierce: o.pierce ?? 0, seen: new Set(), spin: rng.range(0, 6), owner: o.owner ?? null, gone: false, salvo: o.salvo ?? false });
   }
+  /** A dodged bolt flies on. It can still hit a decoy or turn with its volley, but cannot strike the hero a second time. */
+  canHitHero(s: Shot) { return s.hostile && s.dmg > 0 && !s.gone && !s.seen.has(this.g.player); }
   update(dt: number) {
     const g = this.g, fx = g.fx;
     for (let i = this.list.length - 1; i >= 0; i--) {
@@ -34,9 +36,18 @@ export class Projectiles {
       else if (s.kind === 'leaf') { s.q.setFromUnitVectors(Y, s.v); fx.parts.emit({ n: 1, at: T.copy(s.p).addScaledVector(s.v, -0.3), dir: s.v, cone: 0, speed: [1, 2], size: [0.10, 0.18], life: [0.10, 0.2], color: PAL.white, shape: 'spark', stretch: 3 }); }
       else fx.parts.emit({ n: 2, at: s.p, spread: 0.06, speed: [0, 0.6], size: [0.18, 0.34], life: [0.15, 0.32], color: PAL.red, color2: PAL.redSoft, shape: 'dot' });
       if (s.hostile && s.dmg > 0 && g.crest.meets(s.p)) { dead = true; if (s.salvo) g.drill.met('parry'); }
-      if (s.hostile) { const pl = g.player; if (!dead && s.dmg > 0 && hyp(s.p.x - pl.pos.x, s.p.z - pl.pos.z) < 0.62 && s.p.y < 2.1) { const out = pl.hurt(s.dmg, s.p, true); if (s.salvo && out !== 'none') g.drill.met(out); if (out === 'parry') { if (s.salvo) { for (const q of this.list) if (q.salvo && q.hostile && !q.gone) this.back(q, q.owner?.alive ? q.owner : null); } else this.back(s, null); continue; } if (out !== 'evade' && out !== 'none') dead = true; } }
-      if (s.hostile) { const pl = g.player; if (!dead && s.dmg > 0 && hyp(s.p.x - pl.pos.x, s.p.z - pl.pos.z) < 0.62 && s.p.y < 2.1) { const out = pl.hurt(s.dmg, s.p, true); if (out === 'parry') { s.hostile = false; const tgt = g.nearest(pl.pos, 24); s.target = tgt; s.turn = 12; s.dmg *= 3; s.speed *= 1.7; s.t = 0; if (tgt) s.v.copy(tgt.pos).setY(1.1).sub(s.p).normalize(); else s.v.negate(); s.hit = () => {}; continue; } if (out !== 'evade' && out !== 'none') dead = true; } }
-      else if (!dead) for (const t of g.targets()) { if (s.seen.has(t) || hyp(s.p.x - t.pos.x, s.p.z - t.pos.z) > t.radius + 0.3 || s.p.y > t.height + 0.3) continue; s.seen.add(t); t.takeHit({ dmg: s.dmg, dir: T.copy(s.v).setY(0).normalize().clone(), kind: 'spell', el: s.kind === 'talisman' ? 'talisman' : 'blade', knock: 1, ang: rng.range(-1.4, 1.4), quiet: s.kind === 'blade' }); s.hit(t, s); if (s.pierce-- <= 0) { dead = true; break; } }
+      const pl = g.player;
+      if (!dead && this.canHitHero(s) && hyp(s.p.x - pl.pos.x, s.p.z - pl.pos.z) < 0.62 && s.p.y < 2.1) {
+        const out = pl.hurt(s.dmg, s.p, true);
+        if (s.salvo && out !== 'none') g.drill.met(out);
+        if (out === 'parry') {
+          if (s.salvo) { for (const q of this.list) if (q.salvo && q.hostile && !q.gone) this.back(q, q.owner?.alive ? q.owner : null); }
+          else this.back(s, null);
+          continue;
+        }
+        if (out === 'evade') s.seen.add(pl);
+        else if (out !== 'none') dead = true;
+      } else if (!dead && !s.hostile) for (const t of g.targets()) { if (s.seen.has(t) || hyp(s.p.x - t.pos.x, s.p.z - t.pos.z) > t.radius + 0.3 || s.p.y > t.height + 0.3) continue; s.seen.add(t); t.takeHit({ dmg: s.dmg, dir: T.copy(s.v).setY(0).normalize().clone(), kind: 'spell', el: s.kind === 'talisman' ? 'talisman' : 'blade', knock: 1, ang: rng.range(-1.4, 1.4), quiet: s.kind === 'blade' }); s.hit(t, s); if (s.pierce-- <= 0) { dead = true; break; } }
       if (s.p.y < 0.1) { if (s.fall && !dead) s.hit(null, s); dead = true; if (s.kind === 'blade') { fx.streaks.glow(s.p, 0.8, PAL.violetSoft, 0.2); fx.dust(s.p, 2, 0.6); } } if (dead && this.list[i] === s) { this.list[i] = this.list[this.list.length - 1]!; this.list.pop(); }
     }
     const n: Record<Kind, number> = { blade: 0, talisman: 0, orb: 0, leaf: 0 }; for (const s of this.list) { if (s.gone) continue; const k = s.kind, im = this.im[k]; const sc = k === 'blade' ? Math.min(1, (s.t + (s.delay > 0 ? 0.3 : 0.2)) * 4) * 1.15 : k === 'talisman' ? 1.25 : k === 'leaf' ? Math.min(1, (s.t + (s.delay > 0 ? 0.6 : 1))) * 1.15 : 1; im.setMatrixAt(n[k]++, M.compose(s.p, s.q, S.setScalar(sc))); } for (const k of ['blade', 'talisman', 'orb', 'leaf'] as const) { this.im[k].count = n[k]; this.im[k].visible = n[k] > 0; this.im[k].instanceMatrix.needsUpdate = true; }
