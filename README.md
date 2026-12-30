@@ -18,7 +18,7 @@ A browser action RPG slice built with Three.js, React and TypeScript, with model
 | Speed | 48 to 60 frames a second at 1920 × 1080 on an Apple M1 |
 | Built with | Three.js, React, TypeScript, Vite; models by Blender scripts; tests by Playwright |
 | Runs on | Nginx in a container, one replica on k3s, released by GitHub Actions and Argo CD |
-| Licence | [MIT](LICENSE) |
+| Licence | [Apache 2.0](LICENSE) |
 
 What the trailer shows and this game still lacks is listed in the [feature backlog](docs/feature-backlog.md#what-the-trailer-shows-and-the-game-lacks).
 
@@ -235,7 +235,7 @@ To roll back, revert the commit on `main`, or revert the last commit on `deploy`
 
 ## Licence
 
-[MIT](LICENSE), © 2026 nguyenbinhanltv. You may use, change, share and sell the code, scripts, documents, models and pictures in this repository, as long as the copyright notice and the licence text stay with them.
+[Apache License 2.0](LICENSE), © 2026 nguyenbinhanltv. You may use, change, share and sell the code, scripts, documents, models and pictures in this repository, as long as the licence text and the [NOTICE](NOTICE) stay with them and changed files say that they were changed.
 
 Two things to know:
 
